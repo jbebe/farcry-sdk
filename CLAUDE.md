@@ -128,6 +128,9 @@ Each project's `README.md` covers what it is and how to build it.
   and model touches (C++/CMake)
 - `mods/wildlife-overhaul/` - more varied and dangerous wildlife; an FCSE plugin plus a data layer,
   unfinished: the cape buffalo charges the player and its gore knocks them down (C++/CMake)
+- `mods/vegetation-overhaul/` - trees that look more like the real ones; nothing built yet: each
+  species' model tuned toward its namesake is planned, the wind's sway was tried and scrapped; design
+  log in `docs/docs/design/vegetation.md`
 - `mods/combat-overhaul/` - realistic damage and AI shooting, scaled by the game's difficulty;
   an FCSE plugin: damage by body part, the AI's hit model, fire discipline, intuition and grass;
   plus merc brain fragments `build-layer.ps1` makes from the installed game, which JackAll merges at

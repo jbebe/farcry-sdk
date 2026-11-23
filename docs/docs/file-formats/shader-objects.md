@@ -165,6 +165,31 @@ to `c79`, `SkyColor` `c80` and `DiffuseTiling1` `c81`. The shadowless pair moves
 placement instruction for instruction lands on the depth the depth pass wrote; Sky Overhaul's
 `grass.fx` does.
 
+### Leaves are lit only where the depth pass drew them
+
+:::info[Verified in a running game]
+GOG v1.03, the test range's tree garden, by the bytecode of every foliage draw.
+:::
+
+A tree's leaf cards are drawn three times a frame through `aaaleaf` vertex shaders: into the sun's
+shadow map, into the depth pass, and lit. The lit pass draws a leaf only where its depth matches what
+the depth pass wrote, so a replacement that moves a leaf has to move it the same in all three, at the
+same moment: leaves moved in the lit pass alone, or moved by a clock read at each draw, come out
+black. The shaders drawn for leaf cards of the shipped trees, by the CRC of the bytecode the device
+hands back:
+
+| Vertex shader | Object | Pass |
+| --- | --- | --- |
+| `7876600C` | `shadernumber_90f5d426` | depth, one tree: placement, uv, and depth along the camera's axis over the view distance (`c46`, `c40.w`) |
+| `C8F86122` | `shadernumber_afc5520f` | depth, copies placed by the vertex stream |
+| `BA2AD356` | `shadernumber_7bc67107` | shadow map, one tree: no curved drop, depth `w × max(z, c62.x)` |
+| `728597BB` | `shadernumber_3ddea0b6` | shadow map, copies |
+| `86D0461A`, `D015AA46` | `shadernumber_457ae5e1`, `cf345f66` | the ambient shadow, one tree and copies, at a fixed scale |
+
+All of them place a card as the lit shaders do: the world matrix at `c77` to `c79`, the
+decompression at `c80` and `LeavesMorphFact` at `c81` for one tree; the decompression at `c77` and
+`LeavesMorphFact` at `c78` for copies. The burning-leaf variants (`REALTREE_LEAF_FIRE`) were not drawn.
+
 ### How a shadow read spreads its samples
 
 Every one of the 272 retail pixel shaders that binds `ShadowMapSize` reads the shadow map 8 times

@@ -1,6 +1,5 @@
 <!-- The grass field north of the hub: world 1's tall savannah grass, the kind that hides a crouched player. -->
-<!-- West of it, a grove: small acacias with bushes between them. On the bare crest east of it, one tamarix bush. -->
-<Vegetation>
+<!-- West of it, a grove: small acacias with bushes between them. On the bare crest east of it, one tamarix bush. --><Vegetation>
   <Patch Mesh="graphics\vegetation\savannah\1_grasssavannah_b.xbg" Donor="w1_b_2" Seed="1">
     <Area X="192" Y="320" Width="128" Height="64" />
   </Patch>
@@ -12,5 +11,48 @@
   </Patch>
   <Patch Mesh="graphics\vegetation\savannah\realtrees\rt_bush_tamarix_small.rtx" Donor="w1_b_2">
     <At X="340" Y="376" />
+  </Patch>
+  <!-- The tree garden west of the hub: one of each main species, 16 m apart along x 70, south to north. -->
+  <Patch Mesh="graphics\vegetation\savannah\realtrees\rt_tree_acacia_big_a.rtx" Donor="w1_b_2">
+    <At X="70" Y="150" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\savannah\realtrees\rt_tree_acacia.rtx" Donor="w1_b_2">
+    <At X="70" Y="166" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\savannah\realtrees\rt_tree_ficus_a.rtx" Donor="w1_b_2">
+    <At X="70" Y="182" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\savannah\realtrees\rt_tree_camphor.rtx" Donor="w1_a_2">
+    <At X="70" Y="198" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\savannah\realtrees\rt_tree_baobab_a.rtx" Donor="w1_b_2">
+    <At X="70" Y="214" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\savannah\realtrees\rt_tree_diospyrosmespiliformis_large_a.rtx" Donor="w1_b_2">
+    <At X="70" Y="230" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\savannah\realtrees\rt_bush_tamarix_large.rtx" Donor="w1_b_2">
+    <At X="70" Y="246" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\desert\realtrees\rt_euphorbia_cactus_01.rtx" Donor="w1_a_1">
+    <At X="70" Y="262" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\desert\realtrees\rt_saguaro_cactus_line_01.rtx" Donor="w1_a_1">
+    <At X="70" Y="278" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\desert\realtrees\hy_aloes_01.rtx" Donor="w1_a_1">
+    <At X="70" Y="294" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\jungle\realtrees\rt_palm_long.rtx" Donor="w1_b_2">
+    <At X="70" Y="310" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\jungle\realtrees\hy_banana_big.rtx" Donor="w1_b_2">
+    <At X="70" Y="326" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\jungle\realtrees\rt_tree_ficus_hd_01.rtx" Donor="w1_d_4">
+    <At X="70" Y="342" />
+  </Patch>
+  <Patch Mesh="graphics\vegetation\jungle\realtrees\rt_tree_kapok.rtx" Donor="w1_b_3">
+    <At X="70" Y="370" />
   </Patch>
 </Vegetation>

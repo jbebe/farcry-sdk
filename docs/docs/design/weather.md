@@ -133,6 +133,10 @@ agreed; every number is a first draft.
   night the scene light casts no shadows while the moon gives under 15% of the light, ambient
   included: before moonrise and under overcast or a storm. Clear and cumulus nights keep their
   moon shadows at the daytime ranges, and a lightning flash does not switch them.
+- **Still air in fog and before a storm** (2026-11-23). The user's picks for the wind's lowest
+  levels: no wind at all in F1, F2 and F3, since fog lies only in still air and a storm's warning
+  sky comes in the calm before its gust front; calm (20) in C1 to C3; no daily cycle, each weather
+  keeps one wind.
 
 ## What the game does now
 

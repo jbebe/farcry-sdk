@@ -9,7 +9,8 @@ Notable changes to Sky Overhaul, loosely following
 - **Weather.** Clear skies with more or less cumulus and cirrus, hazy dry days, fog, overcast,
   drizzle and steady rain, wind, and storms that always come behind a dark warning sky, gather,
   break and clear. Rain falls when the weather rains, light or heavy, and the fog, wind and the
-  game's storm light follow the weather. Morning fog lies on calm mornings after a clear night, more
+  game's storm light follow the weather; fog and a storm's warning sky come in still air, clear
+  skies with a calm. Morning fog lies on calm mornings after a clear night, more
   in the jungle, never in the desert, and mist rises after rain. Showers and storms gather in
   places and drift over with the wind, most in the jungle and in the afternoon, few over the
   desert: one shows far off as thicker, darker cloud with an anvil of ice ahead of it, and passing

@@ -10,6 +10,8 @@ namespace {
     using SkyOverhaul::Weather::kWindy;
     using SkyOverhaul::Weather::Row;
 
+    // Fog lies only in still air, and a storm's warning sky comes in the calm before its gust front.
+    constexpr float kStill = 0.0f;
     constexpr float kGale = 190.0f;
 
     #define GAME_FOG 0.0f, {1.0f, 1.0f, 1.0f}
@@ -45,13 +47,13 @@ namespace {
 
         {"F1", "Fog under full cirrus", Family::Foggy,
          0.0f, 0.021f, 0.5f, 0.0f, 1.0f, 0.52f, 0.02f,
-         0.4f, 1.0f, 0.0f, 150.0f, COOL_WHITE, 0.0f, kCalm, 0.0f, 0.35f},
+         0.4f, 1.0f, 0.0f, 150.0f, COOL_WHITE, 0.0f, kStill, 0.0f, 0.35f},
         {"F2", "Fog, cumulus and full cirrus", Family::Foggy,
          0.4f, 0.021f, 0.5f, 0.2f, 1.0f, 0.3f, 0.02f,
-         0.4f, 1.0f, 0.0f, 150.0f, WHITE_GREY, 0.0f, kCalm, 0.0f, 0.35f},
+         0.4f, 1.0f, 0.0f, 150.0f, WHITE_GREY, 0.0f, kStill, 0.0f, 0.35f},
         {"F3", "Storm warning", Family::Storm,
          0.2f, 0.05f, 0.75f, 0.5f, 1.0f, 0.6f, 0.0f,
-         0.7f, 1.0f, 0.0f, 200.0f, GREY, 0.0f, kCalm},
+         0.7f, 1.0f, 0.0f, 200.0f, GREY, 0.0f, kStill},
 
         {"O1", "Overcast", Family::Overcast,
          0.85f, 0.05f, 0.25f, 0.5f, 0.5f, 0.3f, 0.0f,

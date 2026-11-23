@@ -11,6 +11,8 @@ Notable changes to DevTools, loosely following
   its rain, wind and fog, and how near its storm cells are. A page added in a later version shows
   as it would on a new install, even with pins saved before it.
 - **The DLC's guns in the Armory**: the silenced shotgun, the sawed-off shotgun and the crossbow.
+- **A tree garden on the test range**: one of each main tree species in a row west of the hub, for
+  looking at how trees sway and are shaped.
 - **Session log**, off unless launched with `-perftest`: every frame of a session, its
   time, GPU time, whether the player is in play and in a vehicle, and a once-a-second CPU, memory and
   VRAM sample, written to a CSV in `bin\`, to compare a session with a mod against one without.

@@ -106,16 +106,30 @@ for the arena exactly — a useful integrity check on a format with no chunk tag
 
 ### Branches
 
-`0x28` bytes; only the first two fields are geometry.
+`0x28` bytes.
 
 ```
 +0x00  i32   first node
 +0x04  i32   segment count
++0x0C  i32   the node it grows from, -1 for the trunk
++0x24  u8    set: the branch is neither swayed nor posed past its first node
 ```
 
 The run is **inclusive at both ends**: a branch owns nodes `first` through `first + count`. Across
 all 104 files the branches partition the node list exactly, with no node in two branches and none
-left out.
+left out. A node record's `i16` at `+0x34` names the branch that owns it (every node of the 77 card
+trees), which is how the [sway step](../engine-internals/realtree-wind.md) finds a parent branch from
+the node it grows from. The byte at `+0x24` is set only in jungle and cliff plants: the vines, the
+cliff lianas and roots, and a few branches of the jungle canopy, the second jungle fig and the
+second jungle ebony.
+
+Branch 0 is the trunk, and in most savannah species it runs on through the crown as its leader to a
+leafy top: the big acacia's goes from 1.4 m thick at the ground to 6 cm, 15.5 m up and 7 m out, and
+the jackalberry's ends at 14.8 m of its 16.4. A few trunks start on a thin stub node below the
+ground, 0 to 10 cm against 25 to 30 cm at the next node (the jackalberry, the dead jackalberry). The
+second baobab's trunk branch has no thickness at all and is never swayed; its trunk is four branches
+2 to 2.5 m thick standing on it. Roots are branches too, growing down from the trunk and never swayed
+(the big jackalberry's seven, to 4 m below the pivot).
 
 ### Nodes
 

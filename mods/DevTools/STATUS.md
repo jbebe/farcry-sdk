@@ -34,6 +34,7 @@ Stage: active
 - [done] Range tab: a scenario per Combat Overhaul checklist row - seen 2026-10-25; arena start facing probably wrong (unchecked)
 - [done] Range grass field, grass crest and tamarix bush arenas, three patrol routes - fc2drive-run 2026-11-03/04, not played
 - [done] Range acacia grove west of the grass field - not deployed (signal the user first), unseen
+- [done] Range tree garden west of the hub: one of each main tree species along x 70, y 150 to 370 - built for Vegetation Overhaul's tree wind (2026-11-23), fc2drive-run and watched by the user in those runs, not played
 - [done] Remote control over a named pipe (-devtoolsremote): state, goto, actions, shots, recordings - run, works 2026-10-30
 - [done] Remote control for automated tests: absolute look, camera and stance in state, spawn and clear, entity health and components, soldiers' sight, any mod's setting, pause - run, works 2026-11-09
 - [done] Remote control: one pipe per install, named after its folder, so game copies run side by side - built, not run
