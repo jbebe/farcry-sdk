@@ -2,7 +2,7 @@
 
 Conversations with NPCs for new missions. The NPC speaks recorded lines with lip motion and
 subtitles; the player answers by picking a row from a list, Skyrim-style. A mod writes its dialogs as
-YAML, and one command builds each into a Domino graph and a voice bank.
+Python data tables, and one command builds each into a Domino graph and a voice bank.
 
 Writing a dialog is in [docs/docs/modding/writing-a-dialog.md](../../docs/docs/modding/writing-a-dialog.md).
 
@@ -15,7 +15,7 @@ Writing a dialog is in [docs/docs/modding/writing-a-dialog.md](../../docs/docs/m
 | Input map | `layer/mods/config/` | `dialogsystem`: the mouse, the wheel and the left button while talking |
 | List of answers | `layer/mods/ui/`, from `tools/hud_build.py` | six rows added to every `hud.mgb`, under the subtitle |
 | Strings | `layer/mods/languages/` | Goodbye, in each language |
-| Generator | `tools/dialog_build.py` | a mod's `dialogs/*.yaml` into its layer: graph, bank, streams, strings |
+| Generator | `tools/dialog_build.py` | a mod's `dialogs/*.py` data tables into its layer: graph, bank, streams, strings |
 
 ## Building
 
@@ -25,7 +25,7 @@ python tools\hud_build.py <ui\localized>             # the list's HUD fragments,
 python tools\dialog_build.py ..\bus-stop             # a mod's dialogs into its layer
 ```
 
-The generator needs Python with PyYAML and numpy, ffmpeg on `PATH`, and a Release build of
+The generator needs Python with numpy, ffmpeg on `PATH`, and a Release build of
 `jackall-cli`.
 
 ## A mod that uses it

@@ -30,9 +30,10 @@ sidebar_position: 10
 - **As easy to hear as the mercenaries' chatter** (2026-11-24): their loudness, −14 LUFS with the
   peaks limited, and the curve their chatter fades with, out to 80 m, where mission dialogue's falls
   away by 40 m.
-- **Written in YAML, shipped as Domino** (2026-11-24): the dialog's source is a YAML file in the mod;
-  the generator builds it into a Domino graph that holds the dialog, with the lines in the string table
-  so they can be translated. No file of its own is read at run time.
+- **Written as a Python data table, shipped as Domino** (2026-11-24): the dialog's source is a Python
+  file in the mod setting a `DIALOG` table, as the other mods keep their build data (YAML at first,
+  changed for that consistency); the generator builds it into a Domino graph that holds the dialog,
+  with the lines in the string table so they can be translated. No file of its own is read at run time.
 - **The helpers are a mod of their own**, Dialog System; a mod with dialogs requires it. The first is
   Bus Stop, a ticket seller at Pala who for now pays a diamond in place of the ride.
 

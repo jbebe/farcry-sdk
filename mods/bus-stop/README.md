@@ -11,7 +11,7 @@ mind" ends the talk.
 | Path | What it is |
 | --- | --- |
 | `assets/` | the seller's three recorded lines |
-| `dialogs/` | the dialog as YAML, and the mod's sound id prefix and voice bank mission |
+| `dialogs/` | the dialog as a Python data table, and the mod's sound id prefix and voice bank mission |
 | `layer/mods/levels/w1_c_3/.../worldsector3000.data.fcb/` | the seller and the host that starts his graph |
 | `layer/mods/domino`, `scripts`, `soundbinary`, `languages` | built by Dialog System's generator; do not edit |
 

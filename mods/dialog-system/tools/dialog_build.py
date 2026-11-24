@@ -2,7 +2,7 @@
 
     python mods/dialog-system/tools/dialog_build.py mods/bus-stop
 
-Reads <mod>/dialogs/settings.yaml and every other <mod>/dialogs/*.yaml. Owns, and rewrites on every
+Reads <mod>/dialogs/settings.py and every other <mod>/dialogs/*.py. Owns, and rewrites on every
 run, the layer's barkdata, soundbinary\\loc, domino\\user\\<mod> and oasisstrings fragments.
 """
 import argparse

@@ -13,5 +13,5 @@ Notable changes to Dialog System, loosely following
   gun stain from row to row, a left click picks. Every list ends with a way out: Goodbye, in each
   language, or the dialog's own words for it. Once no answer can follow, the click gives the view and
   the controls back while the NPC talks on.
-- **Dialogs written as YAML.** One command builds a mod's dialogs into Domino graphs, voice banks and
+- **Dialogs written as Python data tables,** like the other mods' build data. One command builds a mod's dialogs into Domino graphs, voice banks and
   strings.

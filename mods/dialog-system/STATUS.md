@@ -1,6 +1,6 @@
 # Dialog System
 
-Purpose: Conversations with NPCs for new missions: voiced lines with lip motion and subtitles, and the player's answers picked from a list, written as YAML and built into Domino graphs.
+Purpose: Conversations with NPCs for new missions: voiced lines with lip motion and subtitles, and the player's answers picked from a list, written as Python data tables and built into Domino graphs.
 Stage: active
 
 ## Features
@@ -10,7 +10,7 @@ Stage: active
 - [done] Voiced lines through the game's own bark path: a voice bank per dialog on a mission no retail bank uses, streamed lines as loud and as far-carrying as the mercenaries' chatter, subtitles shown by the engine, the NPC's gesture and head turned to the player
 - [done] DS_Bank: a mod's bank put on the bark manager's list at runtime, so no mod ships SPBarkData.banklist
 - [done] Domino nodes DS Conversation, DS Say, DS Choice, DS GiveDiamonds, with reflection headers for JackAll's Domino view
-- [done] Generator: YAML to a BlackBox-shaped graph, the voice bank (.bank, .spk, .pfe, .sbao) and the strings, clean under jackall-cli domino check
+- [done] Generator: a dialog's Python data table to a BlackBox-shaped graph, the voice bank (.bank, .spk, .pfe, .sbao) and the strings, clean under jackall-cli domino check
 - [done] Lip motion generated from each line's loudness, a syllable at a time
 - [done] The list of answers on the HUD in the subtitle's font and place, the highlighted answer white over a gun stain stretched to it; Goodbye in every language, or a leaving answer the dialog words its own way (goodbye_text)
 - [new] The gun lowered while talking

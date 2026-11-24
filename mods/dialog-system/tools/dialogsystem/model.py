@@ -1,8 +1,8 @@
-"""A mod's dialogs as written in YAML: its settings, each dialog's lines and the flow through them."""
+"""A mod's dialogs as written in Python data tables: its settings, each dialog's lines and the flow
+through them. dialogs/settings.py sets MOD, SOUNDS and MISSIONS; every other dialogs/*.py sets DIALOG."""
+import runpy
 from dataclasses import dataclass, field
 from pathlib import Path
-
-import yaml
 
 # The missions no retail bank of any character uses, by number and tag, so a bank under one clashes
 # with nothing the game ships; see docs/docs/file-formats/bark-banks.md.
@@ -22,10 +22,11 @@ SPEAKERS = {
 }
 
 MAX_CHOICES = 5
+STEP_KINDS = ("say", "choose", "give_diamonds", "outcome", "end")
 
 
 class DialogError(Exception):
-    """A dialog that cannot be built, with the file and the YAML line it is about."""
+    """A dialog that cannot be built, with the file and the place in it the error is about."""
 
 
 @dataclass
@@ -72,75 +73,58 @@ class Settings:
     missions: list
 
 
-def _fail(source, node, message):
-    line = getattr(getattr(node, "start_mark", None), "line", None)
-    where = f"{source}:{line + 1}" if line is not None else str(source)
-    raise DialogError(f"{where}: {message}")
-
-
-def _compose(path):
-    """The YAML both as plain data and as nodes, the nodes kept for the line numbers in errors."""
-    text = path.read_text(encoding="utf-8")
-    return yaml.safe_load(text), yaml.compose(text)
-
-
-def _child(node, key):
-    if isinstance(node, yaml.MappingNode):
-        for k, v in node.value:
-            if k.value == key:
-                return v
-    return node
+def _fail(source, where, message):
+    raise DialogError(f"{source}: {where}: {message}" if where else f"{source}: {message}")
 
 
 def load_settings(folder):
-    path = folder / "dialogs" / "settings.yaml"
-    data, node = _compose(path)
+    path = folder / "dialogs" / "settings.py"
+    data = runpy.run_path(str(path))
     try:
-        settings = Settings(str(data["mod"]), int(data["sounds"]), [int(m) for m in data["missions"]])
+        settings = Settings(str(data["MOD"]), int(data["SOUNDS"]), [int(m) for m in data["MISSIONS"]])
     except (KeyError, TypeError, ValueError) as error:
-        _fail(path, node, f"settings need mod, sounds and missions ({error})")
+        _fail(path, "", f"settings need MOD, SOUNDS and MISSIONS ({error})")
     for mission in settings.missions:
         if mission not in FREE_MISSIONS:
-            _fail(path, _child(node, "missions"), f"mission {mission} is not one of {sorted(FREE_MISSIONS)}")
+            _fail(path, "MISSIONS", f"mission {mission} is not one of {sorted(FREE_MISSIONS)}")
     if not 0 < settings.sounds < 0x100:
-        _fail(path, _child(node, "sounds"), "sounds is the mod's two-byte prefix, below 0x0100")
+        _fail(path, "SOUNDS", "the mod's two-byte prefix, below 0x0100")
     return settings
 
 
-def _steps(items, node, dialog, source):
+def _steps(items, where, lines, source):
+    """A flow: a list of (kind, value) steps, ("end",) taking no value."""
     if not isinstance(items, list) or not items:
-        _fail(source, node, "a flow is a non-empty list of steps")
+        _fail(source, where, "a flow is a non-empty list of steps")
     steps = []
-    for item, item_node in zip(items, node.value):
-        if not isinstance(item, dict) or len(item) != 1:
-            _fail(source, item_node, "each step is one of say, choose, give_diamonds, outcome, end")
-        kind, value = next(iter(item.items()))
-        value_node = _child(item_node, kind)
+    for number, item in enumerate(items, 1):
+        here = f"{where} step {number}"
+        if not isinstance(item, tuple) or not item or item[0] not in STEP_KINDS:
+            _fail(source, here, f"each step is a tuple starting with one of {', '.join(STEP_KINDS)}")
+        kind, value = item[0], item[1] if len(item) > 1 else None
         if kind == "say":
-            if value not in dialog["lines"]:
-                _fail(source, value_node, f"no line named {value}")
+            if value not in lines:
+                _fail(source, here, f"no line named {value}")
             steps.append(Step("say", value))
         elif kind == "choose":
             if not isinstance(value, list) or not 0 < len(value) <= MAX_CHOICES:
-                _fail(source, value_node, f"a choice has 1 to {MAX_CHOICES} answers, and Goodbye is added")
+                _fail(source, here, f"a choice has 1 to {MAX_CHOICES} answers, and the way out is added")
             choices = []
-            for answer, answer_node in zip(value, value_node.value):
-                if not isinstance(answer, dict) or "text" not in answer:
-                    _fail(source, answer_node, "an answer has a text, and then the steps it leads to")
-                then = answer.get("then") or []
-                choices.append(Choice(str(answer["text"]),
-                                      _steps(then, _child(answer_node, "then"), dialog, source) if then else []))
+            for answer_number, answer in enumerate(value, 1):
+                answer_here = f"{here} answer {answer_number}"
+                if not isinstance(answer, tuple) or not answer or not isinstance(answer[0], str):
+                    _fail(source, answer_here, "an answer is (text, the steps it leads to)")
+                then = answer[1] if len(answer) > 1 else []
+                choices.append(Choice(answer[0], _steps(then, answer_here, lines, source) if then else []))
             steps.append(Step("choose", branches=choices))
         elif kind == "give_diamonds":
             if not isinstance(value, int) or value < 1:
-                _fail(source, value_node, "give_diamonds takes a count of 1 or more")
+                _fail(source, here, "give_diamonds takes a count of 1 or more")
             steps.append(Step("give_diamonds", value))
         elif kind == "outcome":
             steps.append(Step("outcome", str(value)))
-        elif kind == "end":
-            steps.append(Step("end"))
         else:
-            _fail(source, item_node, f"unknown step {kind}")
+            steps.append(Step("end"))
     return steps
 
 
@@ -153,31 +137,28 @@ def _outcomes(steps):
 
 
 def load_dialog(path):
-    data, node = _compose(path)
-    for key in ("dialog", "npc", "lines", "flow", "goodbye"):
+    data = runpy.run_path(str(path)).get("DIALOG")
+    if not isinstance(data, dict):
+        _fail(path, "", "a dialog file sets DIALOG, a dict")
+    for key in ("name", "npc", "lines", "flow", "goodbye"):
         if key not in data:
-            _fail(path, node, f"a dialog needs {key}")
-    npc = data["npc"]
-    npc_node = _child(node, "npc")
-    if not isinstance(npc, dict) or "id" not in npc:
-        _fail(path, npc_node, "npc needs its id, the placed entity's disEntityId")
-    character = int(npc.get("character", 33))
+            _fail(path, "", f"a dialog needs {key}")
+    character = int(data.get("character", 33))
     if character not in SPEAKERS:
-        _fail(path, npc_node, f"character {character} has no speaker tag")
+        _fail(path, "character", f"{character} has no speaker tag")
     lines = {}
     for name, line in data["lines"].items():
-        line_node = _child(_child(node, "lines"), name)
         if not isinstance(line, dict) or "audio" not in line or "text" not in line:
-            _fail(path, line_node, f"line {name} needs audio and text")
+            _fail(path, f"line {name}", "needs audio and text")
         audio = (path.parent / line["audio"]).resolve()
         if not audio.exists():
-            _fail(path, line_node, f"line {name}: no audio file {audio}")
+            _fail(path, f"line {name}", f"no audio file {audio}")
         lines[name] = Line(name, audio, str(line["text"]), str(line.get("gesture", "")),
                            str(line.get("emotion", "relaxed")))
     if data["goodbye"] not in lines:
-        _fail(path, _child(node, "goodbye"), f"goodbye names no line: {data['goodbye']}")
-    flow = _steps(data["flow"], _child(node, "flow"), data, path)
-    return Dialog(str(data["dialog"]), str(npc["id"]), character, lines, flow, str(data["goodbye"]),
+        _fail(path, "goodbye", f"names no line: {data['goodbye']}")
+    flow = _steps(data["flow"], "flow", lines, path)
+    return Dialog(str(data["name"]), str(data["npc"]), character, lines, flow, str(data["goodbye"]),
                   sorted(set(_outcomes(flow))), path, str(data.get("goodbye_text", "")))
 
 
@@ -185,7 +166,7 @@ def load(folder):
     """The mod's settings and its dialogs, in file-name order so every build numbers them alike."""
     folder = Path(folder)
     settings = load_settings(folder)
-    dialogs = [load_dialog(p) for p in sorted((folder / "dialogs").glob("*.yaml")) if p.name != "settings.yaml"]
+    dialogs = [load_dialog(p) for p in sorted((folder / "dialogs").glob("*.py")) if p.name != "settings.py"]
     if len(dialogs) > len(settings.missions):
         raise DialogError(f"{folder}: {len(dialogs)} dialogs and only {len(settings.missions)} missions in settings")
     names = [d.name for d in dialogs]

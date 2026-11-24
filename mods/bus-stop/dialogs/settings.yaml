@@ -1,6 +1,0 @@
-# Bus Stop's dialogs: the folder name its graphs go under, its sound id prefix
-# (docs/docs/modding/editing-sound-banks.md) and the missions its voice banks take, one per dialog
-# (docs/docs/modding/writing-a-dialog.md).
-mod: busstop
-sounds: 0x00FF
-missions: [97]
