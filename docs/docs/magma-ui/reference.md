@@ -322,8 +322,10 @@ layout is decoded and writable, but nothing shipped exercises it.
 </Keyframe>
 ```
 
-`IDX` is the frame number. `INTERPOLATION` is the easing *into the next* keyframe: `None` (7,559),
-`Linear` (3,054), `Root` (178), `Sin` (131), `Circle` (25), `Square` (2), `CircleDecel` (0).
+`IDX` is the frame number. `INTERPOLATION` is the easing *into this* keyframe from the one before:
+between two keyframes the engine blends by the later one's, which is why a fade in from frame 0 to 10
+marks frame 10 `Linear` **(RE-verified; seen in game)**. Values: `None` (7,559), `Linear` (3,054),
+`Root` (178), `Sin` (131), `Circle` (25), `Square` (2), `CircleDecel` (0).
 
 The state class is fixed by the widget class — you cannot choose it:
 
@@ -338,7 +340,7 @@ Fields, cumulative down the hierarchy. **All coordinates are `u16`; write a nega
 
 | Class | Fields |
 |---|---|
-| `State` (base of all) | `INTERPOLATIONFLAGS` (u32 bitmask of which channels interpolate), `STATECOLOR` (ARGB tint; alpha is how you fade anything) |
+| `State` (base of all) | `INTERPOLATIONFLAGS` (u32 bitmask of which channels interpolate, on the later keyframe), `STATECOLOR` (ARGB tint; alpha is how you fade anything) |
 | `+ RotationState` | `ROTATION` (float degrees), `ORIGIN.x`, `ORIGIN.y` |
 | `+ PosState` | `POSITION.x`, `POSITION.y` |
 | `+ ScaleState` | `SCALEX`, `SCALEY` (floats, `1` = native) |
@@ -350,6 +352,10 @@ Fields, cumulative down the hierarchy. **All coordinates are `u16`; write a nega
 
 `ScaleState` positions an instance; `RectState`-derived states size a rectangle. `PosState` and
 `RectState` are siblings sharing storage — `POSITION.x/y` occupy the same offsets as `LEFT/RIGHT`.
+
+The `INTERPOLATIONFLAGS` bits, as the shipped packages pair them with the fields a keyframe changes:
+`STATECOLOR` `0x1`, `POSITION.x` `0x2`, `POSITION.y` `0x4`, `LEFT` `0x100`, `RIGHT` `0x200`, `TOP` and
+`BOTTOM` `0xC00`, `COLOR1`–`COLOR4` `0x7800000`, a text's `SHADOWCOLOR` `0x8000000`.
 
 ## Names, links and references
 

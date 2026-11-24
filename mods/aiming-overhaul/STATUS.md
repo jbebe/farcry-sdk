@@ -104,3 +104,4 @@ Stage: active
 - map-overhaul: merged by JackAll, no shared field - both edit the player archetypes in entitylibrary.fcb (26 files); Aiming Overhaul sets fWalkingAcceleration and fWalkingDeceleration, Map Overhaul clears archGPSVehicleArchetype
 - flashlight: merged by JackAll, no shared field - both edit hud.mgb's area #F2CDBA4C; Flashlight adds its own element there, Aiming Overhaul only hides the red flash's placing, and JackAll pairs elements by name
 - inventory-overhaul: merged by JackAll, no shared field - both edit hud.mgb's area #F2CDBA4C; Inventory Overhaul adds its own element there, Aiming Overhaul only hides the red flash's placing, and JackAll pairs elements by name
+- dialog-system: merged by JackAll, no shared field - both edit hud.mgb's area #F2CDBA4C; Dialog System adds its own element there, Aiming Overhaul only hides the red flash's placing, and JackAll pairs elements by name

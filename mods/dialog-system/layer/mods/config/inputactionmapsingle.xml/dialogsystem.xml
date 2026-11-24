@@ -1,0 +1,5 @@
+<ActionMap name="dialogsystem">
+	<Import actionmap="basic" />
+	<Import actionmap="common_dialogsystem" />
+	<Import actionmap="system" />
+</ActionMap>

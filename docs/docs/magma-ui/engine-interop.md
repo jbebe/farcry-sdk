@@ -571,6 +571,13 @@ An `Area` keeps its milliseconds per frame as a `u16` at `+0x18`, its playhead i
 frame time. After `SetTime` and `SetPlaying` the playhead advances in real time
 **(measured)**.
 
+**`SetTime` blends between keyframes, with no play.** Each element finds the keyframes either side of
+the time and hands its widget's `Interpolate` (vtable `+0x5C`) both states, the fraction of the way and
+the later keyframe's easing; a keyframe keeps its state at `+0x14`, its frame at `+0x18` and its easing
+at `+0x1C`, and an element its keyframes from `+0x1C` to `+0x20` **(RE-verified)**. So a timeline of two
+keyframes, the later one `Linear`, maps a frame to a value: Dialog System sets each row's stain to its
+text's width, and its list's left edge, by the frame it sets **(seen in game)**.
+
 **An instance of another package's area is that area, not a copy.** The `Area` an export's path
 resolves to through an instance has the defining package for parent, so every instance of it, in any
 package, shares its playhead and frame time: changing either for one changes it for all
@@ -650,6 +657,13 @@ the same package that way **(seen in game)**.
 
 A `Text` authored with `WRAPPING="true"` wraps a string written at runtime over lines from the top of
 its box **(seen in game)**.
+
+A `Text` measures its own string: vtable slot 49, `ComputeSize(Rect2D<short>* box, State* state)`,
+`__thiscall`, `ret 8`, widens the box's right edge (the second of left, right, top, bottom) to the
+string's width and sets its bottom, in the text's own units with its `HEIGHT` and `TRACKING` applied; a
+null state takes the widget's current one. Slot 50 measures a string it is given. The width is 0 while
+the text's font family (`+0x58`) has no font (`+0x10`) **(RE-verified; seen in game: "Cattle Xing" is 114
+units at `HEIGHT` 22)**.
 
 An `ImageState`'s `OFFSET` and `TILING` crop the material: `magma::Image::RenderMaterial` draws
 `u` from `region.x + OFFSET.x * region.w` to that plus `TILING.x * region.w`, and `v` the same way.

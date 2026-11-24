@@ -1,0 +1,50 @@
+<object type="Entity">
+  <value name="tplCreatureType" type="String">buddies.Civilians.Male_Civilian</value>
+  <value name="hidName" type="String">BusStop_TicketSeller</value>
+  <value name="disEntityId" type="Int64">2099000000000000301</value>
+  <value name="hidPos" type="Vector3">
+    <x>2565.0</x>
+    <y>2416.8</y>
+    <z>18.05</z>
+  </value>
+  <value name="hidAngles" type="Vector3">
+    <x>0</x>
+    <y>0</y>
+    <z>157</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>2565.0</x>
+    <y>2416.8</y>
+    <z>18.05</z>
+  </value>
+  <object type="Components">
+    <object type="CGraphicKitComponent">
+      <object type="PartOverwrite" />
+    </object>
+    <object type="CGraphicComponent">
+      <value name="olgLightGroup" type="Hash">00000581</value>
+      <value name="hidSkyOcclusion0" type="Hash">00727272</value>
+      <value name="hidSkyOcclusion1" type="Hash">00727272</value>
+      <value name="hidSkyOcclusion2" type="Hash">00727272</value>
+      <value name="hidSkyOcclusion3" type="Hash">00727272</value>
+      <value name="hidGroundColor" type="Hash">FE382C24</value>
+      <value name="hidObjectHeight" type="Float">3.082203</value>
+      <value name="hidHeightAbove" type="Float">18.0</value>
+      <value name="hidHasAmbientValues" type="Bool">True</value>
+      <object type="object">
+        <value name="text_objModel" type="String">graphics\characters\mercenaries\merc_kit.xbg</value>
+        <value name="objModel" type="Hash">13FDAA4C</value>
+        <value name="hidMeshName" type="String">;P_MC_NUBIAN_HEAD06;P_MC_LB_VESTSPORT;P_MC_NUBIAN_LONGVEST_ARMS;P_MC_LB_PANT_SHORT2;P_MC_NUBIAN_LEGS;P_MC_LB_BOOT01;P_MC_HAT_NOHAT01;P_MC_CLASS_NOGLASS;P_MC_CLASS_NOGEAR01;P_MC_DUMMYCIVILIANPANT;P_MC_EYES_NUBIAN_HEAD06;</value>
+      </object>
+    </object>
+    <object type="CCharacterPhysComponent">
+      <object type="CharacterParams">
+        <value name="fMaxSlope" type="Float">60.000004</value>
+      </object>
+    </object>
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+</object>

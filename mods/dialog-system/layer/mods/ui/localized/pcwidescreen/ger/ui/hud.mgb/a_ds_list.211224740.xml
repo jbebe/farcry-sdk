@@ -1,0 +1,109 @@
+<Area slot="44" type="Area" FRAMERATE="30" CURRENTFRAME="0" STATICBOX="0 0 0 0">
+  <USERDATA name="a_ds_list">
+    <PROPERTIES />
+  </USERDATA>
+  <CHILDREN>
+    <Element slot="33" type="AreaInstance" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="a_ds_row1">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="a_ds_row1_narrowest" IDX="0" INTERPOLATION="None">
+          <ScaleState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="481" POSITION.y="558" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+        <Keyframe name="a_ds_row1_widest" IDX="1280" INTERPOLATION="Linear">
+          <ScaleState INTERPOLATIONFLAGS="2" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="65326" POSITION.y="558" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+      </KEYFRAMES>
+      <AreaInstance LABEL="" INDEXOFFSET="0">
+        <MATERIALLINK present="false" />
+        <LINK slot="151" TIMING="NoTimingStrategy" PACKAGE="#A1126B78" AREA="a_ds_row1" ISUSINGDUPLICATEDAREA="false" />
+      </AreaInstance>
+    </Element>
+    <Element slot="33" type="AreaInstance" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="a_ds_row2">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="a_ds_row2_narrowest" IDX="0" INTERPOLATION="None">
+          <ScaleState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="481" POSITION.y="589" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+        <Keyframe name="a_ds_row2_widest" IDX="1280" INTERPOLATION="Linear">
+          <ScaleState INTERPOLATIONFLAGS="2" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="65326" POSITION.y="589" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+      </KEYFRAMES>
+      <AreaInstance LABEL="" INDEXOFFSET="0">
+        <MATERIALLINK present="false" />
+        <LINK slot="151" TIMING="NoTimingStrategy" PACKAGE="#A1126B78" AREA="a_ds_row2" ISUSINGDUPLICATEDAREA="false" />
+      </AreaInstance>
+    </Element>
+    <Element slot="33" type="AreaInstance" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="a_ds_row3">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="a_ds_row3_narrowest" IDX="0" INTERPOLATION="None">
+          <ScaleState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="481" POSITION.y="620" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+        <Keyframe name="a_ds_row3_widest" IDX="1280" INTERPOLATION="Linear">
+          <ScaleState INTERPOLATIONFLAGS="2" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="65326" POSITION.y="620" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+      </KEYFRAMES>
+      <AreaInstance LABEL="" INDEXOFFSET="0">
+        <MATERIALLINK present="false" />
+        <LINK slot="151" TIMING="NoTimingStrategy" PACKAGE="#A1126B78" AREA="a_ds_row3" ISUSINGDUPLICATEDAREA="false" />
+      </AreaInstance>
+    </Element>
+    <Element slot="33" type="AreaInstance" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="a_ds_row4">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="a_ds_row4_narrowest" IDX="0" INTERPOLATION="None">
+          <ScaleState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="481" POSITION.y="651" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+        <Keyframe name="a_ds_row4_widest" IDX="1280" INTERPOLATION="Linear">
+          <ScaleState INTERPOLATIONFLAGS="2" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="65326" POSITION.y="651" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+      </KEYFRAMES>
+      <AreaInstance LABEL="" INDEXOFFSET="0">
+        <MATERIALLINK present="false" />
+        <LINK slot="151" TIMING="NoTimingStrategy" PACKAGE="#A1126B78" AREA="a_ds_row4" ISUSINGDUPLICATEDAREA="false" />
+      </AreaInstance>
+    </Element>
+    <Element slot="33" type="AreaInstance" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="a_ds_row5">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="a_ds_row5_narrowest" IDX="0" INTERPOLATION="None">
+          <ScaleState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="481" POSITION.y="682" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+        <Keyframe name="a_ds_row5_widest" IDX="1280" INTERPOLATION="Linear">
+          <ScaleState INTERPOLATIONFLAGS="2" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="65326" POSITION.y="682" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+      </KEYFRAMES>
+      <AreaInstance LABEL="" INDEXOFFSET="0">
+        <MATERIALLINK present="false" />
+        <LINK slot="151" TIMING="NoTimingStrategy" PACKAGE="#A1126B78" AREA="a_ds_row5" ISUSINGDUPLICATEDAREA="false" />
+      </AreaInstance>
+    </Element>
+    <Element slot="33" type="AreaInstance" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="a_ds_row6">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="a_ds_row6_narrowest" IDX="0" INTERPOLATION="None">
+          <ScaleState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="481" POSITION.y="713" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+        <Keyframe name="a_ds_row6_widest" IDX="1280" INTERPOLATION="Linear">
+          <ScaleState INTERPOLATIONFLAGS="2" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="65326" POSITION.y="713" SCALEX="1.0795455" SCALEY="1" />
+        </Keyframe>
+      </KEYFRAMES>
+      <AreaInstance LABEL="" INDEXOFFSET="0">
+        <MATERIALLINK present="false" />
+        <LINK slot="151" TIMING="NoTimingStrategy" PACKAGE="#A1126B78" AREA="a_ds_row6" ISUSINGDUPLICATEDAREA="false" />
+      </AreaInstance>
+    </Element>
+  </CHILDREN>
+</Area>

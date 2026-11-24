@@ -1,0 +1,5 @@
+<oasisstrings>
+  <section name="DialogSystem">
+    <string enum="DS_GOODBYE" value="Au revoir" />
+  </section>
+</oasisstrings>

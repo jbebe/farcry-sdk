@@ -26,3 +26,4 @@ Stage: on hold
 
 - inventory-overhaul: merged by JackAll, no shared field - both edit hud.mgb; this mod adds its own pictures, materials and exports to Inventory Overhaul's `a_io_paper_pictures`, and every name both ship is identical
 - flashlight: merged by JackAll, no shared field - both edit hud.mgb; each adds its own areas, materials and exports, and every name both ship is identical
+- dialog-system: merged by JackAll, no shared field - both edit hud.mgb; each adds its own areas and exports, Dialog System its list of answers to the page #F2CDBA4C, and JackAll pairs elements by name (merge build in copy 3, 2026-11-24)

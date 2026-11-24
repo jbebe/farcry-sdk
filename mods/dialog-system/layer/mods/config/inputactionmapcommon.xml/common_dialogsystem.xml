@@ -1,0 +1,11 @@
+<ActionMap name="common_dialogsystem">
+	<!--Mouse: moving it and the wheel move the highlight, the left button picks-->
+	<MouseFilter input="mouse:move" curve="Weapons.AimCurves.Mouse_Curve" sensitivity="0.8" maxOutput="10" />
+	<Binding input="mouse:move" action="update" signal="ds_look" />
+	<Binding input="mouse:wheel" action="update" signal="ds_wheel" />
+	<Binding input="mouse:lb" action="press" signal="ds_pick" />
+	<!--Keyboard-->
+	<Binding input="kb:e" action="press" signal="use" />
+	<!--Gamepad-->
+	<Binding input="pad:y" action="press" signal="use" />
+</ActionMap>

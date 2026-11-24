@@ -1,0 +1,79 @@
+<object type="Entity">
+  <value name="hidName" type="String">BusStop_DominoHost</value>
+  <value name="disEntityId" type="Int64">2099000000000000300</value>
+  <value name="text_hidEntityClass" type="String">CEntity</value>
+  <value name="hidEntityClass" type="Hash">50C95067</value>
+  <value name="hidResourceCount" type="UInt32">1</value>
+  <value name="hidPos" type="Vector3">
+    <x>2565.0</x>
+    <y>2418.0</y>
+    <z>18.5</z>
+  </value>
+  <value name="hidAngles" type="Vector3">
+    <x>0</x>
+    <y>0</y>
+    <z>0</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>2565.0</x>
+    <y>2418.0</y>
+    <z>18.5</z>
+  </value>
+  <value name="hidConstEntity" type="Bool">False</value>
+  <object type="Components">
+    <object type="CDominoComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <value name="fileBoxPath" type="String">Domino\User\busstop\busstop.ticketseller.lua</value>
+      <value name="hidStartOnLoad" type="Bool">True</value>
+    </object>
+    <object type="CTriggerComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <value name="static" type="Bool">False</value>
+    </object>
+    <object type="CProximityTriggerComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <value name="bEnabled" type="Bool">True</value>
+      <value name="vectorSize" type="Vector3">
+        <x>1</x>
+        <y>1</y>
+        <z>1</z>
+      </value>
+      <value name="bUsable" type="Bool">False</value>
+      <value name="bExclusiveUser" type="Bool">False</value>
+      <value name="selUsableBy" type="UInt32">2</value>
+      <value name="selLocomotionFilter" type="UInt32">0</value>
+      <value name="sUsageString" type="String"></value>
+      <object type="enumUsableBy">
+        <object type="enum">
+          <value name="Value" type="String">AIAndPlayer</value>
+        </object>
+        <object type="enum">
+          <value name="Value" type="String">AIOnly</value>
+        </object>
+        <object type="enum">
+          <value name="Value" type="String">PlayerOnly</value>
+        </object>
+      </object>
+      <object type="enumLocomotionFilter">
+        <object type="enum">
+          <value name="Value" type="String">NoFilter</value>
+        </object>
+        <object type="enum">
+          <value name="Value" type="String">MustBeInVehicle</value>
+        </object>
+        <object type="enum">
+          <value name="Value" type="String">MustNotBeInVehicle</value>
+        </object>
+      </object>
+      <object type="UseRestrictions">
+        <value name="bLookAtCheck" type="Bool">True</value>
+        <value name="fMaxDifLookAt" type="Float">0.3</value>
+        <value name="bAngleCheck" type="Bool">False</value>
+      </object>
+    </object>
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+</object>

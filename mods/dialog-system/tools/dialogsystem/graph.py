@@ -1,0 +1,166 @@
+"""A dialog's flow as a Domino graph, written in the shape BlackBox writes; see
+docs/docs/engine-internals/domino-scripts.md."""
+from dataclasses import dataclass, field
+
+from .model import Step
+
+PAWN_INTERACTION = "Domino/System/PawnInteraction.lua"
+CONVERSATION = "Domino/System/DS_Conversation.lua"
+SAY = "Domino/System/DS_Say.lua"
+CHOICE = "Domino/System/DS_Choice.lua"
+GIVE_DIAMONDS = "Domino/System/DS_GiveDiamonds.lua"
+
+OUT_PINS = {
+    PAWN_INTERACTION: ["PlayerInteracted"],
+    CONVERSATION: ["Started", "Ended"],
+    SAY: ["Finished"],
+    CHOICE: [f"Choice{n}" for n in range(1, 7)],
+    GIVE_DIAMONDS: ["Out"],
+}
+
+GOODBYE_KEY = "DS_GOODBYE"
+
+
+@dataclass
+class Box:
+    id: int
+    path: str
+    data: dict = field(default_factory=dict)
+    wires: dict = field(default_factory=dict)
+
+
+@dataclass
+class Voice:
+    """Where a dialog's lines are: the bank's number and mission tag, and each line's bark tag."""
+    bank: int
+    mission: str
+    tags: dict
+
+
+def asks(steps):
+    """Whether `steps` can still show the player a choice."""
+    return any(step.kind == "choose" for step in steps)
+
+
+def lua_value(value):
+    if value is None:
+        return "nil"
+    if isinstance(value, bool):
+        return "1" if value else "nil"
+    if isinstance(value, int):
+        return str(value)
+    return '"' + str(value).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+class Graph:
+    def __init__(self, dialog, voice, choice_keys):
+        self.dialog = dialog
+        self.voice = voice
+        self.choice_keys = choice_keys
+        self.boxes = []
+        # Each function's body, as ("fire", box, pin) and ("line", text) steps.
+        self.functions = {}
+        # The hand comes up from any side: an NPC idling after a talk turns his back.
+        self.hand = self.box(PAWN_INTERACTION, Pawn=dialog.npc, IgnoreOrientation=1, KeepPawnState=None)
+        self.talk = self.box(CONVERSATION, Npc=dialog.npc, Bank=voice.bank, Mission=voice.mission)
+        self.functions["In"] = [("fire", self.hand, "Enable")]
+        self.functions[self.handler(self.hand, "PlayerInteracted")] = [
+            ("fire", self.hand, "Disable"), ("fire", self.talk, "Start")]
+        self.functions[self.handler(self.talk, "Started")] = self.chain(dialog.flow, self.ending())
+        self.functions[self.handler(self.talk, "Ended")] = [("fire", self.hand, "Enable")]
+
+    def box(self, path, **data):
+        box = Box(len(self.boxes) + 1, path, data)
+        self.boxes.append(box)
+        return box
+
+    def handler(self, box, pin):
+        name = f"f_{box.id}_{pin}"
+        box.wires[pin] = name
+        return name
+
+    def ending(self):
+        return [("fire", self.talk, "End")]
+
+    def say(self, line, wait_for_use):
+        return self.box(SAY, Npc=self.dialog.npc, Mission=self.voice.mission, Line=self.voice.tags[line],
+                        Continue=1 if wait_for_use else None)
+
+    def chain(self, steps, after):
+        """The body that runs `steps` in turn and then `after`."""
+        if not steps:
+            return after
+        step, rest = steps[0], steps[1:]
+        if step.kind == "say":
+            box = self.say(step.value, bool(rest) and rest[0].kind == "say")
+            self.functions[self.handler(box, "Finished")] = self.chain(rest, after)
+            return [("fire", box, "In")]
+        if step.kind == "give_diamonds":
+            box = self.box(GIVE_DIAMONDS, Count=step.value)
+            self.functions[self.handler(box, "Out")] = self.chain(rest, after)
+            return [("fire", box, "In")]
+        if step.kind == "outcome":
+            return [("line", f"self:{step.value}();")] + self.chain(rest, after)
+        if step.kind == "end":
+            return self.ending()
+        goodbye_key = self.choice_keys[self.dialog.goodbye_text] if self.dialog.goodbye_text else GOODBYE_KEY
+        texts = [self.choice_keys[choice.text] for choice in step.branches] + [goodbye_key]
+        box = self.box(CHOICE, **{f"Text{n}": text for n, text in enumerate(texts, 1)})
+        goodbye = [Step("say", self.dialog.goodbye), Step("end")]
+        for n, then in enumerate([choice.then + rest for choice in step.branches] + [goodbye], 1):
+            # The player has the view and the controls back once no choice can follow; the NPC talks on.
+            release = [] if asks(then) else [("fire", self.talk, "Release")]
+            self.functions[self.handler(box, f"Choice{n}")] = release + self.chain(then, after)
+        return [("fire", box, "In")]
+
+    def render(self, source):
+        fired_from = {}
+        for name, body in self.functions.items():
+            for op in body:
+                if op[0] == "fire":
+                    fired_from.setdefault(op[1].id, set()).add(name)
+        prologues = {box_id for box_id, names in fired_from.items() if len(names) > 1}
+        paths = sorted({box.path for box in self.boxes})
+        out = [f"-- Generated by Dialog System's dialog_build.py from {source}. Edit the YAML, not this file.", "",
+               "export = {", "};", "", "function export:LuaDependencies()", "\treturn {", "\t};", "end;", "",
+               "function export:Create(cbox)", "\t-- External box dependencies"]
+        out += [f'\tcbox:RegisterBox("{path}");' for path in paths]
+        out += ["end;", "", "function export:Init(cbox)"]
+        out += [f"\tself.{name} = DummyFunction;" for name in self.dialog.outcomes]
+        for box in self.boxes:
+            out += [f'\tself[{box.id}] = cbox:CreateBox("{box.path}");', f"\tself[{box.id}]._graph = self;"]
+            for pin in OUT_PINS[box.path]:
+                target = f"self._type.{box.wires[pin]}" if pin in box.wires else "DummyFunction"
+                out.append(f"\tself[{box.id}].{pin} = {target};")
+        out += ["end;", "", "function export:ShutDown()"]
+        out += [f"\tself[{box.id}]._type.ShutDown(self[{box.id}]);" for box in self.boxes]
+        out += ["end;", ""]
+        for name, body in self.functions.items():
+            out.append(f"function export:{name}()")
+            if name != "In":
+                out.append("\tself = self._graph;")
+            for op in body:
+                if op[0] == "line":
+                    out.append("\t" + op[1])
+                    continue
+                box, pin = op[1], op[2]
+                if box.id in prologues:
+                    out.append(f"\tself._type.en_{box.id}(self);")
+                else:
+                    out += [f"\tself[{box.id}].{key} = {lua_value(value)};" for key, value in box.data.items()]
+                out.append(f"\tself[{box.id}]._type.{pin}(self[{box.id}]);")
+            out += ["end;", ""]
+        for box in self.boxes:
+            if box.id in prologues:
+                out.append(f"function export:en_{box.id}()")
+                out += [f"\tself[{box.id}].{key} = {lua_value(value)};" for key, value in box.data.items()]
+                out += ["end;", ""]
+        out.append("-- Empty out anchor definitions")
+        for name in self.dialog.outcomes:
+            out += [f"function export:{name}()", "\t", "end;"]
+        out.append("_compilerVersion = 3;")
+        return "\n".join(out) + "\n"
+
+
+def write(dialog, voice, choice_keys):
+    return Graph(dialog, voice, choice_keys).render(dialog.source.name)

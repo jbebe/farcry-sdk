@@ -1,0 +1,42 @@
+# The ticket seller at Pala's bus station. Each stop gives a diamond for now; the ticket's price is for later.
+dialog: ticketseller
+npc:
+  id: 2099000000000000301
+  character: 33
+goodbye: leave_early
+goodbye_text: I changed my mind
+
+lines:
+  greet:
+    audio: ../assets/What is you want here mister Have no car to travel to massacre place.mp3
+    text: "What is you want here, mister? Have no car to travel to massacre place?"
+    gesture: bodywhawha_gestlayer_a1_intlow
+  after_pick:
+    audio: ../assets/That will be one diamond in my hand for the ticket.mp3
+    text: "That will be one diamond in my hand for the ticket."
+    gesture: bodywhawha_gestlayer_a1_intlow
+  leave_early:
+    audio: ../assets/No deal You found cah Find one for me too.mp3
+    text: "No deal? You found car? Find one for me too."
+    gesture: bodywhawha_gestlayer_a1_intlow
+
+# The four corner stops, each by the landmark nearest it.
+flow:
+  - say: greet
+  - choose:
+      - text: Oil refinery (NW)
+        then:
+          - say: after_pick
+          - give_diamonds: 1
+      - text: Old fort (NE)
+        then:
+          - say: after_pick
+          - give_diamonds: 1
+      - text: Airfield (SW)
+        then:
+          - say: after_pick
+          - give_diamonds: 1
+      - text: Shantytown (SE)
+        then:
+          - say: after_pick
+          - give_diamonds: 1

@@ -1,0 +1,14 @@
+<oasisstrings>
+  <section name="Subtitles">
+    <string enum="16711680" value="What is you want here, mister? Have no car to travel to massacre place?" />
+    <string enum="16711683" value="That will be one diamond in my hand for the ticket." />
+    <string enum="16711686" value="No deal? You found car? Find one for me too." />
+  </section>
+  <section name="DialogSystem">
+    <string enum="DS_TICKETSELLER_1" value="Oil refinery (NW)" />
+    <string enum="DS_TICKETSELLER_2" value="Old fort (NE)" />
+    <string enum="DS_TICKETSELLER_3" value="Airfield (SW)" />
+    <string enum="DS_TICKETSELLER_4" value="Shantytown (SE)" />
+    <string enum="DS_TICKETSELLER_5" value="I changed my mind" />
+  </section>
+</oasisstrings>
