@@ -9,7 +9,7 @@ Stage: active
 - [done] His three recorded lines: the greeting, the ticket and the goodbye, voiced with subtitles
 - [done] The four corner stops, each by the landmark nearest it ("Oil refinery (NW)"), and "I changed my mind" to pick from; a stop gives one diamond
 - [new] The ticket's price and the ride itself, once the dialog's meaning is settled
-- [new] A small crowd waiting for the bus by the seller: civilians sitting, standing and talking to each other, with a crowd murmur in place of barks
+- [new] A small crowd waiting for the bus by the seller: six civilians sitting, standing and talking to each other, posed in place, and a boombox among them playing the radio's songs
 
 ## To validate
 

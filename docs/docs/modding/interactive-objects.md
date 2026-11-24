@@ -66,7 +66,7 @@ Fifteen places in the engine call the event's `SetUsable` **(RE-verified)**:
 | Mission document | `props.Props.Folder_AnimReady` | `CUsableComponent` | hand | raises `Use`; a graph decides | 2 | `bEnabled` | |
 | Explosive barrel | `OA_Explosives.Explosives.ExplosiveBarrel_NEW` | none | — | not usable: damage drives its `CCompoundPhysComponent` states, two of which explode | 1 | compound state | |
 | Destructible prop | 261 archetypes with `CCompoundPhysComponent` | none | — | not usable: damage or events step a state machine | mostly 1 | compound state | |
-| Radio | `object_archetypes.Appliances.BoomBoxRadio` | none; `CRadio` plays a broadcast list, the global `EnableRadioBroadcast(bool)` switches them | — | not usable; shooting breaks it | 1 | `bIsPlayingRadio` | |
+| Radio | `object_archetypes.Appliances.BoomBoxRadio` | none; in act 2 its `CRadio` plays while it is the radio nearest the player within 25 m ([the radio](#the-radio)) | — | not usable; shooting breaks it | 1 | `bIsPlayingRadio` | |
 | Malaria pills | no world pickup | — | — | pills come from scripts: `SetMalariaPillCount`, `GetMalariaPillCount` | | the player's `RemainingPills` | |
 
 Archetypes, components, prompts, persist levels and counts are **(seen in data)**. "Saved fields"
@@ -217,7 +217,35 @@ ones. An animated gate needs a compound object with an "open" state, which is ne
   switch off.
 - **On and off (way 3):** `ProximityTrigger.Use` toggles a flag in `Globals` and either plays the
   sound with `PlaySound` or stops it. The retail `CRadio` cannot be driven per radio from data:
-  it has no use handler, and its only switch, `EnableRadioBroadcast`, is global.
+  it answers no event, and only the radio manager switches it, by distance (see
+  [the radio](#the-radio)).
+
+### The radio
+
+A boombox with a `CRadio` component plays by itself while the player is near **(RE-verified**,
+in `FarCry2_server`**)**:
+
+- **Only the radio nearest the player plays, and only within 25 m.** Every update,
+  `CRadioManager::Update` clears `bIsPlayingRadio` on every radio, finds the one nearest the player,
+  and sets it again if that one is closer than 25 m (squared 625). A radio whose flag is clear
+  stops its sound at once (`CRadio::StopPlaying`).
+- **It alternates music and talk.** `CRadio::ChangeBroadcast` picks a random track from `Music`,
+  then a random one from the act's news and Liberation Radio lists (`Act1News` and
+  `Act1LiberationRadio`, or the `Act2` pair from act 2), then music again. `CRadio::Update` plays
+  the `Bumper` jingle between two picks.
+- **`EnableRadioBroadcast(bool)` only changes act 2's talk.** With it off, act 2 picks from
+  `Act2News` alone; act 1 ignores it. `CRadio::BroadcastStatusChanged`, which the manager calls when
+  it changes, does nothing.
+- **A broken radio** (its compound object's broken flag set) plays `NoMoreBroadcast` once, and
+  nothing else.
+- **It answers no event.** `CRadio::OnEvent` handles only the editor's
+  `CExportWorldDependenciesEvent`.
+
+`object_archetypes.Appliances.BoomBoxRadio` carries the `CRadio` in `world2`'s entity library,
+which act 2 reads, and in the multiplayer and editor libraries. `world1`'s, which act 1 reads, has
+none, so act 1's boomboxes are silent **(seen in data)**. The lists hold eleven music tracks
+(`0x004F0058` to `0x004F0062`), two news reports per act and four Liberation Radio broadcasts per
+act; the bumper is `0x004F0056`, and all of them play as sound type 19 (`Radio`).
 
 ### A readable note
 
