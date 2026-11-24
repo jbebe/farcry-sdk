@@ -46,8 +46,9 @@ The parts that decide the verdicts below:
 - **The player's shot is a ray along the view**, bent by a random noise per shot. There is no bullet
   drop, and spread grows while moving and under sustained fire
   ([where a shot goes](../engine-internals/first-person-aiming.md#where-a-first-person-shot-goes)).
-  Penetration has a field per material (`iPiercingResistance`), but how it is compared with the weapon
-  is not traced.
+  Penetration spends the bullet's stim level: each surface it passes takes its material's
+  `iPiercingResistance` off, and the static world stops it
+  ([range and penetration](../engine-internals/stims-and-damage.md#range-and-penetration)).
 - **Nothing sways.** The engine's iron-sight "breathing" is sound only
   ([down the sights](../engine-internals/first-person-aiming.md#down-the-sights)). Aiming Overhaul's
   sway is visual and does not move the shot. **There is no hold-breath and no fire selector**: the
@@ -122,9 +123,9 @@ as the men he fights.
 | **A fragile player** | Lower `HealthMax_*` with `HealthBarSize_*`, one value for every difficulty | data | idea |
 | **The player's own hit locations** | A head hit on the player is near fatal, a leg hit is not | plugin if `HitLocations` turns out not to reach the player; the stims carry a direction (`sndPierceHead/Front/Left/Right`) | idea |
 | **Deadly at close range, not an aimbot** | Fewer forced misses close in and more at range, so the AI suppresses from afar and kills up close | data: `nForcedFailure*`, `fTimerToMissTarget`, `DistanceAccuracy` | idea |
-| **Cover that is only concealment** | Rifle rounds through shack walls, sheet metal and crates; concrete and rock stop them | unknown: `iPiercingResistance` is there, how it is compared is not | idea |
+| **Cover that is only concealment** | Rifle rounds through shack walls, sheet metal and crates; concrete and rock stop them | data: `iPiercingResistance` in `logicmaterials.xml`, taken off the stim level per surface; the static world stops a round whatever its level | idea |
 | **Real projectile speeds** | RPG at 50 m/s, and Carl Gustaf impulse doubled, as Realism Plus did | data | idea |
-| **Pistols and SMGs fall off with range** | `vectorEffectiveRange` read as damage falloff | unknown: what the field does is not traced | idea |
+| **Pistols and SMGs fall off with range** | `vectorEffectiveRange` read as damage falloff | not through it: the field feeds only the multiplayer HUD; a falloff would be a plugin on the level `SendImpactStims` starts from | idea |
 | **Flak vests on some soldiers** | A heavy gunner shrugs off one torso hit, never a head hit | plugin: a torso modifier per archetype through `CFCSEDataComponent`; whether kits can show a vest is unchecked | idea |
 
 ### Weapon Handling

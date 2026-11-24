@@ -173,6 +173,38 @@ name it is 1. Assault rifles name `Curves.AIWeapon.AssaultDamageMultiplier*`, wh
 13 to 10 at 20 m; pistols, SMGs and snipers name none. **Seen in game** (fc2drive): with
 the AK's level set to 27 and its curves emptied, a soldier's AK hit the player at 27.
 
+### Range and penetration
+
+**The level is also what the bullet pierces with.** `CWeaponFireBulletStrategy::ApplyDelayBullet`
+(server `0x08F5A3E0`) walks the ray's hits in order. Each hit gets the level that is left, which
+`SendImpactStims` starts from, for the player's bullets and soldiers' alike. After a hit, the level loses the struck
+material's `iPiercingResistance`, from `databases/materials/logicmaterials.xml` (100 for a material
+that names none), and the bullet stops below 1. A hit on a physics entity of type 1, the static world
+*(inferred)*, trees included, leaves nothing. Of hits in a row on one entity, only the first sends
+stims.
+
+| `iPiercingResistance` | Materials |
+|---|---|
+| 1 | bush, grass, high grass, vegetation, straw, stubble, fruit, glass, metal fence |
+| 4-7 | tile, burnt metal, leather, soft plastic, roof tile, carpet, flesh and head, electronics, plastic sheet, sheet metal, `Default` |
+| 10 | cactus, light wood, light, painted and `res` metal |
+| 25-30 | hard wood, soft and hard ground, shallow and deep water, concrete, hard metal, bulletproof glass, `NoImpact` |
+| 100 | mud, pebble, sand |
+
+A rifleman behind a bush therefore takes the AK-47's 13 less one, and a second soldier behind the first
+takes it less six.
+
+**`fRange` is how far the shot reaches.** `ShootBullet` casts its ray `fRange` metres along the shot;
+nothing past it is hit. `CTaskShoot::CanShoot`, `CPawnEnemyMonitor::FindEnemy` and
+`CTaskCheckQueryRange::DoRun` read it as well.
+
+**`vectorEffectiveRange` and `vectorEffectiveRangeIS` do not touch damage.** Their only reader is
+`CFCXPlayerIndicator::IsTargetWithinWeaponRange` (server `0x08DC6E80`), which compares an enemy
+player's distance with the far value, from the hip or down the sights, for the multiplayer HUD.
+`CWeaponPropertiesCommon::OnLoad` fills a zero pair from `fRange`. The Almost Complete Guide reads
+them as the damage drop-off; the only drop-off with range is the player's close-range bands above.
+This section is **traced in the server build** only.
+
 ## Soldiers
 
 A soldier's hits go through `CFCXCountersComponentAI::DamageHealth` (Steam `0x1069C9C0`). It scales a hit by
