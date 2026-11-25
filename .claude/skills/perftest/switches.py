@@ -2,9 +2,11 @@ r"""What each of a mod's switches costs, Sky Overhaul's or Aiming Overhaul's: on
 walks the route's first leg, then turns each switch off for 10 s in turn, with 10 s of every switch on
 between them, and all of them off at the end. Aiming Overhaul's are measured down the Dart Rifle's
 scope, where it costs. With --alone it starts from all of them off and turns each on by itself
-instead, which also counts what a part shares with others. --weather holds one of Sky Overhaul's
-weathers by id and --hour sets the clock, both before the route, so rain, storms and the night cost
-what they cost. The session log, its segments and the report go into the newest perftest run folder.
+instead, which also counts what a part shares with others. Sky Overhaul's own weather is held, C4
+(a few cumulus) unless --weather names another by id, since left to run it changes mid-session and
+moves what the heat haze and the wet ground cost; --hour sets the clock. Both are set before the
+route, so rain, storms and the night cost what they cost. The session log, its segments and the
+report go into the newest perftest run folder.
 
     python -I switches.py [--mod aiming-overhaul] [--alone] [--weather O3] [--hour 23]
     python -I switches.py --report <run folder>\switches-1.csv
@@ -159,7 +161,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--mod", choices=MODS, default="sky-overhaul")
     parser.add_argument("--alone", action="store_true", help="each part on by itself, from all of them off")
-    parser.add_argument("--weather", help="one of Sky Overhaul's weathers to hold, by id, such as O3")
+    parser.add_argument("--weather", help="the Sky Overhaul weather to hold, by id, such as O3; C4 by default")
     parser.add_argument("--hour", type=int, help="the hour to set the clock to")
     parser.add_argument("--report", type=Path, help="report a saved session again")
     options = parser.parse_args()
@@ -168,7 +170,8 @@ def main():
         return
     began = time.time()
     try:
-        segments = play(options.mod, options.alone, options.weather, options.hour)
+        weather = options.weather or ("C4" if options.mod == "sky-overhaul" else None)
+        segments = play(options.mod, options.alone, weather, options.hour)
     except GameError as error:
         raise SystemExit(f"session failed: {error}")
     report(keep(segments, began))
