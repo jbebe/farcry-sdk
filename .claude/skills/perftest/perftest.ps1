@@ -6,8 +6,9 @@
 .DESCRIPTION
     The copy is the one bound to this Claude session (scripts\fc2instance.py path), or FC2_GAME.
 
-    reset    backs up the patch and bin\plugins, deploys DevTools and UFCP (and -With) alone, and
-             removes every other plugin except DevTools.dll. Starts a run folder under
+    reset    backs up the patch, bin\plugins and fcse.ini, deploys DevTools and UFCP (and -With) alone,
+             removes every other plugin except DevTools.dll, and sets UFCP's Maximum frame rate to
+             Unlocked, so frame time and CPU show a cost a cap would hide. Starts a run folder under
              "C:\Games\fc2instances\perftest\<copy>", outside the copy so cleaning it keeps the runs.
              -Length is one session's play in seconds, which compare.py scales its blocks to.
     mod      deploys the same plus the run's -Mod. In a sweep, -Mod names this state's mods instead and
@@ -15,7 +16,7 @@
     switch   puts a state deployed earlier back by copying it: -State baseline or mod.
     collect  moves the session logs written since the current state was deployed into the run folder,
              as <state>-<n>.csv with their .phases.json, and says how much play each holds.
-    restore  puts back the patch and bin\plugins from before the reset.
+    restore  puts back the patch, bin\plugins and fcse.ini from before the reset.
 
     Each step but reset works on the newest run folder unless -Run names one. Builds are not done
     here: every layer named must be current already. Reset refuses while the newest run is not
@@ -82,16 +83,37 @@ function Get-IniValue($section, $key) {
     $null
 }
 
+function Set-IniValue($section, $key, $value) {
+    $ini = "$Bin\fcse.ini"
+    $lines = [Collections.Generic.List[string]]@(if (Test-Path $ini) { [IO.File]::ReadAllLines($ini) })
+    $start = $lines.IndexOf("[$section]")
+    if ($start -lt 0) {
+        $lines.Add("[$section]")
+        $start = $lines.Count - 1
+    }
+    $end = $start + 1
+    while ($end -lt $lines.Count -and $lines[$end] -notmatch '^\[') { $end++ }
+    for ($i = $start + 1; $i -lt $end; $i++) {
+        if ($lines[$i] -match "^$([regex]::Escape($key))\s*=") { $lines.RemoveAt($i); $end--; break }
+    }
+    while ($end -gt $start + 1 -and $lines[$end - 1] -match '^\s*$') { $end-- }
+    $lines.Insert($end, "$key = $value")
+    [IO.File]::WriteAllLines($ini, $lines)
+}
+
 function Copy-Install($to) {
     New-Item -ItemType Directory -Force -Path $to | Out-Null
     Copy-Item "$Data\patch.fat", "$Data\patch.dat" $to
     Copy-Item $Plugins "$to\plugins" -Recurse
+    if (Test-Path "$Bin\fcse.ini") { Copy-Item "$Bin\fcse.ini" $to }
 }
 
 function Restore-Install($from) {
     Copy-Item "$from\patch.fat", "$from\patch.dat" $Data
     Get-ChildItem $Plugins -Force | Remove-Item -Recurse -Force
     Copy-Item "$from\plugins\*" $Plugins -Recurse -Force
+    # A copy never launched before the reset had no fcse.ini.
+    if (Test-Path "$from\fcse.ini") { Copy-Item "$from\fcse.ini" $Bin -Force } else { Remove-Item "$Bin\fcse.ini" -ErrorAction SilentlyContinue }
 }
 
 function Deploy($folder, $info, $name, [string[]]$mods) {
@@ -132,7 +154,9 @@ function Deploy($folder, $info, $name, [string[]]$mods) {
 function Show-Settings {
     'UFCP Maximum frame rate: ' + (Get-IniValue 'UFCP' 'Maximum frame rate')
     $gamer = "$([Environment]::GetFolderPath('MyDocuments'))\My Games\Far Cry 2\GamerProfile.xml"
-    if ((Get-Content $gamer -Raw) -match '<RenderProfile[^>]*\sVSync="(\d)"') { "VSync: $($Matches[1])" }
+    if ((Get-Content $gamer -Raw) -match '<RenderProfile[^>]*\sVSync="(\d)"') {
+        "VSync: $($Matches[1])" + $(if ($Matches[1] -ne '0') { '  <- caps the frame rate at the refresh rate: turn it off in the game options' })
+    }
 }
 
 switch ($Step) {
@@ -160,6 +184,7 @@ switch ($Step) {
         "backed up to $folder\before"
 
         Copy-Item $dll "$Plugins\DevTools.dll" -Force
+        Set-IniValue 'UFCP' 'Maximum frame rate' 'Unlocked'
         Deploy $folder $info 'baseline' ($Base + $With)
         Show-Settings
         "run folder: $folder"

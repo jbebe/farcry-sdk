@@ -46,20 +46,19 @@ build to a file in the scratchpad and read the tail.
 powershell -File .claude\skills\perftest\perftest.ps1 -Step reset -Mod <mod> [-With <mod>,<mod>] [-Length <seconds>]
 ```
 
-- Backs up the patch and `bin\plugins` into a new run folder under
+- Backs up the patch, `bin\plugins` and `fcse.ini` into a new run folder under
   `C:\Games\fc2instances\perftest\<n>\`, outside the copy, so `/instance-clean` keeps the runs.
 - Deploys DevTools and UFCP, and any `-With` mods, and removes every other plugin. The backup keeps
   them.
+- Sets UFCP's Maximum frame rate to Unlocked, so frame rate and engine CPU show a cost a cap would
+  hide. UFCP caps at 60 Hz by default because physics misbehave above it: for a vehicle mod's
+  driving, tell the user the handling is not what they play.
 - Refuses if the last run was never restored. Ask the user whether to restore it first or pass
   `-Force`.
 
-It prints UFCP's Maximum frame rate and the game's vsync. If either caps the frame rate, tell the
-user before the session:
-- While the game sits at the cap, frame time cannot show a cost. Only GPU time and engine CPU per
-  frame can.
-- Recommend Unlocked, on UFCP's page in the Mod Configuration Menu, and vsync off. UFCP caps at 60 Hz
-  because physics misbehave above it, which matters when testing a vehicle mod.
-- Leave the choice to them; whatever they pick has to hold for both sessions.
+It prints UFCP's Maximum frame rate and the game's vsync. Vsync is the user's own setting, shared by
+every copy: if it is on, ask them to turn it off in the game's options before the session, since while
+the game sits at the cap frame time cannot show a cost.
 
 ## 4. Session without the mod
 
