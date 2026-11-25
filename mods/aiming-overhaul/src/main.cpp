@@ -71,6 +71,18 @@ namespace {
         AimingOverhaul::ScopeShadow::OnGunPass(pass);
     }
 
+    // The eyepiece drops the scope's draws; where it drops one of the gun's depth, the surroundings
+    // hide the world outside the opening.
+    bool BeforeGunDraw(IDirect3DDevice9* device, const AimingOverhaul::WeaponDraws::Call& call) {
+        if (AimingOverhaul::Eyepiece::BeforeGunDraw(device, call)) {
+            return true;
+        }
+        if (call.depthPass) {
+            AimingOverhaul::Surroundings::OnGunDepth(device);
+        }
+        return false;
+    }
+
     // A checkbox that switches one feature, whose SetEnabled rides in `userdata`.
     using SetEnabledFn = void (*)(bool enabled);
 
@@ -246,7 +258,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     const AimingOverhaul::WeaponDraws::Listener listener = {
         &AimingOverhaul::Surroundings::BeforeColour,
         &OnGunPass,
-        &AimingOverhaul::Eyepiece::BeforeGunDraw,
+        &BeforeGunDraw,
         &AimingOverhaul::Eyepiece::OnComposite,
     };
     g_hooked = true;

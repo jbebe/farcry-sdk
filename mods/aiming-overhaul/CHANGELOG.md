@@ -3,6 +3,15 @@
 Notable changes to Aiming Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Changed
+- **The scope costs little more than the game's own.** With the scope surroundings on, the game
+  draws the magnified view only inside the eyepiece instead of across the whole screen, where the
+  surroundings cover it. Down the Dart Rifle's scope that took a frame's GPU time from 3.35 ms to
+  2.54 ms on an RTX 4060 Ti at 1080p, against the game's own scope's 2.46 ms. Nothing looks
+  different.
+
 ## [1.4.0] - 2026-11-21
 
 ### Changed

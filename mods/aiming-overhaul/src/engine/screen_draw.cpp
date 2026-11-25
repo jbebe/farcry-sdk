@@ -184,6 +184,17 @@ void AimingOverhaul::ScreenDraw::KeepAlpha() {
                                                          D3DCOLORWRITEENABLE_BLUE);
 }
 
+void AimingOverhaul::ScreenDraw::DepthOnly() {
+    m_device->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
+    m_device->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+    m_device->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+    for (D3DRENDERSTATETYPE writes : {D3DRS_COLORWRITEENABLE, D3DRS_COLORWRITEENABLE1,
+                                      D3DRS_COLORWRITEENABLE2, D3DRS_COLORWRITEENABLE3}) {
+        m_device->SetRenderState(writes, 0);
+    }
+    m_device->SetPixelShader(nullptr);
+}
+
 void AimingOverhaul::ScreenDraw::Premultiplied() {
     m_device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
     m_device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);

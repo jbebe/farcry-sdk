@@ -49,12 +49,17 @@ public:
     // Lays colour already multiplied by its cover over what is there, leaving the target's alpha.
     void Premultiplied();
 
+    // Writes depth alone into the bound depth surface, where as near as what is there or nearer,
+    // leaving every target's colour.
+    void DepthOnly();
+
 private:
     static constexpr UINT kMaxConstantRegisters = 8;
     static constexpr DWORD kSamplers = 6;
 
     static constexpr D3DRENDERSTATETYPE kRenderStates[] = {
-        D3DRS_ZENABLE,         D3DRS_ZWRITEENABLE,
+        D3DRS_ZENABLE,         D3DRS_ZWRITEENABLE,      D3DRS_ZFUNC,
+        D3DRS_COLORWRITEENABLE1, D3DRS_COLORWRITEENABLE2, D3DRS_COLORWRITEENABLE3,
         D3DRS_CULLMODE,        D3DRS_LIGHTING,          D3DRS_FOGENABLE,
         D3DRS_STENCILENABLE,   D3DRS_SCISSORTESTENABLE, D3DRS_COLORWRITEENABLE,
         D3DRS_ALPHATESTENABLE, D3DRS_ALPHABLENDENABLE,  D3DRS_SEPARATEALPHABLENDENABLE,

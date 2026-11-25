@@ -195,6 +195,13 @@ plus the arms, which are drawn but land off screen.
 - **The colour pass draws each opaque cluster separately** (three on the Dragunov). The reticle comes
   in a pass of its own after it, and then the lens in another, blended (`SRCALPHA`,
   `INVSRCALPHA`) without depth writes. The reticle is the only alpha-tested draw of the scope.
+- **The scope's depth keeps the world from being shaded behind it.** The weapon's depth pass comes
+  before the world's depth prepass, on the same depth surface (see
+  [the world's passes in order](#the-worlds-passes-in-order)), so no world pass shades what the
+  scope's opaque parts cover. The Dart Rifle's tube covers about a third of a 16:9 screen, between
+  the lens and the eyepiece's rim. With the scope's draws left out of both passes, the world from
+  the weapon's depth pass to the end of the sky pass took 2.28 ms a frame instead of 1.87 (RTX 4060
+  Ti, timed with GPU timestamp queries).
 - **The AS50's red cross and range marks are a blended draw** that samples the reticle's texture, the
   shared `dragunov_crosshair_d.xbt`.
 - **The projection's rows are `c8` to `c11`**, `c10` = (0, 0, −1.002, −0.01) and `c11` = (0, 0, −1, 0):
@@ -297,6 +304,14 @@ A fake camera component carries copies of that camera at `+0x20` and `+0x3F0`. T
 - **The renderer takes a size and sample count of its own.** Setting the config's `+0x598`,
   `+0x59C` and `+0x5A4` for the call and putting them back drew it at half the screen without
   multisampling.
+
+Laid over the screen around a scope's eyepiece, the second view hides all of the scope's own view
+but the eyepiece's opening. Aiming Overhaul's `src/surroundings.cpp` keeps the world's passes from
+shading what it hides, as a scope's tube does: in the weapon's depth pass it draws depth alone at
+the near plane, over the whole screen but a hole around the opening. Down the Dart Rifle's scope
+the world from the weapon's depth pass to the end of the sky pass then took 1.27 ms a frame instead
+of 2.27, and the whole frame 2.54 ms against the stock scope's 2.46 (RTX 4060 Ti, 1920 × 1080, four
+samples, timed with GPU timestamp queries).
 
 ### Whether there is a render thread
 

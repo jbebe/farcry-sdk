@@ -32,6 +32,7 @@ Stage: active
 - [done] Glass inside the eyepiece: lines bow, colours part, rim darkens, faint tint - works 2026-11-16
 - [done] New reticles as replaceable PNGs, the holographic chevron lit - "everything works perfectly" 2026-10-09
 - [done] Scope surroundings at the unzoomed field of view, no zoom as the scope comes up, easing out of focus over 0.25 s - "everything works perfectly" 2026-10-04; the ease asked 2026-11-16, works 2026-11-17
+- [done] The scope's magnified view drawn only inside the eyepiece while the surroundings cover the rest, hidden from the world's passes by depth as the game's scope tube hides what is behind it: down the Dart Rifle's scope 3.35 -> 2.54 ms GPU, the game's own scope 2.46 (RTX 4060 Ti, 1080p) - user 2026-11-25: cheaper without changing the look; played: "it looked okay and didnt really see much fps drop"; with Sky Overhaul: "they work together perfectly"
 - [done] The eye comes forward while a scope comes up and stays back while it goes down - works 2026-11-16
 - [done] No radial edge blur on the scopes the mod draws - works 2026-11-16
 - [done] Scope shadow: a soft crescent from the rim as the look turns, slow turns included - user 2026-11-16: "should be emphasized more", raised, works 2026-11-17
@@ -70,6 +71,7 @@ Stage: active
 - [scrapped] Operation manual extras: burst fade, new bonus attributes, window values, zeroing challenges - user rejected
 
 ## To validate
+
 
 
 ## Approvals

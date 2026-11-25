@@ -184,7 +184,8 @@ both field by field with other mods' edits, reporting any clash.
   a quarter of a second as the eyepiece comes up, and the game's own radial blur toward the
   screen's edges is left out. They are a second, cheaper view drawn by the
   engine's water reflection renderer, at half the screen's size with less detail; the magnified
-  view inside stays the engine's own.
+  view inside stays the engine's own, and the engine draws none of it outside the eyepiece, as the
+  game's own scope tube hides what is behind it. So the scope costs little more than the game's.
 - **Tracers.** Only the belt-fed machine guns fire them, as their belts are linked: one round in
   five from the M249 and the mounted M249s and M2s, one in four from the PKM. The player's own
   shots are included, which the game never draws. A tracer flies at 350 m/s with a streak short enough to be seen crossing even a near
@@ -242,7 +243,8 @@ mesh, in `src/engine/weapon_mesh.cpp`. The reticles are plain PNGs beside the pl
 `layer\plugins\aiming-overhaul\reticles\*.png`, installed into `bin\plugins\aiming-overhaul\reticles\`
 and read in `src/engine/image_file.cpp`; replacing one replaces what that scope shows. The second
 view is drawn in `src/engine/second_view.cpp` and laid down as the gun's colour pass begins, in
-`src/surroundings.cpp`. The player's own tracers, a streak's length against its shot, and the
+`src/surroundings.cpp`, which also hides the magnified view outside the eyepiece from the world's
+passes, with depth drawn in the gun's depth pass. The player's own tracers, a streak's length against its shot, and the
 ricochets are in `src/tracers.cpp`, and the streak is drawn in `src/streak.cpp` with
 `src/shaders/tracer.fx`, in the draws that bind the Direct3D texture the engine's tracer texture
 resource holds. Which guns fire tracers, their speed and their streaks' longest length, and the

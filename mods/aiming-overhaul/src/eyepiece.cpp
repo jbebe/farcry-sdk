@@ -78,6 +78,10 @@ namespace {
     // can draw a frame after the game has put it away.
     uint32_t g_drawnFrame = AimingOverhaul::Frame::kNever;
 
+    // The opening as measured when the sight picture was last drawn, which everything drawn around
+    // it in a frame shares.
+    AimingOverhaul::Eyepiece::Opening g_opening = {};
+
     // The texture made from this reticle's image, on the device that owns it.
     IDirect3DDevice9* g_reticleOwner = nullptr;
     char g_reticleOf[sizeof(AimingOverhaul::Scopes::Scope::reticle)] = {};
@@ -90,6 +94,16 @@ namespace {
 
     bool Held(uint32_t frame) {
         return AimingOverhaul::Frame::Within(frame, kHeldFrames);
+    }
+
+    // The opening for `scope` as the look's turn and the kick have it now.
+    AimingOverhaul::Eyepiece::Opening Measure(const Scope& scope) {
+        using namespace AimingOverhaul;
+        const float outer = kBodyRadius * scope.size * (1.0f + kKickGrowth * Aim::ScopeKick());
+        const float radius = outer / (1.0f + scope.rim);
+        const Aim::Swing swing = Aim::SwingOf(Inertia::Lagged());
+        return {(kTrail * swing.x + scope.lensX) * radius, (kTrail * swing.y - scope.lensY) * radius,
+                radius, outer};
     }
 
     // Names a weapon whose scope is drawn as the game draws it, for want of scope data or of a
@@ -232,8 +246,9 @@ bool AimingOverhaul::Eyepiece::BeforeGunDraw(IDirect3DDevice9* device,
     if (Borrowed(stream) != WeaponMesh::VertexBuffer(part.vertices)) {
         return true;
     }
-    if (sightPicture) {
+    if (sightPicture && g_drawnFrame != Frame::Number()) {
         g_drawnFrame = Frame::Number();
+        g_opening = Measure(*g_inHand);
     }
     return !Held(g_drawnFrame);
 }
@@ -286,12 +301,7 @@ std::optional<AimingOverhaul::Eyepiece::Opening> AimingOverhaul::Eyepiece::Open(
     if (!g_enabled || g_inHand == nullptr || !Held(g_drawnFrame)) {
         return std::nullopt;
     }
-    const Scope& scope = *g_inHand;
-    const float outer = kBodyRadius * scope.size * (1.0f + kKickGrowth * Aim::ScopeKick());
-    const float radius = outer / (1.0f + scope.rim);
-    const Aim::Swing swing = Aim::SwingOf(Inertia::Lagged());
-    return Opening{(kTrail * swing.x + scope.lensX) * radius,
-                   (kTrail * swing.y - scope.lensY) * radius, radius, outer};
+    return g_opening;
 }
 
 bool AimingOverhaul::Eyepiece::Expected() {

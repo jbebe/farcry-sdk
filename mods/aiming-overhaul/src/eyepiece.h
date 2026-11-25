@@ -24,7 +24,8 @@ bool BeforeGunDraw(IDirect3DDevice9* device, const WeaponDraws::Call& call);
 // Lays the reticle and the body over the finished frame.
 void OnComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame);
 
-// The opening this frame, once the gun's depth pass has shown a scope drawn from its eyepiece.
+// The opening this frame, once the gun's depth pass has shown a scope drawn from its eyepiece,
+// measured as it drew the scope so that it stays the same for the rest of the frame.
 std::optional<Opening> Open();
 
 // Whether a scope will likely be drawn from its eyepiece this frame, before the gun's draws say:
