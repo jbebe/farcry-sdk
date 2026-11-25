@@ -88,7 +88,7 @@ Three tools would unblock every animal:
 |---|---|---|---|
 | cape buffalo | water buffalo, which has attack clips | lowest | an attack clip: keyed by hand now, or retargeted once the decoder exists |
 | lion | tiger or leopard: sounds, textures and tuning; no mesh or clips | medium | a mesh on the wildebeest rig, after a one-line skinning fix in BlenderFC2; hand-keyed pounce and bite; [details](#the-lion) |
-| hyena | none: Far Cry 3's hyena archetype ships no mesh, rig, ragdoll, textures or sounds; the rabid dog and thylacine are the nearest | medium | a mesh made for the goat rig; [details](#the-hyena) |
+| hyena | Far Cry 3's hyena: retail ships none of its files, but the Xbox 360 prototypes hold its mesh, rig, ragdoll, textures and 44 clips, all needing conversion ([the hyena](../engine-internals/far-cry-3-animals.md#the-hyena-is-cut-from-retail)); no sounds anywhere, where the rabid dog and thylacine are the nearest | medium | a mesh made for the goat rig; [details](#the-hyena) |
 | crocodile | the crocodile: walk, jog, swim and kill clips | medium-high | no animations, MOVE rules or assets behind the Crocodile species value; waterline ambush only |
 | fish packs | `Fish_FP`, Far Cry 3's own fish flock; river fish (7 bones) | medium | the bird rig instead of a fish rig, a night-climb plugin, a skinning fix in BlenderFC2; [details](#fish-shoals) |
 | snake | the snake (32 bones) | high to move; medium for a still one | moving: a new rig, so the rig exporter. Still: a rigid mesh, two sounds and data; [details](#the-snake) |
@@ -292,8 +292,8 @@ distance. Far Cry 3's pattern, one attacking while the rest circle, needs an FCS
   `sndAlertSound` or `sndDeathSound`, with its type, on the entity *(read in code)*. A bank named after
   an id an `.fcb` field holds loads by path with no depload entry (heard for weapons); the same for
   these two fields is *(inferred)*.
-- **No donor in Far Cry 3.** Its hyena has no clips and no voice
-  ([Far Cry 3's hyena](../engine-internals/far-cry-3-animals.md#the-hyena-ships-no-assets)). Its rabid
+- **No donor in Far Cry 3.** Its hyena has no voice, in retail or in the prototypes
+  ([Far Cry 3's hyena](../engine-internals/far-cry-3-animals.md#the-hyena-is-cut-from-retail)). Its rabid
   dog and thylacine banks are the nearest, in version 4 banks JackAll cannot read yet
   ([the codec](../engine-internals/far-cry-3-animals.md#animal-sounds)). A recorded
   hyena whoop and growl in a new Far Cry 2 bank is cheaper, and closer to the animal.

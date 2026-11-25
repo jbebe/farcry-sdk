@@ -9,7 +9,8 @@ Read from retail Far Cry 3's `worlds\fc3_main\generated\entitylibrary_full.fcb`,
 `common\generated\nomadobjecttemplates.fcb` (unpacked from `fc3_main.fat` with FCBConverter), and its
 animal assets, `fc3_main_depload.xml` and sound banks (unpacked with Gibbed's Dunia 2 unpacker from
 DuniaTools). Field descriptions and stim
-types were read in `FC3.dll` (Ghidra program `/FarCry3-Retail`), which has no symbols. Claims marked
+types were read in `FC3.dll` (Ghidra program `/FarCry3-Retail`), which has no symbols. Cut animals were
+read from Xbox 360 prototype archives with a scratch reader and compared with retail by path hash. Claims marked
 *(inferred)* were not read in data or code. Nothing here was seen in game.
 :::
 
@@ -50,8 +51,8 @@ Land animals are `CAnimalAgentFC3`; fish are `CAquaticAnimalAgent`. The temper e
 - **Crocodile:** biome `EarthAndWater`, speeds 0.53 to 1.57 m/s.
 - **Cassowary:** a short-sight sensory template.
 - **Buffalo:** attacks only when provoked.
-- **Hyena:** a complete archetype with a handbook entry, but no assets; see
-  [below](#the-hyena-ships-no-assets).
+- **Hyena:** a complete archetype with a handbook entry, but retail ships none of its files; the Xbox 360
+  prototypes have them all ([below](#the-hyena-is-cut-from-retail)).
 - **Snake:** a live agent; `_Stationary` variants also exist.
 - **Dingo:** the only animal with `bSquadBehaviorPredator` and `bSquadBehaviorHunting` set.
 
@@ -217,20 +218,81 @@ JackAll reads none of these Far Cry 3 versions.
 | [`.sbao`](../file-formats/sbao.md) | | Ogg Vorbis after a 40-byte header | `jackall-cli sbao extract` read one: 32 kHz stereo |
 | [`.spk`](../file-formats/spk.md) | | version 4 (`04 4B 50 53`): a count, the ids, then each record as a size and its payload, 4-byte aligned | 1,002 of `fc3_main`'s 5,214 banks embed Ogg; the others checked hold Far Cry 2's own IMA-ADPCM stream at version 6. `spk list` refuses version 4 |
 
-### The hyena ships no assets
+### The hyena is cut from retail
 
 `FC3_Quadrupeds/Hyena` names `characters\animals\hyena\hyena.xml`, `hips_ref.skeleton`,
 `hyena_ragdoll.hkx` and `.hkr`, and a graphic kit; a path list from the earlier unpack adds `hyena.xbg`
-and textures `hyena_d`, `_n`, `_m` and `_eye_d`. None of them is in any Far Cry 3 archive. Every `.fat` but the sound ones was unpacked with those paths added
-to the unpacker's name list, and only the handbook page `m_hyena.feu` and its picture `tx_hyena.xbt`
-came out. As a control, the tiger's `hips_ref.skeleton`, which is absent from the stock list too, came
-out the same way.
+and textures `hyena_d`, `_n`, `_m` and `_eye_d`. None of them is in any retail archive. Every `.fat` but the
+sound ones was unpacked with those paths added to the unpacker's name list, and only the handbook page
+`m_hyena.feu` and its picture `tx_hyena.xbt` came out. As a control, the tiger's `hips_ref.skeleton`, which
+is absent from the stock list too, came out the same way. `fc3_main_depload.xml` has no hyena entry of any
+kind.
 
-The rest agrees: `fc3_main_depload.xml` has no hyena entry of any kind, so no clip or bank. The
-archetype's ten voice fields (idle, hurt, death, aware, tracking, tracing, attack, flee, panic,
-unreachable) are unset; of its other sound fields only the bite impact is set
-(`sndMeleeHitSoundIDBite` `0x001B024A`, type 12). Its personality, `aipersonality:animalpersonality.hyena`, gives damage 10 to 40,
-an attack-safe distance of 2.65 m and broadcast radii of 20 to 25 m, and names no sound.
+Only the files were removed. Retail's MOVE graph, `common\graphics\move\movemgr.bin`, names all 44 hyena
+clips by the CRC-64 hash of their paths, and the Xbox 360 prototypes of 28 September and 8 October 2012
+carry the whole animal in `multicommon`, for the map editor: `worlds\ige_boot` is the only world whose
+depload names it. Their hyena archetype is identical to retail's **(seen in data)**.
+
+- **Mesh:** `hyena.xbg`, one LOD.
+- **Skeleton:** `hips_ref.skeleton`, 43 bones under `Main`: Far Cry 2's quadruped names (`Hips`, `Spine`
+  to `Spine2`, `Neck`, `Neck1`, `Head`, `Jaw`, `LeftArm`, …) plus tongue, ears, eyelids, nose, lips, and a
+  middle joint on each hand and foot. The tail starts at `Tail1`, as on the tiger.
+- **Ragdoll:** `hyena_ragdoll.hkx`.
+- **Textures:** `hyena_d` (512², DXT3), `hyena_n` and `hyena_m` (256², DXT1), `hyena_eye_d` (128²), and
+  the bear's `ab_bear_eye_m`, which retail lacks too.
+- **Materials:** `Hyena_main_Body` (`Skin_Advanced`: `hyena_d`, `animal_shortfur01` `_s` and `_n`,
+  `bloodgore`), `Hyena_alpha` (`Blended`, a fur card: `hyena_d`, `_m`, `_n`) and `Hyena_eyes`
+  (`Generic_FC3`). The body has no normal or mask map of its own.
+- **Clips, 44:** idle, walk, jog and sprint cycles with turns; alert and aware cycles; attacks at ±90°,
+  attack turns at 0, ±90° and ±180°, `attack_success`, `closeattack_success`, `criticalattack`; hurts
+  from three sides with additive versions; look additives; `die` and `diefromrun_criticalstart`; three
+  eating clips; sitting and lying down, each in, looped and out; `immobility`; `yawn_stp`.
+
+No bank hangs off any hyena clip, in retail or in a prototype. The archetype's ten voice fields (idle,
+hurt, death, aware, tracking, tracing, attack, flee, panic, unreachable) are unset; of its other sound
+fields only the bite impact is set (`sndMeleeHitSoundIDBite` `0x001B024A`, type 12). Its personality,
+`aipersonality:animalpersonality.hyena`, gives damage 10 to 40, an attack-safe distance of 2.65 m and
+broadcast radii of 20 to 25 m, and names no sound.
+
+### Cut animals in the Xbox 360 prototypes
+
+The prototype world archives read are from March and April 2011 (one MP map each), January 2012, February
+2012 (`fc3_main` and nine more), and July, September and October 2012 (`multicommon`). Each is `FAT2`
+version 9 with platform 2: Far Cry 2's [Xbox 360 version 4](../file-formats/archives-fat-dat.md#the-xbox-360-prototypes-version-4)
+bodies (a varint, LZMA properties, a raw stream), and 20-byte entries of big-endian words: the 64-bit path
+hash, `uncompressedSize << 2`, `offset >> 2`, and the compressed size with the offset's low bits on top.
+The path hash is CRC-64/ISO over the lowercased path, and the `.nfo` beside each archive names every
+entry. Several of the leaked archives are damaged: the tails of some `.fat` files hold `.nfo` text, and the
+March 2012 coop maps' `.fat` files are no archive at all.
+
+Beyond the hyena, retail lacks:
+
+- **The great white shark** (September and October 2012): `greatwhite_shark.xbg`,
+  `gws_hips_ref.skeleton`, `greatwhitesharkbrain.ai.rml` and nine clips, among them a paired bite
+  (`jason_shark_bite_qte`, `shark_jason_bite_qte`); no ragdoll. Its materials are the bull shark's.
+  Retail keeps its archetype, its normal map and handbook page, and names its nine clips in
+  `movemgr.bin`.
+- **Brains:** `komododragonbrain.ai.rml` and `asianblackbeartree.ai.rml` (February 2012), and an
+  early `animalfc3brain.ai.rml` (April 2011).
+- **Older models:** pitbulls `dog_pitbull_2` to `_4`, `pig02`, `macaque_black`,
+  `bird_of_paradise_01`, `bird_seagull_black`, and earlier leopard, chicken and goat textures.
+- **Clips `movemgr.bin` never names:** extra bear, boar, crocodile, komodo, goat, tortoise and chicken
+  clips, and a merc carrying a goat.
+- **Archetypes:** February 2012 holds an earlier animal set (`DomesticPig`, `RabidDog`, `PigFC3`, `Crow`,
+  numbered variants) and about 40 `FPP_Wildlife` encounter markers.
+
+Every asset in them is Xbox 360 data, so it needs converting before a PC tool reads it:
+
+| File | Xbox 360 prototype | Retail PC |
+|---|---|---|
+| `.xbg` | `HSEM`, 52.3, big-endian | `MESH`, 52.3 |
+| `.skeleton` | `\0SKL`, 27, big-endian | 27 |
+| `.mab` | `0x60`, big-endian | `0x61` |
+| `.hkx` | big-endian Havok packfile | Havok 2010.2.0-r1, packfile 8 |
+| `.xbt` | `\0XBT` 106 to 109, big-endian; the word at `+8` points to a 52-byte Direct3D texture header (fetch constant at `+0x1C`), then tiled pixels | 104, a plain DDS |
+| material | big-endian `\0MAT` header, then a little-endian FCB | `TAM\0` + FCB |
+| `.ai.rml` | the 16-byte header big-endian, the FCB as on PC | little-endian |
+| `.fcb` | little-endian `nbCF` 2, as on PC | |
 
 ### Animal sounds
 
