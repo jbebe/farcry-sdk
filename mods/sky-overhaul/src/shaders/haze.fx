@@ -46,6 +46,7 @@ float4 Axis : register(c101);
 #define PI 3.14159265f
 
 // The sheets of turbulence a look crosses, in metres: few enough that each one's waves still read.
+// The first is src/haze.cpp's kNearestSheet, nearer than which the main pass is not drawn.
 #define SHEETS 3
 static const float SHEET_DISTANCES[SHEETS] = {15.0f, 50.0f, 150.0f};
 

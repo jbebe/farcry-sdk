@@ -59,6 +59,9 @@ namespace {
     // Below this none of it changes anything a player could see.
     constexpr float kFaintest = 0.002f;
 
+    // The nearest sheet of hot air, in metres from the eye: shaders/haze.fx's SHEET_DISTANCES[0].
+    constexpr float kNearestSheet = 15.0f;
+
     bool g_enabled = false;
     SkyOverhaul::PixelShader g_shader{"haze", g_hazePixelShader};
     SkyOverhaul::PixelShader g_maskShader{"haze mask", g_hazeMaskPixelShader};
@@ -160,7 +163,14 @@ void SkyOverhaul::Haze::OnScenePass(const Frame::Pass& pass) {
         draw.Linear(sampler);
     }
     draw.Wrap(kTurbulenceSampler);
-    draw.ClipQuad(0.0f);
+    // How much longer a look to the view's corner is than one straight ahead.
+    const float corner = std::sqrt(1.0f + 1.0f / (view.horizontalScale * view.horizontalScale) +
+                                   1.0f / (view.verticalScale * view.verticalScale));
+    // Passes only where the world lies past the first sheet and the mirage's start, nearer than
+    // which the shader gives the picture back as it is.
+    device->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
+    draw.ClipQuad(
+        Camera::BufferDepth(view, (std::min)(kNearestSheet, v.mirageDistance) / corner));
 }
 
 void SkyOverhaul::Haze::ReleaseDeviceObjects() {

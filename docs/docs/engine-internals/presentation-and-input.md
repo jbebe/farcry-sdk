@@ -137,8 +137,10 @@ The world half of the frame runs in this order:
    which is the first-person weapon's depth (see
    [the first-person weapon's two passes](#the-first-person-weapons-two-passes)). The stencil is
    cleared here.
-4. **The depth prepass**, solid draws then alpha-tested ones, writing depth and the linear depth
-   with the stencil off.
+4. **The depth prepass**, writing depth and the linear depth with the stencil off. Grass and leaves
+   are not held back to its end: it opens with a foliage or alpha-tested draw, and 92 to 147 foliage
+   draws come among 257 to 413 solid ones (seen in game, GOG v1.03), so no copy of the linear depth
+   taken partway through holds the world without its foliage.
 5. **The main colour pass for solid geometry**, depth-tested against that depth without writing it.
 6. **The foliage colour pass**, every draw with `ZFUNC` equal, so foliage is coloured only where its
    own depth landed. Taking foliage out of the depth prepass would take it out of the frame.
@@ -540,8 +542,7 @@ render target at the world's multisampling, which can share the world's depth-st
 ### Ambient occlusion on this frame
 
 :::info[Verified in a running game]
-Retail GOG v1.03 at 1920×1080 with four-sample multisampling, from an FCSE plugin that was built,
-tested and then removed from Sky Overhaul.
+Retail GOG v1.03 at 1920×1080 with four-sample multisampling, from an FCSE plugin.
 :::
 
 Ground-truth ambient occlusion works on the half-float linear depth. It ran at half resolution,
@@ -562,7 +563,11 @@ white, corners darkened, and nothing moved with the camera.
   depth texture. Its Direct3D 9 blur variant samples an encoded depth through the same
   `DepthVPSampler` state.
 
-It was not taken further, in favour of other work.
+Sky Overhaul's Occlusion ships it, with foliage left out through a depth of its own: every draw of
+the depth prepass but grass and leaves drawn a second time into a half-resolution `INTZ` texture.
+That depth costs 0.57 ms a frame at 1920×1080 on an RTX 4060 Ti, 0.5 ms of it the draws and 0.07 ms
+the target switches around them (GPU timestamps, GOG v1.03); see
+`mods/sky-overhaul/src/occlusion.cpp` and `src/engine/solid_depth.cpp`.
 
 :::danger[Hooking one of the engine's own sky functions is not a way in]
 The obvious move — detour the sun's draw and issue the query from inside it — does not work, and

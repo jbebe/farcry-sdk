@@ -5,6 +5,10 @@ Notable changes to Sky Overhaul, loosely following
 
 ## [Unreleased]
 
+### Changed
+- The heat haze costs less: it is no longer drawn over what lies too near for it to bend, about
+  0.1 ms a frame at 1080p on an RTX 4060 Ti, more when looking down.
+
 ### Fixed
 - Turning Flatten, Grass, Leaves, Grade, Rain or Clouds off in the Mod Configuration Menu while
   playing could crash the game.
