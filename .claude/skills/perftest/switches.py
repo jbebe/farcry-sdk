@@ -1,11 +1,12 @@
-r"""What each of Sky Overhaul's switches costs: one scripted session that plays the route, then turns
-each switch off for 10 s in turn, with 10 s of every switch on between them, and all of them off at
-the end. With --alone it starts from all of them off and turns each on by itself instead, which also
-counts what a part shares with others. --weather holds one of the mod's weathers by id and --hour
-sets the clock, both before the route, so rain, storms and the night cost what they cost. The session
-log, its segments and the report go into the newest perftest run folder.
+r"""What each of a mod's switches costs, Sky Overhaul's or Aiming Overhaul's: one scripted session that
+walks the route's first leg, then turns each switch off for 10 s in turn, with 10 s of every switch on
+between them, and all of them off at the end. Aiming Overhaul's are measured down the Dart Rifle's
+scope, where it costs. With --alone it starts from all of them off and turns each on by itself
+instead, which also counts what a part shares with others. --weather holds one of Sky Overhaul's
+weathers by id and --hour sets the clock, both before the route, so rain, storms and the night cost
+what they cost. The session log, its segments and the report go into the newest perftest run folder.
 
-    python -I switches.py [--alone] [--weather O3] [--hour 23]
+    python -I switches.py [--mod aiming-overhaul] [--alone] [--weather O3] [--hour 23]
     python -I switches.py --report <run folder>\switches-1.csv
 """
 
@@ -19,47 +20,67 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from session import SAVE, route
+from session import ALIGN_METRES, SAVE, SCOPE, SETTLE, draw, route
 from fc2drive import GameError, install, launch
 
-PLUGIN = "SkyOverhaul"
-# Each switch with its value on and off; off is the engine's own drawing, or none.
-SWITCHES = [(name, "Overhaul", "Engine") for name in
-            ("Sky", "Clouds", "Sun", "Night", "Shadows", "Grade", "Grass", "Leaves", "Sun shadows",
-             "Weather", "Rain")] + \
-           [(name, "On", "Off") for name in ("Grain", "Occlusion", "Heat haze", "Flatten")]
+
+def scope_up(game):
+    draw(game, *SCOPE)
+    game.action("startironsight", 1.0)
+    time.sleep(1.5)
+
+
+# Each mod's plugin, its switches with their values on and off, and what puts the player where it costs.
+# Sky Overhaul's off is the engine's own drawing, or none.
+MODS = {
+    "sky-overhaul": ("SkyOverhaul",
+                     [(name, "Overhaul", "Engine") for name in
+                      ("Sky", "Clouds", "Sun", "Night", "Shadows", "Grade", "Grass", "Leaves", "Sun shadows",
+                       "Weather", "Rain")] +
+                     [(name, "On", "Off") for name in ("Grain", "Occlusion", "Heat haze", "Flatten")],
+                     None),
+    "aiming-overhaul": ("AimingOverhaul",
+                        [(name, True, False) for name in
+                         ("Sway", "Hold breath", "Inertia", "Dirt in the eye", "Health in the picture",
+                          "Gun blur", "Scope shadow", "Scope eyepiece", "Scope surroundings")],
+                        scope_up),
+}
 SEGMENT = 10.0
 # Seconds of a segment left out at its start, for a switch to take hold, and at its end.
 LEAD = 2.0
 TAIL = 0.5
-# Metres the view moves before a frame of the log counts as the walk's start.
-MOVED = 0.05
 ALL_ON = "all on"
 ALL_OFF = "all off"
 
 
-def play(alone, weather, hour):
+def play(mod, alone, weather, hour):
     """Plays the session and returns its segments, timed in seconds from the walk's start."""
+    plugin, switches, setup = MODS[mod]
     segments = []
     with launch(SAVE, args=["-perftest"]) as game:
         # Six minutes stood in the open by day is long enough for a patrol to find the player.
         game.option("Invincibility", 1)
         if weather:
             game.sky_weather(weather)
+        else:
+            game.call("weather clear")
         if hour is not None:
             game.lua(f"CDynamicEnvironmentManager_GetInstance():SetScriptedTimeOfDay({hour}, 0)")
+        time.sleep(SETTLE)
         walked = route(game)
+        if setup:
+            setup(game)
 
         def segment(label, values):
             for name, value in values.items():
-                game.setting(PLUGIN, name, value)
+                game.setting(plugin, name, value)
             start = time.monotonic()
             time.sleep(SEGMENT)
             segments.append({"label": label, "start": start - walked, "end": time.monotonic() - walked})
             print(f"{label}: done")
 
-        on = {name: value for name, value, _ in SWITCHES}
-        off = {name: value for name, _, value in SWITCHES}
+        on = {name: value for name, value, _ in switches}
+        off = {name: value for name, _, value in switches}
         reference, other = (ALL_OFF, ALL_ON) if alone else (ALL_ON, ALL_OFF)
         segment(reference, off if alone else on)
         for name in on:
@@ -94,7 +115,7 @@ def measure(log):
     play = [row for row in rows if row["in_play"] == "1" and row["x"]]
     home = float(play[0]["x"]), float(play[0]["y"])
     zero = next(float(row["t"]) for row in play
-                if math.dist(home, (float(row["x"]), float(row["y"]))) > MOVED)
+                if math.dist(home, (float(row["x"]), float(row["y"]))) >= ALIGN_METRES)
     for segment in segments:
         low, high = zero + segment["start"] + LEAD, zero + segment["end"] - TAIL
         inside = [row for row in play if low <= float(row["t"]) < high]
@@ -136,6 +157,7 @@ def report(log):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--mod", choices=MODS, default="sky-overhaul")
     parser.add_argument("--alone", action="store_true", help="each part on by itself, from all of them off")
     parser.add_argument("--weather", help="one of Sky Overhaul's weathers to hold, by id, such as O3")
     parser.add_argument("--hour", type=int, help="the hour to set the clock to")
@@ -146,7 +168,7 @@ def main():
         return
     began = time.time()
     try:
-        segments = play(options.alone, options.weather, options.hour)
+        segments = play(options.mod, options.alone, options.weather, options.hour)
     except GameError as error:
         raise SystemExit(f"session failed: {error}")
     report(keep(segments, began))

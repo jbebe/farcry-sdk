@@ -98,6 +98,15 @@ def walk_forward(game):
     return aligned
 
 
+def route(game):
+    """Turns right, walks WALK_METRES and turns right again. Returns the time.monotonic() the walk had
+    covered ALIGN_METRES, which a session log is lined up by."""
+    pan(game, -90.0, TURN_SECONDS)
+    aligned = walk_forward(game)
+    pan(game, -90.0, TURN_SECONDS)
+    return aligned
+
+
 class Route:
     def __init__(self, game, run=None):
         self.game = game
@@ -122,9 +131,7 @@ class Route:
         game.fix_light(HOUR)
         time.sleep(SETTLE)
         with self.phase("walk"):
-            pan(game, -90.0, TURN_SECONDS)
-            self.aligned = walk_forward(game)
-            pan(game, -90.0, TURN_SECONDS)
+            self.aligned = route(game)
         with self.phase("sun"):
             pan(game, 360.0, 10.0, pitch=8.0)
             game.look(game.state()["yaw"], 0.0)

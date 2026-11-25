@@ -103,9 +103,10 @@ is no driving phase: a spawned car cannot be got into by script.
   last run's `baseline-*.csv` into the new run folder and play one mod session. Good means accept;
   bad means rework and run once more. The user wants the game launched as few times as possible.
 - `perftest.ps1` deploys the builds of the tree it sits in, so from a worktree run the main tree's.
-- `python -I switches.py`, with the mod deployed, splits Sky Overhaul's cost by part in one session:
-  each switch off for 10 s between 10 s with all on, then all off. Each part is read against the
-  all-on segments either side; a saving under 0.1 ms is noise.
+- `python -I switches.py [--mod aiming-overhaul]`, with the mod deployed, splits Sky Overhaul's or
+  Aiming Overhaul's cost by part in one session: each switch off for 10 s between 10 s with all on,
+  then all off; Aiming Overhaul's down the Dart Rifle's scope. Each part is read against the all-on
+  segments either side; a saving under 0.1 ms is noise.
 
 ## 6. Evaluate
 
