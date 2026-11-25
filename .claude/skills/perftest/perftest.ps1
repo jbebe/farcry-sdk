@@ -10,10 +10,11 @@
              removes every other plugin except DevTools.dll. Starts a run folder under
              "C:\Games\fc2instances\perftest\<copy>", outside the copy so cleaning it keeps the runs.
              -Length is one session's play in seconds, which compare.py scales its blocks to.
-    mod      deploys the same plus -Mod.
+    mod      deploys the same plus the run's -Mod. In a sweep, -Mod names this state's mods instead and
+             the state is named after them, a+b; -Drop leaves a base mod out, as the state without-<it>.
     switch   puts a state deployed earlier back by copying it: -State baseline or mod.
     collect  moves the session logs written since the current state was deployed into the run folder,
-             as <state>-<n>.csv, and says how much play each holds.
+             as <state>-<n>.csv with their .phases.json, and says how much play each holds.
     restore  puts back the patch and bin\plugins from before the reset.
 
     Each step but reset works on the newest run folder unless -Run names one. Builds are not done
@@ -22,14 +23,17 @@
 #>
 param(
     [Parameter(Mandatory)][ValidateSet('reset', 'mod', 'switch', 'collect', 'restore')][string]$Step,
-    [string]$Mod,
+    [string[]]$Mod,
     [string[]]$With = @(),
+    [string[]]$Drop = @(),
     [int]$Length = 30,
     [ValidateSet('baseline', 'mod')][string]$State,
     [string]$Run,
     [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
+# powershell -File hands "a,b" over as one string.
+$Mod, $With, $Drop = foreach ($list in $Mod, $With, $Drop) { , @($list | ForEach-Object { $_ -split ',' } | Where-Object { $_ }) }
 
 $Repo = (Resolve-Path "$PSScriptRoot\..\..\..").Path
 $Game = python "$Repo\scripts\fc2instance.py" path
@@ -115,7 +119,8 @@ function Deploy($folder, $info, $name, [string[]]$mods) {
         Where-Object { -not (Get-ChildItem $_.FullName -Force) } | Remove-Item
     foreach ($dll in $dlls) { Copy-Item $dll.FullName $Plugins -Force }
 
-    Copy-Install "$folder\state-$name"
+    # Only the two states switch can bring back are kept: a sweep's states would take 150 MB each.
+    if ($name -in 'baseline', 'mod') { Copy-Install "$folder\state-$name" }
     $info.current = $name
     $info.deployed | Add-Member -NotePropertyName $name -NotePropertyValue (Get-Date).ToString('o') -Force
     Save-RunInfo $folder $info
@@ -143,12 +148,12 @@ switch ($Step) {
             throw "The last run, $($last.FullName), was never restored: -Step restore puts the copy back first, or -Force backs up the copy as it is."
         }
 
-        $folder = Join-Path $Root ((Get-Date).ToString('yyyy-MM-dd-HHmm') + "-$Mod")
+        $folder = Join-Path $Root ((Get-Date).ToString('yyyy-MM-dd-HHmm') + "-$($Mod -join '+')")
         # A stock copy has no plugins folder yet.
         New-Item -ItemType Directory -Force -Path $Plugins | Out-Null
         Copy-Install "$folder\before"
         $info = [pscustomobject]@{
-            mod = $Mod; with = $With; length = $Length; current = $null; deployed = [pscustomobject]@{}
+            mod = $Mod -join '+'; with = $With; length = $Length; current = $null; deployed = [pscustomobject]@{}
             restored = $false
         }
         Save-RunInfo $folder $info
@@ -163,7 +168,14 @@ switch ($Step) {
         Assert-GameClosed
         $folder = Find-Run
         $info = Read-RunInfo $folder
-        Deploy $folder $info 'mod' ($Base + @($info.with | Where-Object { $_ }) + $info.mod)
+        $with = @($info.with | Where-Object { $_ })
+        if ($Drop) {
+            Deploy $folder $info "without-$($Drop -join '+')" (@($Base | Where-Object { $_ -notin $Drop }) + $with)
+        } elseif ($Mod) {
+            Deploy $folder $info ($Mod -join '+') ($Base + $with + $Mod)
+        } else {
+            Deploy $folder $info 'mod' ($Base + $with + $info.mod)
+        }
         Show-Settings
     }
     'switch' {
@@ -190,6 +202,8 @@ switch ($Step) {
             while (Test-Path "$folder\$($info.current)-$n.csv") { $n++ }
             $to = "$folder\$($info.current)-$n.csv"
             Move-Item $log.FullName $to
+            $phases = [IO.Path]::ChangeExtension($log.FullName, '.phases.json')
+            if (Test-Path $phases) { Move-Item $phases ([IO.Path]::ChangeExtension($to, '.phases.json')) }
             $play = 0.0; $frames = 0
             foreach ($line in [IO.File]::ReadLines($to)) {
                 $cells = $line.Split(',')

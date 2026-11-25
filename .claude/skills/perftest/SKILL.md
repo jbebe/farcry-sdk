@@ -86,8 +86,17 @@ over the same instructions: the same thing as before. Wait, then `-Step collect`
 ## Scripted sessions
 
 In place of steps 4 and 5, `python -I session.py` plays one session in the copy with no mouse or keys:
-the save from 16 October, a turn right, 40 m on foot, a turn right, then 40 s still there, about 60 s
-in play. Reset with `-Length 60`.
+the save from 16 October at 16:00, then a phase for each mod's heaviest work: a walk, a pan across the
+sun, the Dart Rifle's scope, PKM bursts, the flashlight, the notebook, the map, the third-person view,
+a buffalo and a fight with three soldiers, about 150 s in play. Reset with `-Length 160`. It writes
+each phase's time beside the session log, and `compare.py` reads every phase as its own segment. There
+is no driving phase: a spawned car cannot be got into by script.
+
+- **Every mod at once** is a sweep: `-Step reset -Mod every-mod -Length 160`, then
+  `python -I sweep.py baseline <mod> <mod>+<needed mod> ... without-UFCP baseline` deploys, plays and
+  collects each state in turn, and `compare.py <run folder> --summary` writes `summary.md`, a row per
+  mod and its frame time phase by phase. The baseline at both ends shows the drift. One state's full
+  report is `compare.py <run folder> --state <state>`.
 
 - `--check` plays the route with no session log and a picture after each step: show the user its
   `index.html` before the first measured run of a session.

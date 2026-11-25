@@ -1,14 +1,22 @@
-"""Compares a perftest run's DevTools session logs: python -I compare.py <run folder>
+"""Compares a perftest run's DevTools session logs:
 
-The folder holds baseline-<n>.csv and mod-<n>.csv. Frames count only in play, past the settle time
-after each entry into play. A difference gets a 95% interval from a bootstrap over blocks a sixth of
-the run's length (run.json), 5 to 20 seconds, since neighbouring frames are not independent: an
-interval that spans zero is noise. Writes report.txt and report.png into the folder as well.
+    python -I compare.py <run folder> [--state <state>]
+    python -I compare.py <run folder> --summary
+
+The folder holds baseline-<n>.csv and mod-<n>.csv, or in a sweep <state>-<n>.csv for each state;
+--state picks the one read against the baseline, and a without-<mod> state is read the other way
+round, as that mod's cost. Frames count only in play, past the settle time after each entry into play.
+A difference gets a 95% interval from a bootstrap over blocks a sixth of the run's length (run.json),
+5 to 20 seconds, since neighbouring frames are not independent: an interval that spans zero is noise.
+A log with a .phases.json beside it from session.py is also read phase by phase, over 2 s blocks.
+Writes report[-<state>].txt and .png into the folder; --summary writes summary.md, a row per state.
 """
+import argparse
 import csv
+import functools
 import json
 import math
-import sys
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -19,6 +27,10 @@ BOOTSTRAP = 4000
 # Set from the run's length by main.
 BLOCK_S = 20.0
 MIN_SEGMENT_S = 30.0
+PHASE_BLOCK_S = 2.0
+# Seconds left out at each end of a phase, for what the step before it was still doing.
+PHASE_TRIM_START = 1.0
+PHASE_TRIM_END = 0.5
 LABELS = ("baseline", "mod")
 SEGMENTS = (("play", "all play"), ("foot", "on foot"), ("vehicle", "in a vehicle"))
 
@@ -44,6 +56,7 @@ class Log:
         self.display = self.header[1] if len(self.header) > 1 else ""
         self.settled = self._settled()
         self.engine_ms = self._engine_ms()
+        self.phases = self._phases(path.with_suffix(".phases.json"))
 
     def _settled(self):
         play = self.c["in_play"] == 1
@@ -68,12 +81,31 @@ class Log:
                 total, count = 0.0, 0
         return out
 
+    def _phases(self, path):
+        """{name: (first t, last t)} of each phase session.py played through, lined up by the first frame
+        the player stood ALIGN_METRES from where play began."""
+        if not path.exists():
+            return {}
+        data = json.loads(path.read_text())
+        play = np.flatnonzero(self.c["in_play"] == 1)
+        x, y = self.c["x"][play], self.c["y"][play]
+        moved = np.flatnonzero(np.hypot(x - x[0], y - y[0]) >= data["align_metres"])
+        if not moved.size:
+            print(f"WARNING: {path.name}: the player never moved {data['align_metres']} m, so its phases are not read")
+            return {}
+        zero = self.c["t"][play[moved[0]]]
+        return {p["name"]: (zero + p["start"] + PHASE_TRIM_START, zero + p["end"] - PHASE_TRIM_END)
+                for p in data["phases"]}
+
     def mask(self, segment):
         m = self.settled.copy()
         if segment == "foot":
             m &= self.c["in_vehicle"] == 0
         elif segment == "vehicle":
             m &= self.c["in_vehicle"] == 1
+        elif segment != "play":
+            first, last = self.phases.get(segment, (math.inf, -math.inf))
+            m &= (self.c["t"] >= first) & (self.c["t"] <= last)
         return m
 
     def series(self, column):
@@ -100,6 +132,10 @@ METRICS = [
 ]
 # Means of a series, where a block bootstrap says whether a change is more than noise.
 BOOTSTRAPPED = {"frame_ms", "gpu_ms", "engine_ms", "engine_thread", "process_cpu", "gpu_usage"}
+# The columns sampled once a second rather than every frame.
+SAMPLED = BOOTSTRAPPED - {"frame_ms", "gpu_ms"}
+PHASE_COLUMNS = (("frame_ms", "frame time"), ("gpu_ms", "GPU time"), ("engine_ms", "engine CPU"))
+STATE_LOG = re.compile(r"^(.+)-(\d+)\.csv$")
 
 
 def values(logs, segment, column):
@@ -130,18 +166,20 @@ def reduce(logs, segment, column, how):
 
 
 def blocks(logs, segment, column):
-    """(sum, count) of the column per BLOCK_S block of each log, blocks with too little data dropped."""
+    """(sum, count) of the column per block of each log, blocks with too little data dropped: BLOCK_S
+    long, or PHASE_BLOCK_S in a phase."""
+    size = BLOCK_S if segment in ("play", "foot", "vehicle") else PHASE_BLOCK_S
     out = []
     for log in logs:
         m = log.mask(segment)
         series = log.series(column)
-        ids = np.floor(log.c["t"] / BLOCK_S).astype(int)
+        ids = np.floor(log.c["t"] / size).astype(int)
         acc = defaultdict(lambda: [0.0, 0])
         for b, x in zip(ids[m], series[m]):
             if not math.isnan(x):
                 acc[b][0] += x
                 acc[b][1] += 1
-        least = 3 if column in ("engine_ms", "engine_thread", "process_cpu", "gpu_usage") else 20
+        least = (3 if size == BLOCK_S else 1) if column in SAMPLED else 20
         out += [(s, n) for s, n in acc.values() if n >= least]
     return np.array(out)
 
@@ -227,13 +265,112 @@ def table(groups, segment, title):
         if name in BOOTSTRAPPED:
             ci = interval(base, mod, segment, column)
             if ci is not None:
-                lo, hi = ci
-                verdict = "noise" if lo <= 0.0 <= hi else ("worse" if (lo > 0) == (better > 0) else "better")
-                line += f"  [{lo:+.2f} to {hi:+.2f}] {verdict}"
+                line += f"  [{ci[0]:+.2f} to {ci[1]:+.2f}] {verdict(ci, better)}"
         say(line)
 
 
-def plot(groups, folder):
+def verdict(ci, better=1):
+    if ci is None:
+        return "?"
+    lo, hi = ci
+    return "noise" if lo <= 0.0 <= hi else ("worse" if (lo > 0) == (better > 0) else "better")
+
+
+def change(base, mod, segment, column):
+    """The baseline's mean of a column in a segment, the mod's change to it, and its verdict."""
+    a, b = reduce(base, segment, column, "mean"), reduce(mod, segment, column, "mean")
+    return a, b - a, verdict(interval(base, mod, segment, column))
+
+
+def phase_names(groups):
+    names = []
+    for logs in groups.values():
+        for log in logs:
+            names += [name for name in log.phases if name not in names]
+    return names
+
+
+def phase_table(groups):
+    names = phase_names(groups)
+    if not names:
+        return
+    base, mod = groups["baseline"], groups["mod"]
+    say()
+    say("== by phase: the change in ms per frame, and the baseline's ms")
+    say(f"{'':14}" + "".join(f"{title:>30}" for _, title in PHASE_COLUMNS))
+    for name in names:
+        cells = []
+        for column, _ in PHASE_COLUMNS:
+            a, d, v = change(base, mod, name, column)
+            cells.append("-" if math.isnan(d) else f"{d:+.2f} of {a:.2f} {v}")
+        say(f"{name:14}" + "".join(f"{cell:>30}" for cell in cells))
+
+
+@functools.cache
+def logs_of(folder, state):
+    return [Log(p) for p in sorted(folder.glob("*.csv")) if (m := STATE_LOG.match(p.name)) and m[1] == state]
+
+
+def pair(folder, state):
+    """The baseline's logs and a state's: a without-<mod> state is the baseline's side, so the change
+    is that mod's cost."""
+    base, other = logs_of(folder, "baseline"), logs_of(folder, state)
+    return (other, base) if state.startswith("without-") else (base, other)
+
+
+def md(delta, base, v, unit="ms"):
+    """A change as a summary cell, in bold when it is more than noise."""
+    if math.isnan(delta):
+        return "-"
+    text = f"{delta:+.2f}" + (f" {unit}" if unit else "") + (f" ({100.0 * delta / abs(base):+.0f}%)" if base else "")
+    return f"**{text}**" if v == "worse" else text + (" better" if v == "better" else "")
+
+
+def md_table(head, rows):
+    return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(r) + " |" for r in rows]
+
+
+def summary(folder):
+    """summary.md: a row per state, the costliest first, then each state's frame time phase by phase."""
+    states = sorted({m[1] for p in folder.glob("*.csv") if (m := STATE_LOG.match(p.name))} - {"baseline"})
+    sides = [(state.removeprefix("without-"), *pair(folder, state)) for state in states]
+    baseline = logs_of(folder, "baseline")
+    if len(baseline) > 1:
+        sides.append(("baseline, later runs against the first", baseline[:1], baseline[1:]))
+    rows, matrix, names = [], [], []
+    for title, base, mod in sides:
+        if not base or not mod:
+            continue
+        groups = {"baseline": base, "mod": mod}
+        phases = phase_names(groups)
+        names += [name for name in phases if name not in names]
+        frame = {p: change(base, mod, p, "frame_ms") for p in phases}
+        real = [p for p in phases if frame[p][2] == "worse"]
+        worst = max(real or phases, key=lambda p: frame[p][1]) if phases else None
+        play = change(base, mod, "play", "frame_ms")
+        fps_a, fps_b = reduce(base, "play", "frame_ms", "fps"), reduce(mod, "play", "frame_ms", "fps")
+        low_a, low_b = reduce(base, "play", "frame_ms", "low"), reduce(mod, "play", "frame_ms", "low")
+        peaks = [reduce(mod, "play", c, "max") - reduce(base, "play", c, "max") for c in ("committed_mb", "vram_mb")]
+        cells = [title, worst or "-"]
+        for column, _ in PHASE_COLUMNS:
+            a, d, v = change(base, mod, worst, column) if worst else (math.nan, math.nan, "?")
+            cells.append(md(d, a, v))
+        cells += [md(play[1], play[0], play[2]), f"{fps_b - fps_a:+.0f} of {fps_a:.0f}",
+                  f"{low_b - low_a:+.0f} of {low_a:.0f}", f"{peaks[0]:+.0f} MB", f"{peaks[1]:+.0f} MB"]
+        rows.append((frame[worst][1] if worst else play[1], cells))
+        matrix.append((title, frame))
+    rows.sort(key=lambda row: -row[0] if not math.isnan(row[0]) else math.inf)
+    head = ["Mod", "Costliest phase", "Frame time there", "GPU there", "Engine CPU there",
+            "Frame time, all play", "fps, all play", "1% low fps", "Committed peak", "VRAM peak"]
+    lines = md_table(head, [cells for _, cells in rows])
+    lines += ["", "Frame time change by phase, ms (bold: more than noise)", ""]
+    lines += md_table(["Mod", *names], [[title] + [md(frame[n][1], 0, frame[n][2], "") if n in frame else "-"
+                                                   for n in names] for title, frame in matrix])
+    (folder / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
+def plot(groups, folder, suffix):
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -258,20 +395,28 @@ def plot(groups, folder):
     bottom.set_ylabel("share of frames at or under")
     bottom.legend()
     fig.tight_layout()
-    fig.savefig(folder / "report.png", dpi=110)
-    say(f"\nplot: {folder / 'report.png'}")
+    fig.savefig(folder / f"report{suffix}.png", dpi=110)
+    say(f"\nplot: {folder / f'report{suffix}.png'}")
 
 
 def main():
     global BLOCK_S, MIN_SEGMENT_S
-    folder = Path(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--state", default="mod", help="the state read against the baseline")
+    parser.add_argument("--summary", action="store_true", help="summary.md, a row per state")
+    options = parser.parse_args()
+    folder = options.folder
     length = json.loads((folder / "run.json").read_text(encoding="utf-8-sig"))["length"]
     BLOCK_S = min(20.0, max(5.0, length / 6.0))
     MIN_SEGMENT_S = min(30.0, length / 2.0)
-    groups = {label: [Log(p) for p in sorted(folder.glob(f"{label}-*.csv"))] for label in LABELS}
+    if options.summary:
+        summary(folder)
+        return
+    groups = dict(zip(LABELS, pair(folder, options.state)))
     for label in LABELS:
         if not groups[label]:
-            sys.exit(f"no {label}-*.csv in {folder}")
+            raise SystemExit(f"no {'baseline' if label == 'baseline' else options.state}-<n>.csv in {folder}")
         say(f"{label}: " + ", ".join(log.name for log in groups[label]))
     say(f"runs of {length:.0f} s: {BLOCK_S:.0f} s blocks, a segment needs {MIN_SEGMENT_S:.0f} s a side")
     say(groups["baseline"][0].display)
@@ -281,8 +426,10 @@ def main():
     say("\n[interval] is the 95% range of the change; 'noise' when it spans zero. All play mixes on foot")
     say("and in a vehicle, so its interval is wider: read the segment the mod works in. Memory has no")
     say("interval: its peaks follow where the session went as much as the mod.")
-    plot(groups, folder)
-    (folder / "report.txt").write_text("\n".join(out_lines) + "\n")
+    phase_table(groups)
+    suffix = "" if options.state == "mod" else f"-{options.state}"
+    plot(groups, folder, suffix)
+    (folder / f"report{suffix}.txt").write_text("\n".join(out_lines) + "\n")
 
 
 if __name__ == "__main__":
