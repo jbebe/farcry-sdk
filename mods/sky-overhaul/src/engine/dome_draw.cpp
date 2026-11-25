@@ -96,6 +96,7 @@ namespace {
     EngineDrawFn g_originalPlain = nullptr;
     FlushFn g_flush = nullptr;
     SkyOverhaul::DomeDraw::SubstituteFn g_substitute = nullptr;
+    // The settings switch these from another thread, so a draw reads each of them once.
     SkyOverhaul::DomeDraw::SubstituteFn g_maskSubstitute = nullptr;
     SkyOverhaul::DomeDraw::GradeFn g_grade = nullptr;
     SkyOverhaul::DomeDraw::ShineFn g_shine = nullptr;
@@ -149,7 +150,8 @@ namespace {
     // The mask's clouds are the one strip, measured over whole frames, that blends as zero over the
     // inverse of its own colour. Strips are rare, so the blend is only read for those.
     bool SubstituteMask(IDirect3DDevice9* device, D3DPRIMITIVETYPE type) {
-        if (type != D3DPT_TRIANGLESTRIP || g_maskSubstitute == nullptr) {
+        const SkyOverhaul::DomeDraw::SubstituteFn maskSubstitute = g_maskSubstitute;
+        if (type != D3DPT_TRIANGLESTRIP || maskSubstitute == nullptr) {
             return false;
         }
         DWORD source = 0;
@@ -173,7 +175,7 @@ namespace {
             return false;
         }
 
-        const bool drawn = g_maskSubstitute(device);
+        const bool drawn = maskSubstitute(device);
         if (drawn) {
             g_maskedPass = pass;
         }
@@ -198,7 +200,8 @@ namespace {
     // back after.
     template <class Draw>
     HRESULT DrawVertex(IDirect3DDevice9* device, Draw draw) {
-        if (g_vertex == nullptr) {
+        const SkyOverhaul::DomeDraw::VertexFn vertexFn = g_vertex;
+        if (vertexFn == nullptr) {
             return draw();
         }
         D3DVIEWPORT9 viewport = {};
@@ -209,7 +212,7 @@ namespace {
             SkyOverhaul::Release(bound);
             return draw();
         }
-        IDirect3DVertexShader9* ours = g_vertex(device, bound);
+        IDirect3DVertexShader9* ours = vertexFn(device, bound);
         if (ours == nullptr) {
             bound->Release();
             return draw();
@@ -251,8 +254,11 @@ namespace {
     HRESULT WatchShaders(IDirect3DDevice9* device, UINT primitives, Draw draw) {
         using SkyOverhaul::KnownShaders::Kind;
         using SkyOverhaul::KnownShaders::VertexKind;
+        const SkyOverhaul::DomeDraw::FoliageFn foliage = g_foliage;
+        const SkyOverhaul::DomeDraw::GradeFn grade = g_grade;
+        const SkyOverhaul::DomeDraw::ShineFn shine = g_shine;
         const bool raining = SkyOverhaul::RainCover::Drawn();
-        const VertexKind vertex = g_foliage != nullptr || raining
+        const VertexKind vertex = foliage != nullptr || raining
                                       ? SkyOverhaul::KnownShaders::VertexBound(device)
                                       : VertexKind::Other;
         // Leaves let the rain through, so they stay out of the engine's rain cover map.
@@ -263,22 +269,22 @@ namespace {
             draw();
             SkyOverhaul::SolidDepth::End(device);
         }
-        if (g_foliage != nullptr && vertex != VertexKind::Other && vertex != VertexKind::Foliage) {
-            return DrawFoliage(device, g_foliage, vertex, draw);
+        if (foliage != nullptr && vertex != VertexKind::Other && vertex != VertexKind::Foliage) {
+            return DrawFoliage(device, foliage, vertex, draw);
         }
-        const bool gradeShape = g_grade != nullptr && primitives <= kScreenPrimitives;
-        if (g_depthUsers == 0 && !gradeShape && g_shine == nullptr) {
+        const bool gradeShape = grade != nullptr && primitives <= kScreenPrimitives;
+        if (g_depthUsers == 0 && !gradeShape && shine == nullptr) {
             return draw();
         }
         const SkyOverhaul::KnownShaders::Known known = SkyOverhaul::KnownShaders::Bound(device);
         if (known.kind == Kind::DepthReader && g_depthUsers != 0) {
             SkyOverhaul::DepthTexture::Observe(device);
         }
-        if (known.shine != nullptr && g_shine != nullptr) {
+        if (known.shine != nullptr && shine != nullptr) {
             SkyOverhaul::DomeDraw::ShineSaved saved;
             saved.count = 0;
             saved.texture = nullptr;
-            g_shine(device, known.shine, saved);
+            shine(device, known.shine, saved);
             if (saved.count == 0 && saved.texture == nullptr) {
                 return draw();
             }
@@ -299,7 +305,7 @@ namespace {
             FAILED(device->GetPixelShaderConstantF(known.firstRegister, engine, kGradeRegisters))) {
             return draw();
         }
-        g_grade(engine, ours);
+        grade(engine, ours);
         device->SetPixelShaderConstantF(known.firstRegister, ours, kGradeRegisters);
         const HRESULT drawn = draw();
         device->SetPixelShaderConstantF(known.firstRegister, engine, kGradeRegisters);

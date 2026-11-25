@@ -61,6 +61,8 @@ Stage: maintenance
 
 ## To validate
 
+- Flatten, Grass, Leaves, Grade, Rain and Clouds switched off and on again in the Mod Configuration Menu while playing, without a crash - not tried
+
 ## Approvals
 
 - played: 01de3b31 2026-11-23 - "all is verified"

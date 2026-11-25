@@ -3,6 +3,12 @@
 Notable changes to Sky Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- Turning Flatten, Grass, Leaves, Grade, Rain or Clouds off in the Mod Configuration Menu while
+  playing could crash the game.
+
 ## [1.7.0] - 2026-11-23
 
 ### Added
