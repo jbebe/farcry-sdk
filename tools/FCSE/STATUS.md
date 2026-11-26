@@ -36,7 +36,7 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: 69db41c 2026-11-15 - since fcse-1.4.2
+- simplify: 0dc78ee7 2026-11-26 - since fcse-1.5.0
 
 ## Release order
 
