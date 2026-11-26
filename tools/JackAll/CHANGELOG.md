@@ -2,6 +2,24 @@
 
 Notable changes to JackAll, loosely following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- **Far Cry 3 animations, rigs, meshes and ragdolls convert to Far Cry 2's.** `jackall-cli mab
+  from-fc3` rewrites a Far Cry 3 animation bank as a Far Cry 2 one at 30 frames a second,
+  `skeleton from-fc3` a Far Cry 3 rig as a Far Cry 2 one, bone for bone, so the converted clips
+  address the same bones, `xbg from-fc3` a Far Cry 3 mesh as a Far Cry 2 one, its materials pointed
+  at Far Cry 2 `.xbm` files, and `hkx from-fc3` a Far Cry 3 physics file, such as an animal's
+  ragdoll, as a Far Cry 2 one, taking what Far Cry 3's lacks from a Far Cry 2 file of the same kind.
+- **Far Cry 3's Xbox 360 files convert too.** The same four commands read the big-endian files of Far
+  Cry 3's Xbox 360 builds, such as the prototypes holding its cut hyena, and turn a mesh's triangle
+  strips into the lists Far Cry 2 draws.
+- **Far Cry 3's sounds come out as WAV.** `jackall-cli spk from-fc3` writes the samples of a Far Cry
+  3 sound bank, or of one random container in it, as WAV files, ready for `spk new`.
+- **A new animal species gets its own movement branches.** `jackall-cli move clone-channel` copies
+  every branch an enum channel's donor value has, such as the goat on `AnimalSpecies`, onto a new
+  value, with the copies' clips swapped from a map.
+
 ## [1.9.0] - 2026-11-21
 
 ### Added

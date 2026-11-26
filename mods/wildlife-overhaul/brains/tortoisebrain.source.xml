@@ -1,0 +1,1012 @@
+<BlackBox.AI Version="1.1.4.10">
+  <Brain Name="::WildlifeTortoise/CBrainAnimal" Class="CBrainAnimal" Looping="1" Independent="0">
+    <Selectable Filter="AnimalBhvIdle" Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle" />
+    <Selectable Filter="AnimalBhvAlert" Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert" />
+    <Selectable Filter="AnimalBhvDead" Task="::WildlifeTortoise/CBrainAnimal/WaitWhenDead" />
+    <Selectable Filter="AnimalBhvAvoid" Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan" />
+    <Selectable Filter="AnimalBhvScriptedMode" Task="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CScannerDead" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CScannerDead" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/WaitWhenDead" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/PlayDeathSound" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan" />
+  </Brain>
+  <Brain Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle" Class="CBrainAnimalIdle" Looping="0" Independent="0">
+    <Selectable Filter="stateSmartTerrain" Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalThreatened" TargetAnchor="Start" />
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" TargetAnchor="Start" />
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchDelay" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalThreatened" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WaitBeforeAborting" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/CTaskWait1" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchDelay" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchScanner" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchAbortSmartTerrain" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchLookAt" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchSound" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideScanner" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideSignal" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideSnap" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideCooldown" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchGiveUp" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchLookAtEnd" />
+  </Brain>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="abort_smart_terrain" />
+    <Parameter Name="actionSignalGroup" Value="::Animal Quadruped/Animation Track/Smart Terrain/States/SmartTerrain" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle" TargetAnchor="Stop" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalThreatened" Class="CScannerAnimalThreatened" Looping="0" Independent="1">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WaitBeforeAborting" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Plan Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainFinder" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/AbortSmartTerrainAction" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainFinder" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainExecutor" />
+  </Plan>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/AbortSmartTerrainAction" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="abort_smart_terrain" />
+    <Parameter Name="actionSignalGroup" Value="::Animal Quadruped/Animation Track/Smart Terrain/States/SmartTerrain" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainFinder" Class="CTaskSmartTerrainFinder" Looping="0" Independent="0">
+    <Parameter Name="UseLayered" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainExecutor" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="NoSTPFound" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainExecutor" Class="CTaskSmartTerrainExecutor" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Aborting">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/AbortSmartTerrainAction" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="CannotReach" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WaitBeforeAborting" Class="CTaskFuzzyChoice" Looping="0" Independent="0">
+    <Parameter Name="percOfSuccess" Value="50" />
+    <Anchor Name="OnStart" />
+    <Event Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/CTaskWait1" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Failure">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/CTaskWait1" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0" />
+    <Parameter Name="randomStartDelay" Value="0.3" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" Class="CScannerAnimalObstacleAhead" Looping="0" Independent="1">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchDelay" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="4" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchScanner" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeTortoise/CBrainAnimal/CScannerDead" Class="CScannerDead" Looping="0" Independent="1">
+    <Parameter Name="targetObjectName" Value="" />
+    <Parameter Name="targetDeadFactName" Value="IAmDead" />
+    <Parameter Name="checkBuddyDown" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/PlayDeathSound" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/WaitWhenDead" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="9999999" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Brain Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert" Class="CBrainAnimalAlert" Looping="0" Independent="0">
+    <Selectable Filter="stateAlerted" Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideScanner" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideScanner" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideSignal" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideSnap" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideCooldown" />
+  </Brain>
+  <Plan Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CheckThreatDistance" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeFleeing" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Failed" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Succeeded" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/StartLookAt" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/StopLookAt" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFarAway" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/FollowPath" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/PlayAlertSound" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CheckThreatDistance" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/ScanThreatChanged" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/AnimalPathFollow" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomLookAt" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomAlertSound" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait1" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/ChooseDirection" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFromMergePosition" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/MergeNewPathToCurrentPath" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/UpdateMergePosition" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait2" />
+  </Plan>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" Class="CTaskCheckAnimalCanTryAnotherRunAwayDestination" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Event Name="Can Try Another Destination">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait1" TargetAnchor="Start" />
+    </Event>
+    <Event Name="No More Destination To Try" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeFleeing" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.1" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/StopLookAt" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Failed" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayDestinationFailed" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Succeeded" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayDone" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/StartLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeFleeing" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/StopLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="stop_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFarAway" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalRunAwayDestinationFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalRunAwayDestinationFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="300" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/AnimalPathFollow" TargetAnchor="Restart" />
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomAlertSound" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/FollowPath" Class="CTaskPathFollow" Looping="0" Independent="0">
+    <Parameter Name="stopDistance" Value="-1" />
+    <Parameter Name="stopDistanceFactName" Value="UnknownFact" />
+    <Parameter Name="stopMovingUponArrival" Value="1" />
+    <Parameter Name="stopMovingUponInterrupt" Value="0" />
+    <Parameter Name="stopMovingUponInterruptFactName" Value="" />
+    <Parameter Name="stopMovingUponArrivalFactName" Value="" />
+    <Parameter Name="enableMidDeceleration" Value="0" />
+    <Parameter Name="VarianceTolerance" Value="0.2" />
+    <Parameter Name="NotMovingTimeout" Value="3" />
+    <Parameter Name="StopOnHardTurn" Value="0" />
+    <Parameter Name="Speed" Value="4" />
+    <Parameter Name="SpeedFactName" Value="" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="2" />
+    <Parameter Name="ExcludedEntitiesFact" Value="" />
+    <Parameter Name="ComputeAheadPos" Value="0" />
+    <Parameter Name="AheadPosDist" Value="5" />
+    <Parameter Name="stopDistanceConst" Value="-1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="UnableToMove" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/PlayAlertSound" Class="CTaskPlaySound" Looping="0" Independent="0">
+    <Parameter Name="soundName" Value="AlertSound" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CheckThreatDistance" Class="CTaskCheckThreatDistance" Looping="0" Independent="0">
+    <Parameter Name="farThreshold" Value="20" />
+    <Anchor Name="OnStart" />
+    <Event Name="Near">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Far">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomLookAt" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Scanner Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/ScanThreatChanged" Class="CScannerAnimalThreatChanged" Looping="0" Independent="1">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/ChooseDirection" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayComputeDirections" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/AnimalPathFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="3" />
+    <Parameter Name="Acceleration" Value="1" />
+    <Parameter Name="Deceleration" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Succeeded" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomLookAt" Class="CTaskFuzzyChoice" Looping="0" Independent="0">
+    <Parameter Name="percOfSuccess" Value="20" />
+    <Anchor Name="OnStart" />
+    <Event Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/StartLookAt" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Failure">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomAlertSound" Class="CTaskFuzzyChoice" Looping="0" Independent="0">
+    <Parameter Name="percOfSuccess" Value="10" />
+    <Anchor Name="OnStart" />
+    <Event Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/PlayAlertSound" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Failure" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait1" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.2" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Failed" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/ChooseDirection" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayComputeDirections" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/UpdateMergePosition" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFromMergePosition" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;Vec3dFact, AnimalMergePositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalMergePositionFact" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalRunAwayDestinationFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalRunAwayDestinationFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="-1" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/MergeNewPathToCurrentPath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError" />
+    <Exit Name="PathTooLong" />
+    <Exit Name="PathTooShort" />
+    <Exit Name="RejectedClipping" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/MergeNewPathToCurrentPath" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventMergePath" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.1" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/ScanThreatChanged" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/UpdateMergePosition" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventUpdateMergePosition" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFromMergePosition" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" Class="CTaskCheckFactExist" Looping="0" Independent="0">
+    <Parameter Name="factNameIN" Value="AnimalRunAwayDestinationIsValid" />
+    <Parameter Name="useWorldBlackboard" Value="0" />
+    <Parameter Name="BlackboardType" Value="1" />
+    <Parameter Name="checkType" Value="1" />
+    <Parameter Name="factValue" Value="boolean">
+      <Parameter Name="boolean" Value="1" />
+    </Parameter>
+    <Anchor Name="OnStart" />
+    <Event Name="False">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait2" TargetAnchor="Start" />
+    </Event>
+    <Event Name="True">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFarAway" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait2" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.5" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/PlayDeathSound" Class="CTaskPlaySound" Looping="0" Independent="0">
+    <Parameter Name="soundName" Value="DeathSound" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal" TargetAnchor="Restart" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Plan Name="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/ScanThreat" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/StartLookAt" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/LookDuration" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/StopLookAt" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/IdleDuration" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/ScanThreat" />
+  </Plan>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/StartLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/LookDuration" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/LookDuration" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="4" />
+    <Parameter Name="randomStartDelay" Value="3" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/StopLookAt" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/StopLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="stop_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/IdleDuration" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/IdleDuration" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="8" />
+    <Parameter Name="randomStartDelay" Value="2" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/ScanThreat" Class="CScannerAnimalThreatened" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/ScriptedModePlan/StartLookAt" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Plan Name="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/FindPathToTurnLeft" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/PathFindsFailed" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/LongWait" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/Wait" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/SlowPathFollow" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/FastPathFollow" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/FindPathToTurnRight" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/FindPathToTurnLeft" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" />
+    <Add Task="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/Reset" />
+  </Plan>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/PathFindsFailed" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.5" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/Reset" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/LongWait" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="1" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/Wait" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.5" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/SlowPathFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="1" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="2" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/Wait" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/LongWait" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/FastPathFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="3" />
+    <Parameter Name="Acceleration" Value="1" />
+    <Parameter Name="Deceleration" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/LongWait" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/FindPathToTurnRight" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalRightPositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalRightPositionFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="40" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/PathFindsFailed" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed" />
+    <Exit Name="UnknownError" />
+    <Exit Name="PathTooLong" />
+    <Exit Name="PathTooShort" />
+    <Exit Name="RejectedClipping" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/FindPathToTurnLeft" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalLeftPositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalLeftPositionFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="40" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/FindPathToTurnRight" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed" />
+    <Exit Name="UnknownError" />
+    <Exit Name="PathTooLong" />
+    <Exit Name="PathTooShort" />
+    <Exit Name="RejectedClipping" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" Class="CTaskCheckAnimalThreaten" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Event Name="Threatened">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/FastPathFollow" TargetAnchor="Restart" />
+    </Event>
+    <Event Name="NotThreatened">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/SlowPathFollow" TargetAnchor="Restart" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan/Reset" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventAnimalResetObstacleAhead" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/TurnAroundPlan" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Brain Name="::WildlifeTortoise/CBrainAnimalP2B" Class="CBrainSimple" Looping="1" Independent="0">
+    <Selectable Filter="DefaultSelectable" Task="::WildlifeTortoise/CBrainAnimalP2B/CTaskWait1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeTortoise/CBrainAnimalP2B/CTaskWait1" />
+  </Brain>
+  <Task Name="::WildlifeTortoise/CBrainAnimalP2B/CTaskWait1" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="9999" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchScanner" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="8" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="1" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchAbortSmartTerrain" TargetAnchor="Start" />
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" TargetAnchor="Stop" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchAbortSmartTerrain" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="abort_smart_terrain" />
+    <Parameter Name="actionSignalGroup" Value="::Animal Quadruped/Animation Track/Smart Terrain/States/SmartTerrain" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchLookAt" TargetAnchor="Start" />
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchSound" TargetAnchor="Start" />
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideScanner" TargetAnchor="Start" />
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchGiveUp" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchSound" Class="CTaskPlaySound" Looping="0" Independent="0">
+    <Parameter Name="soundName" Value="AlertSound" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideScanner" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="4" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="1" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideSignal" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideSignal" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_tortoise_hide" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideSnap" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideSnap" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.35" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideCooldown" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideCooldown" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="2" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideScanner" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchGiveUp" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="12" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="0" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideScanner" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/HideCooldown" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchLookAtEnd" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/WatchLookAtEnd" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="stop_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideScanner" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="4" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="1" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideSignal" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideSignal" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_tortoise_hide" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideSnap" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideSnap" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.35" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideCooldown" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideCooldown" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="2" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeTortoise/CBrainAnimal/CBrainAnimalAlert/HideScanner" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+</BlackBox.AI>

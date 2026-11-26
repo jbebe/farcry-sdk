@@ -210,8 +210,47 @@ the latter falls back to `m_ChildToParent` for any bone a clip does not key. Rea
 world-space blends and applying that to a rig makes the deformation measurably worse, so the
 semantics are open.
 
+## Far Cry 3's rigs
+
+:::info[Read from the files]
+A forward reader consumes all 36 of Far Cry 3's animal rigs exactly (`fc3_main`'s subfats, unpacked
+with Gibbed's Dunia 2 unpacker). Not read in `FC3.dll`.
+:::
+
+Far Cry 3 writes file version 27 with object version 10, and bone version 9. The header and the
+common-bone list are the same. A bone is shorter:
+
+```
+u32       0x3ADE68B1
+u32       object version (9)
+f32[4]    m_ChildToParent
+f32[3]    m_LocalOffset
+f32       m_flLength
+u16       m_nParentId          0xFFFF on the root
+u8        m_eOriConst          and its payload, as here
+u8        m_ePosConst          and its payload, as here
+StringID  m_name
+```
+
+There is no id (bones are in id order), no child or sibling link, and nothing after the name: no
+translation flag, body part or centre-of-mass weight. No animal bone carries a constraint. After the
+31 common-bone ids comes an anim-handle count, 0 on every animal rig, then 10 bytes: eight zeros and
+the bone count as a `u16`.
+
+`CComData::ComputeCenterOfMass` (`0x09BAE010`) skips every bone whose weight is at most `1e-7`, so a
+rig with all weights zero has no centre-of-mass contribution rather than a division by zero.
+
+Far Cry 3's Xbox 360 builds write the same file wholly big-endian, so its magic reads `\0SKL`.
+`SkeletonFile.FromFc3` reads both. **(read from the files)** The rabid dog's, leopard's and tapir's
+rigs in the 28 September 2012 prototype convert to the same bytes as their retail PC copies.
+
 ## Tooling
 
 `tools/JackAll/src/JackAll.Tools/Skeleton/` reads and writes the format; `SkeletonFileTests`
 re-writes all 81 shipped files and requires the bytes back unchanged, and rebuilds the child and
 sibling links from the parent ids alone.
+
+`SkeletonFile.FromFc3`, and `jackall-cli skeleton from-fc3`, turn a Far Cry 3 rig into a Far Cry 2
+one bone for bone, so its clips keep their bone ids. Ids follow array order, the links are rebuilt,
+translation is marked on the root as on every Far Cry 2 animal rig, body parts are 128 and the
+weights zero.

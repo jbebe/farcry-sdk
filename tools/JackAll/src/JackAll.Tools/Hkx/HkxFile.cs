@@ -82,6 +82,8 @@ public sealed class HkxFile
     private const int FileVersion = 5, NamesSection = 0, TypesSection = 1, DataSection = 2;
     private const byte NameMarker = 9;
     private const string ContentsVersion = "Havok-5.5.0-r1";
+    private const int Fc3FileVersion = 8;
+    private const string Fc3ContentsVersion = "hk_2010.2.0-r1";
     private static readonly byte[] Layout = [4, 1, 0, 1];
 
     public required byte[] Prefix { get; init; }
@@ -97,7 +99,15 @@ public sealed class HkxFile
 
     public required HkxObject Root { get; init; }
 
-    public static HkxFile Parse(ReadOnlySpan<byte> file) => new Reader(HavokClasses.Default).Read(file);
+    public static HkxFile Parse(ReadOnlySpan<byte> file) => new Reader(HavokClasses.Default, FileVersion, ContentsVersion).Read(file);
+
+    /// <summary>
+    /// A Far Cry 3 <c>.hkx</c>: the same prefix and layout around a Havok 2010.2 packfile, read with
+    /// <see cref="HavokClasses.FarCry3"/>, little-endian from the PC or big-endian from the Xbox 360. It is for
+    /// reading only; <see cref="HkxFromFc3"/> makes a Far Cry 2 file of it.
+    /// </summary>
+    public static HkxFile ParseFarCry3(ReadOnlySpan<byte> file) => new Reader(HavokClasses.FarCry3, Fc3FileVersion, Fc3ContentsVersion)
+        .Read(HkxBigEndian.Is(file) ? HkxBigEndian.ToLittleEndian(file, HavokClasses.FarCry3) : file);
 
     public byte[] Write() => new Writer(this, HavokClasses.Default).Write();
 
@@ -145,7 +155,7 @@ public sealed class HkxFile
         return field;
     }
 
-    private sealed class Reader(HavokClasses classes)
+    private sealed class Reader(HavokClasses classes, int version, string contentsVersion)
     {
         private readonly Dictionary<int, string> _nameAt = [];
         private readonly Dictionary<int, int> _locals = [];
@@ -160,9 +170,9 @@ public sealed class HkxFile
                 throw new InvalidDataException("Not a Dunia .hkx: no Havok packfile 16 bytes in.");
             }
             ReadOnlySpan<byte> h = file[PrefixSize..];
-            if (ByteCursor.I32(h, 12) != FileVersion || !h.Slice(16, 4).SequenceEqual(Layout) || CString(h.Slice(0x28, 16)) != ContentsVersion)
+            if (ByteCursor.I32(h, 12) != version || !h.Slice(16, 4).SequenceEqual(Layout) || CString(h.Slice(0x28, 16)) != contentsVersion)
             {
-                throw new InvalidDataException($"Expected a 32-bit little-endian {ContentsVersion} packfile, version {FileVersion}.");
+                throw new InvalidDataException($"Expected a 32-bit little-endian {contentsVersion} packfile, version {version}.");
             }
 
             var classNames = new List<string>();
@@ -261,7 +271,7 @@ public sealed class HkxFile
                 case HkType.Struct:
                     WalkStruct(block, blockAt, at, classes[className!]);
                     break;
-                case HkType.Pointer or HkType.CString:
+                case HkType.Pointer or HkType.CString or HkType.StringPtr:
                     Slot(block, blockAt, at, type);
                     break;
                 case HkType.Variant:
@@ -299,7 +309,7 @@ public sealed class HkxFile
             }
             else if (_locals.Remove(at, out int dst))
             {
-                if (type != HkType.CString)
+                if (type is not (HkType.CString or HkType.StringPtr))
                 {
                     throw new NotSupportedException($"A pointer at 0x{at:X} into owned data other than a string.");
                 }

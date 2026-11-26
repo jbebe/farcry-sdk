@@ -1,0 +1,9 @@
+<State FullName="::Animal Quadruped/Animation Track/Basic Behavior/States/Baboon_Bite" Type="CGOStateAnim">
+	<Parameter Name="groups" />
+	<Parameter Name="duration" Value="0" />
+	<Parameter Name="signalpriorities" />
+	<Parameter Name="forceAnim" Value="0" />
+	<Parameter Name="animStateID" Value="Baboon_Bite" />
+	<Parameter Name="MoveLayer" Value="-1" />
+	<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Idle" />
+</State>

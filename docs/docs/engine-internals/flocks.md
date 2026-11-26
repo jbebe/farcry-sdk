@@ -7,7 +7,9 @@ sidebar_position: 28
 :::info[Verified via reverse engineering]
 Code traced in `FarCry2_server` (symbolized; addresses are the server's) and matched in GOG
 `Dunia.dll` (marked GOG). Data read from world 1's `entitylibrary_full.fcb` and the world 1 and 2
-sector files. Claims marked *(inferred)* were not read in code or data. Nothing here was seen in game.
+sector files. Claims marked *(inferred)* were not read in code or data. Claims marked *(seen in game)*
+come from Wildlife Overhaul's fish shoals, a flock on new files under water, driven with fc2drive on
+GOG v1.03.
 :::
 
 `CBoidsComponent` is Far Cry 2's flocking system: one entity that draws and moves a cloud of small
@@ -45,7 +47,7 @@ descriptor and `Finalize`; every other slot is a shared base function.
 | `fTurnSpeed` | `+0x20` | 3 | how fast units turn toward their target, per second |
 | `fTurnSpeedCurb` | `+0x24` | 1 | slows turns toward targets far off the current heading |
 | `iNbWanderers` | `+0x28` | 8 | how many units wander instead of flocking |
-| `fileDefaultModel`, `fileDefaultSkeleton`, `fileDefaultAnimationName` | `+0x2C` to `+0x34` | `bird01.xbg`, `pelvis_ref.skeleton`, `flapcyclea` | used by a subgroup that leaves its own empty |
+| `fileDefaultModel`, `fileDefaultSkeleton`, `fileDefaultAnimationName` | `+0x2C` to `+0x34` | `bird01.xbg`, `pelvis_ref.skeleton`, `flapcyclea` | used by a subgroup that leaves its own empty; each holds the CRC-32 of its lower-case path, which a plugin can tell a flock by *(seen in game)* |
 | `SubGroups` | `+0x38` | 4 subgroups | see [Subgroups](#subgroups-are-how-units-are-drawn) |
 | `Banking`: `fBankingAmount`, `fBankingSpeed` | `+0x44`, `+0x48` | 0.5, 1.5 | roll into turns |
 | `Boundaries`: `fBounceMinLeniency`, `fBounceMaxLeniency`, `fBounceFlockLeniency` | `+0x4C` to `+0x54` | 0.1, 0.4, 0.4 | how sharply a unit must turn back before a bounce ends |
@@ -84,6 +86,13 @@ target per frame, so the overshoot is roughly the climb speed, `fForwardSpeed ×
 No unit tests the terrain, the water surface, objects or the player. A zone that reaches into a hill
 puts units inside the hill, and a zone taller than the water is deep lets fish out of it.
 
+### Under water
+
+A flock placed under the water surface draws there, and from under water its units show through the
+murk a few metres off. From above, the water hides them: a shoal 15 cm under the surface shows
+neither from the bank nor from a player swimming on the surface *(seen in game, world 1 sector
+4036)*.
+
 ## How units move
 
 `Update` runs every unit through the same steps each frame:
@@ -115,6 +124,10 @@ from `+0x2E0`; `SunRiseTimeHour` 6 by default) and the point where the sun-cycle
 So birds fly up and away at dusk and come down at dawn, about 15 seconds each way, and a flock loaded
 at night rises out of view at once. The ceiling, rate and window are code, not data. GOG's `Update`
 does the same with the fields 4 lower (`+0x8C`, `+0x90`, `+0x94`).
+
+A shoal under water is gone within a second of the clock being set to 21:00. With the rate at `+0x94`
+set to 0 after `Finalize` (GOG `0x1005E320`), the climb never grows, and the shoal stays in the water,
+shown, through the night *(seen in game)*.
 
 ## Subgroups are how units are drawn
 
@@ -173,7 +186,9 @@ Nothing about a flock is in [`depload`](../file-formats/depload.md) beyond its m
 manager for each model, skeleton and clip by path (`GetResource<CGeometryResource>`,
 `<CSkeletonResource>`, `<CAnimationResource>`) and register each with the entity, which is what
 `hidResourceCount` 7 counts: two models, one skeleton, four clips *(the count is inferred)*. Unlike a
-weapon's clips, a flock's clip goes through no animation package and no MOVE state.
+weapon's clips, a flock's clip goes through no animation package and no MOVE state. A flock whose
+models, materials, textures, skeleton and clip all sit at new paths, listed in no `depload`, loads and
+draws *(seen in game)*.
 
 The flock entity is placed in a sector's `main` layer like any other, so it loads and unloads with its
 sector *(inferred)*.

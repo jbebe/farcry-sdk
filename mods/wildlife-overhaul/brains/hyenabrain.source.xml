@@ -1,0 +1,1999 @@
+<BlackBox.AI Version="1.1.4.10">
+  <Brain Name="::WildlifeHyena/CBrainAnimal" Class="CBrainAnimal" Looping="1" Independent="0">
+    <Selectable Filter="AnimalBhvIdle" Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle" />
+    <Selectable Filter="AnimalBhvAlert" Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert" />
+    <Selectable Filter="AnimalBhvDead" Task="::WildlifeHyena/CBrainAnimal/WaitWhenDead" />
+    <Selectable Filter="AnimalBhvAvoid" Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan" />
+    <Selectable Filter="AnimalBhvScriptedMode" Task="::WildlifeHyena/CBrainAnimal/ScriptedModePlan" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CScannerDead" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CScannerDead" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/WaitWhenDead" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/PlayDeathSound" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/ScriptedModePlan" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/ReleaseIfCharging" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/ReleaseCharging" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/ClearIAmCharging" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/AvoidanceOff" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/AvoidanceOn" />
+  </Brain>
+  <Brain Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle" Class="CBrainAnimalIdle" Looping="0" Independent="0">
+    <Selectable Filter="stateSmartTerrain" Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalThreatened" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/HuntDelay" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ReleaseIfCharging" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/AvoidanceOn" TargetAnchor="Start" />
+    </Anchor>
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalThreatened" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/WaitBeforeAborting" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/CTaskWait1" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/HuntDelay" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/HuntScanner" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkAbortSmartTerrain" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkGiveUp" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkPathFind" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkFollow" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRetry" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRepath" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMergePoint" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMergePathFind" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMerge" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AttackCheck" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFind" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFollow" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContact" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContactWait" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSignal" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSnap" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSound" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBite" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTimeout" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeEnd" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFreeze" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeClaim" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeSettle" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeResetObstacle" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMarkSelf" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHold" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeWatchdog" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePoint" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePathFind" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMerge" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTarget" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergeTarget" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFindDirect" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRetry" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHit" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMissed" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverTarget" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverPathFind" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverFollow" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverLookAt" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverLookAtEnd" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverRestart" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowTarget" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowPathFind" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowFollow" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowRepath" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AttackScanner" />
+  </Brain>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="abort_smart_terrain" />
+    <Parameter Name="actionSignalGroup" Value="::Animal Quadruped/Animation Track/Smart Terrain/States/SmartTerrain" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle" TargetAnchor="Stop" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalThreatened" Class="CScannerAnimalThreatened" Looping="0" Independent="1">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/WaitBeforeAborting" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Plan Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainFinder" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/AbortSmartTerrainAction" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainFinder" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainExecutor" />
+  </Plan>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/AbortSmartTerrainAction" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="abort_smart_terrain" />
+    <Parameter Name="actionSignalGroup" Value="::Animal Quadruped/Animation Track/Smart Terrain/States/SmartTerrain" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainFinder" Class="CTaskSmartTerrainFinder" Looping="0" Independent="0">
+    <Parameter Name="UseLayered" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainExecutor" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="NoSTPFound" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainExecutor" Class="CTaskSmartTerrainExecutor" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Aborting">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/AbortSmartTerrainAction" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="CannotReach" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/WaitBeforeAborting" Class="CTaskFuzzyChoice" Looping="0" Independent="0">
+    <Parameter Name="percOfSuccess" Value="50" />
+    <Anchor Name="OnStart" />
+    <Event Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/CTaskWait1" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Failure">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/CTaskWait1" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0" />
+    <Parameter Name="randomStartDelay" Value="0.3" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" Class="CScannerAnimalObstacleAhead" Looping="0" Independent="1">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/HuntDelay" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="4" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/HuntScanner" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/HuntScanner" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="60" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="1" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkAbortSmartTerrain" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" TargetAnchor="Stop" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkAbortSmartTerrain" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="abort_smart_terrain" />
+    <Parameter Name="actionSignalGroup" Value="::Animal Quadruped/Animation Track/Smart Terrain/States/SmartTerrain" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkPathFind" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkGiveUp" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AttackScanner" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AttackScanner" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="25" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="1" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkPathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkFollow" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRetry" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRepath" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMergePoint" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMergePathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMerge" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AttackCheck" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Scanner Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkGiveUp" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="80" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="0" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkPathFind" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="150" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkFollow" TargetAnchor="Restart" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRetry" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRetry" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRetry" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRetry" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRetry" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="2" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="2" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRetry" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRetry" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRetry" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="1" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkPathFind" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRepath" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="1.5" />
+    <Parameter Name="randomStartDelay" Value="0.25" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMergePoint" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMergePoint" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventUpdateMergePosition" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMergePathFind" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMergePathFind" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;Vec3dFact, AnimalMergePositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalMergePositionFact" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="-1" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMerge" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRepath" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkMerge" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventMergePath" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/StalkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeHyena/CBrainAnimal/CScannerDead" Class="CScannerDead" Looping="0" Independent="1">
+    <Parameter Name="targetObjectName" Value="" />
+    <Parameter Name="targetDeadFactName" Value="IAmDead" />
+    <Parameter Name="checkBuddyDown" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/PlayDeathSound" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ReleaseIfCharging" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeHyena/CBrainAnimal/ReleaseIfCharging" Class="CTaskCheckFactExist" Looping="0" Independent="0">
+    <Parameter Name="factNameIN" Value="WildlifeHyenaIAmBiting" />
+    <Parameter Name="useWorldBlackboard" Value="0" />
+    <Parameter Name="BlackboardType" Value="1" />
+    <Parameter Name="checkType" Value="1" />
+    <Parameter Name="factValue" Value="boolean">
+      <Parameter Name="boolean" Value="1" />
+    </Parameter>
+    <Anchor Name="OnStart" />
+    <Event Name="False" />
+    <Event Name="True">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ReleaseCharging" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ClearIAmCharging" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/ReleaseCharging" Class="CTaskUpdateBlackboard" Looping="0" Independent="0">
+    <Parameter Name="factNameIN" Value="WildlifeHyenaBiting" />
+    <Parameter Name="newfactNameIN" Value="" />
+    <Parameter Name="operationType" Value="2" />
+    <Parameter Name="useWorldBlackboardIN" Value="1" />
+    <Parameter Name="BlackboardType" Value="0" />
+    <Parameter Name="updateWho" Value="" />
+    <Parameter Name="factTime" Value="-1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/ClearIAmCharging" Class="CTaskUpdateBlackboard" Looping="0" Independent="0">
+    <Parameter Name="factNameIN" Value="WildlifeHyenaIAmBiting" />
+    <Parameter Name="newfactNameIN" Value="" />
+    <Parameter Name="operationType" Value="2" />
+    <Parameter Name="useWorldBlackboardIN" Value="0" />
+    <Parameter Name="BlackboardType" Value="1" />
+    <Parameter Name="updateWho" Value="" />
+    <Parameter Name="factTime" Value="-1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/AvoidanceOff" Class="CTaskUpdateBlackboard" Looping="0" Independent="0">
+    <Parameter Name="factNameIN" Value="DisableDynamicAvoidance" />
+    <Parameter Name="newfactNameIN" Value="" />
+    <Parameter Name="operationType" Value="1" />
+    <Parameter Name="useWorldBlackboardIN" Value="0" />
+    <Parameter Name="BlackboardType" Value="1" />
+    <Parameter Name="updateWho" Value="" />
+    <Parameter Name="factTime" Value="-1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/AvoidanceOn" Class="CTaskUpdateBlackboard" Looping="0" Independent="0">
+    <Parameter Name="factNameIN" Value="DisableDynamicAvoidance" />
+    <Parameter Name="newfactNameIN" Value="" />
+    <Parameter Name="operationType" Value="2" />
+    <Parameter Name="useWorldBlackboardIN" Value="0" />
+    <Parameter Name="BlackboardType" Value="1" />
+    <Parameter Name="updateWho" Value="" />
+    <Parameter Name="factTime" Value="-1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/WaitWhenDead" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="9999999" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AttackCheck" Class="CTaskCheckIsInDistance" Looping="0" Independent="0">
+    <Parameter Name="positionToMeasure" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="distance" Value="0" />
+    <Parameter Name="otherDistance" Value="40" />
+    <Parameter Name="distanceFactName" Value="" />
+    <Parameter Name="trigger1FactName" Value="" />
+    <Parameter Name="trigger2FactName" Value="" />
+    <Parameter Name="alternateCenterPos" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Anchor Name="OnStart" />
+    <Event Name="Inside Distance">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeClaim" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Outside Distance">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTarget" Class="CTaskComputeInterpolatedPos" Looping="0" Independent="0">
+    <Parameter Name="mode" Value="3" />
+    <Parameter Name="distance" Value="-5" />
+    <Parameter Name="distanceFactName" Value="" />
+    <Parameter Name="startPos" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="endPos" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="outResultPos" Value="WildlifeHyenaChargeTarget" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFind" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergeTarget" Class="CTaskComputeInterpolatedPos" Looping="0" Independent="0">
+    <Parameter Name="mode" Value="3" />
+    <Parameter Name="distance" Value="-5" />
+    <Parameter Name="distanceFactName" Value="" />
+    <Parameter Name="startPos" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="endPos" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="outResultPos" Value="WildlifeHyenaChargeTarget" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePathFind" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeClaim" Class="CTaskUpdateBlackboard" Looping="0" Independent="0">
+    <Parameter Name="factNameIN" Value="WildlifeHyenaBiting" />
+    <Parameter Name="newfactNameIN" Value="" />
+    <Parameter Name="operationType" Value="7" />
+    <Parameter Name="useWorldBlackboardIN" Value="1" />
+    <Parameter Name="BlackboardType" Value="0" />
+    <Parameter Name="updateWho" Value="" />
+    <Parameter Name="factTime" Value="-1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHold" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeWatchdog" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowPathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowFollow" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowRepath" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMarkSelf" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/AvoidanceOff" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeResetObstacle" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeSettle" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowTarget" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeWatchdog" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeResetObstacle" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventAnimalResetObstacleAhead" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeSettle" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.25" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTarget" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContact" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTimeout" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowTarget" Class="CTaskComputeInterpolatedPos" Looping="0" Independent="0">
+    <Parameter Name="mode" Value="3" />
+    <Parameter Name="distance" Value="12" />
+    <Parameter Name="distanceFactName" Value="" />
+    <Parameter Name="startPos" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="endPos" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="outResultPos" Value="WildlifeHyenaShadowTarget" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowPathFind" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowPathFind" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, WildlifeHyenaShadowTarget&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="WildlifeHyenaShadowTarget" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1.5" />
+    <Parameter Name="IgnorePathBiggerThan" Value="120" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowFollow" TargetAnchor="Restart" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHold" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHold" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHold" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHold" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHold" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="2" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="2" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ShadowRepath" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="2" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeClaim" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMarkSelf" Class="CTaskUpdateBlackboard" Looping="0" Independent="0">
+    <Parameter Name="factNameIN" Value="WildlifeHyenaIAmBiting" />
+    <Parameter Name="newfactNameIN" Value="" />
+    <Parameter Name="operationType" Value="1" />
+    <Parameter Name="useWorldBlackboardIN" Value="0" />
+    <Parameter Name="BlackboardType" Value="1" />
+    <Parameter Name="updateWho" Value="" />
+    <Parameter Name="factTime" Value="-1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHold" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="1" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeClaim" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeWatchdog" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="90" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ReleaseCharging" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFind" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, WildlifeHyenaChargeTarget&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="WildlifeHyenaChargeTarget" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="120" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="1.5" />
+    <Parameter Name="MaxTurningRadius" Value="3" />
+    <Parameter Name="TurningRadiusStepSize" Value="1" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFollow" TargetAnchor="Restart" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFindDirect" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFindDirect" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFindDirect" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFindDirect" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFindDirect" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="120" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFollow" TargetAnchor="Restart" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFreeze" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFreeze" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFreeze" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFreeze" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="3" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="2" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTarget" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRetry" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="1" />
+    <Parameter Name="randomStartDelay" Value="0.25" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePoint" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePoint" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventUpdateMergePosition" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergeTarget" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePathFind" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;Vec3dFact, AnimalMergePositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalMergePositionFact" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, WildlifeHyenaChargeTarget&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="WildlifeHyenaChargeTarget" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="-1" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMerge" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMerge" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventMergePath" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContact" Class="CTaskCheckIsInDistance" Looping="0" Independent="0">
+    <Parameter Name="positionToMeasure" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="distance" Value="0" />
+    <Parameter Name="otherDistance" Value="2.5" />
+    <Parameter Name="distanceFactName" Value="" />
+    <Parameter Name="trigger1FactName" Value="" />
+    <Parameter Name="trigger2FactName" Value="" />
+    <Parameter Name="alternateCenterPos" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Anchor Name="OnStart" />
+    <Event Name="Inside Distance">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSignal" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Outside Distance">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContactWait" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContactWait" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.1" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContact" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSignal" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_hyena_bite" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSnap" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSound" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSound" Class="CTaskPlaySound" Looping="0" Independent="0">
+    <Parameter Name="soundName" Value="AlertSound" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSnap" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.35" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBite" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBite" Class="CTaskBroadcastStims" Looping="0" Independent="0">
+    <Parameter Name="type" Value="5" />
+    <Parameter Name="level" Value="18" />
+    <Parameter Name="detail" Value="" />
+    <Parameter Name="radius" Value="3" />
+    <Parameter Name="falloff" Value="0" />
+    <Parameter Name="falloffMinLevel" Value="0" />
+    <Parameter Name="broadcastToAllAI" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHit" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTimeout" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="7" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMissed" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHit" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFindDirect" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergeTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFollow" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePoint" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMerge" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContact" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContactWait" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSnap" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTimeout" TargetAnchor="Stop" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverTarget" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMissed" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFindDirect" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergeTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFollow" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePoint" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMerge" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContact" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContactWait" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSnap" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTimeout" TargetAnchor="Stop" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverTarget" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverTarget" Class="CTaskComputeInterpolatedPos" Looping="0" Independent="0">
+    <Parameter Name="mode" Value="3" />
+    <Parameter Name="distance" Value="12" />
+    <Parameter Name="distanceFactName" Value="" />
+    <Parameter Name="startPos" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="endPos" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="outResultPos" Value="WildlifeHyenaRecoverTarget" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverPathFind" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverPathFind" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, WildlifeHyenaRecoverTarget&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="WildlifeHyenaRecoverTarget" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="120" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="1.5" />
+    <Parameter Name="MaxTurningRadius" Value="3" />
+    <Parameter Name="TurningRadiusStepSize" Value="1" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverFollow" TargetAnchor="Restart" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="3" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="1.5" />
+    <Parameter Name="randomStartDelay" Value="1.5" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverLookAt" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/AvoidanceOn" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverLookAtEnd" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverLookAtEnd" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="stop_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ReleaseIfCharging" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverRestart" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverRestart" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="3" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AttackCheck" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRetry" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.3" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTarget" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFreeze" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="3" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFindDirect" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergeTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFollow" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePoint" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMerge" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContact" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContactWait" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSnap" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTimeout" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/AvoidanceOn" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHold" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRetry" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHit" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMissed" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverPathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverFollow" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverLookAt" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverLookAtEnd" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverRestart" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeWatchdog" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ReleaseIfCharging" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeEnd" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeEnd" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargePathFindDirect" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergeTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeFollow" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRepath" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePoint" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMergePathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMerge" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContact" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeContactWait" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeBiteSnap" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeTimeout" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/AvoidanceOn" TargetAnchor="Start" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHold" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeRetry" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeHit" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeMissed" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverPathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverFollow" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverCooldown" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverLookAt" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverLookAtEnd" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/RecoverRestart" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/ChargeWatchdog" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ReleaseIfCharging" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Brain Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert" Class="CBrainAnimalAlert" Looping="0" Independent="0">
+    <Selectable Filter="stateAlerted" Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway" />
+  </Brain>
+  <Plan Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CheckThreatDistance" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeFleeing" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Failed" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Succeeded" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/StartLookAt" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/StopLookAt" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFarAway" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/FollowPath" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/PlayAlertSound" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CheckThreatDistance" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/ScanThreatChanged" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/AnimalPathFollow" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomLookAt" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomAlertSound" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait1" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/ChooseDirection" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFromMergePosition" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/MergeNewPathToCurrentPath" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/UpdateMergePosition" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait2" />
+  </Plan>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" Class="CTaskCheckAnimalCanTryAnotherRunAwayDestination" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Event Name="Can Try Another Destination">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait1" TargetAnchor="Start" />
+    </Event>
+    <Event Name="No More Destination To Try" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeFleeing" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.1" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/StopLookAt" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Failed" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayDestinationFailed" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Succeeded" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayDone" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/StartLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeFleeing" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/StopLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="stop_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFarAway" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalRunAwayDestinationFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalRunAwayDestinationFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="300" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/AnimalPathFollow" TargetAnchor="Restart" />
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomAlertSound" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/FollowPath" Class="CTaskPathFollow" Looping="0" Independent="0">
+    <Parameter Name="stopDistance" Value="-1" />
+    <Parameter Name="stopDistanceFactName" Value="UnknownFact" />
+    <Parameter Name="stopMovingUponArrival" Value="1" />
+    <Parameter Name="stopMovingUponInterrupt" Value="0" />
+    <Parameter Name="stopMovingUponInterruptFactName" Value="" />
+    <Parameter Name="stopMovingUponArrivalFactName" Value="" />
+    <Parameter Name="enableMidDeceleration" Value="0" />
+    <Parameter Name="VarianceTolerance" Value="0.2" />
+    <Parameter Name="NotMovingTimeout" Value="3" />
+    <Parameter Name="StopOnHardTurn" Value="0" />
+    <Parameter Name="Speed" Value="4" />
+    <Parameter Name="SpeedFactName" Value="" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="2" />
+    <Parameter Name="ExcludedEntitiesFact" Value="" />
+    <Parameter Name="ComputeAheadPos" Value="0" />
+    <Parameter Name="AheadPosDist" Value="5" />
+    <Parameter Name="stopDistanceConst" Value="-1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="UnableToMove" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/PlayAlertSound" Class="CTaskPlaySound" Looping="0" Independent="0">
+    <Parameter Name="soundName" Value="AlertSound" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CheckThreatDistance" Class="CTaskCheckThreatDistance" Looping="0" Independent="0">
+    <Parameter Name="farThreshold" Value="20" />
+    <Anchor Name="OnStart" />
+    <Event Name="Near">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Far">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomLookAt" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Scanner Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/ScanThreatChanged" Class="CScannerAnimalThreatChanged" Looping="0" Independent="1">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/ChooseDirection" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayComputeDirections" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/AnimalPathFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="3" />
+    <Parameter Name="Acceleration" Value="1" />
+    <Parameter Name="Deceleration" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Succeeded" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomLookAt" Class="CTaskFuzzyChoice" Looping="0" Independent="0">
+    <Parameter Name="percOfSuccess" Value="20" />
+    <Anchor Name="OnStart" />
+    <Event Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/StartLookAt" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Failure">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomAlertSound" Class="CTaskFuzzyChoice" Looping="0" Independent="0">
+    <Parameter Name="percOfSuccess" Value="10" />
+    <Anchor Name="OnStart" />
+    <Event Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/PlayAlertSound" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Failure" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait1" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.2" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Failed" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/ChooseDirection" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayComputeDirections" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/UpdateMergePosition" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFromMergePosition" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;Vec3dFact, AnimalMergePositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalMergePositionFact" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalRunAwayDestinationFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalRunAwayDestinationFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="-1" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/MergeNewPathToCurrentPath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError" />
+    <Exit Name="PathTooLong" />
+    <Exit Name="PathTooShort" />
+    <Exit Name="RejectedClipping" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/MergeNewPathToCurrentPath" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventMergePath" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.1" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/ScanThreatChanged" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/UpdateMergePosition" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventUpdateMergePosition" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFromMergePosition" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" Class="CTaskCheckFactExist" Looping="0" Independent="0">
+    <Parameter Name="factNameIN" Value="AnimalRunAwayDestinationIsValid" />
+    <Parameter Name="useWorldBlackboard" Value="0" />
+    <Parameter Name="BlackboardType" Value="1" />
+    <Parameter Name="checkType" Value="1" />
+    <Parameter Name="factValue" Value="boolean">
+      <Parameter Name="boolean" Value="1" />
+    </Parameter>
+    <Anchor Name="OnStart" />
+    <Event Name="False">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait2" TargetAnchor="Start" />
+    </Event>
+    <Event Name="True">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFarAway" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait2" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.5" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/PlayDeathSound" Class="CTaskPlaySound" Looping="0" Independent="0">
+    <Parameter Name="soundName" Value="DeathSound" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal" TargetAnchor="Restart" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Plan Name="::WildlifeHyena/CBrainAnimal/ScriptedModePlan" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/ScanThreat" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/StartLookAt" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/LookDuration" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/StopLookAt" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/IdleDuration" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/ScanThreat" />
+  </Plan>
+  <Task Name="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/StartLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/LookDuration" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/LookDuration" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="4" />
+    <Parameter Name="randomStartDelay" Value="3" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/StopLookAt" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/StopLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="stop_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/IdleDuration" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/IdleDuration" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="8" />
+    <Parameter Name="randomStartDelay" Value="2" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/ScanThreat" Class="CScannerAnimalThreatened" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/ScriptedModePlan/StartLookAt" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Plan Name="::WildlifeHyena/CBrainAnimal/TurnAroundPlan" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/FindPathToTurnLeft" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/PathFindsFailed" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/LongWait" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/Wait" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/SlowPathFollow" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/FastPathFollow" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/FindPathToTurnRight" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/FindPathToTurnLeft" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" />
+    <Add Task="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/Reset" />
+  </Plan>
+  <Task Name="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/PathFindsFailed" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.5" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/Reset" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/LongWait" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="1" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/Wait" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.5" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/SlowPathFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="1" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="2" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/Wait" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/LongWait" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/FastPathFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="3" />
+    <Parameter Name="Acceleration" Value="1" />
+    <Parameter Name="Deceleration" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/LongWait" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/FindPathToTurnRight" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalRightPositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalRightPositionFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="40" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/PathFindsFailed" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed" />
+    <Exit Name="UnknownError" />
+    <Exit Name="PathTooLong" />
+    <Exit Name="PathTooShort" />
+    <Exit Name="RejectedClipping" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/FindPathToTurnLeft" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalLeftPositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalLeftPositionFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="40" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/FindPathToTurnRight" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed" />
+    <Exit Name="UnknownError" />
+    <Exit Name="PathTooLong" />
+    <Exit Name="PathTooShort" />
+    <Exit Name="RejectedClipping" />
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" Class="CTaskCheckAnimalThreaten" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Event Name="Threatened">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/FastPathFollow" TargetAnchor="Restart" />
+    </Event>
+    <Event Name="NotThreatened">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/SlowPathFollow" TargetAnchor="Restart" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeHyena/CBrainAnimal/TurnAroundPlan/Reset" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventAnimalResetObstacleAhead" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeHyena/CBrainAnimal/TurnAroundPlan" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Brain Name="::WildlifeHyena/CBrainAnimalP2B" Class="CBrainSimple" Looping="1" Independent="0">
+    <Selectable Filter="DefaultSelectable" Task="::WildlifeHyena/CBrainAnimalP2B/CTaskWait1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeHyena/CBrainAnimalP2B/CTaskWait1" />
+  </Brain>
+  <Task Name="::WildlifeHyena/CBrainAnimalP2B/CTaskWait1" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="9999" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+</BlackBox.AI>

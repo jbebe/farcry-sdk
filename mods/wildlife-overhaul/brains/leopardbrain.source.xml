@@ -1,0 +1,1142 @@
+<BlackBox.AI Version="1.1.4.10">
+  <Brain Name="::WildlifeLeopard/CBrainAnimal" Class="CBrainAnimal" Looping="1" Independent="0">
+    <Selectable Filter="AnimalBhvIdle" Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle" />
+    <Selectable Filter="AnimalBhvAlert" Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert" />
+    <Selectable Filter="AnimalBhvDead" Task="::WildlifeLeopard/CBrainAnimal/WaitWhenDead" />
+    <Selectable Filter="AnimalBhvAvoid" Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan" />
+    <Selectable Filter="AnimalBhvScriptedMode" Task="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CScannerDead" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CScannerDead" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/WaitWhenDead" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/PlayDeathSound" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan" />
+  </Brain>
+  <Brain Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle" Class="CBrainAnimalIdle" Looping="0" Independent="0">
+    <Selectable Filter="stateSmartTerrain" Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalThreatened" TargetAnchor="Start" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" TargetAnchor="Start" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlDelay" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalThreatened" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/WaitBeforeAborting" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/CTaskWait1" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlDelay" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlScanner" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlAbortSmartTerrain" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkTarget" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkPathFind" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkFollow" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkRepath" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlSound" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceScanner" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceSignal" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceSnap" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/Pounce" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceCooldown" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlGiveUp" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlLookAtEnd" />
+  </Brain>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="abort_smart_terrain" />
+    <Parameter Name="actionSignalGroup" Value="::Animal Quadruped/Animation Track/Smart Terrain/States/SmartTerrain" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle" TargetAnchor="Stop" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalThreatened" Class="CScannerAnimalThreatened" Looping="0" Independent="1">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/WaitBeforeAborting" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Plan Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainFinder" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/AbortSmartTerrainAction" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainFinder" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainExecutor" />
+  </Plan>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/AbortSmartTerrainAction" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="abort_smart_terrain" />
+    <Parameter Name="actionSignalGroup" Value="::Animal Quadruped/Animation Track/Smart Terrain/States/SmartTerrain" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainFinder" Class="CTaskSmartTerrainFinder" Looping="0" Independent="0">
+    <Parameter Name="UseLayered" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainExecutor" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="NoSTPFound" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/CTaskSmartTerrainExecutor" Class="CTaskSmartTerrainExecutor" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Aborting">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan/AbortSmartTerrainAction" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="CannotReach" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/WaitBeforeAborting" Class="CTaskFuzzyChoice" Looping="0" Independent="0">
+    <Parameter Name="percOfSuccess" Value="50" />
+    <Anchor Name="OnStart" />
+    <Event Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/CTaskWait1" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Failure">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/CTaskWait1" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0" />
+    <Parameter Name="randomStartDelay" Value="0.3" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" Class="CScannerAnimalObstacleAhead" Looping="0" Independent="1">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlDelay" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="4" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlScanner" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeLeopard/CBrainAnimal/CScannerDead" Class="CScannerDead" Looping="0" Independent="1">
+    <Parameter Name="targetObjectName" Value="" />
+    <Parameter Name="targetDeadFactName" Value="IAmDead" />
+    <Parameter Name="checkBuddyDown" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/PlayDeathSound" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/WaitWhenDead" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="9999999" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Brain Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert" Class="CBrainAnimalAlert" Looping="0" Independent="0">
+    <Selectable Filter="stateAlerted" Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceScanner" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceScanner" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceSignal" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceSnap" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/Pounce" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceCooldown" />
+  </Brain>
+  <Plan Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CheckThreatDistance" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeFleeing" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Failed" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Succeeded" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/StartLookAt" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/StopLookAt" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFarAway" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/FollowPath" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/PlayAlertSound" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CheckThreatDistance" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/ScanThreatChanged" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/AnimalPathFollow" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomLookAt" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomAlertSound" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait1" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/ChooseDirection" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFromMergePosition" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/MergeNewPathToCurrentPath" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/UpdateMergePosition" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait2" />
+  </Plan>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" Class="CTaskCheckAnimalCanTryAnotherRunAwayDestination" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Event Name="Can Try Another Destination">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait1" TargetAnchor="Start" />
+    </Event>
+    <Event Name="No More Destination To Try" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeFleeing" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.1" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/StopLookAt" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Failed" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayDestinationFailed" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Succeeded" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayDone" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/StartLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeFleeing" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/StopLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="stop_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFarAway" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalRunAwayDestinationFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalRunAwayDestinationFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="300" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/AnimalPathFollow" TargetAnchor="Restart" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomAlertSound" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CanTryAnotherDestination1" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/FollowPath" Class="CTaskPathFollow" Looping="0" Independent="0">
+    <Parameter Name="stopDistance" Value="-1" />
+    <Parameter Name="stopDistanceFactName" Value="UnknownFact" />
+    <Parameter Name="stopMovingUponArrival" Value="1" />
+    <Parameter Name="stopMovingUponInterrupt" Value="0" />
+    <Parameter Name="stopMovingUponInterruptFactName" Value="" />
+    <Parameter Name="stopMovingUponArrivalFactName" Value="" />
+    <Parameter Name="enableMidDeceleration" Value="0" />
+    <Parameter Name="VarianceTolerance" Value="0.2" />
+    <Parameter Name="NotMovingTimeout" Value="3" />
+    <Parameter Name="StopOnHardTurn" Value="0" />
+    <Parameter Name="Speed" Value="4" />
+    <Parameter Name="SpeedFactName" Value="" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="2" />
+    <Parameter Name="ExcludedEntitiesFact" Value="" />
+    <Parameter Name="ComputeAheadPos" Value="0" />
+    <Parameter Name="AheadPosDist" Value="5" />
+    <Parameter Name="stopDistanceConst" Value="-1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="UnableToMove" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/PlayAlertSound" Class="CTaskPlaySound" Looping="0" Independent="0">
+    <Parameter Name="soundName" Value="AlertSound" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CheckThreatDistance" Class="CTaskCheckThreatDistance" Looping="0" Independent="0">
+    <Parameter Name="farThreshold" Value="20" />
+    <Anchor Name="OnStart" />
+    <Event Name="Near">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Far">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomLookAt" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Scanner Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/ScanThreatChanged" Class="CScannerAnimalThreatChanged" Looping="0" Independent="1">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/ChooseDirection" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayComputeDirections" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/AnimalPathFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="3" />
+    <Parameter Name="Acceleration" Value="1" />
+    <Parameter Name="Deceleration" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Succeeded" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomLookAt" Class="CTaskFuzzyChoice" Looping="0" Independent="0">
+    <Parameter Name="percOfSuccess" Value="20" />
+    <Anchor Name="OnStart" />
+    <Event Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/StartLookAt" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Failure">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Choose Direction" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/RandomAlertSound" Class="CTaskFuzzyChoice" Looping="0" Independent="0">
+    <Parameter Name="percOfSuccess" Value="10" />
+    <Anchor Name="OnStart" />
+    <Event Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/PlayAlertSound" TargetAnchor="Start" />
+    </Event>
+    <Event Name="Failure" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait1" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.2" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/Run Away Failed" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/ChooseDirection" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventRunAwayComputeDirections" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/UpdateMergePosition" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFromMergePosition" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;Vec3dFact, AnimalMergePositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalMergePositionFact" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalRunAwayDestinationFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalRunAwayDestinationFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="-1" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/MergeNewPathToCurrentPath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError" />
+    <Exit Name="PathTooLong" />
+    <Exit Name="PathTooShort" />
+    <Exit Name="RejectedClipping" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/MergeNewPathToCurrentPath" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventMergePath" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/WaitBeforeReactingToANewThreat" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.1" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/ScanThreatChanged" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/UpdateMergePosition" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventUpdateMergePosition" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFromMergePosition" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/DestinationIsValid" Class="CTaskCheckFactExist" Looping="0" Independent="0">
+    <Parameter Name="factNameIN" Value="AnimalRunAwayDestinationIsValid" />
+    <Parameter Name="useWorldBlackboard" Value="0" />
+    <Parameter Name="BlackboardType" Value="1" />
+    <Parameter Name="checkType" Value="1" />
+    <Parameter Name="factValue" Value="boolean">
+      <Parameter Name="boolean" Value="1" />
+    </Parameter>
+    <Anchor Name="OnStart" />
+    <Event Name="False">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait2" TargetAnchor="Start" />
+    </Event>
+    <Event Name="True">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/PathFindFarAway" TargetAnchor="Start" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/RunAway/CTaskWait2" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.5" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/PlayDeathSound" Class="CTaskPlaySound" Looping="0" Independent="0">
+    <Parameter Name="soundName" Value="DeathSound" />
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal" TargetAnchor="Restart" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Plan Name="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/ScanThreat" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/StartLookAt" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/LookDuration" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/StopLookAt" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/IdleDuration" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/ScanThreat" />
+  </Plan>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/StartLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/LookDuration" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/LookDuration" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="4" />
+    <Parameter Name="randomStartDelay" Value="3" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/StopLookAt" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/StopLookAt" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="stop_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/IdleDuration" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/IdleDuration" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="8" />
+    <Parameter Name="randomStartDelay" Value="2" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/ScanThreat" Class="CScannerAnimalThreatened" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/ScriptedModePlan/StartLookAt" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Plan Name="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan" Class="CPlan" Looping="0" Independent="0">
+    <Anchor Name="OnStart">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/FindPathToTurnLeft" TargetAnchor="Start" />
+    </Anchor>
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/PathFindsFailed" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/LongWait" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/Wait" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/SlowPathFollow" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/FastPathFollow" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/FindPathToTurnRight" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/FindPathToTurnLeft" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" />
+    <Add Task="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/Reset" />
+  </Plan>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/PathFindsFailed" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.5" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/Reset" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/LongWait" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="1" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/Wait" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.5" />
+    <Parameter Name="randomStartDelay" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/SlowPathFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="1" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="2" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/Wait" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/LongWait" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/FastPathFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="3" />
+    <Parameter Name="Acceleration" Value="1" />
+    <Parameter Name="Deceleration" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/LongWait" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/FindPathToTurnRight" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalRightPositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalRightPositionFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="40" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/PathFindsFailed" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed" />
+    <Exit Name="UnknownError" />
+    <Exit Name="PathTooLong" />
+    <Exit Name="PathTooShort" />
+    <Exit Name="RejectedClipping" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/FindPathToTurnLeft" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, AnimalLeftPositionFact&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="AnimalLeftPositionFact" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1" />
+    <Parameter Name="IgnorePathBiggerThan" Value="40" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/FindPathToTurnRight" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed" />
+    <Exit Name="UnknownError" />
+    <Exit Name="PathTooLong" />
+    <Exit Name="PathTooShort" />
+    <Exit Name="RejectedClipping" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/IsAnimalThreatened" Class="CTaskCheckAnimalThreaten" Looping="0" Independent="0">
+    <Anchor Name="OnStart" />
+    <Event Name="Threatened">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/FastPathFollow" TargetAnchor="Restart" />
+    </Event>
+    <Event Name="NotThreatened">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/SlowPathFollow" TargetAnchor="Restart" />
+    </Event>
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan/Reset" Class="CTaskSendBrainEvent" Looping="0" Independent="0">
+    <Parameter Name="brainEvent" Value="BrainEventAnimalResetObstacleAhead" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/TurnAroundPlan" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Brain Name="::WildlifeLeopard/CBrainAnimalP2B" Class="CBrainSimple" Looping="1" Independent="0">
+    <Selectable Filter="DefaultSelectable" Task="::WildlifeLeopard/CBrainAnimalP2B/CTaskWait1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Failure" />
+    <Add Task="::WildlifeLeopard/CBrainAnimalP2B/CTaskWait1" />
+  </Brain>
+  <Task Name="::WildlifeLeopard/CBrainAnimalP2B/CTaskWait1" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="9999" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlScanner" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="30" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="1" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SmartTerrainPlan" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlAbortSmartTerrain" TargetAnchor="Start" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/CScannerAnimalObstacleAhead" TargetAnchor="Stop" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlAbortSmartTerrain" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="abort_smart_terrain" />
+    <Parameter Name="actionSignalGroup" Value="::Animal Quadruped/Animation Track/Smart Terrain/States/SmartTerrain" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkTarget" TargetAnchor="Start" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlSound" TargetAnchor="Start" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceScanner" TargetAnchor="Start" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlGiveUp" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkTarget" Class="CTaskComputeInterpolatedPos" Looping="0" Independent="0">
+    <Parameter Name="mode" Value="3" />
+    <Parameter Name="distance" Value="45" />
+    <Parameter Name="distanceFactName" Value="" />
+    <Parameter Name="startPos" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="endPos" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="outResultPos" Value="WildlifeLeopardSlinkTarget" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkPathFind" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkPathFind" Class="CTaskPathFind" Looping="0" Independent="0">
+    <Parameter Name="start" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="destination" Value="&lt;Vec3dFact, WildlifeLeopardSlinkTarget&gt;">
+      <Parameter Name="RefType" Value="20" />
+      <Parameter Name="RefName" Value="WildlifeLeopardSlinkTarget" />
+    </Parameter>
+    <Parameter Name="orientation" Value="&lt;AiObject, &gt;">
+      <Parameter Name="RefType" Value="1" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="IgnorePathShorterThan" Value="1.5" />
+    <Parameter Name="IgnorePathBiggerThan" Value="120" />
+    <Parameter Name="DoBlindPathfind" Value="1" />
+    <Parameter Name="BlindPathFindRadiusAtDest" Value="0" />
+    <Parameter Name="BlindPathFindAngleLimit" Value="180" />
+    <Parameter Name="DesiredTurningRadius" Value="-1" />
+    <Parameter Name="MaxTurningRadius" Value="-1" />
+    <Parameter Name="TurningRadiusStepSize" Value="0" />
+    <Parameter Name="AllowPathClipping" Value="1" />
+    <Parameter Name="MaxAllowedClippingDistance" Value="-1" />
+    <Parameter Name="CatchPathClippingFailure" Value="0" />
+    <Parameter Name="BlindStartPointClippingRadius" Value="-1" />
+    <Parameter Name="BlindEndPointClippingRadius" Value="-1" />
+    <Parameter Name="UseTacticalPathFind" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkFollow" TargetAnchor="Restart" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="PathFindFailed">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="UnknownError">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooLong">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="PathTooShort">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkRepath" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="RejectedClipping">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkRepath" TargetAnchor="Start" />
+    </Exit>
+  </Task>
+
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkFollow" Class="CTaskAnimalPathFollow" Looping="0" Independent="0">
+    <Parameter Name="Speed" Value="2" />
+    <Parameter Name="Acceleration" Value="2" />
+    <Parameter Name="Deceleration" Value="2" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+    <Exit Name="Blocked" />
+  </Task>
+
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkRepath" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="2" />
+    <Parameter Name="randomStartDelay" Value="0.5" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkTarget" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlSound" Class="CTaskPlaySound" Looping="0" Independent="0">
+    <Parameter Name="soundName" Value="AlertSound" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success" />
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceScanner" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="4" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="1" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceSignal" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceSignal" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_leopard_pounce" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceSnap" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceSnap" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.4" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/Pounce" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/Pounce" Class="CTaskBroadcastStims" Looping="0" Independent="0">
+    <Parameter Name="type" Value="4" />
+    <Parameter Name="level" Value="26" />
+    <Parameter Name="detail" Value="wildlife_knockdown" />
+    <Parameter Name="radius" Value="3.5" />
+    <Parameter Name="falloff" Value="0" />
+    <Parameter Name="falloffMinLevel" Value="0" />
+    <Parameter Name="broadcastToAllAI" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceCooldown" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceCooldown" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="4" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceScanner" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlGiveUp" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="50" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="0" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkTarget" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkPathFind" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkFollow" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/SlinkRepath" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceScanner" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/PounceCooldown" TargetAnchor="Stop" />
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlLookAtEnd" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/GrowlLookAtEnd" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="stop_lookat" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalIdle/AbortSmartTerrain" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Scanner Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceScanner" Class="CScannerIsInDistance" Looping="0" Independent="1">
+    <Parameter Name="InDistance" Value="4" />
+    <Parameter Name="RefPosFactName" Value="" />
+    <Parameter Name="smartPostion" Value="&lt;PlayerPosition, &gt;">
+      <Parameter Name="RefType" Value="6" />
+      <Parameter Name="RefName" Value="" />
+    </Parameter>
+    <Parameter Name="CheckIsInside" Value="1" />
+    <Parameter Name="InDistanceFactName" Value="" />
+    <Parameter Name="Trigger1FactName" Value="" />
+    <Parameter Name="Trigger2FactName" Value="" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceSignal" TargetAnchor="Start" />
+    </Exit>
+  </Scanner>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceSignal" Class="CTaskSendActionSignal" Looping="0" Independent="0">
+    <Parameter Name="actionSignal" Value="start_leopard_pounce" />
+    <Parameter Name="actionSignalGroup" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceSnap" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceSnap" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="0.4" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/Pounce" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/Pounce" Class="CTaskBroadcastStims" Looping="0" Independent="0">
+    <Parameter Name="type" Value="4" />
+    <Parameter Name="level" Value="26" />
+    <Parameter Name="detail" Value="wildlife_knockdown" />
+    <Parameter Name="radius" Value="3.5" />
+    <Parameter Name="falloff" Value="0" />
+    <Parameter Name="falloffMinLevel" Value="0" />
+    <Parameter Name="broadcastToAllAI" Value="1" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceCooldown" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+  <Task Name="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceCooldown" Class="CTaskWait" Looping="0" Independent="0">
+    <Parameter Name="waitTimeFact" Value="" />
+    <Parameter Name="timeToWait" Value="4" />
+    <Parameter Name="randomStartDelay" Value="0" />
+    <Anchor Name="OnStart" />
+    <Anchor Name="OnStop" />
+    <Exit Name="Success">
+      <Connection Target="::WildlifeLeopard/CBrainAnimal/CBrainAnimalAlert/PounceScanner" TargetAnchor="Start" />
+    </Exit>
+    <Exit Name="Default" />
+    <Exit Name="Always" />
+  </Task>
+</BlackBox.AI>

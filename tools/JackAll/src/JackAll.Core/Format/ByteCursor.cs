@@ -14,6 +14,9 @@ public ref struct ByteCursor
     /// <summary>Next read position. Settable so a caller can seek; every read validates it.</summary>
     public int Position;
 
+    /// <summary>Reads scalars big-endian, as the Xbox 360 builds store them.</summary>
+    public bool BigEndian;
+
     public ByteCursor(ReadOnlySpan<byte> data)
     {
         _data = data;
@@ -44,42 +47,26 @@ public ref struct ByteCursor
     public ushort ReadU16()
     {
         EnsureAvailable(2);
-        ushort value = BinaryPrimitives.ReadUInt16LittleEndian(_data[Position..]);
+        ReadOnlySpan<byte> at = _data[Position..];
+        ushort value = BigEndian ? BinaryPrimitives.ReadUInt16BigEndian(at) : BinaryPrimitives.ReadUInt16LittleEndian(at);
         Position += 2;
         return value;
     }
 
-    public short ReadI16()
-    {
-        EnsureAvailable(2);
-        short value = BinaryPrimitives.ReadInt16LittleEndian(_data[Position..]);
-        Position += 2;
-        return value;
-    }
+    public short ReadI16() => (short)ReadU16();
 
-    public int ReadI32()
-    {
-        EnsureAvailable(4);
-        int value = BinaryPrimitives.ReadInt32LittleEndian(_data[Position..]);
-        Position += 4;
-        return value;
-    }
+    public int ReadI32() => (int)ReadU32();
 
     public uint ReadU32()
     {
         EnsureAvailable(4);
-        uint value = BinaryPrimitives.ReadUInt32LittleEndian(_data[Position..]);
+        ReadOnlySpan<byte> at = _data[Position..];
+        uint value = BigEndian ? BinaryPrimitives.ReadUInt32BigEndian(at) : BinaryPrimitives.ReadUInt32LittleEndian(at);
         Position += 4;
         return value;
     }
 
-    public float ReadF32()
-    {
-        EnsureAvailable(4);
-        float value = BinaryPrimitives.ReadSingleLittleEndian(_data[Position..]);
-        Position += 4;
-        return value;
-    }
+    public float ReadF32() => BitConverter.UInt32BitsToSingle(ReadU32());
 
     public ReadOnlySpan<byte> ReadSpan(int length)
     {

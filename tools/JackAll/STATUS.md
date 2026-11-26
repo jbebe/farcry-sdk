@@ -23,6 +23,7 @@ Stage: active
 - [done] Map tab drawn with Direct3D 11 in a native child window, no OpenGL or GLWpfControl, so it runs on every Windows 10 PC #66 - unreleased; user: "map tab is validated"
 - [done] gamemodesconfig.xml merged block by block across layers, not last-one-wins; the AI tab saves the behaviour odds as their block - user 2026-11-12, unplayed
 - [done] Particle libraries merged system by system across layers - for Aiming Overhaul's flashes beside Combat Overhaul's blood, unplayed
+- [in progress] Far Cry 3 assets converted to Far Cry 2's, for Wildlife Overhaul's animals - animation banks, rigs, meshes and ragdolls done (mab/skeleton/xbg/hkx from-fc3), a new species' movement branches (move clone-channel); sound banks to do; Xbox 360 files too (big-endian, strips unrolled), each format's Xbox twin of a PC fixture converting alike, the prototype hyena seen in game
 - [done] Pawn state machines, *.gosm.xml, merged group by group and state by state across layers - for UFCP's weapon switch (#81); tests pass, deployed to a game copy with UFCP's fragment and seen in game by fc2drive
 - [done] New worlds - New map / world new and world pack - unseen in game
 - [done] Terrain plans for new worlds, ridges raised by world pack - unreleased
@@ -36,7 +37,7 @@ Stage: active
 - [done] HKX editor and hkx CLI for Havok collision - edited collision never checked in game
 - [done] Material editor for .xbm, New material, xbm CLI - a material at a new path untested in game
 - [done] Make a font, .mft viewer and mft CLI
-- [done] .spk sound bank editor and XML round trip, Vorbis and IMA-ADPCM import
+- [done] .spk sound bank editor and XML round trip, Vorbis and IMA-ADPCM import; spk from-fc3 reads Far Cry 3's version 4 banks to WAV - unreleased; the hyena's banks from it played in game
 - [done] Sound labels for every retail .spk - unreleased
 - [done] Asset tags in the Files tab and file picker - tag: search over every model, texture, sound and shader, one label for each - unreleased; user 2026-11-16: "it works well"
 - [done] Shader labels and shader extract/index/build/label - unreleased

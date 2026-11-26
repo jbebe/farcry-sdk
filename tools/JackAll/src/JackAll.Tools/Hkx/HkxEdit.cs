@@ -210,6 +210,23 @@ public static class HkxEdit
         _ => ByteCursor.I32(b, 0),
     };
 
+    /// <summary>Writes an integer in the width <see cref="Integer"/> reads it.</summary>
+    internal static void WriteInteger(Span<byte> b, HkType type, int value)
+    {
+        switch (type)
+        {
+            case HkType.Bool or HkType.Char or HkType.Int8 or HkType.UInt8:
+                b[0] = (byte)value;
+                break;
+            case HkType.Int16 or HkType.UInt16:
+                BinaryPrimitives.WriteInt16LittleEndian(b, (short)value);
+                break;
+            default:
+                BinaryPrimitives.WriteInt32LittleEndian(b, value);
+                break;
+        }
+    }
+
     internal static bool IsReal(HkType type) => type is HkType.Real or HkType.Vector4 or HkType.Quaternion or HkType.Matrix3
         or HkType.Rotation or HkType.QsTransform or HkType.Matrix4 or HkType.Transform;
 

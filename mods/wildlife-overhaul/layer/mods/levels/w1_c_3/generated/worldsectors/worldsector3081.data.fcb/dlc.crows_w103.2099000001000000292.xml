@@ -1,0 +1,24 @@
+<object type="Entity">
+  <value name="tplCreatureType" type="String">Animals.DLC.Crows</value>
+  <value name="hidName" type="String">DLC.Crows_w103</value>
+  <value name="disEntityId" type="Int64">2099000001000000292</value>
+  <value name="hidPos" type="Vector3">
+    <x>2625.13</x>
+    <y>2489.70</y>
+    <z>33.0000</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>2625.13</x>
+    <y>2489.70</y>
+    <z>33.0000</z>
+  </value>
+  <object type="Components">
+    <object type="CBoidsComponent">
+      <value name="fZoneHeight" type="Float">6.00</value>
+    </object>
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+</object>

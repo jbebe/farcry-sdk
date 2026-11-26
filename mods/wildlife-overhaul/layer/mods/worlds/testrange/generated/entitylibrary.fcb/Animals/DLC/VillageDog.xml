@@ -1,0 +1,448 @@
+    <object hash="256A1FF9">
+      <value name="Name" type="String">DLC.VillageDog</value>
+      <object type="Entity">
+        <value name="hidName" type="String">Animals.DLC.VillageDog</value>
+        <value name="disEntityId" type="Int64">5752</value>
+        <value name="text_hidEntityClass" type="String">CEntity</value>
+        <value name="hidEntityClass" type="Hash">50C95067</value>
+        <value name="hidResourceCount" type="UInt32">5</value>
+        <value name="hidPos" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidAngles" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidPos_precise" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidConstEntity" type="Bool">False</value>
+        <object type="Components">
+          <object type="CSoundComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="sndptSoundPoint" type="Hash">FFFFFFFF</value>
+          </object>
+          <object type="CFileDescriptorComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="text_fileName" type="String">graphics\characters\animals\dog\dog.xml</value>
+            <value name="fileName" type="Hash">24048F09</value>
+            <value name="hidDescriptor" type="Rml">
+              <hidDescriptor>
+                <component class="GraphicComponent" version="2" detail="0">
+                  <resource fileName="graphics\characters\animals\dog\dog.xbg" bboxMin="-0.17033,-0.560419,0.00279407" bboxMax="0.170331,0.512141,0.844977" />
+                  <skeleton name="Dog_Pitbull" pos="0,0,0" rot="1,-0,-0,-0">
+                    <bone name="Hips" pos="9.36e-06,0.280286,0.581001" rot="0.498222,0.501947,-0.498044,-0.501773">
+                      <bone name="Spine" pos="0.141987,0.00010475,-2e-08" rot="1,0,0,0">
+                        <bone name="Spine1" pos="0.154921,7.67e-06,5e-08" rot="1,0,0,0">
+                          <bone name="Neck" pos="0.190424,-0.00286858,0.00018067" rot="0.894995,-8.12306e-05,-0.000155569,0.446077">
+                            <bone name="Neck1" pos="0.117083,-1.1e-07,0" rot="1,0,0,0">
+                              <bone name="Head" pos="0.122903,8e-08,-8e-08" rot="0.82913,6.03221e-06,-2.35362e-06,-0.559055">
+                                <bone name="RightEar" pos="-0.0113808,0.0123014,0.0643366" rot="0.503096,0.398226,0.577559,0.504715" />
+                                <bone name="LeftEar" pos="-0.0113773,0.0122994,-0.0643324" rot="0.398275,0.503068,0.504731,0.577535" />
+                                <bone name="RightEye" pos="0.0960967,0.0150869,0.0432285" rot="0.961296,0.00881396,-0.161491,0.223054" />
+                                <bone name="LeftEye" pos="0.0960968,0.015087,-0.0432239" rot="0.961296,-0.0088145,0.161492,0.223054" />
+                                <bone name="Eyebrows" pos="0.107777,0.0433109,0.0415333" rot="0.701616,-0.0949773,0.699803,0.094817" />
+                                <bone name="RightUpperLip" pos="0.0935578,-0.044863,0.0663145" rot="0.989971,-0.0231427,0.11884,0.0727965" />
+                                <bone name="Jaw" pos="0.041394,-0.0634512,4.43e-06" rot="-1.62921e-07,0.996688,-0.0813219,-1.2e-07" />
+                                <bone name="Tongue1" pos="0.0392633,-0.0838647,0.00173508" rot="0.706921,-0.70692,-0.0162355,0.0162357">
+                                  <bone name="Tongue2" pos="0.0843507,8e-08,-3.1e-07" rot="0.999841,1.80405e-07,-3.74358e-09,0.0178259" />
+                                </bone>
+                                <bone name="LeftUpperLip" pos="0.0935604,-0.044864,-0.0663048" rot="-0.0231245,0.989969,0.0727971,0.11886" />
+                                <bone name="Nose" pos="0.204159,-0.029523,7.48e-06" rot="0.475777,-0.47579,-0.523095,0.523099" />
+                              </bone>
+                            </bone>
+                          </bone>
+                          <bone name="LeftShoulder" pos="0.190837,0.00156902,-0.034875" rot="0.786126,-0.0407818,0.205252,-0.581562">
+                            <bone name="LeftArm" pos="0.139124,-1.1e-07,4e-08" rot="-0.149618,0.923,-0.341954,-0.0935605">
+                              <bone name="LeftForearm" pos="0.138304,2e-07,8e-08" rot="0.943908,0.0777687,0.131271,-0.292845">
+                                <bone name="LeftHand" pos="0.188145,1.3e-07,4e-08" rot="0.99988,-0.00614045,-0.00195998,-0.0140513">
+                                  <bone name="LeftFingers" pos="0.0989721,0.00012056,0.00390697" rot="0.887027,-1.44518e-06,3.13968e-07,-0.461718">
+                                    <bone name="LeftFingers_nub" pos="0.0743361,2.54e-06,0.00356159" rot="1,0,0,0" />
+                                  </bone>
+                                </bone>
+                              </bone>
+                            </bone>
+                          </bone>
+                          <bone name="RightShoulder" pos="0.190812,0.00156872,0.035237" rot="-0.0409896,0.786054,-0.581548,0.205526">
+                            <bone name="RightArm" pos="0.139124,-4e-08,8e-08" rot="0.14959,0.922996,0.341974,-0.0935684">
+                              <bone name="RightForearm" pos="0.138304,-2.3e-07,1.3e-07" rot="0.943908,-0.0777688,0.131271,0.292845">
+                                <bone name="RightHand" pos="0.188145,-1.7e-07,1e-08" rot="0.99988,0.00614015,-0.00195975,0.0140514">
+                                  <bone name="RightFingers" pos="0.098972,-0.00012053,0.00390693" rot="0.887027,1.37592e-06,2.7703e-07,0.461717">
+                                    <bone name="RightFingers_nub" pos="0.0743361,-2.55e-06,0.00356153" rot="1,0,0,0" />
+                                  </bone>
+                                </bone>
+                              </bone>
+                            </bone>
+                          </bone>
+                        </bone>
+                      </bone>
+                      <bone name="Tail" pos="-0.0384397,0.0474809,-1.346e-05" rot="-0.124263,-0.000175192,2.04403e-05,0.992249" />
+                      <bone name="RightUpLeg" pos="-0.0402018,-0.0956163,0.0395122" rot="0.588179,0.00967414,-0.202875,-0.782811">
+                        <bone name="RightLeg" pos="0.215588,-4e-08,1e-07" rot="0.965866,-0.00396692,-0.0148201,-0.258586">
+                          <bone name="RightFoot" pos="0.126216,-1.5e-07,1.1e-07" rot="0.892197,-0.059969,0.106572,0.434776">
+                            <bone name="RightToes" pos="0.151034,1.9e-07,0" rot="0.875853,0.0158941,0.0543873,0.47924">
+                              <bone name="RightToes_nub" pos="0.0971126,2.1e-07,-3.1e-07" rot="0.997863,-0.0036148,-0.00538985,-0.0650221" />
+                            </bone>
+                          </bone>
+                        </bone>
+                      </bone>
+                      <bone name="LeftUpLeg" pos="-0.040174,-0.095616,-0.0395222" rot="-0.00939634,-0.588251,0.782814,0.202671">
+                        <bone name="LeftLeg" pos="0.215588,0,6e-08" rot="0.965866,0.00396704,-0.0148201,0.258586">
+                          <bone name="LeftFoot" pos="0.126216,1.5e-07,0" rot="0.892197,0.059969,0.106572,-0.434775">
+                            <bone name="LeftToes" pos="0.151034,-8e-08,2e-08" rot="0.875853,-0.015894,0.0543875,-0.47924">
+                              <bone name="LeftToes_nub" pos="0.0971127,-1e-07,-3.2e-07" rot="0.997863,0.00361476,-0.00538991,0.065022" />
+                            </bone>
+                          </bone>
+                        </bone>
+                      </bone>
+                    </bone>
+                  </skeleton>
+                </component>
+              </hidDescriptor>
+            </value>
+          </object>
+          <object type="CGraphicComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="bCastShadow" type="Bool">True</value>
+            <value name="bReceiveShadow" type="Bool">True</value>
+            <value name="bCastAmbientShadow" type="Bool">True</value>
+            <value name="olgLightGroup" type="Hash">00000001</value>
+            <value name="bAllowCullBySize" type="Bool">True</value>
+            <value name="agAmbientGroup" type="Hash">00000000</value>
+            <value name="bBehaveLikeAPickup" type="Bool">False</value>
+            <value name="bShowInReflection" type="Bool">True</value>
+            <value name="bAlwaysShowInReflection" type="Bool">False</value>
+            <value name="bOverrideLODSphere" type="Bool">False</value>
+            <value name="fLODSphereRadius" type="Float">0</value>
+            <value name="hidSkyOcclusion0" type="Hash">FFFFFFFF</value>
+            <value name="hidSkyOcclusion1" type="Hash">FFFFFFFF</value>
+            <value name="hidSkyOcclusion2" type="Hash">FFFFFFFF</value>
+            <value name="hidSkyOcclusion3" type="Hash">FFFFFFFF</value>
+            <value name="hidGroundColor" type="Hash">FFFFFFFF</value>
+            <value name="hidObjectHeight" type="Float">3</value>
+            <value name="hidHeightAbove" type="Float">0</value>
+            <value name="hidHasAmbientValues" type="Bool">False</value>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">0</value>
+              <value name="text_objModel" type="String">graphics\characters\animals\dog\dog.xbg</value>
+              <value name="objModel" type="Hash">344E4A4E</value>
+              <value name="hidMeshName" type="String"></value>
+              <value name="text_hidNodeName" type="String"></value>
+              <value name="hidNodeName" type="Hash">FFFFFFFF</value>
+              <value name="text_hidNodeNameLOD0" type="String"></value>
+              <value name="hidNodeNameLOD0" type="Hash">FFFFFFFF</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+          </object>
+          <object type="CAnimal">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="fileStateMachine" type="String">scripts/Game/Objects/Animals/StateMachine/animalQuadruped.gosm.xml</value>
+            <value name="selAnimalSpecies" type="UInt32">14</value>
+            <object type="enumAnimalSpecies">
+              <object type="enum">
+                <value name="Value" type="String">Gazelle</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Zebra</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Wildebeest</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">CapeBuffalo</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Goat</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Chicken</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Crocodile</value>
+              </object>
+            </object>
+          </object>
+          <object type="CDynamicDeploadComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+          </object>
+          <object type="CAnimationComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="text_fileSkeleton" type="String">graphics\characters\animals\dog\dog_ref.skeleton</value>
+            <value name="fileSkeleton" type="Hash">7ABE452E</value>
+            <value name="text_fileFacialFile" type="String"></value>
+            <value name="fileFacialFile" type="Hash">FFFFFFFF</value>
+            <object type="MercKitFacialFiles">
+              <object type="Faces">
+                <value name="text_sHeadTag" type="String"></value>
+                <value name="sHeadTag" type="Hash">FFFFFFFF</value>
+                <value name="text_fileFacialActor" type="String"></value>
+                <value name="fileFacialActor" type="Hash">FFFFFFFF</value>
+              </object>
+            </object>
+          </object>
+          <object type="CCharacterPhysComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="text_hidResourceId" type="String">graphics\characters\animals\dog\dog_ragdoll.hkx</value>
+            <value name="hidResourceId" type="Hash">BA9FB010</value>
+            <value name="fileRagdoll" type="String">graphics\characters\animals\dog\dog_ragdoll.hkx</value>
+            <value name="RagdollCollideSpeedLimit" type="Float">2</value>
+            <value name="text_LockBone" type="String"></value>
+            <value name="LockBone" type="Hash">FFFFFFFF</value>
+            <object type="CharacterParams">
+              <value name="fMass" type="Float">25</value>
+              <value name="bUpdateRotation" type="Bool">True</value>
+              <value name="bUseRigidBased" type="Bool">True</value>
+              <value name="fMaxSlope" type="Float">60.000004</value>
+              <value name="fMaxTerrainSlope" type="Float">55</value>
+              <object type="StandDimensions">
+                <value name="vecStandCapsulePointA" type="Vector3">
+                  <x>0</x>
+                  <y>0.55</y>
+                  <z>0.6</z>
+                </value>
+                <value name="vecStandCapsulePointB" type="Vector3">
+                  <x>0</x>
+                  <y>-0.15</y>
+                  <z>0.515</z>
+                </value>
+                <value name="fStandCapsuleRadius" type="Float">0.45</value>
+              </object>
+              <object type="CrouchDimensions">
+                <value name="vecStandCapsulePointA" type="Vector3">
+                  <x>0</x>
+                  <y>0</y>
+                  <z>0.45</z>
+                </value>
+                <value name="vecStandCapsulePointB" type="Vector3">
+                  <x>0</x>
+                  <y>0</y>
+                  <z>1.05</z>
+                </value>
+                <value name="fStandCapsuleRadius" type="Float">0.45</value>
+              </object>
+              <object type="SwimDimensions">
+                <value name="vecStandCapsulePointA" type="Vector3">
+                  <x>0</x>
+                  <y>0</y>
+                  <z>0.45</z>
+                </value>
+                <value name="vecStandCapsulePointB" type="Vector3">
+                  <x>0</x>
+                  <y>0</y>
+                  <z>0.5</z>
+                </value>
+                <value name="fStandCapsuleRadius" type="Float">0.45</value>
+              </object>
+            </object>
+          </object>
+          <object type="CAnimalBeautifierSelector">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="selBeautifier" type="UInt32">1</value>
+            <object type="enumBeautifier">
+              <object type="enum">
+                <value name="Value" type="String">Gazelle</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">GenericQuadruped</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Undefined</value>
+              </object>
+            </object>
+          </object>
+          <object type="CFCXAIComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="text_Type" type="String">CAnimalAgent</value>
+            <value name="Type" type="Hash">2C711FE2</value>
+            <object type="AIObject">
+              <object type="CAgent">
+                <value name="text_Brain" type="String">::WildlifeDog/CBrainAnimal</value>
+                <value name="Brain" type="Hash">B28605E7</value>
+                <value name="text_aiwsBrainWorkspace" type="String">scripts\game\newbrains\wildlifeoverhaul_dog.ai.rml</value>
+                <value name="aiwsBrainWorkspace" type="Hash">6707D842</value>
+                <object type="PersonalityComponent">
+                  <value name="text_Type" type="String">CAnimalPersonality</value>
+                  <value name="Type" type="Hash">09B196ED</value>
+                </object>
+              </object>
+              <object type="CGameAgent">
+                <value name="bIsScripted" type="Bool">False</value>
+                <value name="fAccelerationsSlow" type="Float">2</value>
+                <value name="fAccelerationsNormal" type="Float">5</value>
+                <value name="fAccelerationsFast" type="Float">10</value>
+                <value name="fDecelerationsSlow" type="Float">-2</value>
+                <value name="fDecelerationsNormal" type="Float">-4</value>
+                <value name="fDecelerationsFast" type="Float">-10</value>
+                <value name="fSpeedsBabyStep" type="Float">0</value>
+                <value name="fSpeedsWalk" type="Float">1.2</value>
+                <value name="fSpeedsJog" type="Float">3.5</value>
+                <value name="fSpeedsRun" type="Float">8</value>
+                <value name="fSpeedsSprint" type="Float">0</value>
+                <value name="fVariationBabyStep" type="Float">0</value>
+                <value name="fVariationWalk" type="Float">0.04</value>
+                <value name="fVariationJog" type="Float">0</value>
+                <value name="fVariationRun" type="Float">0.1</value>
+                <value name="fVariationSprint" type="Float">0</value>
+              </object>
+              <object type="DensityManagement">
+                <value name="bNeverDelete" type="Bool">False</value>
+                <value name="bLastToBeDeleted" type="Bool">False</value>
+              </object>
+              <object type="CAnimalAgent">
+                <value name="sndAlertSound" type="String">0x00FF0088</value>
+                <value name="sndtpAlertSoundType" type="Int32">0</value>
+                <value name="sndDeathSound" type="String">0x00FF0094</value>
+                <value name="sndtpDeathSoundType" type="Int32">0</value>
+                <value name="fWoundedSpeedLimit" type="Float">5</value>
+                <value name="fThreatAwarenessDistance" type="Float">40</value>
+                <value name="selAnimalSpecies" type="UInt32">2</value>
+                <object type="Stim_AnimalPanic">
+                  <value name="hidEventName" type="String">Stims</value>
+                  <value name="eventMask" type="UInt32">2</value>
+                  <value name="hidTargetEntityId" type="Int64">-1</value>
+                  <value name="text_sDetail" type="String"></value>
+                  <value name="sDetail" type="Hash">FFFFFFFF</value>
+                  <value name="selType" type="UInt32">9</value>
+                  <value name="nLevel" type="UInt32">1</value>
+                  <value name="fRadius" type="Float">20</value>
+                  <value name="bFalloff" type="Bool">False</value>
+                  <value name="nFalloffMinLevel" type="UInt32">1</value>
+                  <value name="hidShowType" type="Bool">True</value>
+                  <value name="hidShowRadius" type="Bool">True</value>
+                  <object type="enumType">
+                    <object type="enum">
+                      <value name="Value" type="String">None</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Bang</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Snap</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Pierce</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Crush</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Cut</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Health</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Burn</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Water</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Panic</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Fear</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Morale</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Dirt</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Reliability</value>
+                    </object>
+                    <object type="enum">
+                      <value name="Value" type="String">Interest</value>
+                    </object>
+                  </object>
+                </object>
+                <object type="Movement">
+                  <value name="fDesiredTurningSpeed" type="Float">0.1</value>
+                  <value name="fMaxTurningSpeed" type="Float">3</value>
+                  <value name="iNumberOfSteps" type="Int32">10</value>
+                  <value name="fPathfindRadius" type="Float">1.05</value>
+                  <value name="fTargetTokenWalkDistance" type="Float">1.5</value>
+                  <value name="fTargetTokenRunDistance" type="Float">2</value>
+                  <value name="fAvoidanceTokenWalkDistance" type="Float">3</value>
+                  <value name="fAvoidanceTokenRunDistance" type="Float">4</value>
+                </object>
+                <object type="enumAnimalSpecies">
+                  <object type="enum">
+                    <value name="Value" type="String">Unset</value>
+                  </object>
+                  <object type="enum">
+                    <value name="Value" type="String">Gazelle</value>
+                  </object>
+                  <object type="enum">
+                    <value name="Value" type="String">Zebra</value>
+                  </object>
+                  <object type="enum">
+                    <value name="Value" type="String">Cape Buffalo</value>
+                  </object>
+                  <object type="enum">
+                    <value name="Value" type="String">Wildebeest</value>
+                  </object>
+                  <object type="enum">
+                    <value name="Value" type="String">Goat</value>
+                  </object>
+                  <object type="enum">
+                    <value name="Value" type="String">Chicken</value>
+                  </object>
+                </object>
+              </object>
+            </object>
+          </object>
+          <object type="CFCXCountersComponentAnimal">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="archStimEffectTable" type="String">tables.StimEffectTables.NPCDefault</value>
+            <value name="bIsInvincibleExceptToPlayer" type="Bool">False</value>
+            <value name="bIsInvincibleToAI" type="Bool">False</value>
+            <value name="bIsInvincibleToPlayer" type="Bool">False</value>
+            <value name="WeaponJamProbabilityScale" type="Float">1</value>
+            <value name="bEnableHitLocations" type="Bool">False</value>
+          </object>
+          <object type="CCreatureSoundAndFXComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <object type="Sounds">
+              <object type="Collision">
+                <value name="sndmlSoundMultilayerSpeed" type="Hash">FFFFFFFF</value>
+                <value name="sndtpSoundType" type="Int32">-1</value>
+                <value name="fSmallCollisionSpeed" type="Float">0</value>
+                <value name="fMediumCollisionSpeed" type="Float">0</value>
+                <value name="fBigCollisionSpeed" type="Float">0</value>
+                <value name="sndSmallCollision" type="String">0xFFFFFFFF</value>
+                <value name="sndMediumCollision" type="String">0xFFFFFFFF</value>
+                <value name="sndBigCollision" type="String">0xFFFFFFFF</value>
+              </object>
+            </object>
+          </object>
+          <object type="CPersistComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="selLevel" type="UInt32">1</value>
+            <object type="enumLevel">
+              <object type="enum">
+                <value name="Value" type="String">None</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Limited</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Full</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Critical</value>
+              </object>
+            </object>
+          </object>
+          <object type="COcclusionQueryComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+          </object>
+        </object>
+      </object>
+    </object>

@@ -1,0 +1,37 @@
+<object type="Entity">
+  <value name="tplCreatureType" type="String">Animals.DLC.Ostrich</value>
+  <value name="hidName" type="String">DLC.Ostrich_w201</value>
+  <value name="disEntityId" type="Int64">2099000001000000111</value>
+  <value name="hidPos" type="Vector3">
+    <x>3932.61</x>
+    <y>2901.37</y>
+    <z>28.8007</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>3932.61</x>
+    <y>2901.37</y>
+    <z>28.8007</z>
+  </value>
+  <object type="Components">
+    <object type="CGraphicComponent">
+      <value name="olgLightGroup" type="Hash">00000081</value>
+      <value name="hidSkyOcclusion0" type="Hash">B8FFFFFF</value>
+      <value name="hidSkyOcclusion1" type="Hash">C7FFFFFF</value>
+      <value name="hidSkyOcclusion2" type="Hash">B8FFFFFF</value>
+      <value name="hidSkyOcclusion3" type="Hash">C7FFFFFF</value>
+      <value name="hidGroundColor" type="Hash">FE2A221D</value>
+      <value name="hidObjectHeight" type="Float">0.9730053</value>
+      <value name="hidHeightAbove" type="Float">28.5625</value>
+      <value name="hidHasAmbientValues" type="Bool">True</value>
+    </object>
+    <object type="CCharacterPhysComponent">
+      <object type="CharacterParams">
+        <value name="fMaxSlope" type="Float">60.000004</value>
+      </object>
+    </object>
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+</object>

@@ -82,6 +82,30 @@ Three tools would unblock every animal:
 2. a Far Cry 3 mesh and skeleton reader, to convert its models;
 3. a rig exporter in BlenderFC2: bones, inverse-bind matrices, palettes.
 
+**2026-11-25, decided:** every animal researched here goes into the game, with Far Cry 3's models and
+textures where they exist; no vulture. Far Cry 3's animations are decoded first, so the animals move
+on their own clips. The hyena's mesh is Far Cry 3's rabid dog reshaped and painted with spots, the
+lion is Far Cry 3's leopard as a lioness, recoloured tawny. The order is hyena, fish, snake, ostrich,
+lion, crocodile. Each animal comes over on its own Far Cry 3 rig, not retargeted onto a Far Cry 2
+one: its skeleton and ragdoll are converted, and its clips play as authored.
+
+**2026-11-25, found:** the first two tools exist in part. The `0x61` layout is read from the files
+([Far Cry 3's banks](../file-formats/mab.md#far-cry-3s-banks)): Far Cry 2's format with 256-bit
+masks and optional 16-bit translations, so JackAll's reader needs a variant, not a new decoder. The
+third-party Dunia Blender add-on parses all 54 Far Cry 3 animal meshes and their skeletons.
+
+**2026-11-25, decided:** no animal's Far Cry 3 model is reshaped or repainted meanwhile. Each keeps
+its donor's model and textures as they are until its behaviour, placement and animations are done;
+then a real model of the animal goes on the donor's rig. This replaces the reshaped, spotted dog and
+the tawny leopard above.
+
+**2026-11-26, built:** the hyena is Far Cry 3's own, cut from retail but whole in the 28 September
+2012 Xbox 360 prototype: its mesh, 43-bone rig, ragdoll, textures and clips, in place of the rabid
+dog, read by JackAll's big-endian converters, the textures untiled with Noesis. Its walk, jog, sprint,
+bite and death are its own clips; the voice stays the dog's, since Far Cry 3 made none. Seen with
+fc2drive on the test range: the spotted coat, the mane and tail tuft cut out by the diffuse's alpha,
+the bite, and the death clip ending limp.
+
 ## Per animal
 
 | Far Cry 2 animal | Far Cry 3 donor | Difficulty | Blockers |
@@ -278,7 +302,24 @@ quadruped, and a receiver turns threatened if the threat is within 150 m of it
 
 The idle scanner's hunt does not make a hyena threatened, so it does not relay. Hyenas placed within
 about 10 m of each other still start together, because each one sees the player at almost the same
-distance. Far Cry 3's pattern, one attacking while the rest circle, needs an FCSE plugin.
+distance. Far Cry 3's pattern, one attacking while the rest circle, needs an FCSE plugin for real
+circling.
+
+**Built 2026-11-25** (`mods/wildlife-overhaul`, `hyenabrain.source.xml`), driven on the test range
+with fc2drive. Sight did not threaten the hyenas: they walked to 2.3 m of a standing player and
+their alert never started, so the whole hunt runs in the idle sub-brain and the alert is retail's
+flee. The stalk is the idle scanner at 60 m with a trot (path-follow speed 2), giving up at 80 m;
+within 25 m the buffalo charge, retuned: Cut 18 within 2.5 m (100 health), then a turn away on a
+1.5 to 3 m radius to 12 m on the hyena's own side, 1.5 to 3 s standing, then again. Running on past
+the player, as the buffalo does, pinned the hyena against the player's body. Far Cry 3's
+one-at-a-time assault (`MaxNumberAggressiveMembers` 1) comes without a plugin from the buffalo's
+world-blackboard claim: a hyena that cannot claim `WildlifeHyenaBiting` trots to 12 m from the
+player on its own side and retries every 2 s. That holds the pack off rather than circling.
+`fRadius` is 40. Three hyenas on the range bit 3 to 5 times a minute, about 11 s apart, never two at
+once. Open: a hyena standing at 12 m facing away sometimes does not start its next charge (path
+found, no movement) until a 7 s timeout. Retail turns an animal round from standstill with a
+sidestep to a side point, never a U-turn path; giving the retreat an end orientation toward the
+player broke the retreat.
 
 ### Sound
 
@@ -294,9 +335,14 @@ distance. Far Cry 3's pattern, one attacking while the rest circle, needs an FCS
   these two fields is *(inferred)*.
 - **No donor in Far Cry 3.** Its hyena has no voice, in retail or in the prototypes
   ([Far Cry 3's hyena](../engine-internals/far-cry-3-animals.md#the-hyena-is-cut-from-retail)). Its rabid
-  dog and thylacine banks are the nearest, in version 4 banks JackAll cannot read yet
+  dog and thylacine banks are the nearest, in version 4 banks
   ([the codec](../engine-internals/far-cry-3-animals.md#animal-sounds)). A recorded
-  hyena whoop and growl in a new Far Cry 2 bank is cheaper, and closer to the animal.
+  hyena whoop and growl in a new Far Cry 2 bank is closer to the animal.
+
+**2026-11-25, decided:** the hyena speaks with the rabid dog's voice until its real model replaces the
+dog's. **Built** (`fc3/build_fc3.py`): the dog's five attack snarls are its alert and its five short
+yelps its death, each a new bank; the brain plays the alert as it rears to bite. Both heard in game
+on the test range with fc2drive *(played, not listened to)*.
 
 ### Placement
 
@@ -347,6 +393,15 @@ the birds' values and fish meshes, placed by hand, and never spawned
 ([Far Cry 3's fish flock](../engine-internals/flocks.md#far-cry-3s-fish-flock)). So the approach is
 proven in the next game. In Far Cry 2 three things need more than data: the flock's night climb, the
 skinning step in BlenderFC2, and a tail clip if the fish should swim rather than glide.
+
+**2026-11-25, built** (`fc3/build_fc3.py`, `placement/place_animals.py`, `src/shoals.cpp`): route 3
+of [Rig and animation](#rig-and-animation), with the Far Cry 3 converters the hyena brought. Far Cry
+3's `river_fish02`, `03` and `_04` on their own `spine_ref` rig and swim clip, 14 fish in three
+subgroups, a zone 6 m round and 1.5 m high, each mesh on a copy of the birds' material; the plugin
+sets the night climb's rate to 0 on fish flocks; 8 shoals in world 1 and 24 in world 2, by banks.
+Seen with fc2drive: the fish draw under water and show from below; from above, the water hides them,
+even 15 cm down; without the plugin a shoal is gone a second after 21:00, with it the shoal stays.
+Whether the swim clip moves their tails was not checked.
 
 ### What the flock does under water
 
@@ -492,15 +547,18 @@ The first five share one launch: the stand-in shoal on bird meshes at sector 411
 
 ### Unknowns
 
-- whether fish under the water surface can be seen from above, and from below once the player dives;
 - whether the renderer culls a flock by its stale bounding box;
-- whether a flock's clip at a new path loads with no depload entry;
-- whether a skinned mesh with new topology works in game: none has been seen yet, on any model;
 - whether `fDisappearAtNightSpeed` is the night climb in Far Cry 3, which would confirm the plugin's
   fix as the one Far Cry 3 made;
 - the exact end of the day window: the sun-cycle curve's 0.53 point was not converted to a clock time.
 
 ## The ostrich
+
+**2026-11-25, built instead:** Far Cry 3's cassowary as it is, on its own rig and clips as species 9,
+the hyena's route (`mods/wildlife-overhaul`, README, The ostrich). It flees an approaching player as a
+zebra does, warns at 8 m when calm, and within 2.5 m, calm or fleeing, kicks with the buffalo's
+knockdown; it dies by its own clip and then goes limp. Groups of three beside herds. Seen with
+fc2drive on the test range; the placed groups were not seen.
 
 Researched 2026-10-19 as a scaled-up chicken, `Animals.DLC.Ostrich`: a copy of
 `Animals.Quadrupeds.Chicken` with an ostrich mesh. Nothing was built or seen in game. Lengthening the
@@ -696,6 +754,21 @@ places:
 Only the mesh and two sounds are new. Far Cry 3 has stationary snakes too (`_Stationary` variants),
 with health 2 and damage 100 to 120.
 
+**2026-11-25, built instead:** a live snake, the hyena's route rather than the still hazard below
+(`mods/wildlife-overhaul`, README, The snake). Far Cry 3's `snake_01` on its own rig and 18 clips,
+an animal on species 8 with a brain that rears and hisses within 6 m and strikes within 1.6 m, its
+own hiss and death from Far Cry 3, 12 per world by rocks in the wild. Seen with fc2drive. Its death is
+Far Cry 3's die clip, not a ragdoll: the converted snake ragdoll flung the dead snake 40 m into the
+air, with or without collision filters along its chain (Far Cry 3's ragdoll skeleton is a star, every
+body a child of `Hips`).
+
+**2026-11-25, found:** a species' branch of the MOVE death state decides how it dies, by its ragdoll
+control: 1 loops an idle under the ragdoll (every retail animal), 3 plays a death clip and then goes
+limp (as `Pawn_Generic_Die`), and 0 keeps the ragdoll out but plays nothing, so the animal stands
+frozen. The snake's ragdoll throws it 20 to 90 m up under 1, 2 and 3 alike; re-hanging its joints
+along the body, chain filters and damping 3 brought the throw down to 4 m but never to nothing. So a
+dead snake lies frozen under 0 until its ragdoll is rebuilt.
+
 ### Why not a graph
 
 The brief's route works on paper. A `ProximityTrigger` node's `Enter` hands out the entering pawn as
@@ -856,6 +929,12 @@ hiss.
 - whether a breakable prop ignores Cut.
 
 ## The lion
+
+**2026-11-25, built instead:** Far Cry 3's leopard as it is, on its own rig and 80 clips as species
+10, with the hyena's hunt (`mods/wildlife-overhaul`, README, The lion). It creeps up crouched on the
+leopard's sneak cycle from 50 m and pounces with the buffalo's knockdown, the pride taking turns, and
+dies by its own clip. Three prides in world 1. Seen with fc2drive on the test range; the placed prides
+were not seen. Everything below about a mesh on the wildebeest's rig is superseded.
 
 Researched 2026-10-19 as a new archetype, `Animals.DLC.Lion`: a lion mesh on the wildebeest's rig,
 with a pounce and a bite keyed by hand into copied clips, and a brain that stalks the player
@@ -1169,6 +1248,14 @@ mesh with agent species 7 and the stalk brain, spawned 60 m from the player.
 - whether the GOSM's unconditional connection leaves the pounce at the clip's end;
 - whether a MOVE state `move assemble` appended loads, and its clip without a depload entry;
 - whether a `Yes` freeze reads as stalking or as a glitch.
+
+## The crocodile
+
+**2026-11-25, built:** Far Cry 3's crocodile as it is, on its own rig and clips as species 11, an
+ambusher at the waterline as Far Cry 3's own is (`mods/wildlife-overhaul`, README, The crocodile). It
+lies on the bank, rises and hisses at 8 m, lunges at 3 m with the buffalo's knockdown, and dies by its
+own clip. It moves on land only, as every Far Cry 2 animal does; it does not swim. Seven per world on
+banks next to deep water. Seen with fc2drive on the test range and a placed one in world 1.
 
 ## Adding instead of replacing
 

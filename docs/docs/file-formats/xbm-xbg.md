@@ -885,6 +885,54 @@ pointing at an `.xbm` file, and none of them is a weapon. See
 [the `.xbm` body](#the-xbm-body-and-writing-one-back) for why the two layouts cannot be read with one
 reader.
 
+## Far Cry 3's meshes
+
+:::info[Read from the files]
+Measured over Far Cry 3's 54 animal meshes (`fc3_main`'s subfats, unpacked with Gibbed's Dunia 2
+unpacker): each converts, and Far Cry 2's reader takes the result back byte for byte.
+:::
+
+Far Cry 3 writes mesh version 52.3 (`0x00030034`) in the same container: the same header, the same
+20-byte chunk framing, and the same chunks, with Far Cry 2's payload layouts for `EDON`, `MB2O`,
+`DNKS` part names, `SDOL`, `XOBB`, `HPSB`, `DOL\0`, `PMCP` and `PMCU`. Its animals use Far Cry 2's
+skinned vertex format, `0x0BDA` at 40 bytes, and stand on z 0 facing +y, as Far Cry 2's do. Four
+things differ:
+
+- a `LEKS` chunk (`SKEL`) after `LTMR`, holding a `u32` 1;
+- each `DIKS` entry is 12 bytes, a third word after the two here, zero on every animal;
+- each `SULC` cluster is 174 bytes: the 7 header words and 48 palette slots here, then two 16-slot
+  `u16` tables holding the cluster's vertex count and index count in their first slot. A palette is
+  padded with `-1` or with its own first bone;
+- the file ends with an empty footer on a 4-byte boundary: `ATEM`, its own offset, and a zero.
+
+The material list names Far Cry 3 materials (`graphics\_materials\…material.bin`) that Far Cry 2
+cannot load, so a converted mesh needs its own `.xbm` paths. A node's last float is junk in Far Cry
+3 (`1.33e-38`); here it is the model sphere's radius squared.
+
+`XbgFile.FromFc3`, and `jackall-cli xbg from-fc3 --material <path>`, drop the four and write a Far
+Cry 2 mesh.
+
+**Far Cry 3's Xbox 360 builds** write the same chunks big-endian. The magic and the version read as on
+the PC; every word after them is big-endian, so the tags' bytes run forward (`NODE`, `LODS`), and
+the `ATEM` footer is written as on the PC. A `DIKS` entry's second word is two 16-bit fields, the
+node in the second, on both platforms. In each LOD:
+
+- a vertex's int16 positions and 16-bit texture coordinates are big-endian per component; every
+  other component (normal, tangent, binormal, colour, weights, bone indices) is a 4-byte word stored
+  reversed;
+- each cluster is one triangle strip of big-endian `u16` indices, from its submesh's index offset to
+  the next submesh's. Strips go on through repeated indices, and every second triangle is wound the
+  other way. The cluster's face-count word is one short of the strip's length, a repeated index
+  padding it, and its third word can count a few triangles more than the strip draws (4 on the
+  leopard);
+- each part's reserved word is `0x00010000`, zero on the PC.
+
+`FromFc3` turns the strips into lists. **(read from the files)** The 28 September 2012 prototype's
+boar, cassowary, crocodile, goat and rabid dog convert to the same vertices and triangles as their
+retail PC copies, in another order; the leopard's differ in one quad, split along its other
+diagonal. The deer's `0x1BDA` buffers hold 52-byte vertices on both platforms where Far Cry 2's flags
+make 44, so what `0x1000` adds in Far Cry 3 is not known, and its Xbox copy is refused.
+
 ## Import/export tooling
 
 The supported route is `tools/BlenderFC2`, which reads and writes

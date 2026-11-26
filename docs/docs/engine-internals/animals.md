@@ -9,8 +9,8 @@ Code traced in `FarCry2_server`; addresses are the server's unless marked GOG, w
 `Dunia.dll` functions matched against the server and Steam builds. Data read from world 1's
 `entitylibrary_full.fcb`, `world1.managers`, the animal brains, `movemgr.bin`, and every world 1 and 2
 `worldsector*.data.fcb` decoded with `jackall-cli fcb decode`, plus world 1's `_depload.xml` and the
-animal `.skeleton`, `.mab` and `.sdat` files read directly. Claims marked *(inferred)* were not read in code or data. Nothing
-here was seen in game.
+animal `.skeleton`, `.mab` and `.sdat` files read directly. Claims marked *(inferred)* were not read in code or data. Only
+claims marked *(seen in game)* were, on GOG v1.03 with Wildlife Overhaul's buffalo and hyena.
 :::
 
 Far Cry 2's animals are grazers that notice you, panic and run. No animal can attack: there is no
@@ -208,8 +208,8 @@ capacity at `+0x18` is under `0x10`).
   and respawns them when that sector loads. Whether a runtime animal is saved is therefore up to its
   archetype.
 
-None of this was run; [experiment 2](./data-to-live-object.md#2-spawn-an-animal-a-soldier-and-a-typo-at-runtime)
-on the data-to-live-object page, which spawns a cape buffalo from the console, is the first check.
+A new animal archetype added to the entity library as a fragment spawns from the console's
+`SpawnEntityFromArchetype` and runs on its brain *(seen in game)*. The rest of this list was not run.
 
 ## The animal agent
 
@@ -219,8 +219,10 @@ has no pawn or weapon layer.
 - **Sight** is `CAnimalSensorySystem::UpdateVision` (`0x086FF620`): a distance check against every
   `CPawnAgent`, with no view cone and no line-of-sight test. The radius is 25 m, or 35 m once
   threatened; goat and chicken use 3 and 5 m. The target must be within 10 m of height. The player is
-  a `CPawnAgent` (`PawnPlayer`'s AI type, seen in data), so seeing the player within 25 m is enough to
-  threaten an animal. The nearest pawn becomes the threat; its stored position is replaced only when
+  a `CPawnAgent` (`PawnPlayer`'s AI type, seen in data), yet the player standing still does not
+  threaten an animal that comes close: hyenas on behaviour species 2 walked up to 2.3 m of a standing
+  player on the test range and their idle `CScannerAnimalThreatened` never fired *(seen in game)*. What
+  the sight test is missing for the player was not traced. The nearest pawn becomes the threat; its stored position is replaced only when
   the new one is more than 10 m away. `SetThreatened` (`0x086FF1C0`) also sets a 2 s timer, and once no
   pawn is in range the animal calms when it runs out.
 - **Hearing and hits.** `CAnimalAgent::OnEvent` (`0x0855B140`) makes the animal threatened on a stim of
@@ -256,15 +258,60 @@ stim to every `CPawnAgent` in the radius, so no animal receives it. Without it t
 agent's own entity through `CFcxAI::DelayedSendEvent`, and `OnEvent` ignores a stim from itself. So no
 task can make the brain's own animal threatened, and the sight radius cannot be widened from a brain.
 A brain can still poll the player's distance with `CScannerIsInDistance` on `<PlayerPosition>` and act
-on it.
+on it *(seen in game)*.
+
+## The animal brain
+
+`animalbrain.ai.rml`'s root, `CBrainAnimal`, picks its sub-brain in `DoStart` (`0x083D38F0`), first
+match wins: dead, then an obstacle ahead (the `TurnAroundPlan` avoid), then threatened (the alert
+sub-brain), then idle. `CBrainAnimalAlert::DoStart` only fires `stateAlerted`, which starts the
+`RunAway` plan. `BrainEventRunAwayDone` makes the animal unthreatened again.
+
+**The obstacle ahead** is a flag that `CTaskAnimalPathFollow::StartOrStopTurning` sets during a sharp
+turn, so an animal turning back on itself, toward a player behind it for one, goes through the
+`TurnAroundPlan` sidestep. `BrainEventAnimalResetObstacleAhead` clears it.
+
+**`CTaskAnimalPathFollow::DoRun`** (`0x0850FAC0`) steers round what is ahead: speed 0, side points left
+and right, and the obstacle flag, which starts the sidestep arc (a walk, unless the animal is
+threatened). The steering avoids pawns too, the player included: hyenas walking at a standing player
+stopped 10 to 16 m short of him and stayed at speed 0, and one that had just bitten stood 2 m off,
+facing him, until the fact below was set *(seen in game)*. It is skipped while the agent's own
+blackboard holds the fact `DisableDynamicAvoidance`. A path that starts more than 150° behind the
+heading ends the task on its `Blocked` exit. A path that ends at the player makes the follow brake:
+a charging buffalo slowed to a walk about 1 m out *(seen in game)*.
+
+**Tasks an animal brain runs that retail's do not use, or not on animals:**
+
+- `CTaskPathFind` with `DesiredTurningRadius` and `MaxTurningRadius` above -1 asks for a path that
+  starts along the heading and keeps that radius, so a fast animal wheels round instead of stopping.
+- `PlayerPosition` (RefType 6) is the live position of `CFcxAI::ms_playerAgent`. Path-finds, distance
+  checks and scanners aimed at it chase the player *(seen in game)*.
+- `CTaskComputeInterpolatedPos` writes start + d·dir as a Vec3 fact on the agent's blackboard. Its
+  modes are 0 agent to end, 1 agent forward, 2 start to end, 3 start to agent; mode 3 from the player
+  with d -8 is a point 8 m past the player on the far side from the animal.
+- `CTaskUpdateBlackboard` operation 7 creates a fact only if it is absent, else exits on `Failure`;
+  1 sets it and 2 deletes it. `useWorldBlackboardIN` aims it at the `CAIWorld` board every agent
+  shares. Operation 7 on the world board is a lock: one animal at a time holds the fact, and a fact
+  on its own board marks the holder, so only the holder releases it.
+- Retail's flee re-paths without stopping: `BrainEventUpdateMergePosition` writes
+  `AnimalMergePositionFact`, a point ahead on the current path; a path-find from there, then
+  `BrainEventMergePath`, joins the new path onto the one being followed.
+- **A path-find as the animal's sector loads fails, and the animal never moves on a path after it**
+  *(seen in game, GOG)*. A hyena placed in a world sector, whose idle brain sent it after the player
+  at once because the player was already near, got `PathFindFailed` from its first `CTaskPathFind`.
+  Every later path-find succeeded, but each `CTaskAnimalPathFollow` ended at once with `Success`, and
+  the hyena stood still for good. One spawned beside it at run time hunted normally. Starting the hunt
+  4 to 5 s after the idle brain starts cured it; why the follow stays broken was not traced.
+
+**A brain of its own.** An animal can run its own GOSM copy through `CAnimal.fileStateMachine`.
+Retail's `HeadTwitch` state is unreachable: it sinks `start_headtwitch` and `stop_headtwitch`.
 
 ## What a brain could reuse
 
 Soldier tasks are not tied to soldiers. `CTaskChase::RequestNewPath` uses only generic agent virtuals
-and a `CSmartPosition`. The `PlayerPosition` RefType (6) appears 322 times in `mercbrain`. So an
-animal brain built from `CScannerIsInDistance`, `CTaskPathFind` or `CTaskChase` aimed at
-`PlayerPosition`, then a fast `CTaskAnimalPathFollow`, should chase the player *(inferred: the
-mechanism was read, an animal running it was not)*.
+and a `CSmartPosition`. The `PlayerPosition` RefType (6) appears 322 times in `mercbrain`. An animal
+brain of `CTaskPathFind` aimed at `PlayerPosition`, then a fast `CTaskAnimalPathFollow`, chases the
+player: Wildlife Overhaul's buffalo charge *(seen in game)*.
 
 **`CTaskCheckVisibleByPlayer` runs on an animal.** It is a `CPawnDecision`, but its `DoRun`
 (`0x084277A0`) uses only the generic agent `CTask::SetAgent` stores at `+0xC`; the pawn pointer
@@ -330,8 +377,27 @@ six species and about 130 animal clips. The brain drives the GOSM with action si
 
 An attack therefore needs four pieces of data: a clip, a MOVE state with a branch per species (see
 [MOVE](../file-formats/move.md)), a GOSM state with a sink signal, and a `CTaskSendActionSignal` in the
-brain. A new species also needs MOVE branches. Whether `CAnimal` species values above 6 are safe is
-untested.
+brain. A new species also needs MOVE branches; species 7 works *(seen in game, GOG)*.
+
+**(seen in game, GOG)** Wildlife Overhaul's hyena bites this way. `start_hyena_bite`, sunk on the idle
+state, enters a `Hyena_Bite` state whose `animStateID` is a new MOVE state of that name. That state
+has one branch, species 7, to a one-shot leaf: loop override 0, not interruptible, cut behaviour 1, a
+0.13 s blend. The GOSM state's unconditional connection back to idle fires when the clip ends, and the
+animal walks and runs again. A clip with a still trajectory needs no `UseRotation`: the animal stands
+while it plays, with the path follow still running. Both pieces are fragments, the idle state shipped
+whole with its added sink and the new states appended.
+
+**How an animal dies** is its species' branch of `Quadruped_Die`, by the branch's ragdoll control
+*(seen in game, GOG)*:
+
+| Control | What the dead animal does | Used by |
+|---|---|---|
+| 1 | goes limp in its ragdoll; the branch loops an idle clip under it | every retail animal |
+| 3 | plays the branch's clip, a death, then goes limp | Wildlife Overhaul's ostrich; Far Cry 2's `Pawn_Generic_Die` |
+| 0 | keeps the ragdoll out and plays nothing: it stays frozen in the pose it died in | Wildlife Overhaul's snake |
+
+Control 2, which retail gives wounded and healing poses, wakes the ragdoll as well. No retail animal
+has a death clip.
 
 Animal sounds play from animation events that point at `.spk` banks. Those event bytes are not
 decoded, so a new clip would copy them from an existing one. Depload lists each clip's banks as its

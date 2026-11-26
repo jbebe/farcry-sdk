@@ -1,5 +1,6 @@
 // Wildlife Overhaul - more varied and more dangerous wildlife for Far Cry 2. See README.md.
 #include "knockdown.h"
+#include "shoals.h"
 #include "fcse_api.h"
 
 #include <filesystem>
@@ -30,5 +31,5 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
         api->Log("knockout.lua was not found beside the plugin");
         return false;
     }
-    return WildlifeOverhaul::Knockdown::Install(std::move(script));
+    return WildlifeOverhaul::Knockdown::Install(std::move(script)) && WildlifeOverhaul::Shoals::Install();
 }

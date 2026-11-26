@@ -1,0 +1,2105 @@
+<MoveState state="2552260747" class="CMoveState">
+  <ver n="CMoveState" v="2" />
+  <ver n="CMoveBaseState" v="5" />
+  <ver n="CMoveObject" v="1" />
+  <null n="CMoveCriteria" />
+  <ver n="CMoveDescriptorGroup" v="2" />
+  <obj n="CMoveDescriptor" class="CMoveGroup" id="1">
+    <ver n="CMoveObject" v="1" />
+    <obj n="CMoveCriteria" class="CMoveCriteriaEnumNotEqual" id="2">
+      <ver n="CMoveCriteriaEnum" v="1" />
+      <s32 n="m_Value" v="5" />
+      <ver n="CMoveCriteria" v="4" />
+      <u8 n="m_eValueID" v="27" />
+      <ver n="CMoveObject" v="1" />
+      <s32 n="m_logicOperator" v="0" />
+    </obj>
+    <null n="CMoveCriteria" />
+    <ver n="CMoveDescriptorGroup" v="2" />
+    <obj n="CMoveDescriptor" class="CMoveStateRef" id="3">
+      <ver n="CMoveObject" v="1" />
+      <null n="CMoveCriteria" />
+      <obj n="m_state" class="CMoveState" id="4">
+        <ver n="CMoveState" v="2" />
+        <ver n="CMoveBaseState" v="5" />
+        <ver n="CMoveObject" v="1" />
+        <null n="CMoveCriteria" />
+        <ver n="CMoveDescriptorGroup" v="2" />
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="5">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="6">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="0" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="7">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="8">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.5" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="-1" />
+              <u32 n="m_animNameHash" v="2792381401" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="9">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.5" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="8.6" />
+              <u32 n="m_animNameHash" v="1762224772" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="10">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="11">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="1" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="12">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="13">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="1" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="4253339909" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="14">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="1" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="855498840" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="15">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="16">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="4" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="17">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="18">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="3759255442" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="19">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="795385551" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="20">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="21">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="18" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="22">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="23">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="1948629540" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="24">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="3143404409" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="25">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="26">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="17" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="27">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="28">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="913729678" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="29">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="4178532819" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="30">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="31">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="16" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="32">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="33">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="2872339207" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="34">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="1682791002" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="35">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="36">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="15" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="37">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="38">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="2246323070" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="39">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="1251809827" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="40">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="41">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="14" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="42">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="43">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="1260777309" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="44">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="2220678656" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="45">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="46">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="13" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="47">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="48">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="2386415689" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="49">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="1095033108" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="50">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="51">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="12" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="52">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="53">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="2656450553" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="54">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="1362036388" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="55">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="56">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="11" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="57">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="58">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="3424131225" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="59">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="56699332" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="60">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="61">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="10" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="62">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="63">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="4000253187" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="64">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="555103326" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="65">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="66">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="9" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="67">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="68">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="1006962214" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="69">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="4085004155" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="70">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="71">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="8" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="72">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="73">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="1826754388" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="74">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="2744860169" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="75">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="76">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="7" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="77">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="78">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="2702960516" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="79">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.75" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="25.833334" />
+              <u32 n="m_animNameHash" v="1851971289" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="80">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="81">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="3" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="82">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="83">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="-24.166666" />
+              <f32 n="m_flCutTime" v="1.833334" />
+              <u32 n="m_dwBlendType" v="4278208786" />
+              <f32 n="m_flBlendTime" v="1" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="-1" />
+              <u32 n="m_animNameHash" v="2289738236" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="84">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="1.833334" />
+              <u32 n="m_dwBlendType" v="4278212114" />
+              <f32 n="m_flBlendTime" v="1" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="-1" />
+              <u32 n="m_animNameHash" v="1191415969" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="85">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="86">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="2" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="87">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="1" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="88">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="1" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="50" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="22.500002" />
+              <u32 n="m_animNameHash" v="3421871311" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="89">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="1" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="22.500002" />
+              <u32 n="m_animNameHash" v="76328338" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="0" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="90">
+          <ver n="CMoveObject" v="1" />
+          <obj n="CMoveCriteria" class="CMoveCriteriaEnumEqual" id="91">
+            <ver n="CMoveCriteriaEnum" v="1" />
+            <s32 n="m_Value" v="5" />
+            <ver n="CMoveCriteria" v="4" />
+            <u8 n="m_eValueID" v="27" />
+            <ver n="CMoveObject" v="1" />
+            <s32 n="m_logicOperator" v="0" />
+          </obj>
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveDefinition" id="92">
+            <ver n="CMoveDefinition" v="1" />
+            <s32 n="m_eMoveDefVariation" v="0" />
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <ver n="CMoveDescriptorGroup" v="2" />
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="93">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.3" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="33" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="16.666666" />
+              <u32 n="m_animNameHash" v="3279725789" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="94">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.3" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="66" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="16.666666" />
+              <u32 n="m_animNameHash" v="3279725789" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <obj n="CMoveDescriptor" class="CMoveDefParameter" id="95">
+              <ver n="CMoveDefParameter" v="25" />
+              <f32 n="m_flStartTime" v="0" />
+              <f32 n="m_flStopTime" v="0" />
+              <f32 n="m_flCutTime" v="0.033367157" />
+              <u32 n="m_dwBlendType" v="4278211602" />
+              <f32 n="m_flBlendTime" v="0.3" />
+              <f32 n="m_flMultiplier" v="1" />
+              <ver n="CMoveObject" v="1" />
+              <null n="CMoveCriteria" />
+              <ver n="CMoveDescriptorGroup" v="2" />
+              <null n="CMoveDescriptor" />
+              <null n="CTransitionLink" />
+              <null n="CNotInterruptibleLink" />
+              <ver n="CBaseAnimGroup" v="9" />
+              <f32 n="m_flAnimGroupValue" v="100" />
+              <null n="CAnimTech" />
+              <f32 n="m_headLookAtEnable" v="0" />
+              <u8 n="m_livePostureEnable" v="0" />
+              <s32 n="m_weaponOffsetMode" v="1" />
+              <u8 n="m_destructiveLookat" v="1" />
+              <u8 n="m_fInterruptible" v="1" />
+              <u8 n="m_dropEventsOutsideRange" v="0" />
+              <f32 n="m_physicsMuscleIntensity" v="100" />
+              <s32 n="m_loopOverride" v="1" />
+              <u8 n="m_categoryOverride" v="255" />
+              <s32 n="m_cutBehaviour" v="0" />
+              <u8 n="m_motionOrientationCorrection" v="0" />
+              <f32 n="m_lastAnimDataDuration" v="16.666666" />
+              <u32 n="m_animNameHash" v="3279725789" />
+              <u8 n="m_bodyPartAvailability" v="255" />
+              <u8 n="m_lowerBodyProgressState" v="0" />
+              <u8 n="m_ragdollController" v="0" />
+              <u8 n="m_displacementMode" v="0" />
+              <u32 n="m_package" v="4294967295" />
+              <u8 n="m_poseInfoForPMS" v="255" />
+            </obj>
+            <null n="CMoveDescriptor" />
+            <null n="CTransitionLink" />
+            <null n="CNotInterruptibleLink" />
+            <ver n="CBaseAnimGroup" v="9" />
+            <f32 n="m_flAnimGroupValue" v="0" />
+            <null n="CAnimTech" />
+            <f32 n="m_headLookAtEnable" v="1" />
+            <u8 n="m_livePostureEnable" v="0" />
+            <s32 n="m_weaponOffsetMode" v="1" />
+            <u8 n="m_destructiveLookat" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CMoveGroup" id="96">
+          <ver n="CMoveObject" v="1" />
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <obj n="CMoveDescriptor" class="CMoveComment" id="97">
+            <ver n="CMoveObject" v="1" />
+            <null n="CMoveCriteria" />
+            <u8 n="m_popup" v="1" />
+          </obj>
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+          <ver n="CMoveGroup" v="1" />
+          <u8 n="m_branchEnable" v="1" />
+        </obj>
+        <obj n="CMoveDescriptor" class="CDoNothing" id="98">
+          <ver n="CMoveObject" v="1" />
+          <null n="CMoveCriteria" />
+          <ver n="CMoveDescriptorGroup" v="2" />
+          <null n="CMoveDescriptor" />
+          <null n="CTransitionLink" />
+          <null n="CNotInterruptibleLink" />
+        </obj>
+        <null n="CMoveDescriptor" />
+        <null n="CTransitionLink" />
+        <null n="CNotInterruptibleLink" />
+        <u32 n="m_stateNameHash" v="2303978113" />
+        <u32 n="aliasID" v="4294967295" />
+      </obj>
+    </obj>
+    <null n="CMoveDescriptor" />
+    <null n="CTransitionLink" />
+    <null n="CNotInterruptibleLink" />
+    <ver n="CMoveGroup" v="1" />
+    <u8 n="m_branchEnable" v="1" />
+  </obj>
+  <obj n="CMoveDescriptor" class="CMoveDefParameter" id="99">
+    <ver n="CMoveDefParameter" v="25" />
+    <f32 n="m_flStartTime" v="0" />
+    <f32 n="m_flStopTime" v="0" />
+    <f32 n="m_flCutTime" v="0.033367157" />
+    <u32 n="m_dwBlendType" v="4278211602" />
+    <f32 n="m_flBlendTime" v="0.3" />
+    <f32 n="m_flMultiplier" v="1" />
+    <ver n="CMoveObject" v="1" />
+    <null n="CMoveCriteria" />
+    <ver n="CMoveDescriptorGroup" v="2" />
+    <null n="CMoveDescriptor" />
+    <null n="CTransitionLink" />
+    <null n="CNotInterruptibleLink" />
+    <ver n="CBaseAnimGroup" v="9" />
+    <f32 n="m_flAnimGroupValue" v="0" />
+    <null n="CAnimTech" />
+    <f32 n="m_headLookAtEnable" v="1" />
+    <u8 n="m_livePostureEnable" v="0" />
+    <s32 n="m_weaponOffsetMode" v="1" />
+    <u8 n="m_destructiveLookat" v="1" />
+    <u8 n="m_fInterruptible" v="1" />
+    <u8 n="m_dropEventsOutsideRange" v="0" />
+    <f32 n="m_physicsMuscleIntensity" v="100" />
+    <s32 n="m_loopOverride" v="0" />
+    <u8 n="m_categoryOverride" v="255" />
+    <s32 n="m_cutBehaviour" v="1" />
+    <u8 n="m_motionOrientationCorrection" v="0" />
+    <f32 n="m_lastAnimDataDuration" v="20.333334" />
+    <u32 n="m_animNameHash" v="1534181157" />
+    <u8 n="m_bodyPartAvailability" v="255" />
+    <u8 n="m_lowerBodyProgressState" v="0" />
+    <u8 n="m_ragdollController" v="0" />
+    <u8 n="m_displacementMode" v="0" />
+    <u32 n="m_package" v="4294967295" />
+    <u8 n="m_poseInfoForPMS" v="255" />
+  </obj>
+  <null n="CMoveDescriptor" />
+  <null n="CTransitionLink" />
+  <null n="CNotInterruptibleLink" />
+  <u32 n="m_stateNameHash" v="2552260747" />
+  <u32 n="aliasID" v="4294967295" />
+</MoveState>

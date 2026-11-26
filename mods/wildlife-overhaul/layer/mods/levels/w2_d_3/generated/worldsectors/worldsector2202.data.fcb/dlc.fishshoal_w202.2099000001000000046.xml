@@ -1,0 +1,24 @@
+<object type="Entity">
+  <value name="tplCreatureType" type="String">Animals.DLC.FishShoal</value>
+  <value name="hidName" type="String">DLC.FishShoal_w202</value>
+  <value name="disEntityId" type="Int64">2099000001000000046</value>
+  <value name="hidPos" type="Vector3">
+    <x>2700.00</x>
+    <y>1764.00</y>
+    <z>13.4169</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>2700.00</x>
+    <y>1764.00</y>
+    <z>13.4169</z>
+  </value>
+  <object type="Components">
+    <object type="CBoidsComponent">
+      <value name="fZoneHeight" type="Float">3.00</value>
+    </object>
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+</object>

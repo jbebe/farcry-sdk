@@ -1,0 +1,42 @@
+<object type="Entity">
+  <value name="tplCreatureType" type="String">Animals.DLC.Lion</value>
+  <value name="hidName" type="String">DLC.Lion_w111</value>
+  <value name="disEntityId" type="Int64">2099000001000000120</value>
+  <value name="hidPos" type="Vector3">
+    <x>2200.47</x>
+    <y>1853.68</y>
+    <z>15.8896</z>
+  </value>
+  <value name="hidAngles" type="Vector3">
+    <x>0</x>
+    <y>0</y>
+    <z>350</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>2200.47</x>
+    <y>1853.68</y>
+    <z>15.8896</z>
+  </value>
+  <object type="Components">
+    <object type="CGraphicComponent">
+      <value name="olgLightGroup" type="Hash">00000081</value>
+      <value name="hidSkyOcclusion0" type="Hash">95FFFFFF</value>
+      <value name="hidSkyOcclusion1" type="Hash">58C9D2C4</value>
+      <value name="hidSkyOcclusion2" type="Hash">95FFFFFF</value>
+      <value name="hidSkyOcclusion3" type="Hash">57C9D2C3</value>
+      <value name="hidGroundColor" type="Hash">FE16140C</value>
+      <value name="hidObjectHeight" type="Float">0.9730053</value>
+      <value name="hidHeightAbove" type="Float">15.5755</value>
+      <value name="hidHasAmbientValues" type="Bool">True</value>
+    </object>
+    <object type="CCharacterPhysComponent">
+      <object type="CharacterParams">
+        <value name="fMaxSlope" type="Float">60.000004</value>
+      </object>
+    </object>
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+</object>

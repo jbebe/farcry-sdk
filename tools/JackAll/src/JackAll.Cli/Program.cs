@@ -8,6 +8,7 @@ using JackAll.Cli.Commands.Fcb;
 using JackAll.Cli.Commands.Fixtures;
 using JackAll.Cli.Commands.Hkx;
 using JackAll.Cli.Commands.Legacy;
+using JackAll.Cli.Commands.Mab;
 using JackAll.Cli.Commands.Mft;
 using JackAll.Cli.Commands.Mgb;
 using JackAll.Cli.Commands.Mod;
@@ -18,6 +19,7 @@ using JackAll.Cli.Commands.Sav;
 using JackAll.Cli.Commands.Sbao;
 using JackAll.Cli.Commands.Spk;
 using JackAll.Cli.Commands.Shader;
+using JackAll.Cli.Commands.Skeleton;
 using JackAll.Cli.Commands.World;
 using JackAll.Cli.Commands.Xbg;
 using JackAll.Cli.Commands.Xbm;
@@ -122,6 +124,22 @@ app.Configure(config =>
             .WithExample("xbt", "build", "texture.dds", "texture.xml");
     });
 
+    // --- .mab animation banks ---------------------------------------------
+    config.AddBranch("mab", mab =>
+    {
+        mab.AddCommand<MabFromFc3Command>("from-fc3")
+            .WithDescription("Rewrite a Far Cry 3 animation bank's first clip as a Far Cry 2 bank at 30 fps.")
+            .WithExample("mab", "from-fc3", "leopard_fulb_sneakcycle_+000fw_nowep.mab", "-o", "sneak.mab");
+    });
+
+    // --- .skeleton rigs -----------------------------------------------------
+    config.AddBranch("skeleton", skeleton =>
+    {
+        skeleton.AddCommand<SkeletonFromFc3Command>("from-fc3")
+            .WithDescription("Rewrite a Far Cry 3 rig as a Far Cry 2 one, bone for bone.")
+            .WithExample("skeleton", "from-fc3", "pelvis_ref.skeleton", "-o", "leopard_ref.skeleton");
+    });
+
     // --- .mft fonts -----------------------------------------------------
     config.AddBranch("mft", mft =>
     {
@@ -221,6 +239,9 @@ app.Configure(config =>
         xbg.AddCommand<XbgExportCommand>("export")
             .WithDescription("Convert an .xbg's geometry to a Wavefront .obj.")
             .WithExample("xbg", "export", "mesh.xbg");
+        xbg.AddCommand<XbgFromFc3Command>("from-fc3")
+            .WithDescription("Rewrite a Far Cry 3 mesh as a Far Cry 2 one, its materials pointed at Far Cry 2 .xbm paths.")
+            .WithExample("xbg", "from-fc3", "rdog_01.xbg", "-o", "hyena.xbg", "--material", @"graphics\_materials\hyena.xbm");
     });
 
     // --- .sbao audio -----------------------------------------------------
@@ -258,6 +279,9 @@ app.Configure(config =>
         spk.AddCommand<SpkNewCommand>("new")
             .WithDescription("Scaffold a bank's XML: an event playing one clip, or a random pick of several.")
             .WithExample("spk", "new", "0x00fc0200", "shot_a.wav", "shot_b.wav", "--rolloff", "0x00442c37");
+        spk.AddCommand<SpkFromFc3Command>("from-fc3")
+            .WithDescription("Write a Far Cry 3 bank's samples, or one random container's, as .wav files.")
+            .WithExample("spk", "from-fc3", "0016dcc3.spk", "--container", "0x001a42a1", "-o", "snarls");
         spk.AddCommand<SpkLabelCommand>("label")
             .WithDescription("Label every retail .spk by where its sounds are used: a category, a detail, and the files naming it.")
             .WithExample("spk", "label", "--game", @"C:\Games\Far Cry 2", "-o", "fc2.soundlabels.tsv");
@@ -272,6 +296,9 @@ app.Configure(config =>
         hkx.AddCommand<HkxDumpCommand>("dump")
             .WithDescription("Print an .hkx's objects and their members by name.")
             .WithExample("hkx", "dump", "bigtruck.hkx", "-o", "bigtruck.txt");
+        hkx.AddCommand<HkxFromFc3Command>("from-fc3")
+            .WithDescription("Rewrite a Far Cry 3 .hkx, such as an animal's ragdoll, as a Far Cry 2 one, filling what it lacks from a Far Cry 2 file of the same kind.")
+            .WithExample("hkx", "from-fc3", "rdog_01_ragdoll.hkx", "--template", "goat_ragdoll.hkx", "-o", "hyena_ragdoll.hkx");
         hkx.AddCommand<HkxDecodeCommand>("decode")
             .WithDescription("Write an .hkx as editable XML: every object by number, every saved member by path.")
             .WithExample("hkx", "decode", "chairbar01.hkx", "-o", "chairbar01.xml");
@@ -455,6 +482,11 @@ app.Configure(config =>
                 "Give a new EquippedWeapon index a copy of every branch a donor index has. The copies "
                 + "play the donor's clips until they are repointed.")
             .WithExample("move", "clone", "movemgr.bin", "out.bin", "--from", "9", "--to", "44");
+        move.AddCommand<MoveCloneChannelCommand>("clone-channel")
+            .WithDescription(
+                "Give a new value of an enum channel, such as AnimalSpecies (27), a copy of every branch a donor "
+                + "value has, playing the clips a map names.")
+            .WithExample("move", "clone-channel", "movemgr.bin", "out.bin", "--channel", "27", "--from", "4", "--to", "7", "--map", "hyena.tsv");
         move.AddCommand<MoveFragmentsCommand>("fragments")
             .WithDescription(
                 "Write a MOVE graph out as per-state fragments a mod can stage, keeping only the "

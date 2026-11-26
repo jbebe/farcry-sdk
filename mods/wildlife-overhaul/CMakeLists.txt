@@ -14,6 +14,7 @@ endif()
 add_library(WildlifeOverhaul SHARED
   "src/main.cpp"
   "src/knockdown.cpp"
+  "src/shoals.cpp"
   "src/engine/lua.cpp"
 )
 

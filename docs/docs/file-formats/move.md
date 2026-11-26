@@ -931,6 +931,25 @@ same shifted address and merge into a reference that lands one sibling short, wi
 **Confirmed in game:** the map's set cloned onto 44, repointed at copies of its clips
 at new paths, plays for a gadget whose `iAnimationValue` is 44, exactly as the map's plays for 9.
 
+#### Adding an animal species
+
+An animal picks its clips by the `AnimalSpecies` channel (27), set from its archetype's
+`CAnimal.selAnimalSpecies`. Retail uses 0-6; the goat's 4 pins 6 branches that play 16 clips. A
+new species value is cloned the same way as a weapon, with the clip map applied in the same pass:
+
+```
+jackall-cli move clone-channel movemgr.bin out.bin --channel 27 --from 4 --to 7 --map hyena.tsv
+```
+
+Each copy goes right after its donor, since two values of one channel can never both match. The
+branches carry no weapon unit, so `move fragments` stages their states whole: the goat's clone is 5
+states, 353 KB. Wildlife Overhaul also lists the new clips in each world's depload under the
+movement states that list the donor's, as [depload](depload.md) lists the map's arm clips; whether
+they would play without it is open ([clip membership](../engine-internals/animals.md#clip-membership)).
+
+**Confirmed in game:** species 7, cloned from the goat and pointed at Far Cry 3's rabid-dog clips,
+plays them for an archetype whose `selAnimalSpecies` is 7.
+
 #### Importing a mod that shipped the whole graph
 
 `mod import-legacy` converts one by comparing the mod's graph against the base game's a fragment at a

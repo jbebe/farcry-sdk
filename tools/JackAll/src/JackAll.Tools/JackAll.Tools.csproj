@@ -38,6 +38,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Domino\Nodes\DominoBoxDocs.json" LogicalName="JackAll.Tools.Domino.Nodes.DominoBoxDocs.json" />
     <EmbeddedResource Include="Hkx\HavokClasses.json" LogicalName="JackAll.Tools.Hkx.HavokClasses.json" />
+    <EmbeddedResource Include="Hkx\HavokClasses.fc3.json" LogicalName="JackAll.Tools.Hkx.HavokClasses.fc3.json" />
   </ItemGroup>
 
 </Project>

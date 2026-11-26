@@ -1,0 +1,37 @@
+<object type="Entity">
+  <value name="tplCreatureType" type="String">Animals.DLC.Vulture</value>
+  <value name="hidName" type="String">DLC.Vulture_w210</value>
+  <value name="disEntityId" type="Int64">2099000001000000349</value>
+  <value name="hidPos" type="Vector3">
+    <x>1058.50</x>
+    <y>2976.00</y>
+    <z>26.6289</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>1058.50</x>
+    <y>2976.00</y>
+    <z>26.6289</z>
+  </value>
+  <value name="hidAngles" type="Vector3">
+    <x>0</x>
+    <y>0</y>
+    <z>90</z>
+  </value>
+  <object type="Components">
+    <object type="CGraphicComponent">
+      <value name="olgLightGroup" type="Hash">00000081</value>
+      <value name="hidSkyOcclusion0" type="Hash">F2FFFFFF</value>
+      <value name="hidSkyOcclusion1" type="Hash">F2FFFFFF</value>
+      <value name="hidSkyOcclusion2" type="Hash">F2FFFFFF</value>
+      <value name="hidSkyOcclusion3" type="Hash">F2FFFFFF</value>
+      <value name="hidGroundColor" type="Hash">FE423428</value>
+      <value name="hidObjectHeight" type="Float">0.3</value>
+      <value name="hidHeightAbove" type="Float">26.6289</value>
+      <value name="hidHasAmbientValues" type="Bool">True</value>
+    </object>
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+</object>

@@ -1,6 +1,7 @@
 // A knockdown stim floors the player: knockout.lua's Faint when they survive it, Die when not.
 #include "knockdown.h"
 
+#include "engine/hook.h"
 #include "engine/lua.h"
 #include "fcse_api.h"
 
@@ -114,13 +115,6 @@ namespace {
         if (!ran || ending == kDie) {
             g_downSince = 0;
         }
-    }
-
-    template <typename Fn>
-    bool HookSite(FCSE::Relocation<Fn>& site, Fn detour, Fn& original) {
-        return FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(site.address()),
-                                        reinterpret_cast<void*>(detour),
-                                        reinterpret_cast<void**>(&original));
     }
 }
 

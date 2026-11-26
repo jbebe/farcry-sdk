@@ -1,0 +1,78 @@
+    <object hash="256A1FF9">
+      <value name="Name" type="String">DLC.Crows</value>
+      <object type="Entity">
+        <value name="hidName" type="String">Animals.DLC.Crows</value>
+        <value name="disEntityId" type="Int64">5756</value>
+        <value name="text_hidEntityClass" type="String">CEntity</value>
+        <value name="hidEntityClass" type="Hash">50C95067</value>
+        <value name="hidResourceCount" type="UInt32">4</value>
+        <value name="hidPos" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidAngles" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidPos_precise" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidConstEntity" type="Bool">False</value>
+        <object type="Components">
+          <object type="CBoidsComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="fZoneHeight" type="Float">6</value>
+            <value name="fZoneRadius" type="Float">35</value>
+            <value name="fForwardSpeed" type="Float">7</value>
+            <value name="fTurnSpeed" type="Float">3</value>
+            <value name="fTurnSpeedCurb" type="Float">1</value>
+            <value name="fPitchSoftMax" type="Float">12</value>
+            <value name="iNbWanderers" type="Int32">3</value>
+            <value name="text_fileDefaultModel" type="String">graphics\characters\animals\crow\bird_crow.xbg</value>
+            <value name="fileDefaultModel" type="Hash">0BD7F4DB</value>
+            <value name="text_fileDefaultSkeleton" type="String">graphics\characters\animals\crow\crows_ref.skeleton</value>
+            <value name="fileDefaultSkeleton" type="Hash">33CCE197</value>
+            <value name="text_fileDefaultAnimationName" type="String">graphics\characters\animals\crow\animations\crow_fulb_flyingcycle_new_+000fw.mab</value>
+            <value name="fileDefaultAnimationName" type="Hash">7206D4B3</value>
+            <value name="SubGroups" type="Rml">
+              <SubGroups>
+                <Subgroup0 iNumberOfUnits="4" fileModel="graphics\characters\animals\crow\bird_crow.xbg" crc_fileModel="198702299" fileSkeleton="graphics\characters\animals\crow\crows_ref.skeleton" crc_fileSkeleton="869065111" fileAnimationName="graphics\characters\animals\crow\animations\crow_fulb_flyingcycle_new_+000fw.mab" crc_fileAnimationName="1913050291" />
+                <Subgroup1 iNumberOfUnits="4" fileModel="graphics\characters\animals\crow\bird_crow.xbg" crc_fileModel="198702299" fileSkeleton="graphics\characters\animals\crow\crows_ref.skeleton" crc_fileSkeleton="869065111" fileAnimationName="graphics\characters\animals\crow\animations\crow_fulb_flyingcycle_new_+000fw.mab" crc_fileAnimationName="1913050291" />
+                <New iNumberOfUnits="0" fileModel="" />
+              </SubGroups>
+            </value>
+            <object type="Banking">
+              <value name="fBankingAmount" type="Float">0.5</value>
+              <value name="fBankingSpeed" type="Float">1.5</value>
+            </object>
+            <object type="Boundaries">
+              <value name="fBounceMinLeniency" type="Float">0.1</value>
+              <value name="fBounceMaxLeniency" type="Float">0.4</value>
+              <value name="fBounceFlockLeniency" type="Float">0.4</value>
+            </object>
+            <object type="Wandering">
+              <value name="fYawRandom" type="Float">200</value>
+              <value name="fPitchRandom" type="Float">90</value>
+              <value name="fSphereDistance" type="Float">5.5</value>
+              <value name="fSphereRadius" type="Float">5</value>
+            </object>
+            <object type="Flocking">
+              <value name="fOmniAwareRadius" type="Float">1</value>
+              <value name="fSeparationRadius" type="Float">5</value>
+              <value name="fSeparationAngle" type="Float">-0.707</value>
+              <value name="fSeparationWeight" type="Float">8.5</value>
+              <value name="fAlignmentRadius" type="Float">7.5</value>
+              <value name="fAlignmentAngle" type="Float">0.2</value>
+              <value name="fAlignmentWeight" type="Float">8</value>
+              <value name="fCohesionRadius" type="Float">9</value>
+              <value name="fCohesionAngle" type="Float">0</value>
+              <value name="fCohesionWeight" type="Float">6</value>
+            </object>
+          </object>
+        </object>
+      </object>
+    </object>

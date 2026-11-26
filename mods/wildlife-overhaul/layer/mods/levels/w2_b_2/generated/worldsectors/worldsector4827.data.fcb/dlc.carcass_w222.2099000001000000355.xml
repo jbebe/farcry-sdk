@@ -1,0 +1,37 @@
+<object type="Entity">
+  <value name="tplCreatureType" type="String">OA_DetailObjects.DetailObjects.CutMeat03_BK</value>
+  <value name="hidName" type="String">DLC.Carcass_w222</value>
+  <value name="disEntityId" type="Int64">2099000001000000355</value>
+  <value name="hidPos" type="Vector3">
+    <x>1759.30</x>
+    <y>3871.40</y>
+    <z>19.8822</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>1759.30</x>
+    <y>3871.40</y>
+    <z>19.8822</z>
+  </value>
+  <value name="hidAngles" type="Vector3">
+    <x>0</x>
+    <y>0</y>
+    <z>132</z>
+  </value>
+  <object type="Components">
+    <object type="CGraphicComponent">
+      <value name="olgLightGroup" type="Hash">00000081</value>
+      <value name="hidSkyOcclusion0" type="Hash">F2FFFFFF</value>
+      <value name="hidSkyOcclusion1" type="Hash">F2FFFFFF</value>
+      <value name="hidSkyOcclusion2" type="Hash">F2FFFFFF</value>
+      <value name="hidSkyOcclusion3" type="Hash">F2FFFFFF</value>
+      <value name="hidGroundColor" type="Hash">FE423428</value>
+      <value name="hidObjectHeight" type="Float">0.3</value>
+      <value name="hidHeightAbove" type="Float">19.8822</value>
+      <value name="hidHasAmbientValues" type="Bool">True</value>
+    </object>
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+</object>

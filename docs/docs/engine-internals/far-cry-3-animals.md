@@ -205,13 +205,16 @@ root is `Pelvis`, not `Hips`, and it has no `Tail` either.
 
 ### Formats against Far Cry 2's
 
-JackAll reads none of these Far Cry 3 versions.
+`jackall-cli` converts the mesh, rig, clip and ragdoll formats to Far Cry 2's (`xbg`, `skeleton`, `mab`
+and `hkx from-fc3`) and reads the sound banks (`spk from-fc3`). The third-party Dunia Blender add-on in
+`tools/third-party` reads all 54 animal meshes and the skeletons; the `.mab` layout is in
+[Far Cry 3's banks](../file-formats/mab.md#far-cry-3s-banks).
 
 | Format | Far Cry 2 | Far Cry 3 | Difference |
 |---|---|---|---|
 | [`.xbg`](../file-formats/xbm-xbg.md) mesh | 42.6 | 52.3 | same chunk set plus a skeleton-reference chunk; the skin-descriptor chunk is 52 bytes, not 36. Gibbed's Dunia 2 geometry library has the chunk classes. |
 | [`.skeleton`](../file-formats/skeleton.md) | file 18, object 7 | file 27, object 10 | same name hashing, different bone layout |
-| [`.mab`](../file-formats/mab.md) | `0x4C` | `0x61` | layout unknown |
+| [`.mab`](../file-formats/mab.md) | `0x4C` | `0x61` | 256-bit bone masks, a float rate, translations optionally 16-bit; keyframe groups and quaternions the same ([Far Cry 3's banks](../file-formats/mab.md#far-cry-3s-banks)) |
 | ragdoll [`.hkx`](../file-formats/hkx.md) | Havok 5.5.0-r1, packfile 5 | Havok 2010.2.0-r1, packfile 8 (Skyrim's) | Skyrim tools such as hkxcmd should dump it *(inferred, not run)* |
 | material | `.xbm` | `MAT\0` + FCB, shader `Skin_Advanced` | |
 | [`.xbt`](../file-formats/xbt.md) | header 11 | 104: a header of 36 bytes plus the `_mip0` companion's path (36 bytes with none, 124 to 140 with one), then a plain DDS; the DDS offset is the word at `+8`, as in Far Cry 2 | same mip-0 split. `xbt extract` refuses version 104, but a stripped DDS wraps in a Far Cry 2 header with `xbt build` |
@@ -233,7 +236,9 @@ clips by the CRC-64 hash of their paths, and the Xbox 360 prototypes of 28 Septe
 carry the whole animal in `multicommon`, for the map editor: `worlds\ige_boot` is the only world whose
 depload names it. Their hyena archetype is identical to retail's **(seen in data)**.
 
-- **Mesh:** `hyena.xbg`, one LOD.
+- **Mesh:** `hyena.xbg`, two LODs of 3,367 and 892 vertices. Its first material slot draws the eyes;
+  the second, named `Hyena_eyes`, draws the mane and tail cards, and the third, the fur-card material,
+  draws the body.
 - **Skeleton:** `hips_ref.skeleton`, 43 bones under `Main`: Far Cry 2's quadruped names (`Hips`, `Spine`
   to `Spine2`, `Neck`, `Neck1`, `Head`, `Jaw`, `LeftArm`, …) plus tongue, ears, eyelids, nose, lips, and a
   middle joint on each hand and foot. The tail starts at `Tail1`, as on the tiger.
@@ -285,12 +290,19 @@ Every asset in them is Xbox 360 data, so it needs converting before a PC tool re
 
 | File | Xbox 360 prototype | Retail PC |
 |---|---|---|
-| `.xbg` | `HSEM`, 52.3, big-endian | `MESH`, 52.3 |
+| `.xbg` | `HSEM`, 52.3, big-endian past the version; triangle strips | `HSEM`, 52.3; triangle lists |
 | `.skeleton` | `\0SKL`, 27, big-endian | 27 |
 | `.mab` | `0x60`, big-endian | `0x61` |
 | `.hkx` | big-endian Havok packfile | Havok 2010.2.0-r1, packfile 8 |
 | `.xbt` | `\0XBT` 106 to 109, big-endian; the word at `+8` points to a 52-byte Direct3D texture header (fetch constant at `+0x1C`), then tiled pixels | 104, a plain DDS |
 | material | big-endian `\0MAT` header, then a little-endian FCB | `TAM\0` + FCB |
+
+JackAll's `from-fc3` commands read the first four as they read the PC's, and Noesis's `dunia_xbt.py`
+plugin untiles a texture's top level into a DDS; each format's page gives its Xbox 360 layout
+([`.xbg`](../file-formats/xbm-xbg.md#far-cry-3s-meshes), [`.skeleton`](../file-formats/skeleton.md#far-cry-3s-rigs),
+[`.mab`](../file-formats/mab.md#far-cry-3s-banks), [`.hkx`](../file-formats/hkx.md#far-cry-3s-files)).
+**(seen in game, GOG)** Converted so, with its normal map moved into Far Cry 2's alpha-and-green
+layout, the hyena runs in Far Cry 2 on its own rig and clips.
 | `.ai.rml` | the 16-byte header big-endian, the FCB as on PC | little-endian |
 | `.fcb` | little-endian `nbCF` 2, as on PC | |
 
@@ -309,15 +321,31 @@ The banks are `soundbinary\<id>.spk` inside `fc3_main`'s subfats, not in `sound.
 | `001ae4c1` | rabid dog and thylacine deaths |
 | `001aa45c` | rabid dog howl |
 
-None of the 22 dog and thylacine banks embeds Ogg. An earlier test decoded their 4-bit stream as
-IMA-ADPCM and saw it drift to clipping; that was the nibble order. The big cats' banks hold the same
-kind of stream, and it is Far Cry 2's `TImaAdpcm` at version 6: a 36-byte header (Far Cry 2's has 28),
-ten raw 16-bit samples, then the nibbles, high nibble first. Read that way the stream holds no drift.
-Its size matches the descriptor's sample count exactly. In tiger bank `001aa57e` the first stream sits
-at `+0x114` and begins `06 00 00 00`. Its descriptor gives 15,802 bytes, 22,050 Hz and 31,503 samples,
-which is 10 + (15,802 − 36 − 20) × 2 + 1. A scratch decoder turned all 159 cat streams into WAV, but none
-was listened to. The dog banks were not decoded again; that they use the same codec is *(inferred)*.
-Reading any of them in JackAll takes a version 4 bank parser and this decoder.
+None of the 22 dog and thylacine banks embeds Ogg. Their streams, and the big cats', are Far Cry 2's
+`TImaAdpcm` at version 6: Far Cry 2's 28-byte version 5 header with eight zero bytes after it, ten raw
+16-bit samples, then the nibbles, high nibble first *(seen in data)*. Cut back to version 5, a stream
+decodes exactly: every sample of the dog's attack bank `0016dcc3` comes to the frame count its
+descriptor gives. In tiger bank `001aa57e` the first stream sits at `+0x114` and begins `06 00 00 00`.
+Its descriptor gives 15,802 bytes, 22,050 Hz and 31,503 samples, which is
+10 + (15,802 − 36 − 20) × 2 + 1.
+
+A version 4 bank is Far Cry 2's container without the preamble words: a count, the ids, then each record
+as its size and payload, 4-byte aligned. A record's 40-byte core begins `02 28 03 05`, and its type tag
+sits at `+0x20` as in Far Cry 2. A descriptor is 188 bytes, 148 after the core, laid out apart from Far
+Cry 2's 128-byte one. Counting the words after the core:
+
+| Word | A sample (kind 1) | A random container (kind 4) |
+|---|---|---|
+| 1 | kind | kind |
+| 14 | the audio record's id | the number of choices |
+| 23 | sample rate | |
+| 25 | frame count | |
+| 26 | the audio's byte length | |
+| 37, then every 4th | | a choice's id |
+
+The dog's death bank `001ae4c1` is a switch over two random containers: five short yelps, 0.6 to 0.9 s
+(`001ae4bf`), on all but two of its 49 entries, and three cries of 3.5 to 4 s (`001ae4af`) on the
+other two. `jackall-cli spk from-fc3` writes a bank's samples, or one random container's, as WAV.
 
 ### The big cats
 
@@ -355,7 +383,7 @@ or an `.sbao`:
 
 Both share `001ae3df` and `001ae484` with the rabid dog, probably foley, and `001ae4c1` for deaths.
 
-**Clips** *(names and sizes only; `.mab` `0x61` is unread)*:
+**Clips** *(by name; how they decode is in [Far Cry 3's banks](../file-formats/mab.md#far-cry-3s-banks))*:
 
 - **tiger, 91:** `pounce_success`, `pouncecritical_success`, `closeattack_success`, attacks at ±90°
   and ±180°, attack turns, and kills of an NPC, a deer and a buffalo.

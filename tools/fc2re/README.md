@@ -30,6 +30,8 @@ graph are all recoverable as ABI-specified data; field layouts are the part that
 | `apply_inheritance.py` | Replays a base's members into its derived classes |
 | `apply_type_sizes.py` | Sizes placeholder types so parameter storage resolves |
 | `export_checkpoint.py` | Writes a `.gzf` snapshot to `reverse/ghidra/` |
+| `DumpHavokClasses.java` | Dumps Dunia.dll's Havok 5.5 classes as JackAll's `HavokClasses.json`; run in Ghidra on Dunia.dll |
+| `dump_havok_classes.py` | The same from a DLL's image, no Ghidra needed: Far Cry 3's `FC3.dll` for `HavokClasses.fc3.json` |
 | `tests/` | Logic tests, no JVM needed |
 | `out/` | Generated artifacts |
 

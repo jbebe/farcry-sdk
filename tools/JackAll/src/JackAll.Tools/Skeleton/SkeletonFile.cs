@@ -95,6 +95,12 @@ public sealed class SkeletonFile
     public const uint BoneVersion = 7;
     public const uint HandleVersion = 3;
 
+    public const uint Fc3FileVersion = 27;
+    public const uint Fc3BoneVersion = 9;
+
+    /// <summary>The body part every Far Cry 2 animal rig gives its root and tail.</summary>
+    public const byte BodyPartOther = 128;
+
     /// <summary>A slot in the common or translation bone lists that names no bone.</summary>
     public const ushort NoBone = 0xFFFF;
 
@@ -105,6 +111,8 @@ public sealed class SkeletonFile
     public const int OriDamped = 4;
 
     private static ReadOnlySpan<byte> Magic => "LKS\0"u8;
+
+    private static ReadOnlySpan<byte> MagicBigEndian => "\0SKL"u8;
 
     public uint FileVersion { get; set; } = FileVersionDefault;
 
@@ -201,6 +209,73 @@ public sealed class SkeletonFile
             w.WriteU32Array(mask);
         }
         return w.ToArray();
+    }
+
+    /// <summary>
+    /// A Far Cry 3 rig (file version 27, bone version 9) as a Far Cry 2 one, bone for bone, so the
+    /// ids its clips address stay the same.
+    /// </summary>
+    /// <remarks>
+    /// A Far Cry 3 bone stores no id, links, translation flag, body part or centre-of-mass weight.
+    /// Ids follow array order, the links are rebuilt, translation is marked on the root as on every
+    /// Far Cry 2 animal rig, body parts are <see cref="BodyPartOther"/> and the weights zero, which
+    /// <c>CComData::ComputeCenterOfMass</c> skips.
+    /// </remarks>
+    public static SkeletonFile FromFc3(byte[] data)
+    {
+        // The Xbox 360 builds store the same rig big-endian, its magic reversed with the rest.
+        var r = new ByteCursor(data) { BigEndian = ByteCursor.Matches(data, 0, MagicBigEndian) };
+        if (!r.ReadSpan(4).SequenceEqual(r.BigEndian ? MagicBigEndian : Magic) || r.ReadU32() != Fc3FileVersion
+            || r.ReadU32() != ObjectTag)
+        {
+            throw new InvalidDataException("Not a Far Cry 3 .skeleton (file version 27).");
+        }
+        r.ReadU32();
+        ushort boneCount = r.ReadU16();
+        ushort commonCount = r.ReadU16();
+
+        var self = new SkeletonFile();
+        for (ushort id = 0; id < boneCount; id++)
+        {
+            if (r.ReadU32() != ObjectTag || r.ReadU32() != Fc3BoneVersion)
+            {
+                throw new InvalidDataException($"Bone {id} is not a Far Cry 3 bone (version 9).");
+            }
+            float[] childToParent = r.ReadF32Array(4);
+            float[] localOffset = r.ReadF32Array(3);
+            float length = r.ReadF32();
+            ushort parent = r.ReadU16();
+            SkeletonConstraint ori = ReadConstraint(ref r, r.ReadU8(), isOri: true);
+            SkeletonConstraint pos = ReadConstraint(ref r, r.ReadU8(), isOri: false);
+            (uint hash, string name) = r.ReadStringId();
+            self.Bones.Add(new SkeletonBone
+            {
+                Name = name,
+                NameHash = hash,
+                Id = id,
+                Parent = parent,
+                FirstChild = NoBone,
+                NextSibling = NoBone,
+                ChildToParent = childToParent,
+                LocalOffset = localOffset,
+                Length = length,
+                Ori = ori,
+                Pos = pos,
+                AnimatedTranslation = (byte)(parent == NoBone ? 1 : 0),
+                BodyPart = BodyPartOther,
+                ComWeight = 0.0f,
+            });
+        }
+        self.CommonBoneIds = r.ReadU16Array(commonCount);
+        if (r.ReadU16() != 0)
+        {
+            throw new InvalidDataException("A Far Cry 3 rig with anim handles is not supported.");
+        }
+
+        self.RebuildHierarchy();
+        self.TranslationBoneIds = [.. self.Bones.Where(bone => bone.Parent == NoBone).Select(bone => bone.Id)];
+        self.LodMasks = [.. Enumerable.Range(0, 3).Select(_ => new uint[5])];
+        return self;
     }
 
     /// <summary>The bone whose exact-case name hashes to this one, the way the engine matches.</summary>

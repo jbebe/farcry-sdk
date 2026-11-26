@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using JackAll.Cli.Infrastructure;
 using JackAll.Core;
-using JackAll.Core.Format;
 using JackAll.Core.Naming;
 using JackAll.Core.Format.Move;
 using Spectre.Console;
@@ -45,24 +44,9 @@ public sealed class MoveRepointCommand : CliCommand<MoveRepointCommand.Settings>
         MoveFile file = MoveCodec.Load(CliIO.ReadInput(settings.Input));
         CliIO.GuardNotOverwritingInput(settings.Input, settings.Output);
 
-        Dictionary<uint, uint> map = [];
-        int line = 0;
-        foreach (string row in File.ReadLines(settings.Map))
+        if (ClipMap.Read(settings.Map) is not { } map)
         {
-            line++;
-            if (row.Length == 0 || row.StartsWith('#'))
-            {
-                continue;
-            }
-
-            string[] parts = row.Split('\t');
-            if (parts.Length < 2)
-            {
-                AnsiConsole.MarkupLine($"[red]![/] {settings.Map.EscapeMarkup()}:{line} is not a pair");
-                return 1;
-            }
-
-            map[NameHash.Compute(parts[0].Trim())] = NameHash.Compute(parts[1].Trim());
+            return 1;
         }
 
         MoveRepointResult result = MoveRepoint.Apply(file, settings.Weapon, map);

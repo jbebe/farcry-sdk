@@ -24,7 +24,7 @@ public static class MoveWeapons
 
     public const int DesiredWeaponChannel = 18;
 
-    private const string ClipField = "m_animNameHash";
+    internal const string ClipField = "m_animNameHash";
 
     /// <summary>The weapon this object's own criteria pin it to, if any - see <see cref="MoveUnits.PinOf"/>.</summary>
     public static int? WeaponOf(MoveObject obj) => MoveUnits.PinOf(obj)?.Weapon;

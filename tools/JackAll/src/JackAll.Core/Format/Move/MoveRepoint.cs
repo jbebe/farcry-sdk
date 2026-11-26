@@ -35,8 +35,6 @@ public sealed record MoveRepointResult(
 /// </remarks>
 public static class MoveRepoint
 {
-    private const string ClipField = "m_animNameHash";
-
     public static MoveRepointResult Apply(MoveFile file, int weapon, IReadOnlyDictionary<uint, uint> map)
     {
         IReadOnlyDictionary<MoveObject, MoveObject> owners = MoveWeapons.Owners(file);
@@ -48,7 +46,7 @@ public static class MoveRepoint
             for (int i = 0; i < obj.Ops.Count; i++)
             {
                 MoveOp op = obj.Ops[i];
-                if (op.Name != ClipField || !map.TryGetValue(op.Number, out uint replacement))
+                if (op.Name != MoveWeapons.ClipField || !map.TryGetValue(op.Number, out uint replacement))
                 {
                     continue;
                 }

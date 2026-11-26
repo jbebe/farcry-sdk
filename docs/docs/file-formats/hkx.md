@@ -134,6 +134,22 @@ Two members of a body are packed and easy to set wrong:
   null contact manager for 3 last, against every other response type. So a pair with such a body gets
   no contact forces, even when it sits inside another body's hull.
 
+### Ragdolls
+
+A ragdoll's root holds five variants: `"Animation Container"` (empty), `"Physics Data"`, a
+`"RagdollInstance"` and two `"SkeletonMapper"`s. How the engine binds one to a character
+**(RE-verified, server)**:
+
+- `CPhysRagdollEntityImpl::CreateRagdoll` takes a file with no skeleton mapper or with two, and
+  refuses any other count. Of two, the one whose `skeletonA` is the instance's skeleton maps the
+  ragdoll onto the *high-res* skeleton, the other mapper's `skeletonA`. Both may name the same
+  skeleton.
+- `CCharacterPhysComponent::BuildRagdollAnimMeshNodeMap` binds each high-res bone to the
+  character's [`.skeleton`](./skeleton.md) by name, with a leading `Ragdoll_` taken off:
+  `Ragdoll_Hips` drives `Hips`. One name the `.skeleton` lacks fails the whole map.
+- Every limited-hinge and ragdoll constraint gets the engine's own position motor, whatever motors
+  the file holds.
+
 ## MOPP code
 
 An `hkpMoppBvTreeShape` wraps a shape collection (a list, or an extended mesh) with MOPP code: a
@@ -188,6 +204,52 @@ A terminal's key names one child of the collection:
 The game also builds MOPP code itself. `SetupMopp` wraps any list of more than five shapes that
 `CreateShapeFromArray` assembles at runtime, through Havok's own `hkpMoppUtility::buildCode`.
 
+## Far Cry 3's files
+
+Far Cry 3 wraps a **Havok 2010.2.0-r1** packfile the same way: a 16-byte prefix whose first word
+is 37, the packfile's user tag, then the same 32-bit layout, header and section headers with file
+version 8 and the version string `hk_2010.2.0-r1`. After the packfile comes the 12-byte `ATEM`
+footer its [meshes](./xbm-xbg.md) end with. `__types__` is empty, even in the animal ragdolls.
+
+The class layouts come from `FC3.dll`, which registers 444 classes through one 13-argument
+`hkClass` constructor, as Dunia.dll registers its 354 through a 12-argument one.
+`tools/fc2re/dump_havok_classes.py` reads them from the image without Ghidra, into JackAll's
+`HavokClasses.fc3.json`. The member tables leave every enum pointer null; the startup code stores
+them.
+
+Against Far Cry 2's 5.5, the differences a conversion meets in the animal ragdolls:
+
+| Far Cry 3 (2010) | Far Cry 2 (5.5) |
+|---|---|
+| `hkaSkeleton` is an `hkReferencedObject` with `hkArray`s; its bones are inline `hkaBone` structs | no parent, simple arrays, each bone an object of its own |
+| names are `hkStringPtr` | `char*` |
+| a root variant is a bare pointer | a pointer and its class |
+| `hkpMotion::MotionType` without the stabilized types: box inertia is 3 | box inertia is 4 |
+| `hkpRagdollMotorConstraintAtom.target_bRca`, `hkpEntity.contactPointCallbackDelay` | `targetFrameAinB`, `processContactCallbackDelay` |
+| a setup-stabilization atom in each joint, and more fields in the ball-socket atom | neither |
+| a `"Resource Data"` variant, an `hkMemoryResourceContainer` holding Far Cry 3's `nomadSurfaceTypePalette` | none |
+
+The five animal ragdolls each hold one skeleton, which both mappers use for both sides. The rabid
+dog's 17 bones are `Ragdoll_` and the name of a bone in its rig, so Far Cry 2 binds them
+[by name](#ragdolls) to the converted rig.
+
+`jackall-cli hkx from-fc3 <file> --template <file> -o <out>` writes a Far Cry 2 file of one. Each
+object is rebuilt in its 5.5 class member by member name, enums by item name, with the renames
+above. What 2010 lacks comes from the template's first object of the same class, a Far Cry 2 file of
+the same kind, as do the collision filter, quality type, `forceCollideOntoPpu` and
+`savedQualityTypeIndex`, which the two games number apart. The resource container is dropped.
+**(seen in game, GOG)** The rabid dog's, converted against the goat's ragdoll, drops limp on its
+side when the hyena is shot.
+
+Far Cry 3's Xbox 360 builds write the same packfile big-endian, its little-endian byte zero, in the
+PC's layout otherwise: 4-byte pointers and no padding reuse, so no offset moves. The 16-byte prefix
+stays little-endian. The header words, the section headers' offsets, the class-name signatures, the
+fixup tables and every scalar member are big-endian; `__types__` is empty there too, so `FC3.dll`'s
+class layouts say how wide each member is, and an array's elements are found through its local
+fixup. `HkxFile.ParseFarCry3` swaps such a file into the PC's byte order before reading it.
+**(read from the files)** The ragdolls of the rabid dog, snake, cassowary, crocodile and tapir in
+the 28 September 2012 prototype convert to the same bytes as their retail PC copies.
+
 ## Tools
 
 `jackall-cli hkx` makes a collision edit without the app:
@@ -205,6 +267,7 @@ The game also builds MOPP code itself. `SetupMopp` wraps any list of more than f
 | `check <file>...` | Reports what would break in game: a body after the first `HIGH_` or `NAV_` one, a constraint joining a body from another system, list bounds short of the children, MOPP code that no longer finds a shape, and stale copies |
 | `dump <file>` | Prints every object, each value under its member path (`motion.motionState.transform`, `entities[1]`) |
 | `verify <file>...` | Parses and rewrites files and reports any that differ |
+| `from-fc3 <file> --template <file>` | Writes a Far Cry 3 file as a Far Cry 2 one, as [above](#far-cry-3s-files) |
 
 `#n` names a convex shape or the translate or transform shape around it. The edit commands write in
 place unless given `-o`. Each one refreshes what it changed, runs `check`, and writes nothing if the

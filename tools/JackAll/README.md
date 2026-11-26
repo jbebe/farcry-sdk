@@ -106,9 +106,11 @@ src\JackAll.Cli\bin\Release\net10.0\jackall-cli.exe fixtures restore src\JackAll
 ```
 
 The restore writes only what is missing or differs, so running it again is safe. After adding or
-changing a fixture, `fixtures record` with the same folder and `--game` writes its line. A Nexus file
-or a file committed to git (the Caveat font and its licence) gets its line written by hand, and so
-does a removal: `record` keeps the line of a file that is not in the folder.
+changing a fixture, `fixtures record` with the same folder and `--game` writes its line. A Nexus file,
+a file committed to git (the Caveat font and its licence) or a Far Cry 3 file gets its line written by
+hand, and so does a removal: `record` keeps the line of a file that is not in the folder. The restore
+names each Far Cry 3 file and its path in `fc3_main.fat` (source `farcry3`), or in the 28 Sep 2012 Xbox
+360 prototype's `multicommon.fat` (`farcry3-x360`), to unpack with Gibbed's Dunia 2 unpacker.
 
 ## Credits
 

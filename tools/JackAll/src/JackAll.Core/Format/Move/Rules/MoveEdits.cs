@@ -90,7 +90,7 @@ internal static class MoveEdits
             foreach (MoveUnits.Site site in donors)
             {
                 MoveObject copy = DeepCopy(site.Branch);
-                Repin(copy, donor, target);
+                Repin(copy, donor, target, MoveWeapons.EquippedWeaponChannel, MoveWeapons.DesiredWeaponChannel);
                 MoveObject owner = index.OwnerOf(site.Branch)!;
                 int at = owner.Ops.FindIndex(op => op.Kind == MoveOpKind.PointerNew && op.Target == site.Branch);
                 int slot = SlotFor(owner, at, rules.RulesOf(state), site.Unit.Channel, target);
@@ -131,13 +131,13 @@ internal static class MoveEdits
         return at;
     }
 
-    /// <summary>Rewrites every weapon test in a copied branch that names the donor.</summary>
-    private static void Repin(MoveObject copy, int donor, int target)
+    /// <summary>Rewrites every test on one of the channels in a copied branch that names the donor.</summary>
+    internal static void Repin(MoveObject copy, int donor, int target, params uint[] channels)
     {
         foreach (MoveObject node in copy.Subtree())
         {
             if (node.ClassName is "CMoveCriteriaEnumEqual" or "CMoveCriteriaEnumNotEqual"
-                && node.Field("m_eValueID") is MoveWeapons.EquippedWeaponChannel or MoveWeapons.DesiredWeaponChannel
+                && node.Field("m_eValueID") is { } channel && channels.Contains(channel)
                 && node.Field("m_Value") == unchecked((uint)donor))
             {
                 node.SetField("m_Value", unchecked((uint)target));

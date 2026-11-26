@@ -1,0 +1,77 @@
+    <object hash="256A1FF9">
+      <value name="Name" type="String">DLC.Vultures</value>
+      <object type="Entity">
+        <value name="hidName" type="String">Animals.DLC.Vultures</value>
+        <value name="disEntityId" type="Int64">5758</value>
+        <value name="text_hidEntityClass" type="String">CEntity</value>
+        <value name="hidEntityClass" type="Hash">50C95067</value>
+        <value name="hidResourceCount" type="UInt32">3</value>
+        <value name="hidPos" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidAngles" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidPos_precise" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidConstEntity" type="Bool">False</value>
+        <object type="Components">
+          <object type="CBoidsComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="fZoneHeight" type="Float">8</value>
+            <value name="fZoneRadius" type="Float">50</value>
+            <value name="fForwardSpeed" type="Float">7</value>
+            <value name="fTurnSpeed" type="Float">3</value>
+            <value name="fTurnSpeedCurb" type="Float">1</value>
+            <value name="fPitchSoftMax" type="Float">4</value>
+            <value name="iNbWanderers" type="Int32">5</value>
+            <value name="text_fileDefaultModel" type="String">graphics\characters\animals\vulture\vulture.xbg</value>
+            <value name="fileDefaultModel" type="Hash">DC06A14F</value>
+            <value name="text_fileDefaultSkeleton" type="String">graphics\characters\animals\vulture\vultures_ref.skeleton</value>
+            <value name="fileDefaultSkeleton" type="Hash">F1503B51</value>
+            <value name="text_fileDefaultAnimationName" type="String">graphics\characters\animals\vulture\animations\vulture_fulb_hover_inair_+000fw.mab</value>
+            <value name="fileDefaultAnimationName" type="Hash">141E432D</value>
+            <value name="SubGroups" type="Rml">
+              <SubGroups>
+                <Subgroup0 iNumberOfUnits="5" fileModel="graphics\characters\animals\vulture\vulture.xbg" crc_fileModel="3691422031" fileSkeleton="graphics\characters\animals\vulture\vultures_ref.skeleton" crc_fileSkeleton="4048567121" fileAnimationName="graphics\characters\animals\vulture\animations\vulture_fulb_hover_inair_+000fw.mab" crc_fileAnimationName="337527597" />
+                <New iNumberOfUnits="0" fileModel="" />
+              </SubGroups>
+            </value>
+            <object type="Banking">
+              <value name="fBankingAmount" type="Float">0.9</value>
+              <value name="fBankingSpeed" type="Float">1.5</value>
+            </object>
+            <object type="Boundaries">
+              <value name="fBounceMinLeniency" type="Float">0.1</value>
+              <value name="fBounceMaxLeniency" type="Float">0.4</value>
+              <value name="fBounceFlockLeniency" type="Float">0.4</value>
+            </object>
+            <object type="Wandering">
+              <value name="fYawRandom" type="Float">20</value>
+              <value name="fPitchRandom" type="Float">90</value>
+              <value name="fSphereDistance" type="Float">5.5</value>
+              <value name="fSphereRadius" type="Float">5</value>
+            </object>
+            <object type="Flocking">
+              <value name="fOmniAwareRadius" type="Float">1</value>
+              <value name="fSeparationRadius" type="Float">5</value>
+              <value name="fSeparationAngle" type="Float">-0.707</value>
+              <value name="fSeparationWeight" type="Float">8.5</value>
+              <value name="fAlignmentRadius" type="Float">7.5</value>
+              <value name="fAlignmentAngle" type="Float">0.2</value>
+              <value name="fAlignmentWeight" type="Float">8</value>
+              <value name="fCohesionRadius" type="Float">9</value>
+              <value name="fCohesionAngle" type="Float">0</value>
+              <value name="fCohesionWeight" type="Float">6</value>
+            </object>
+          </object>
+        </object>
+      </object>
+    </object>

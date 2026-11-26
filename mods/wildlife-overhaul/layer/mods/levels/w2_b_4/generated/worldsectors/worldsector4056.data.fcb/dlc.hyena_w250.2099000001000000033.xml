@@ -1,0 +1,42 @@
+<object type="Entity">
+  <value name="tplCreatureType" type="String">Animals.DLC.Hyena</value>
+  <value name="hidName" type="String">DLC.Hyena_w250</value>
+  <value name="disEntityId" type="Int64">2099000001000000033</value>
+  <value name="hidPos" type="Vector3">
+    <x>3602.42</x>
+    <y>3207.46</y>
+    <z>54.4904</z>
+  </value>
+  <value name="hidAngles" type="Vector3">
+    <x>0</x>
+    <y>0</y>
+    <z>21</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>3602.42</x>
+    <y>3207.46</y>
+    <z>54.4904</z>
+  </value>
+  <object type="Components">
+    <object type="CGraphicComponent">
+      <value name="olgLightGroup" type="Hash">00000081</value>
+      <value name="hidSkyOcclusion0" type="Hash">8AFCFFF9</value>
+      <value name="hidSkyOcclusion1" type="Hash">98FFFFFF</value>
+      <value name="hidSkyOcclusion2" type="Hash">8BFDFFF9</value>
+      <value name="hidSkyOcclusion3" type="Hash">9AFFFFFF</value>
+      <value name="hidGroundColor" type="Hash">FE362720</value>
+      <value name="hidObjectHeight" type="Float">0.9730072</value>
+      <value name="hidHeightAbove" type="Float">54.4315</value>
+      <value name="hidHasAmbientValues" type="Bool">True</value>
+    </object>
+    <object type="CCharacterPhysComponent">
+      <object type="CharacterParams">
+        <value name="fMaxSlope" type="Float">60.000004</value>
+      </object>
+    </object>
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+</object>

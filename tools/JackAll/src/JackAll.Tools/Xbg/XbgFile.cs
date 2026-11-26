@@ -29,7 +29,7 @@ public sealed class XbgNode
 
     public required float Weight { get; set; }
 
-    public required float Extent { get; init; }
+    public required float Extent { get; set; }
 }
 
 /// <summary>One LOD's vertex block: its format, its stride, and how many vertices it holds.</summary>
@@ -174,7 +174,17 @@ public sealed class XbgChunk
 public sealed partial class XbgFile
 {
     public const uint VersionFc2 = 0x0006002A;
+    public const uint VersionFc3 = 0x00030034;
     public const int ChunkHeader = 20;
+
+    /// <summary>A Far Cry 3 part-ref entry carries a third word, zero in every animal mesh.</summary>
+    private const int Fc3PartRefExtra = 4;
+
+    /// <summary>A Far Cry 3 cluster follows its palette with two 16-slot tables: vertex and index counts.</summary>
+    private const int Fc3ClusterExtra = 64;
+
+    private const int Fc3Footer = 12;
+    private static ReadOnlySpan<byte> TagFc3Footer => "ATEM"u8;
     public const int NodeRecord = 0x44;
     public const int PaletteSlots = 48;
     public const short EmptySlot = -1;
@@ -276,6 +286,9 @@ public sealed partial class XbgFile
     public const string TagClusters = "SULC";
     public const string TagMaterialBody = "LTMD";
 
+    /// <summary>Far Cry 3's skeleton-present flag, which Far Cry 2 does not have.</summary>
+    public const string TagSkeletonFlag = "LEKS";
+
     private static ReadOnlySpan<byte> Magic => "HSEM"u8;
 
     public uint Version { get; set; } = VersionFc2;
@@ -312,30 +325,66 @@ public sealed partial class XbgFile
 
     public float PosScale => PosCompress[1];
 
-    public static XbgFile Parse(byte[] data)
+    private bool _fc3;
+
+    private bool _bigEndian;
+
+    public static XbgFile Parse(byte[] data) => Read(data, fc3: false);
+
+    /// <summary>
+    /// A Far Cry 3 mesh (version 52.3) as a Far Cry 2 one.
+    /// </summary>
+    /// <remarks>
+    /// The two share every chunk layout but three: Far Cry 3 adds a skeleton flag chunk, a third word
+    /// on each part ref and 32 count words on each cluster, all dropped here. A node's last float is
+    /// set to the model sphere's radius squared, as in Far Cry 2. The material paths stay Far Cry 3's
+    /// until the caller replaces them.
+    /// </remarks>
+    public static XbgFile FromFc3(byte[] data)
+    {
+        XbgFile self = Read(data, fc3: true);
+        self.Chunks.RemoveAll(chunk => chunk.Tag == TagSkeletonFlag);
+        self.Version = VersionFc2;
+        self._fc3 = false;
+        foreach (XbgNode node in self.Nodes)
+        {
+            node.Extent = self.Sphere[3] * self.Sphere[3];
+        }
+        return self;
+    }
+
+    private static XbgFile Read(byte[] data, bool fc3)
     {
         if (!ByteCursor.Matches(data, 0, Magic))
         {
             throw new InvalidDataException("Not an .xbg file.");
         }
 
-        var self = new XbgFile();
+        var self = new XbgFile { _fc3 = fc3 };
         var r = new ByteCursor(data) { Position = 4 };
         self.Version = r.ReadU32();
+        if ((self.Version == VersionFc3) != fc3)
+        {
+            throw new InvalidDataException(fc3
+                ? $"Not a Far Cry 3 mesh (version 0x{self.Version:X})."
+                : "A Far Cry 3 mesh: convert it with FromFc3.");
+        }
+        // Past the version, the Xbox 360 build stores every word big-endian and its tags reversed.
+        uint count = new ByteCursor(data) { Position = 28 }.ReadU32();
+        self._bigEndian = count is 0 or > 256 && BinaryPrimitives.ReverseEndianness(count) is > 0 and <= 256;
+        if (self._bigEndian && !fc3)
+        {
+            throw new InvalidDataException("A big-endian Far Cry 2 mesh, from a console build, is not supported.");
+        }
+        r.BigEndian = self._bigEndian;
         self.HeaderWords = r.ReadU32Array(5);
         uint chunkCount = r.ReadU32();
-        if (chunkCount is 0 or > 256 && BinaryPrimitives.ReverseEndianness(chunkCount) is > 0 and <= 256)
-        {
-            throw new InvalidDataException(
-                "This .xbg is big-endian, so it comes from the Xbox 360 or PS3 build. Only the PC "
-                + "layout is supported; there is no console corpus here to verify one against.");
-        }
 
         int pos = 32;
         for (uint i = 0; i < chunkCount; i++)
         {
-            string tag = Tag(data, pos);
-            var header = new ByteCursor(data) { Position = pos + 4 };
+            string tag = self.Tag(data, pos);
+            ByteCursor header = self.Cursor(data, pos + 4);
             uint word0 = header.ReadU32();
             int size = (int)header.ReadU32();
             int payloadSize = (int)header.ReadU32();
@@ -351,6 +400,13 @@ public sealed partial class XbgFile
             pos += size;
         }
 
+        // Far Cry 3 closes the file with an empty 'ATEM' footer on a 4-byte boundary: its tag, its own
+        // offset and a zero, written the same in the Xbox 360 build.
+        int footer = (pos + 3) & ~3;
+        if (fc3 && data.Length - footer == Fc3Footer && ByteCursor.Matches(data, footer, TagFc3Footer))
+        {
+            pos = data.Length;
+        }
         if (pos != data.Length)
         {
             throw new InvalidDataException($"Trailing bytes: consumed {pos} of {data.Length}.");
@@ -548,19 +604,22 @@ public sealed partial class XbgFile
         return major > 0x29 || (major == 0x29 && minor > 3);
     }
 
-    private static string Tag(ReadOnlySpan<byte> data, int offset)
+    /// <summary>A chunk tag as the PC stores it: reversed, since it is a word.</summary>
+    private string Tag(ReadOnlySpan<byte> data, int offset)
     {
         Span<char> chars = stackalloc char[4];
         for (int i = 0; i < 4; i++)
         {
-            chars[i] = (char)data[offset + i];
+            chars[_bigEndian ? 3 - i : i] = (char)data[offset + i];
         }
         return new string(chars);
     }
 
+    private ByteCursor Cursor(byte[] data, int position) => new(data) { Position = position, BigEndian = _bigEndian };
+
     private void ReadChunk(byte[] data, XbgChunk chunk, int start, int size, int payload, uint subCount)
     {
-        var r = new ByteCursor(data) { Position = payload };
+        ByteCursor r = Cursor(data, payload);
         switch (chunk.Tag)
         {
             case TagNode:
@@ -587,8 +646,11 @@ public sealed partial class XbgFile
             case TagPartRefs:
                 for (uint i = r.ReadU32(); i > 0; i--)
                 {
+                    // The hash, then the entry's position and its node, two 16-bit fields.
                     uint hash = r.ReadU32();
-                    PartRefs.Add(new XbgPartRef { NameHash = hash, Node = r.ReadU32() >> 16 });
+                    r.ReadU16();
+                    PartRefs.Add(new XbgPartRef { NameHash = hash, Node = r.ReadU16() });
+                    r.Position += _fc3 ? Fc3PartRefExtra : 0;
                 }
                 break;
             case TagLods:
@@ -638,23 +700,30 @@ public sealed partial class XbgFile
             throw new InvalidDataException("DNKS sub-chunk is not SULC.");
         }
 
-        var subHeader = new ByteCursor(data) { Position = sub + 4 };
+        ByteCursor subHeader = Cursor(data, sub + 4);
         ClusterWord0 = subHeader.ReadU32();
         int subSize = (int)subHeader.ReadU32();
         int subPayloadSize = (int)subHeader.ReadU32();
 
-        var names = new ByteCursor(data) { Position = payload };
+        ByteCursor names = Cursor(data, payload);
         for (uint i = names.ReadU32(); i > 0; i--)
         {
-            Parts.Add(ReadPart(ref names));
+            XbgPart part = ReadPart(ref names);
+            // The Xbox 360 marks a part drawn as strips, which the LODs' unrolling makes lists.
+            if (_bigEndian)
+            {
+                part.Reserved = 0;
+            }
+            Parts.Add(part);
         }
 
-        var clusters = new ByteCursor(data) { Position = sub + subSize - subPayloadSize };
+        ByteCursor clusters = Cursor(data, sub + subSize - subPayloadSize);
         foreach (XbgPart part in Parts)
         {
             for (uint i = clusters.ReadU32(); i > 0; i--)
             {
                 part.Clusters.Add(ReadCluster(ref clusters));
+                clusters.Position += _fc3 ? Fc3ClusterExtra : 0;
             }
         }
     }
@@ -675,6 +744,7 @@ public sealed partial class XbgFile
         };
     }
 
+    // The second word is the face count, or on the Xbox 360 the strip's length.
     private static XbgCluster ReadCluster(ref ByteCursor r)
     {
         ushort[] words = r.ReadU16Array(7);
@@ -743,14 +813,19 @@ public sealed partial class XbgFile
             byte[] vertexData = r.ReadBytes(vertexSize);
             int indexCount = (int)r.ReadU32();
             r.Align(16);
-            Lods.Add(new XbgLod
+            var lod = new XbgLod
             {
                 Distance = distance,
                 VertexBuffers = buffers,
                 Submeshes = submeshes,
                 VertexData = vertexData,
                 IndexData = r.ReadBytes(indexCount * 2),
-            });
+            };
+            if (_bigEndian)
+            {
+                XbgXbox360.ToPc(lod, Parts);
+            }
+            Lods.Add(lod);
         }
     }
 

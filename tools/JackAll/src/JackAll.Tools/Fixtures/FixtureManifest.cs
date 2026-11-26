@@ -10,12 +10,17 @@ namespace JackAll.Tools.Fixtures;
 /// One test fixture and where its bytes come from: an entry of an archive (<see cref="Source"/> is the
 /// .fat under Data_Win32), a whole file under Data_Win32 (no entry), a Nexus download (<see cref="Source"/>
 /// is the mod page, <see cref="Entry"/> the file name, then <c>/</c> and a path inside it when it is a
-/// zip), or a file committed to git.
+/// zip), a file committed to git, or a file of Far Cry 3's <c>fc3_main</c> or of the 28 Sep 2012 Xbox 360
+/// prototype's <c>multicommon</c> (<see cref="Entry"/> its path).
 /// </summary>
 public sealed record FixtureLine(string Fixture, string Sha256, string Source, string Entry)
 {
+    public const string FarCry3 = "farcry3";
+    public const string FarCry3Xbox360 = "farcry3-x360";
+
     public bool FromNexus => Source.StartsWith("https://", StringComparison.Ordinal);
     public bool FromGit => Source == "git";
+    public bool FromFarCry3 => Source is FarCry3 or FarCry3Xbox360;
     public bool FromArchive => Entry.Length > 0 && Source.EndsWith(".fat", StringComparison.OrdinalIgnoreCase);
 }
 
@@ -75,6 +80,13 @@ public static class FixtureManifest
                 problems.Add($"{line.Fixture} is committed to git: check it out again.");
                 continue;
             }
+            if (line.FromFarCry3)
+            {
+                string archive = line.Source == FixtureLine.FarCry3 ? "Far Cry 3's fc3_main.fat"
+                    : "the 28 Sep 2012 Xbox 360 prototype's multicommon.fat";
+                problems.Add($"{line.Fixture}: unpack {line.Entry} from {archive} with Gibbed's Dunia 2 unpacker.");
+                continue;
+            }
 
             try
             {
@@ -123,8 +135,8 @@ public static class FixtureManifest
         HashSet<string> recorded = [.. found.Select(line => line.Fixture)];
         return new FixtureReport(found.Count, lines.Count - found.Count, [.. wanted
             .Where(fixture => !recorded.Contains(fixture.Fixture))
-            .Select(fixture => $"{fixture.Fixture} is not in this install: a Nexus download or a committed "
-                + "file needs its line written by hand.")]);
+            .Select(fixture => $"{fixture.Fixture} is not in this install: a Nexus download, a committed "
+                + "file or a Far Cry 3 file needs its line written by hand.")]);
     }
 
     private static IEnumerable<string> Files(string folder)

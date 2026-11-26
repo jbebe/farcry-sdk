@@ -7,12 +7,12 @@ using JackAll.Core.Format;
 
 namespace JackAll.Tools.Hkx;
 
-/// <summary>Havok 5.5's <c>hkClassMember::Type</c>, in its own numbering.</summary>
+/// <summary>Havok 5.5's <c>hkClassMember::Type</c>, in its own numbering; Havok 2010 adds the last two.</summary>
 public enum HkType : byte
 {
     Void, Bool, Char, Int8, UInt8, Int16, UInt16, Int32, UInt32, Int64, UInt64, Real, Vector4, Quaternion,
     Matrix3, Rotation, QsTransform, Matrix4, Transform, Zero, Pointer, FunctionPointer, Array, InplaceArray,
-    Enum, Struct, SimpleArray, HomogeneousArray, Variant, CString, ULong, Flags,
+    Enum, Struct, SimpleArray, HomogeneousArray, Variant, CString, ULong, Flags, Half, StringPtr,
 }
 
 /// <summary>An enum the reflection declares, with its items as (value, name).</summary>
@@ -70,7 +70,14 @@ public sealed class HavokClasses
 
     private HavokClasses(Dictionary<string, HkClass> classes) => _classes = classes;
 
-    public static HavokClasses Default { get; } = Load();
+    public static HavokClasses Default { get; } = Load("HavokClasses.json");
+
+    private static readonly Lazy<HavokClasses> FarCry3Classes = new(() => Load("HavokClasses.fc3.json"));
+
+    /// <summary>Far Cry 3's Havok 2010.2 classes, dumped from FC3.dll by <c>tools/fc2re/dump_havok_classes.py</c>.</summary>
+    public static HavokClasses FarCry3 => FarCry3Classes.Value;
+
+    public bool Contains(string name) => _classes.ContainsKey(name);
 
     public HkClass this[string name]
         => _classes.TryGetValue(name, out HkClass? c) ? c : throw new KeyNotFoundException($"Dunia.dll registers no Havok class '{name}'.");
@@ -79,9 +86,9 @@ public sealed class HavokClasses
     public int SizeOf(HkType type, HkType subtype, string? className) => type switch
     {
         HkType.Bool or HkType.Char or HkType.Int8 or HkType.UInt8 => 1,
-        HkType.Int16 or HkType.UInt16 => 2,
+        HkType.Int16 or HkType.UInt16 or HkType.Half => 2,
         HkType.Int32 or HkType.UInt32 or HkType.Real or HkType.Pointer or HkType.FunctionPointer
-            or HkType.CString or HkType.ULong => 4,
+            or HkType.CString or HkType.ULong or HkType.StringPtr => 4,
         HkType.Int64 or HkType.UInt64 or HkType.Variant or HkType.SimpleArray => 8,
         HkType.Vector4 or HkType.Quaternion => 16,
         HkType.Matrix3 or HkType.Rotation or HkType.QsTransform => 48,
@@ -189,10 +196,10 @@ public sealed class HavokClasses
         w.WriteI32(e.Items.Count);
     }
 
-    private static HavokClasses Load()
+    private static HavokClasses Load(string file)
     {
-        using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("JackAll.Tools.Hkx.HavokClasses.json")
-            ?? throw new InvalidOperationException("HavokClasses.json is not embedded.");
+        using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("JackAll.Tools.Hkx." + file)
+            ?? throw new InvalidOperationException($"{file} is not embedded.");
         using JsonDocument doc = JsonDocument.Parse(stream);
 
         var enums = new Dictionary<string, HkEnum>();

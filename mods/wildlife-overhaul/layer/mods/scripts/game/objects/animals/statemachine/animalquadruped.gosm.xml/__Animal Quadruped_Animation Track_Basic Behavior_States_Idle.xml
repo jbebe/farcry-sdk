@@ -1,0 +1,53 @@
+<State FullName="::Animal Quadruped/Animation Track/Basic Behavior/States/Idle" Type="CGOStateAnim">
+	<Parameter Name="groups" />
+	<Parameter Name="duration" Value="0" />
+	<Parameter Name="signalpriorities" />
+	<Parameter Name="forceAnim" Value="0" />
+	<Parameter Name="animStateID" Value="Quadruped_Generic_Movement" />
+	<Parameter Name="MoveLayer" Value="-1" />
+	<Event Name="IgnoreRotation" Type="CGOStateEventAnimal" Start="0" End="1">
+		<Parameter Name="alwaysTrigger" Value="1" />
+		<Parameter Name="triggerOnce" Value="1" />
+		<Parameter Name="triggeredOnEnd" Value="0" />
+		<Parameter Name="EventType" Value="1" />
+	</Event>
+	<Sink Name="smart terrain" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Smart Terrain/States/TransitionStart" Signal="start_smart_terrain" />
+	</Sink>
+	<Sink Name="loop smart terrain" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Smart Terrain/States/LoopTransitionStart" Signal="loop_smart_terrain" />
+	</Sink>
+	<Sink Name="lookat" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/LookAt" Signal="start_lookat" />
+	</Sink>
+	<Sink Name="Hyena_Bite" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Hyena_Bite" Signal="start_hyena_bite" />
+	</Sink>
+	<Sink Name="Snake_Strike" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Snake_Strike" Signal="start_snake_strike" />
+	</Sink>
+	<Sink Name="Ostrich_Kick" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Ostrich_Kick" Signal="start_ostrich_kick" />
+	</Sink>
+	<Sink Name="Lion_Pounce" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Lion_Pounce" Signal="start_lion_pounce" />
+	</Sink>
+	<Sink Name="Crocodile_Bite" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Crocodile_Bite" Signal="start_crocodile_bite" />
+	</Sink>
+	<Sink Name="Leopard_Pounce" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Leopard_Pounce" Signal="start_leopard_pounce" />
+	</Sink>
+	<Sink Name="Bushpig_Butt" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Bushpig_Butt" Signal="start_bushpig_butt" />
+	</Sink>
+	<Sink Name="Dog_Bark" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Dog_Bark" Signal="start_dog_bark" />
+	</Sink>
+	<Sink Name="Baboon_Bite" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Baboon_Bite" Signal="start_baboon_bite" />
+	</Sink>
+	<Sink Name="Tortoise_Hide" Start="0" End="100">
+		<Connection Target="::Animal Quadruped/Animation Track/Basic Behavior/States/Tortoise_Hide" Signal="start_tortoise_hide" />
+	</Sink>
+</State>

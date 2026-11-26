@@ -390,6 +390,80 @@ nobody edited plays.
   against their neighbours, which Blender did not show; writing the middle panels at their rest put
   them back *(seen in game, GOG v1.03)*. What pose the unwritten bone took was not read.
 
+## Far Cry 3's banks
+
+:::info[Read from the files]
+Measured over Far Cry 3's 1,102 animal banks and the 1,240 clips in them (`fc3_main`'s subfats,
+unpacked with Gibbed's Dunia 2 unpacker), against the animals' own `.skeleton` rest poses. Not read
+in `FC3.dll`.
+:::
+
+Far Cry 3 writes version `0x61`, and the 0x61 bank is this format with wider bone masks and smaller
+translations. Its bone masks are 256 bits, against 160 here, and a flag can store translations as
+16-bit integers. The section table, every section's meaning and the keyframe groups are the same.
+
+**The clip** is 0x40 bytes longer before the section table:
+
+```
++0x00  u32      hash, the same in every clip of one rig
++0x04  u32[8]   bitmask of bones holding a CONSTANT rotation
++0x24  u32[8]   bitmask of bones with KEYFRAMED rotation
++0x44  u32[8]   bitmask of bones holding a CONSTANT translation
++0x64  u32[8]   bitmask of bones with an ANIMATED translation
++0x84  12 bytes zero
++0x90  f32[4]   the orientation the trajectory is expressed relative to
++0xA0  f32[4]   the rotation one full playthrough adds
++0xB0  'AnD'    then a flags byte
++0xB4  f32      clip duration in seconds
++0xB8  i32[9]   section offset table, the same nine sections
++0xDC  ptr      zero on disk
++0xE0            section data begins
+```
+
+In every clip the masks are disjoint and each section's entry count is the popcount of its mask.
+On the leopard, constant and keyed rotations cover bones 0 to 46 of its 47-bone `pelvis_ref`
+exactly.
+
+**The flags byte** picks how translations are stored:
+
+| Bit | Set | Clear |
+|---|---|---|
+| 0 | constant and animated bone translations are three `s16` each, metres × 16,384 | three `f32`, as here |
+| 1 | the trajectory translation (section 0) is three `s16`, metres × 16,384 | three `f32` |
+
+Each size fits its section tightly only under its own bit, across all 1,240 clips. The scale is
+checked two ways. Constant translations match the rig's rest offsets at exactly 2⁻¹⁴ on four rigs,
+over 5,700 values. A packed tapir jog moves 1.71 m in 0.83 s, a bear walk 1.0 m/s and a crow walk
+0.21 m/s. 16 bits at that scale reach ±2 m, and a clip that travels farther, such as a bear jog
+covering 2.18 m, keeps its trajectory in floats.
+
+**The array section header** keeps the rate as a float: `u16 count, u16 last frame, f32 rate`. The
+rate is fractional, `last frame / duration`: most animal clips are keyed at 7 to 8 frames per second
+in the same 8-frame groups, others at 15 to 18 or 30. **A keyed-rotation section with no tracks is
+the header alone**, with no group table; it occurs in the 221 clips whose rig holds every rotation
+constant, such as a one-bone scene anchor.
+
+**Keyframe groups, the quaternion codec and the sign-bit placement are the same as here.** Every one
+of the 1,019 keyed sections tiles its groups exactly. Scored against the rest rotations, the table
+in [Quaternion codec](#quaternion-codec) gives mean `|dot|` 0.913, against 0.841 for the nearest
+other placement.
+
+**Tag records** start 4 bytes earlier: kind at `+0x00`, id at `+0x02`, a `u32` at `+0x04`, the offset
+to the participant's clip at `+0x08`, start and end times at `+0x0C` and `+0x10`, and the name at
+`+0x14`. A bear's kill clip reaches its chained one-bone `qte_anchor` clip through that offset.
+
+**Far Cry 3's Xbox 360 builds write version `0x60`**, big-endian, in 0x61's layout. The version word
+and the word after it, every clip-header word but the `AnD` tag and its flags byte, and in sections 0
+to 5 each array header, group offset and 16- or 32-bit value are big-endian; the tag and event records
+read as on the PC. `Fc3MabClip.ParseBank` swaps such a bank into a 0x61 one before reading it.
+**(read from the files)** 265 of the 267 clips in the 28 September 2012 prototype that retail also
+ships on PC convert to the same bytes as the PC copy.
+
+buu342's PY-DuniaAnimationExtractor, the community's Far Cry 3 reader, describes the same header,
+section table and quaternion. Its wiki reads the constant-rotation section as `f32` root rotations
+and says a keyframe block holds a single bone; both are the layouts above, and its "mystery short"
+is the presence byte padded to two.
+
 ## What is still open
 
 - **140 of the 172 bytes in a tag record**, and the FCB payload schema of an event node.
@@ -428,6 +502,13 @@ The encoder itself is held separately, with those verbatim bytes thrown away: fr
 alone, **99.9% of banks keep every clip, section and mask where it was** and **78.4% return
 byte-identical** — the shortfall being rotations that cannot be re-encoded exactly, compounded over a
 chain of up to 35 clips.
+
+`Fc3MabClip` reads [Far Cry 3's banks](#far-cry-3s-banks), and `jackall-cli mab from-fc3` rewrites
+one's first clip as a Far Cry 2 bank: every track resampled to 30 frames a second, rotations slerped
+and translations lerped between the stored frames, the masks narrowed to five words, and the tag
+table and events left behind. All 1,102 animal banks convert. The file header is the one
+`AnimDataHeader`'s constructor (`0x09B9F150`) writes, since `IsCurrentVersion` checks only the
+version.
 
 `tools/BlenderFC2/addon/import_mab.py` turns a clip into a Blender Action, and `export_mab.py` puts
 one back. Because a clip stores a
