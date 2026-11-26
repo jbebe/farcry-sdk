@@ -6,7 +6,7 @@ Stage: maintenance
 ## Features
 
 - [done] FCSE.exe launcher - FarCry2.exe's WinMain and its 12 stock debug handlers reimplemented
-- [done] DLL plugins (FCSE_Load) and Lua scripts loaded from bin\plugins at any depth
+- [done] DLL plugins (FCSE_Load) and Lua scripts loaded from bin\plugins at any depth - a DLL without FCSE_Load is skipped before its DllMain runs
 - [done] AddFunctionCB named callbacks with per-name ownership tracking
 - [done] Hook and MidHook on safetyhook - hooks at one address stack since 1.3.0
 - [done] Patch with overlap rejection between modules
@@ -24,6 +24,10 @@ Stage: maintenance
 - [done] SetSetting, API v9: any plugin's setting set from text for this session, the file untouched - DevTools' setting set UFCP's field of view in game 2026-11-09
 - [done] Messaging between plugins, API v10: a message on a named channel reaches every plugin listening, and the send says whether anyone heard - DO to DevTools in game, GOG 2026-11-11
 - [scrapped] Hand-rolled Mods page on CGameMenu - crashed; the page intercepts .mgb loads instead
+
+## To validate
+
+- Start the game with your usual plugins: every one is listed as loaded in fcse.log, and a non-plugin DLL in plugins\ shows "has no FCSE_Load export, skipped" - a standalone test DLL only
 
 ## Approvals
 

@@ -22,11 +22,6 @@ namespace {
     // Collects every *.dll under `directory`, at any depth, so a mod can ship as a folder holding
     // its DLL alongside whatever else it needs rather than scattering files into a shared
     // bin\plugins\ root.
-    //
-    // Everything found is offered to LoadLibraryW, including DLLs a mod ships purely as its own
-    // dependencies. That is deliberate rather than an oversight: a dependency has no FCSE_Load
-    // export, so it is unloaded again and logged as skipped, and the alternative - guessing which
-    // DLLs "look like" plugins from their names - would be wrong in both directions.
     std::vector<std::wstring> CollectDlls(const std::wstring& directory) {
         std::vector<std::wstring> found;
         WalkDirectory(directory, [&found](const std::wstring& path, const std::wstring& name) {
@@ -51,22 +46,32 @@ void PluginLoader::LoadAll(const FCSE_PluginAPI* api, const std::wstring& plugin
     }
 
     for (const std::wstring& pluginPath : pluginPaths) {
+        const auto loadFailed = [&pluginPath](const char* call) {
+            const DWORD error = GetLastError();
+            Log::Loader("failed to load plugin " + Narrow(pluginPath) + ", " + call + " error " +
+                        std::to_string(error));
+        };
+
+        // Mapped without running its DllMain, so a DLL that is no plugin is skipped untouched.
+        HMODULE image = LoadLibraryExW(pluginPath.c_str(), nullptr, DONT_RESOLVE_DLL_REFERENCES);
+        if (image == nullptr) {
+            loadFailed("LoadLibraryExW");
+            continue;
+        }
+        std::string name = ResolveCallerModuleName(reinterpret_cast<void*>(image));
+        const bool isPlugin = GetProcAddress(image, "FCSE_Load") != nullptr;
+        FreeLibrary(image);
+        if (!isPlugin) {
+            Log::Loader("plugin '" + name + "' has no FCSE_Load export, skipped");
+            continue;
+        }
+
         HMODULE hPlugin = LoadLibraryW(pluginPath.c_str());
         if (hPlugin == nullptr) {
-            Log::Loader("failed to load plugin " + Narrow(pluginPath) + ", LoadLibraryW error " +
-                        std::to_string(GetLastError()));
+            loadFailed("LoadLibraryW");
             continue;
         }
-
-        std::string name = ResolveCallerModuleName(reinterpret_cast<void*>(hPlugin));
-
         auto loadFn = reinterpret_cast<FCSE_LoadFn>(GetProcAddress(hPlugin, "FCSE_Load"));
-        if (loadFn == nullptr) {
-            Log::Loader("plugin '" + name + "' has no FCSE_Load export, skipped");
-            FreeLibrary(hPlugin);
-            continue;
-        }
-
         if (!loadFn(api)) {
             Log::Loader("plugin '" + name + "' FCSE_Load returned false, unloading");
             FreeLibrary(hPlugin);

@@ -15,9 +15,10 @@ namespace FCSE {
 class PluginLoader {
 public:
     // Creates `pluginsDirectory` if missing, then loads every *.dll in it and calls FCSE_Load(api)
-    // on each. A plugin missing the FCSE_Load export, or whose FCSE_Load returns false, is
-    // unloaded and skipped (logged either way). Retains the api pointer and every successfully
-    // loaded plugin's optional FCSE_OnRegisterFunctions for RunOnRegisterFunctions() below.
+    // on each. A DLL without the FCSE_Load export is skipped before any of its code runs; one
+    // whose FCSE_Load returns false is unloaded (logged either way). Retains the api pointer and
+    // every successfully loaded plugin's optional FCSE_OnRegisterFunctions for
+    // RunOnRegisterFunctions() below.
     static void LoadAll(const FCSE_PluginAPI* api, const std::wstring& pluginsDirectory);
 
     // Calls every successfully loaded plugin's FCSE_OnRegisterFunctions (plugins that didn't

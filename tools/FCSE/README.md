@@ -65,8 +65,9 @@ testable.
    loads: registration resolves each setting against this file and calls the plugin back with the
    result, so the file has to be there first. A missing file is the normal first-run case.
 3. Build the `FCSE_PluginAPI` struct (`src/api/plugin_api.cpp`) and load every `*.dll` in
-   `bin\plugins\` (`src/api/plugin_loader.cpp`), calling each one's required `FCSE_Load` export. This is the
-   earliest safe point for a plugin to install `Hook()`/`Patch()` calls - nothing in `Dunia.dll`
+   `bin\plugins\` (`src/api/plugin_loader.cpp`), calling each one's required `FCSE_Load` export. A
+   DLL without it is skipped before any of its code runs, `DllMain` included. This is the earliest
+   safe point for a plugin to install `Hook()`/`Patch()` calls - nothing in `Dunia.dll`
    beyond its own `DllMain`/CRT init has run yet, and it's where plugins declare their settings.
 4. Write `bin\fcse.ini` back if anything changed. Every plugin has now declared what it has, so
    one write completes the file - a first run leaves a fully hand-editable config without the

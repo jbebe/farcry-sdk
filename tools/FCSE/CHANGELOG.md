@@ -2,6 +2,14 @@
 
 Notable changes to FCSE, loosely following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **A DLL in `plugins\` that isn't an FCSE plugin no longer runs.** FCSE used to load every DLL
+  there and unload the ones without `FCSE_Load`, so a stray one, such as a `dinput8.dll` proxy put
+  in the wrong folder, could hook the game and leave its hooks pointing at nothing. FCSE now checks
+  for the export first and never runs such a DLL.
+
 ## [1.5.0] - 2026-11-15
 
 ### Added
