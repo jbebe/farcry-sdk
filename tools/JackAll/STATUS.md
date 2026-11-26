@@ -7,6 +7,7 @@ Stage: active
 
 - [done] Mods tab - ordered mod list, workspace pinned last; Deploy and Revert always rebuild from patch.dat.vanilla
 - [new] Mod folders in the mods list, and an active layer - the workspace or a mod folder takes every edit and is applied last; zips can't be active; only the workspace settles conflicts; remembered in config.ini
+- [new] The Archetypes tab asks before dropping an unsaved edit when another archetype or mod row is picked; the Files tab asks on close, this one drops it silently - #86
 - [done] Fragments and three-way tree merge across mods - .fcb, MOVE, depload, strings, world descriptors, controls, .mgb, brains, fonts
 - [done] _layout.xml moves entities between mission layers or deletes them - unchecked in game
 - [done] Legacy mod import, plus legacy analyze/changes/check/pick to layer only the features picked
