@@ -316,6 +316,13 @@ and `03` the broken pieces, `HIGH_StatePrim01` the detailed collision), and the 
 stim's own virtual, handed the node's `Stim` flags, decides whether it counts. That virtual was not
 followed, so whether a Cut stim leaves a node alone is *(inferred from the flag set)*.
 
+A bullet takes off what `OldDamageHealth` gives for its impact level, about 5.2 a level up to 9 and
+5.9 a level above. The red explosive barrel (`Explosives.ExplosiveBarrel_NEW`) has `fHealth` 350 in
+its whole state and `bExplodes` on its next, and the outposts' ammo pickups (`Ammo.Small_*_Pickup`)
+have 100. Single shots, counted in game: the AK-47 (level 13) set a barrel off with the 6th hit, the
+VSS Vintorez at level 7 with the 10th and an ammo pickup with the 3rd *(seen in game, GOG v1.03)*.
+The barrel's `CIgnitorComponent` (`bIgniteOnPierce`) did not set it alight on a hit from either gun.
+
 **Events.** `BroadcastEvent` (`0x09523790`) raises:
 
 | Id | Name | Delivered |

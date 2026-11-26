@@ -319,7 +319,7 @@
                 <value hash="FC25E1F1" type="String">BulletImpact</value>
                 <value name="sDetail" type="Hash">AB3FB98A</value>
                 <value name="selType" type="UInt32">3</value>
-                <value name="nLevel" type="UInt32">5</value>
+                <value name="nLevel" type="UInt32">7</value>
                 <value name="hidShowType" type="Bool">True</value>
                 <value name="hidShowRadius" type="Bool">False</value>
                 <value name="fPhysImpulse" type="Float">10</value>

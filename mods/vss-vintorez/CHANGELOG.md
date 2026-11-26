@@ -3,6 +3,14 @@
 Notable changes to the VSS Vintorez, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **A magazine sets off a red barrel, three shots an outpost's molotov or grenade supply.** The VSS
+  fired the Dart Rifle's impact, the weakest of any gun: a barrel took 14 hits, more than a
+  magazine holds. It now hits as hard as the MAC-10, a barrel going off on the 10th hit against the
+  AK-47's 6th, as befits a subsonic round. A soldier still goes down from any hit.
+
 ## [1.1.1] - 2026-11-18
 
 ### Fixed

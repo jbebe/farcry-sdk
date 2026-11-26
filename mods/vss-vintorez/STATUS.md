@@ -12,7 +12,8 @@ Stage: maintenance
 - [done] HUD, bazaar and weapon-select icons
 - [done] The name in all eleven shipped languages
 - [done] Semi-automatic, ten rounds off the sniper ammo pool, the Dragunov's jam and break behaviour
-- [done] The Dart Rifle's damage and short suppression radius kept - deliberate, a stealth weapon
+- [done] The Dart Rifle's kill on any body hit and short suppression radius kept - deliberate, a stealth weapon
+- [done] Impact level 7, the MAC-10's, in place of the Dart Rifle's 5: a red barrel goes off on the 10th hit (the AK's 6th, the old VSS's 14th), an outpost's ammo box on the 3rd - user played it: "vss: 10 bullet for red barrel, vss: 3 bullet for ammo box", kept at 10 #84
 - [done] Shot sound, first and third person - user 2026-11-18: validated, before the re-encode
 - [done] Reload animation, registered under the dragunov package, with 17 MOVE fragments
 - [done] Aiming Overhaul's scope drawn as the Dragunov's PSO-1 - user, with AO: "everything works perfectly"
