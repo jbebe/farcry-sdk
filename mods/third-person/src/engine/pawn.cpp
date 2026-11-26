@@ -47,12 +47,29 @@ namespace {
         flags = firstPerson ? flags | ThirdPerson::Pawn::kFirstPerson
                             : flags & ~ThirdPerson::Pawn::kFirstPerson;
     }
+
+    // CPawn::SPawnImpl::PostStateLoad, __thiscall on the pawn's data, plain RET.
+    using PostStateLoadFn = void(__fastcall*)(uint8_t* data);
+    FCSE::Relocation<PostStateLoadFn> g_postStateLoad{FCSE::Uplay(0x00081D80)};
+    PostStateLoadFn g_originalPostStateLoad = nullptr;
+
+    // The player's pawn loads in first person, the only view the engine hands the input back to.
+    void __fastcall PostStateLoadDetour(uint8_t* data) {
+        if (ThirdPerson::Field<uint8_t>(data, ThirdPerson::Pawn::kIsAI) == 0) {
+            SetFirstPersonBit(ThirdPerson::Field<uint8_t>(data, ThirdPerson::Pawn::kDesiredFlags), true);
+            ThirdPerson::Pawn::SetGunUp(ThirdPerson::Field<uint8_t*>(data, 0), true);
+        }
+        g_originalPostStateLoad(data);
+    }
 }
 
 bool ThirdPerson::Pawn::Install(TickFn tick) {
     if (!g_inputPass || !g_currentVehicle) {
         FCSE::ApiPointer()->Log("pawn: the gameplay input pass or the seat lookup was not found");
         return false;
+    }
+    if (!Hook(g_postStateLoad.address(), &PostStateLoadDetour, &g_originalPostStateLoad)) {
+        FCSE::ApiPointer()->Log("pawn: a game saved over the shoulder may load with the player stuck");
     }
     g_tick = tick;
     return FCSE::ApiPointer()->MidHook(g_inputPass.get() + kLivePawn, &OnInputPass);

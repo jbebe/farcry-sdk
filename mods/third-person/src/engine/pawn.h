@@ -24,8 +24,9 @@ inline constexpr uint8_t kLookOnly = 0x02;
 inline constexpr ptrdiff_t kLook = 0x38;
 inline constexpr ptrdiff_t kOtherLook = 0x54;
 inline constexpr uint8_t kOtherLookFlag = 0x04;
-// Also in it, whether a jump has left the ground and whether it has ended, and how far the pawn is
-// above the ground, in metres.
+// Also in it, whether an AI drives the pawn rather than the player, whether a jump has left the
+// ground and whether it has ended, and how far the pawn is above the ground, in metres.
+inline constexpr ptrdiff_t kIsAI = 0x499;
 inline constexpr ptrdiff_t kJumping = 0x49B;
 inline constexpr ptrdiff_t kJumpEnded = 0x49C;
 inline constexpr ptrdiff_t kAboveGround = 0x4A4;

@@ -3,6 +3,14 @@
 Notable changes to Third Person, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **A game saved in third person loads with the player able to move.** The save kept the player out
+  of first person, and the game only hands the player their controls back when they are in it.
+  After a restart it loads in first person; press the Third-person view key to go back over the
+  shoulder. Saves made with an earlier version load this way too.
+
 ## [1.0.2] - 2026-11-23
 
 ### Fixed

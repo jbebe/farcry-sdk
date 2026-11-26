@@ -250,6 +250,15 @@ Three cameras write it:
 - The free camera's update sets it every frame from the camera's own flag at `+0xCD`, which
   `camera_toggle_first_person` flips.
 
+The bit is saved with the pawn, and it decides whether the player can move after a load.
+`CPawn::SPawnImpl::PostStateLoad` (`0x10081D80`, server `0x08FD13B0`, `__thiscall` on the pawn's
+data, plain `RET`) adds the pawn's `CPawnInputListener` (data `+0x4C0`) to the terminal that follows
+it only while the bit is set. The terminal calls its listeners from `CTerminal::Update` (server
+`0x0958D500`), so a pawn saved with the bit clear loads unable to move, and nothing that hangs off
+its input pass runs either. The same function drives the shadow and `UpdateMaterialMask` from the
+bit. Every pawn runs it; the player's has `bIsAI` (data `+0x499`) clear *(RE-verified, Steam and
+server builds; seen in game, GOG)*.
+
 `CPawn::ViewModeChanged` (`0x100811C0`) also hides, going into first person, everything the player
 carries, and shows it coming out: `CInventoryViewPawn::SetVisible` (`0x101296A0`) passes the flag to
 `CEntity::SetIsVisible` (`0x104DDB20`) for every item but the equipped gadget and the weapon in hand.
