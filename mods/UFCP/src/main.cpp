@@ -46,6 +46,8 @@ void ApplyHybridCoresFix();
 void ApplyMapIconsFix();
 // With a mouse, the monocular's zoomed view turns as fast as the unzoomed one.
 void ApplyMonocularMouseFix();
+// Through a machete swing the fingers are drawn over the handle they hold.
+void ApplyMacheteSwingFix();
 
 // Options. The hook has to exist before the setting that drives it is registered, because
 // registration is what delivers the saved value.
@@ -109,6 +111,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     ApplyHybridCoresFix();
     ApplyMapIconsFix();
     ApplyMonocularMouseFix();
+    ApplyMacheteSwingFix();
 
     UFCP::FindRenderProfile();
     InstallFovHook();

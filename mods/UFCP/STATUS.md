@@ -22,7 +22,7 @@ Stage: active
 - [done] Maximum frame rate through the engine's limiter, 60 Hz by default
 - [done] Display mode: borderless
 - [done] Weapon switch during a bolt or pump gun's cycle after a shot: the two Preparing_Weapon states added to weapons.gosm's AllowWeaponSwitch, a fragment in a layer again, merged by JackAll 1.9.0 - fc2drive (tests/weapon_switch.py): the pistol up 0.6 s after an M1903 shot against 2.0 s as shipped, the first ~0.35 s of the shot still drops a press; the rifle fires when drawn back; user 2026-11-20: works #81
-- [new] Machete swing: the fingers drawn over the handle from the swing's first frames until it ends, as shipped - user 2026-11-27; draw order or the clip's own grip not yet known
+- [done] Machete swing: the hand holds the handle through a swing as at rest - the swing's start keeps the machete in the arms' near depth range, which the game took it out of; the weapon field of view's own swing hold removed, made redundant - unreleased; user 2026-11-27: "it works!"
 - [scrapped] Ships as a JackAll layer with the monocular's gamepad look speed 0.061 - dropped by the user 2026-11-17; a plain DLL
 - [scrapped] Processor affinity option - removed in 1.3.0; the game's processors are chosen for it
 - [scrapped] Extra job workers - the engine's jobs crash when two run at once (1.3.0)
@@ -38,7 +38,7 @@ Stage: active
 
 ## Checks
 
-- simplify: 77244489 2026-11-20 - since ufcp-1.4.0
+- simplify: dd8c0088 2026-11-27 - since ufcp-1.5.0; the machete swing fix, its comments and the README row tightened
 
 ## Release order
 

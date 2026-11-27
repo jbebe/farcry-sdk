@@ -236,10 +236,6 @@ namespace {
     // How far the sights are up, sampled once a frame: zero down, one fully raised.
     std::atomic<float> g_ironsightBlend{0.0f};
 
-    // Weapon setup, past the FLD and the FSTP that copy the weapon's ironsight FOV into the pawn's
-    // channel, six bytes and three.
-    constexpr ptrdiff_t kWeaponSetupReady = 9;
-
     // The first-person camera's own FOV, on the primary base. Not 0x6C, the model's FOV: writing
     // that ties the world's field of view to the viewmodel's.
     constexpr uintptr_t kPawnCameraFieldOfView = 0x70;
@@ -259,9 +255,6 @@ namespace {
     // 0x1C records: ironsight at 0x08, base at 0x24.
     constexpr uintptr_t kPawnFovIronsightWeight = 0x18;
     constexpr uintptr_t kPawnFovBaseWeight = 0x34;
-
-    // The player's FOV channels as of the last camera frame, compared but never dereferenced.
-    std::atomic<uintptr_t> g_pawnFieldOfView{0};
 
     // Muzzle particles: the weapon draws in the near pass and its flash and smoke in the world one,
     // so the two come apart once the fields of view differ. The mask is read from the owner - one
@@ -295,29 +288,6 @@ namespace {
 
         g_setFirstPersonLayerMask(reinterpret_cast<void*>(ctx->eax), nullptr, mask);
     }
-
-    // The machete blade mid-swing: the layer comes off the weapon while the blade still draws at
-    // the eye. Only timing tells a swing from a swap, so the clear is withheld until a show, a
-    // scripted pose, or this deadline.
-    constexpr float kSwingMaxSeconds = 1.6f;
-
-    // selWeaponClass; class zero is every HandToHand archetype. Not sufficient alone, but it keeps
-    // out every hide made with a gun in hand.
-    constexpr uintptr_t kWeaponClass = 0x40;
-    constexpr uint32_t kWeaponClassMelee = 0;
-
-    std::atomic<bool> g_meleeInHand{false};
-
-    void RememberMeleeWeapon(uint32_t weaponClass) {
-        g_meleeInHand.store(weaponClass == kWeaponClassMelee, std::memory_order_relaxed);
-    }
-
-    std::atomic<uintptr_t> g_layerWithheldFrom{0};
-    std::atomic<uint32_t> g_layerWithheldBits{0};
-
-    // Gameplay seconds, stepped by the camera update's delta: on GetTickCount a pause aged the
-    // hold.
-    std::atomic<float> g_layerWithheldFor{0.0f};
 
     // The player's first-person set, kept in one pass for a scripted scene, which hides exactly one
     // component and leaves the rest winning on near-pass depth.
@@ -537,132 +507,21 @@ namespace {
         }
     }
 
-    // Dropped rather than written when the component no longer carries the withheld bits.
-    void ReleaseWithheldLayer() {
-        const uintptr_t component = g_layerWithheldFrom.exchange(0, std::memory_order_relaxed);
-        const uint32_t bits = g_layerWithheldBits.load(std::memory_order_relaxed);
-
-        if (component == 0 || bits == 0) {
+    // CGraphicComponent's enable/disable form; ECX is the component. While the set is suppressed
+    // the engine's own change outranks our copy: it is marked, never handed back.
+    void MarkEngineLayerChange(FCSE_MidHookContext* ctx) {
+        if (!g_firstPersonSetSuppressed.load(std::memory_order_relaxed)) {
             return;
         }
 
-        if (!IsReadableStruct(component, kGraphicFirstPersonMask + sizeof(uint32_t))) {
-            return;
-        }
+        std::scoped_lock lock(g_firstPersonSetMutex);
 
-        uint32_t* mask = reinterpret_cast<uint32_t*>(component + kGraphicFirstPersonMask);
-        if ((*mask & bits) != bits) {
-            return;
-        }
-
-        *mask &= ~bits;
-
-        if (g_pushFirstPersonLayer != nullptr) {
-            g_pushFirstPersonLayer(component);
-        }
-    }
-
-    // A seat, a ladder or a cutscene, each taking the weapon out of the player's hands through the
-    // call a swing uses.
-    bool InScriptedPose() {
-        if (g_vehicleFovWeight.load(std::memory_order_relaxed) > 0.0f) {
-            return true;
-        }
-
-        if (SceneStateIsStale()) {
-            return false;
-        }
-
-        return g_sceneContext.load(std::memory_order_relaxed) != kSceneNone;
-    }
-
-    // The deadline, on the gameplay thread the delta comes from. A swing is back in about 1.3
-    // seconds, so this only fires for a hide whose show never came.
-    void StepWithheldLayer(float delta) {
-        if (g_layerWithheldFrom.load(std::memory_order_acquire) == 0) {
-            return;
-        }
-
-        const float heldFor = g_layerWithheldFor.load(std::memory_order_relaxed) + delta;
-        g_layerWithheldFor.store(heldFor, std::memory_order_relaxed);
-
-        if (heldFor > kSwingMaxSeconds) {
-            ReleaseWithheldLayer();
-        }
-    }
-
-    void ReleaseWithheldLayerIfStale() {
-        if (g_layerWithheldFrom.load(std::memory_order_acquire) == 0) {
-            return;
-        }
-
-        if (InScriptedPose()) {
-            ReleaseWithheldLayer();
-        }
-    }
-
-    // CGraphicComponent's enable/disable form, __thiscall(mask, enable).
-    void HoldFirstPersonLayerHandler(FCSE_MidHookContext* ctx) {
-        const uintptr_t component = ctx->ecx;
-        if (component == 0) {
-            return;
-        }
-
-        uint32_t* mask = reinterpret_cast<uint32_t*>(ctx->esp + 4);
-        const bool enable = *reinterpret_cast<uint8_t*>(ctx->esp + 8) != 0;
-
-        // While suppressed the engine's own change outranks our copy: mark it, never hand it back.
-        if (g_firstPersonSetSuppressed.load(std::memory_order_relaxed)) {
-            std::scoped_lock lock(g_firstPersonSetMutex);
-
-            for (FirstPersonComponent& entry : g_firstPersonSet) {
-                if (entry.component == component) {
-                    entry.engineTouched = true;
-                    break;
-                }
+        for (FirstPersonComponent& entry : g_firstPersonSet) {
+            if (entry.component == ctx->ecx) {
+                entry.engineTouched = true;
+                break;
             }
         }
-
-        if (enable) {
-            // The same component coming back is the swing ending; it already holds the value.
-            if (g_layerWithheldFrom.load(std::memory_order_relaxed) == component) {
-                g_layerWithheldFrom.store(0, std::memory_order_relaxed);
-                return;
-            }
-
-            // A different component means the hide was a swap.
-            ReleaseWithheldLayer();
-            return;
-        }
-
-        if (!g_meleeInHand.load(std::memory_order_relaxed) || InScriptedPose() ||
-            !WeaponHasOwnAngle()) {
-            return;
-        }
-
-        if (!IsReadableStruct(component, kGraphicFirstPersonMask + sizeof(uint32_t))) {
-            return;
-        }
-
-        // Only a component already carrying the layer: an AI's machete never has it.
-        const uint32_t withheld =
-            *reinterpret_cast<uint32_t*>(component + kGraphicFirstPersonMask) & *mask;
-        if (withheld == 0) {
-            return;
-        }
-
-        // A second hide with no show between them means the first was a swap as well.
-        if (g_layerWithheldFrom.load(std::memory_order_relaxed) != 0) {
-            ReleaseWithheldLayer();
-        }
-
-        // Elapsed and bits before the component: the render thread keys on the component, so
-        // publishing it last lets a stale elapsed time release the swing on its first frame.
-        g_layerWithheldFor.store(0.0f, std::memory_order_relaxed);
-        g_layerWithheldBits.store(withheld, std::memory_order_relaxed);
-        g_layerWithheldFrom.store(component, std::memory_order_release);
-
-        *mask = 0;
     }
 
     // Map markers are 3D entities on CCompassObjectives. In a vehicle the map moves to the world
@@ -718,8 +577,6 @@ namespace {
 
     // The near pass for the weapon and arms, which has a projection of its own. ESI is the camera.
     void ViewmodelHandler(FCSE_MidHookContext* ctx) {
-        ReleaseWithheldLayerIfStale();
-
         float* fov = reinterpret_cast<float*>(ctx->esp);
         *fov = NearPassFieldOfView(*fov, *reinterpret_cast<float*>(ctx->esi + 0x18));
     }
@@ -765,16 +622,13 @@ namespace {
 
         const uintptr_t block = ctx->eax;
 
-        g_pawnFieldOfView.store(block, std::memory_order_relaxed);
         g_ironsightBlend.store(*reinterpret_cast<float*>(block + kPawnFovIronsightWeight),
                                std::memory_order_relaxed);
         g_vehicleFovWeight.store(*reinterpret_cast<float*>(block + kPawnFovBaseWeight),
                                  std::memory_order_relaxed);
 
-        // The swing deadline, and the scene's layer bookkeeping: this is the one hook running every
-        // frame on the gameplay thread, and the set's first-use allocation faults from the near
-        // pass hook.
-        ReleaseWithheldLayerIfStale();
+        // The scene's layer bookkeeping: this is the one hook running every frame on the gameplay
+        // thread, and the set's first-use allocation faults from the near pass hook.
         UpdateFirstPersonSetForScene();
     }
 
@@ -786,11 +640,6 @@ namespace {
             return;
         }
 
-        // On the update's own delta, so a paused game does not age the hold.
-        const float frame =
-            std::clamp(*reinterpret_cast<float*>(ctx->ebp + kCameraDeltaTime), 0.0f, kMaxFrameStep);
-        StepWithheldLayer(frame);
-
         // The pawn that owned the state is gone, so the scene is dropped outright.
         if (SceneStateIsStale()) {
             g_sceneHold = 0.0f;
@@ -799,6 +648,9 @@ namespace {
             return;
         }
 
+        // On the update's own delta, so a paused game does not age the hold.
+        const float frame =
+            std::clamp(*reinterpret_cast<float*>(ctx->ebp + kCameraDeltaTime), 0.0f, kMaxFrameStep);
         const uint32_t context = g_sceneContext.load(std::memory_order_relaxed);
 
         // A different active camera starts again rather than carrying a hold across views.
@@ -823,21 +675,6 @@ namespace {
             g_sceneHoldFromCutscene = false;
             g_nearPassFollowsCamera.store(false, std::memory_order_relaxed);
         }
-    }
-
-    // Weapon setup, where the weapon hands its ironsight FOV to the pawn: whether a melee weapon is
-    // now in hand. EAX is the weapon's properties.
-    void WeaponSetupHandler(FCSE_MidHookContext* ctx) {
-        // Every pawn arms itself through here, so the player's channel is picked out first. An
-        // unset handle is accepted, the session's first setup being his.
-        const uintptr_t player = g_pawnFieldOfView.load(std::memory_order_relaxed);
-        if (player != 0 && ctx->edi != player) {
-            return;
-        }
-
-        // EDI is the pawn's FOV channels, taken so the filter holds before the first camera frame.
-        g_pawnFieldOfView.store(ctx->edi, std::memory_order_relaxed);
-        RememberMeleeWeapon(*reinterpret_cast<uint32_t*>(ctx->eax + kWeaponClass));
     }
 
     FCSE::Relocation<uint8_t*> g_setter{
@@ -865,7 +702,6 @@ namespace {
         FCSE::Pattern("F3 0F 10 4E 70 F3 0F 10 47 14 0F 57 D2 F3 0F 5C C1 F3 0F 59 47 10")};
     FCSE::Relocation<uint8_t*> g_pawnCamera{
         FCSE::Pattern("D9 47 6C 8B 4C 24 3C D9 5E 30 8A 9E 80 00 00 00")};
-    FCSE::Relocation<uint8_t*> g_weaponSetup{FCSE::Pattern("D9 80 E4 00 00 00 D9 5F 1C")};
 
     // Offsets into the matches above, each naming the instruction the hook stands on.
     constexpr ptrdiff_t kViewmodelFovPushed = 9;
@@ -923,8 +759,7 @@ void InstallFovHook() {
     }
 
     if (g_layerToggle) {
-        api->MidHook(reinterpret_cast<void*>(g_layerToggle.address()),
-                     &HoldFirstPersonLayerHandler);
+        api->MidHook(reinterpret_cast<void*>(g_layerToggle.address()), &MarkEngineLayerChange);
     }
 
     if (g_compassMarker) {
@@ -942,11 +777,6 @@ void InstallFovHook() {
     if (g_pawnCamera) {
         api->MidHook(reinterpret_cast<void*>(g_pawnCamera.address() + kPawnCameraStored),
                      &PawnCameraHandler);
-    }
-
-    if (g_weaponSetup) {
-        api->MidHook(reinterpret_cast<void*>(g_weaponSetup.address() + kWeaponSetupReady),
-                     &WeaponSetupHandler);
     }
 
     FCSE::Logf("fov: hooked the camera at 0x%08zX", static_cast<size_t>(g_setter.address()));

@@ -42,6 +42,7 @@ add_library(UFCP SHARED
   "src/fixes/grass_spot_light.cpp"
   "src/fixes/high_precision_timer.cpp"
   "src/fixes/hybrid_cores.cpp"
+  "src/fixes/machete_swing.cpp"
   "src/fixes/many_cores.cpp"
   "src/fixes/map_icons.cpp"
   "src/fixes/menu_cursor.cpp"

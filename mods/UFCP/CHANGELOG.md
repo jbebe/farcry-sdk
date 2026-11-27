@@ -2,6 +2,13 @@
 
 Notable changes to UFCP, loosely following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **Machete swing**: the hand holds the machete through a swing as it does at rest. For the swing
+  the game moved the machete behind the arms' drawing, so the fingers covered the handle until the
+  swing ended. The blade is drawn in front of what it hits rather than sinking into it.
+
 ## [1.5.0] - 2026-11-21
 
 ### Fixed

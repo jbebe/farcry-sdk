@@ -31,6 +31,7 @@ Applied unconditionally, with no setting — a fix that needs a switch is a pref
 | CPU and GPU utilisation | Idle job workers spun in the queue's critical section, the GPU could never run ahead a frame, and with a frame cap set the limiter burned a whole core busy-waiting. The job pool keeps the engine's own single worker: its jobs crash when two run at once. |
 | Hybrid cores | On a CPU with performance and efficiency cores, such as Intel's since Alder Lake, a thread the frame waits for could land on a slower efficiency core. The game now runs on the performance cores alone where they have at least 8 threads; with fewer it would stutter, so there, and on any other CPU, it keeps every processor. |
 | Map icons | The icons on the map moved slightly on the paper, by less than a pixel, as you walked or the hands swayed. The map is drawn at a precise position, its icons were not: each was worked out in float coordinates two to four kilometres from the world's origin, a quarter of a millimetre at a time. They are now placed the precise way the map is, and stay on their spots. |
+| Machete swing | Through a machete swing, the hand was drawn over the handle: the game took the machete out of the depth range the arms are drawn in, in front of everything else. It now stays in the arms' range, so the blade is drawn in front of what it hits rather than inside it. |
 
 The two restorations are not a bypass of anything anyone can still buy. Both were Ubisoft promotions
 that ended; the Steam build asks a retired Uplay privileges service and the GOG build reads a
@@ -63,7 +64,7 @@ does.
 **Weapon field of view** is the weapon and arms, which draw in a nearer pass with a projection of
 their own. The engine builds it from the camera's field of view, so by default they follow the row
 above, as the game ties them at its own 75 degrees. Given an angle of their own, the two passes
-differ, and ten further sites exist only to keep that honest: the near pass follows the camera
+differ, and nine further sites exist only to keep that honest: the near pass follows the camera
 wherever a first-person scene puts the hands on the world, muzzle particles are split between the
 two passes and come apart once the projections differ, and the map's markers change pass inside a
 vehicle. None of them changes what is drawn while the weapon follows. With the sights up, the weapon

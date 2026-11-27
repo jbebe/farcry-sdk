@@ -286,6 +286,13 @@ model. Its `vt+0x98` (`SetRenderInNearZ`) does both. The view mode's last step (
 it, and so does `0x100810D0`, which `LaunchProjectile` and other weapon code call. So in first
 person the avatar is drawn in front of the world, walls and ground included.
 
+A melee swing takes the weapon out of the near range for its length, so the blade sinks into what it
+hits. `CWeaponFireMeleeStrategy::StartUse` (`0x10154DD0`, server `0x08F70000`) calls
+`CEquipmentBase::SetRenderInNearZ` (`0x10156C20`, server `0x09020B10`) with false, and `StopUse`
+(`0x10154440`, server `0x08F6FF80`) with true. That call acts only for a pawn a terminal is focused
+on, the player. The avatar stays in the near range, so through the whole swing the fingers are drawn
+over the machete's handle (RE-verified, Steam and server builds; seen in game, GOG v1.03).
+
 The skinning job (kernel `0x1061F3A0`) calls `0x1061F200` (`__cdecl`) once for each skinned model.
 That call builds the model's own skin matrices from the skeleton's posed bones, through its own map
 of skin slots to bones, and through its mesh's inverse bind matrices. The component lists its skinned
