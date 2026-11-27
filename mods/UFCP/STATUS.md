@@ -38,7 +38,7 @@ Stage: active
 
 ## Checks
 
-- simplify: dd8c0088 2026-11-27 - since ufcp-1.5.0; the machete swing fix, its comments and the README row tightened
+- simplify: 9a67ee12 2026-11-27 - since ufcp-1.5.0; the machete swing fix, its comments and the README row tightened
 
 ## Release order
 
