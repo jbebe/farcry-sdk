@@ -13,7 +13,7 @@ Stage: active
 - [done] Lean on Q/E: upper body slides 10 cm and bends 15°, hold or tap; a load, vehicle or mounted gun ends it - user: "perfect" 2026-10-24; the end on a load, user 2026-11-16, works 2026-11-17
 - [done] Shots leave from the leaned eye - confirmed 2026-10-29; muzzle flash and scope while leaning work 2026-11-16
 - [done] Default keys moved for the lean: interact to F, throw grenade to G, next throwable to T, leaving a vehicle or mounted gun and healing a downed buddy to F - user 2026-11-16: "If F is enter vehicle, F should be exit vehicle", buddy 2026-11-17; works 2026-11-17
-- [done] Gun near walls: swings down out of a wall and won't fire until back up - works 2026-11-16
+- [done] Gun near walls: swings down out of a wall and won't fire until back up; never on a mounted gun (#88) - works 2026-11-16
 - [done] Inertia by turn and weight: at the hip the arms slide (twice the game's slide, which the mod takes over) and point up to 4° behind at 126°/s, 8° at most; down the iron sights the gun turns about its own middle, muzzle leading the turn, 1.5° at 126°/s and 4° at most (the eye drift tried first was too weak); user 2026-11-17: "everything is perfect now"; back in 0.2 s (pistol) to 0.6 s (PKM), up to 1.5x slower after a hard twitch; the eyepiece lags by the same easing - hip "okay" 2026-11-17; down the sights the user 2026-11-17: no lag behind the camera, sway the front or rear of the weapon instead; works 2026-11-17
 - [done] Gun up after a sprint: carried low, slower to come up the heavier it is - user-approved, works 2026-11-16
 - [done] Getting going: a walk takes 0.5 s and a sprint 1.5 s to reach pace; stops stay instant - user-approved, works 2026-11-16
@@ -72,6 +72,7 @@ Stage: active
 
 ## To validate
 
+- A mounted gun at an outpost's sandbags and on a technical (#88): look around and down its sights; the hands stay on the gun
 
 
 ## Approvals

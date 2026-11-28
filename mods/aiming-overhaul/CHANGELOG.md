@@ -12,6 +12,10 @@ Notable changes to Aiming Overhaul, loosely following
   2.54 ms on an RTX 4060 Ti at 1080p, against the game's own scope's 2.46 ms. Nothing looks
   different.
 
+### Fixed
+- **Mounted guns keep your hands on them.** Looking around on a mounted gun close to sandbags or a
+  vehicle's body, the gun near walls pulled your hands away from it. It leaves mounted guns alone.
+
 ## [1.4.0] - 2026-11-21
 
 ### Changed

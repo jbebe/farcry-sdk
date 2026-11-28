@@ -38,8 +38,14 @@ namespace {
 }
 
 void AimingOverhaul::Wall::Update(float seconds, const float eye[3], const float forward[3]) {
+    if (eye == nullptr) {
+        g_swing = 0.0f;
+        g_clear = 0.0f;
+        g_blocked = false;
+        return;
+    }
     float target = 0.0f;
-    if (g_enabled && eye != nullptr) {
+    if (g_enabled) {
         const float room = Ray::Cast(eye, forward, kReach);
         target = std::clamp((kReach - room) / kSwingRoom, 0.0f, 1.0f);
     }

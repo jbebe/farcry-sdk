@@ -169,6 +169,9 @@ jackall-cli mod restore --game "C:\Games\Far Cry 2"
 - **Mods that change the controls**, such as Flashlight, combine with it control by control. One
   that rebinds interact, throw grenade or next throwable too clashes on that control, and the
   installer reports it.
+- **Older mods that ship a whole `patch.dat`**, such as Realism Plus Redux, go in through JackAll or
+  Vortex too, which merge them with this one. Copied into `Data_Win32` by hand, such a patch
+  replaces this mod's data, the lean keys with it.
 - **Mods that change the HUD** combine with it part by part. One that ships the whole HUD still
   works, with the marks pointing to whoever hit you taken away on top of it.
 - **Mods that change the operation manuals' accuracy** in `gamemodesconfig.xml` change what the
