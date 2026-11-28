@@ -15,6 +15,9 @@ Notable changes to Aiming Overhaul, loosely following
 ### Fixed
 - **Mounted guns keep your hands on them.** Looking around on a mounted gun close to sandbags or a
   vehicle's body, the gun near walls pulled your hands away from it. It leaves mounted guns alone.
+- **Hands stay on the wheel and the map stays in view.** At the wheel the gun near walls pulled your
+  hands off it, and with the map out it pushed the map down out of sight as you looked down at it.
+  It now moves only a gun in your hands.
 
 ## [1.4.0] - 2026-11-21
 

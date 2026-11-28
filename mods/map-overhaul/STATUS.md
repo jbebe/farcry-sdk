@@ -36,6 +36,7 @@ Stage: active
 - The sheet held at 62.5 cm, 1:3 600 - not seen
 - The sheet level as the view looks up and down - script only
 - Left mouse held reads the sheet close; the monocular during the zoom - script only, the monocular untried
+- The monocular tags ammo, mounted guns and other points of interest with a left click when it turns green - user 2026-11-28: blocked with all mods
 - Sprinting with the map out, open and folded: the folded block clear of the right hand - Blender only
 - The map in a passenger seat and in a boat - not seen
 - Out of the vehicle after the compass: the map on foot with the compass in the right hand as before - not seen

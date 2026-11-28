@@ -65,7 +65,7 @@ namespace {
     // In CPawn's data, the effective look and the inventory.
     using AimingOverhaul::Pawn::kEffectivePitch;
     using AimingOverhaul::Pawn::kEffectiveYaw;
-    constexpr ptrdiff_t kInventory = 0x4F0;
+    using AimingOverhaul::Pawn::kInventory;
     // Also in it, two eased fields of view, each with how far the view has gone to it: another's,
     // and the iron sights', which the weapon's transition curve takes from nought to one.
     constexpr ptrdiff_t kIronsightWeight = 0xF0;

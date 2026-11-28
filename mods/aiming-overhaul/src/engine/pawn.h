@@ -21,6 +21,8 @@ inline constexpr ptrdiff_t kEffectivePitch = 0x308;
 inline constexpr ptrdiff_t kEffectiveYaw = 0x310;
 inline constexpr ptrdiff_t kEffectiveStance = 0x374;
 inline constexpr int32_t kCrouched = 1;
+// Also in the data, the inventory view.
+inline constexpr ptrdiff_t kInventory = 0x4F0;
 
 inline uint8_t* Data(uint8_t* pawn) {
     return Field<uint8_t*>(pawn, kData);
@@ -36,6 +38,10 @@ float HealthOf(uint8_t* counters);
 
 // How far the camera is shaken off the look this frame, in radians, as a blast nearby shakes it.
 float Shake(uint8_t* pawn);
+
+// Whether the pawn sits in a vehicle, and whether it holds a gadget, the map or the monocular.
+bool InVehicle(uint8_t* pawn);
+bool GadgetOut(uint8_t* pawn);
 
 // Where the pawn stands in the world, or false where it has no entity.
 bool Position(uint8_t* pawn, float out[3]);

@@ -24,6 +24,12 @@ namespace {
     constexpr ptrdiff_t kEntityAxes = 0x30;
     constexpr ptrdiff_t kEntityPlace = 0x60;
 
+    // CVehicle::GetCurrentVehicle(pawn) and CInventoryViewPawn::GetEquippedGadget, __thiscall.
+    using CurrentVehicleFn = void*(__cdecl*)(uint8_t* pawn);
+    using EquippedGadgetFn = void*(__fastcall*)(uint8_t* inventory);
+    FCSE::Relocation<CurrentVehicleFn> g_currentVehicle{FCSE::Uplay(0x000E7330)};
+    FCSE::Relocation<EquippedGadgetFn> g_equippedGadget{FCSE::Uplay(0x00129E20)};
+
     // The pawn's entity, or null.
     uint8_t* Entity(uint8_t* pawn) {
         return AimingOverhaul::ProxyEntity(Field<uint8_t*>(pawn, kPawnProxy));
@@ -53,6 +59,14 @@ float AimingOverhaul::Pawn::Health(uint8_t* pawn) {
 
 float AimingOverhaul::Pawn::HealthOf(uint8_t* counters) {
     return Left(counters, kHealth);
+}
+
+bool AimingOverhaul::Pawn::InVehicle(uint8_t* pawn) {
+    return g_currentVehicle && g_currentVehicle(pawn) != nullptr;
+}
+
+bool AimingOverhaul::Pawn::GadgetOut(uint8_t* pawn) {
+    return g_equippedGadget && g_equippedGadget(Data(pawn) + kInventory) != nullptr;
 }
 
 bool AimingOverhaul::Pawn::Position(uint8_t* pawn, float out[3]) {

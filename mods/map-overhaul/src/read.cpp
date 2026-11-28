@@ -55,7 +55,8 @@ namespace {
     constexpr float kReach = 0.6f;
     constexpr float kPi = 3.14159265f;
 
-    // Whether the map is out and left mouse held, as the map and the signals last said.
+    // Whether the map is out with the monocular down, and left mouse held, as the map and the signals last
+    // said.
     std::atomic<bool> g_out{false};
     std::atomic<bool> g_pressed{false};
     // On the game thread: the pawn zoomed, the look's yaw when the zoom came in, how far the sheet is turned
@@ -83,9 +84,10 @@ namespace {
                 break;
             case kToggleIcons:
                 // With the map out, the map's own input set answers left mouse let go with this, not with
-                // stopshooting; the press, which it leaves alone, still comes as startshooting.
+                // stopshooting; the press, which it leaves alone, still comes as startshooting. With the
+                // monocular up it tags what the monocular is on, and is left to it.
+                g_pressed = false;
                 if (g_out) {
-                    g_pressed = false;
                     id = kTaken;
                 }
                 break;
@@ -127,8 +129,8 @@ bool Install() {
 }
 
 float Update(uint8_t* pawn, bool monocular, float seconds) {
-    g_out = pawn != nullptr;
-    const bool wanted = pawn != nullptr && g_pressed && !monocular;
+    g_out = pawn != nullptr && !monocular;
+    const bool wanted = g_out && g_pressed;
     if (wanted && g_zoomed == nullptr) {
         Zoom(pawn, true);
         g_zoomed = pawn;

@@ -153,9 +153,12 @@ namespace {
         return pawn != nullptr && pawn == g_pawn && GetTickCount64() - g_seen < kOnFootMilliseconds;
     }
 
-    // Whether the player is on a mounted gun, which the camera still sees as on foot.
-    bool OnMountedGun() {
-        return std::string_view(AimingOverhaul::Aim::WeaponName()).starts_with("weapons.MountedWeapons.");
+    // Whether a gun of the player's own is in the hands: not a mounted gun, the wheel, the map or the
+    // monocular.
+    bool GunInHands(uint8_t* pawn) {
+        using namespace AimingOverhaul;
+        return !std::string_view(Aim::WeaponName()).starts_with("weapons.MountedWeapons.") &&
+               !Pawn::InVehicle(pawn) && !Pawn::GadgetOut(pawn);
     }
 
     // Whether the aim key is held, and whether the gun near walls or after a sprint let go of the
@@ -196,7 +199,7 @@ namespace {
         const float roll = Lean::Update(pawn, seconds, !sprinting, Body::Found());
         float forward[3];
         Aim::Forward(forward);
-        Wall::Update(seconds, OnMountedGun() ? nullptr : Aim::Eye(), forward);
+        Wall::Update(seconds, GunInHands(pawn) ? Aim::Eye() : nullptr, forward);
         Ready::Update(seconds, sprinting, Weight::Kilograms());
         // Sights let go of come back once the gun is free, if the aim key is still held.
         if (GunDown()) {
