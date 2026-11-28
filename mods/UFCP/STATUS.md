@@ -36,6 +36,8 @@ Stage: active
 - played: 3056ed3 2026-11-18
 - played: 9c9a8ac3 2026-11-20 - "I verified it all" (#78-#81 and the head-hit punch), counted as played by the user
 - page text: 2859eedb 2026-11-21 - BBCode and short message checked: "I read it"
+- played: 75103652 2026-11-28 - "done" (the machete swing and Infamous healing)
+- page text: 75103652 2026-11-28 - BBCode and short message checked: "done"
 
 ## Checks
 
