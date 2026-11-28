@@ -45,7 +45,7 @@ Stage: active
 - [scrapped] Third-person view and chase camera - moved to Third Person (db5067a); user: "vehicle overhaul should not have a third person view"
 - [scrapped] The driver's full body at the wheel and the quad's centred steering - moved to Third Person with the view
 - [scrapped] Headlights lighting the grass - moved to UFCP as a bug fix (82a964ad)
-- [scrapped] Off-road physics on AI cars - user: AI cars keep retail physics for good, their driving logic was tuned for it
+- [new] Off-road physics on every car, parked and AI-driven ones too, all of it - user 2026-11-28: "all vehicles should have custom physics", the full set picked over the car's build alone (1b), knowing the AI may slide, miss turns and roll over; retail kept before, their driving logic tuned for it
 - [scrapped] Far Cry 3's engine sound layout - A/B'd worse; user: "keep everything as before FC3"
 - [scrapped] Engine braking sound from a down-sweep - user: "get rid of the decelerate idea"
 - [scrapped] Undone-upshift memory against hill hunting - discarded by the user
