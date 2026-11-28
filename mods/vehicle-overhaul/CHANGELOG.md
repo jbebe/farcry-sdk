@@ -3,6 +3,12 @@
 Notable changes to Vehicle Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **A car you ride in as a passenger plays the game's own engine and tyres**, as in the opening taxi
+  ride; the new sounds play only once you take the wheel.
+
 ## [1.2.0] - 2026-11-18
 
 ### Changed
