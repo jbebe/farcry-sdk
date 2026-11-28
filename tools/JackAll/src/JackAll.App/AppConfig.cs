@@ -116,16 +116,14 @@ public sealed class AppConfig
 
     public string GamePath { get; set; } = string.Empty;
 
-    /// <summary>Mod zip paths in apply order — later ones win.</summary>
-    public List<ModEntry> Mods { get; init; } = [];
+    /// <summary>The entry in <see cref="Mods"/> that stands for <see cref="WorkspaceDir"/>.</summary>
+    public const string WorkspaceEntry = "workspace";
 
-    /// <summary>
-    /// The workspace layer's own on/off state — stored separately from <see cref="Mods"/> because the
-    /// workspace isn't a zip path, it's the always-last staging folder (see
-    /// <see cref="MainViewModel.LoadModsFromConfig"/>). Persisted under the reserved "0" key in
-    /// <see cref="ModsSection"/>, ahead of the numbered ("1", "2", …) mod entries.
-    /// </summary>
-    public bool WorkspaceEnabled { get; set; } = true;
+    /// <summary>Zip paths, folder paths and <see cref="WorkspaceEntry"/>, in apply order — later ones win.</summary>
+    public List<ModEntry> Mods { get; init; } = [new ModEntry(WorkspaceEntry, true)];
+
+    /// <summary>Where edits go: <see cref="WorkspaceEntry"/> or a folder path in <see cref="Mods"/>.</summary>
+    public string Active { get; set; } = WorkspaceEntry;
 
     public AppTheme Theme { get; set; } = AppTheme.System;
 
@@ -148,6 +146,7 @@ public sealed class AppConfig
         var config = new AppConfig
         {
             GamePath = data[GameSection]["path"]?.Trim() ?? string.Empty,
+            Mods = [],
         };
 
         if (Enum.TryParse(data[UiSection]["theme"]?.Trim(), ignoreCase: true, out AppTheme theme))
@@ -157,31 +156,44 @@ public sealed class AppConfig
 
         config.StopOnConflict = bool.TryParse(data[DeploySection]["stoponconflict"]?.Trim(), out bool stop) && stop;
 
-        string workspaceValue = data[ModsSection]["0"]?.Trim() ?? string.Empty;
-        if (workspaceValue.Length > 0)
-        {
-            config.WorkspaceEnabled = workspaceValue[0] != DisabledMarker;
-        }
-
         // Keys are ordinals ("1", "2", …) purely so the file reads as an ordered list; the numbers
-        // themselves carry no meaning beyond sort order. "0" is reserved for WorkspaceEnabled above,
-        // not a mod entry.
+        // themselves carry no meaning beyond sort order.
         foreach (KeyData key in data[ModsSection]
-                     .Where(k => k.KeyName != "0")
-                     .OrderBy(k => int.TryParse(k.KeyName, out int n) ? n : int.MaxValue))
+                     .Where(k => int.TryParse(k.KeyName, out int n) && n > 0)
+                     .OrderBy(k => int.Parse(k.KeyName)))
         {
-            string value = key.Value.Trim();
-            if (value.Length == 0)
+            if (ParseEntry(key.Value) is { } entry)
             {
-                continue;
+                config.Mods.Add(entry);
             }
-
-            bool enabled = value[0] != DisabledMarker;
-            config.Mods.Add(new ModEntry(value.TrimStart(DisabledMarker).Trim(), enabled));
         }
 
+        // "0" is the workspace's on/off state from before it took a place in the list, when it was always last.
+        if (config.Mods.All(m => m.Path != WorkspaceEntry) && ParseEntry(data[ModsSection]["0"]) is { Path: WorkspaceEntry } legacy)
+        {
+            config.Mods.Add(legacy);
+        }
+
+        config.Active = data[ModsSection]["active"]?.Trim() is { Length: > 0 } active ? active : WorkspaceEntry;
         return config;
     }
+
+    private static ModEntry? ParseEntry(string? value)
+    {
+        value = value?.Trim() ?? string.Empty;
+        return value.Length == 0 ? null : new ModEntry(value.TrimStart(DisabledMarker).Trim(), value[0] != DisabledMarker);
+    }
+
+    /// <summary>An entry's path made absolute against the exe's folder.</summary>
+    public static string FullPathOf(string path)
+        => Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(ExeDir, path))
+            .TrimEnd(Path.DirectorySeparatorChar);
+
+    /// <summary>Whether two entries name the same mod, paths compared absolute and without case.</summary>
+    public static bool SameEntry(string a, string b)
+        => a == WorkspaceEntry || b == WorkspaceEntry
+            ? a == b
+            : FullPathOf(a).Equals(FullPathOf(b), StringComparison.OrdinalIgnoreCase);
 
     public void Save()
     {
@@ -198,17 +210,17 @@ public sealed class AppConfig
         data.Sections.GetSectionData(ModsSection).Comments.AddRange(
         [
             " Applied top to bottom - if two mods change the same file, the lower one wins.",
-            $" Put a {DisabledMarker} in front of a path to turn that mod off without losing it.",
-            " \"0\" is the workspace (staging area) toggle, always applied last - not a mod path.",
+            $" Each entry is a mod's zip, a mod folder, or {WorkspaceEntry}: the folder of your own edits beside JackAll.",
+            $" Put a {DisabledMarker} in front of an entry to turn it off without losing it.",
+            $" active is where your edits go - {WorkspaceEntry} or a mod folder listed here - and it is applied last.",
         ]);
-
-        data[ModsSection]["0"] = WorkspaceEnabled ? "workspace" : DisabledMarker + "workspace";
 
         int index = 1;
         foreach (ModEntry mod in Mods)
         {
             data[ModsSection][index++.ToString()] = mod.Enabled ? mod.Path : DisabledMarker + mod.Path;
         }
+        data[ModsSection]["active"] = Active;
 
         data.Sections.AddSection(UiSection);
         data.Sections.GetSectionData(UiSection).Comments.Add(" theme is system, light or dark - system follows the Windows app mode");

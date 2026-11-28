@@ -19,6 +19,10 @@ Notable changes to JackAll, loosely following [Keep a Changelog](https://keepach
 - **A new animal species gets its own movement branches.** `jackall-cli move clone-channel` copies
   every branch an enum channel's donor value has, such as the goat on `AnimalSpecies`, onto a new
   value, with the copies' clips swapped from a map.
+- **Work on a mod in its own folder.** **Add mod folder** puts a folder laid out like a mod zip on the
+  Mods tab, and the new **Active** column picks where your edits go: the workspace, or a mod folder,
+  which then moves to the bottom of the list. Everything you save on any tab goes into it, and
+  `config.ini` remembers which one it is. The checkbox column is called **On**.
 
 ## [1.9.0] - 2026-11-21
 

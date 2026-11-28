@@ -124,7 +124,7 @@ public static class FragmentMerge
 
         string result = ancestor;
         string? workspace = null;
-        List<(string Ours, string Theirs, IReadOnlyList<string> At, ModConflict Conflict)> collisions = [];
+        List<(string Ours, string Theirs, IReadOnlyList<string> At, bool PastWorkspace, ModConflict Conflict)> collisions = [];
         for (int i = 0; i < layers.Count; i++)
         {
             (IModLayer layer, uint entryHash) = layers[i];
@@ -167,14 +167,17 @@ public static class FragmentMerge
             result = splitter.Canonicalize(fragmentId, merged);
             if (at.Count > 0)
             {
-                collisions.Add((ours, theirs, at, new ModConflict(container, layer.Name,
+                // A layer applied after the workspace is past what the workspace's value can settle.
+                collisions.Add((ours, theirs, at, workspace is not null && !layer.IsWorkspace, new ModConflict(container, layer.Name,
                     [.. layers.Take(i).Select(l => l.Layer.Name).Distinct()], FragmentId: fragmentId, IsNewEntry: isNewEntry)));
             }
         }
 
-        foreach ((string ours, string theirs, IReadOnlyList<string> at, ModConflict collision) in collisions)
+        foreach ((string ours, string theirs, IReadOnlyList<string> at, bool pastWorkspace, ModConflict collision) in collisions)
         {
-            IReadOnlyList<string> open = workspace is null ? at : Unsettled(splitter, fragmentId, ancestor, ours, theirs, workspace, at);
+            IReadOnlyList<string> open = workspace is null || pastWorkspace
+                ? at
+                : Unsettled(splitter, fragmentId, ancestor, ours, theirs, workspace, at);
             if (open.Count == 0)
             {
                 continue;

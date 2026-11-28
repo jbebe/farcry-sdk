@@ -22,7 +22,7 @@ public sealed partial class MainViewModel
             SaveConfig();
         }
 
-        // The workspace row's file set changes live as the user stages/unstages files on the Files
+        // The active row's file set changes live as the user stages/unstages files on the Files
         // tab (see ModRow.NotifyFileCountChanged) - if it's the one showing in the details panel right
         // now, that panel would otherwise go stale until the user clicks away and back.
         if (e.PropertyName == nameof(ModRow.FileCount) && sender is ModRow row && ReferenceEquals(row, SelectedMod))
@@ -31,8 +31,8 @@ public sealed partial class MainViewModel
         }
     }
 
-    /// <summary>True once there are at least two non-workspace mods, i.e. reordering is possible.</summary>
-    public bool HasMultipleMods => Mods.Count(m => !m.IsWorkspace) > 1;
+    /// <summary>True once there are at least two rows besides the active one, i.e. reordering is possible.</summary>
+    public bool HasMultipleMods => Mods.Count(m => !m.IsActive) > 1;
 
     private ModRow? _selectedMod;
     public ModRow? SelectedMod
@@ -137,33 +137,92 @@ public sealed partial class MainViewModel
     private void LoadModsFromConfig()
     {
         Mods.Clear();
+        List<string> unreadable = [];
         foreach (AppConfig.ModEntry entry in Config.Mods)
         {
-            string path = Path.IsPathRooted(entry.Path)
-                ? entry.Path
-                : Path.Combine(AppContext.BaseDirectory, entry.Path);
-
-            if (!File.Exists(path))
+            if (entry.Path == AppConfig.WorkspaceEntry)
             {
-                continue; // a mod the user moved or deleted; dropped rather than crashing on start
+                if (Workspace is not null && Mods.All(m => !m.IsWorkspace))
+                {
+                    Workspace.Enabled = entry.Enabled;
+                    Mods.Add(new ModRow(Workspace));
+                }
+                continue;
             }
 
-            Mods.Add(new ModRow(new ZipModLayer(path) { Enabled = entry.Enabled }, isWorkspace: false));
+            string path = AppConfig.FullPathOf(entry.Path);
+            try
+            {
+                IModLayer? layer = Directory.Exists(path) ? OpenModFolder(path)
+                    : File.Exists(path) ? new ZipModLayer(path)
+                    : null;
+                // A mod the user moved or deleted is dropped rather than crashing on start.
+                if (layer is not null)
+                {
+                    layer.Enabled = entry.Enabled;
+                    Mods.Add(new ModRow(layer));
+                }
+            }
+            catch (InvalidDataException ex)
+            {
+                unreadable.Add($"{path}: {ex.Message}");
+            }
         }
 
-        if (Workspace is not null)
+        // The workspace is always on the list: last when the config doesn't place it, as on a first start.
+        if (Workspace is not null && Mods.All(m => !m.IsWorkspace))
         {
-            Workspace.Enabled = Config.WorkspaceEnabled;
-            Mods.Add(new ModRow(Workspace, isWorkspace: true));
+            Mods.Add(new ModRow(Workspace));
         }
+
+        ModRow? activeRow = Mods.FirstOrDefault(m => m.CanBeActive && AppConfig.SameEntry(m.ConfigEntry, Config.Active))
+            ?? Mods.FirstOrDefault(m => m.IsWorkspace);
+        if (activeRow is not null)
+        {
+            MakeActive(activeRow);
+        }
+
+        List<string> warnings = [];
+        if (unreadable.Count > 0)
+        {
+            warnings.Add($"JackAll can't read these mods and left them out:\n\n{string.Join("\n\n", unreadable)}");
+        }
+        if (activeRow?.IsWorkspace == true && Config.Active != AppConfig.WorkspaceEntry)
+        {
+            warnings.Add($"The active mod folder {Config.Active} isn't in the list, so your edits go to the workspace.");
+        }
+        ModsWarning = warnings.Count > 0 ? string.Join("\n\n", warnings) : null;
     }
 
-    /// <summary>The layer stack, in apply order — workspace last, always.</summary>
-    public IReadOnlyList<IModLayer> Layers =>
-    [
-        .. Mods.Where(m => !m.IsWorkspace).Select(m => m.Layer),
-        .. Mods.Where(m => m.IsWorkspace).Select(m => m.Layer),
-    ];
+    /// <summary>What the last read of the mod list left out, for the window to show; null when nothing.</summary>
+    public string? ModsWarning { get; private set; }
+
+    /// <summary>A mod folder as a layer, named after the mod: a folder called <c>layer</c> takes its parent's name.</summary>
+    public static FolderModLayer OpenModFolder(string path)
+    {
+        string name = ModPipeline.DefaultLayerName(path);
+        if (name.Equals("layer", StringComparison.OrdinalIgnoreCase) && Path.GetDirectoryName(path) is { } parent)
+        {
+            name = ModPipeline.DefaultLayerName(parent);
+        }
+        return new FolderModLayer(path, name);
+    }
+
+    /// <summary>Sends every edit to <paramref name="row"/>'s folder: it is switched on and moved last.</summary>
+    public void MakeActive(ModRow row)
+    {
+        foreach (ModRow other in Mods.Where(m => m != row))
+        {
+            other.IsActive = false;
+        }
+        row.IsActive = true;
+        row.Enabled = true;
+        Mods.Move(Mods.IndexOf(row), Mods.Count - 1);
+        OnPropertyChanged(nameof(HasMultipleMods));
+    }
+
+    /// <summary>The layer stack, in apply order — the active layer last, always.</summary>
+    public IReadOnlyList<IModLayer> Layers => [.. Mods.Select(m => m.Layer)];
 
     /// <summary>
     /// Recomputes the merged view and rebuilds the tree. Fire-and-forget: the actual rebuild runs on
@@ -182,7 +241,7 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// Re-reads every configured mod's zip from disk (see <see cref="LoadModsFromConfig"/>) and
-    /// re-scans the workspace folder (via <see cref="Reindex"/>'s own <c>Workspace.Rescan</c> call) -
+    /// re-scans the active layer (via <see cref="Reindex"/>'s own <c>ActiveLayer.Rescan</c> call) -
     /// picks up a mod zip replaced/edited outside the app while it was running, without needing a
     /// restart. Drops any mod whose file has since vanished, same as startup does.
     /// </summary>
@@ -205,7 +264,7 @@ public sealed partial class MainViewModel
     {
         if (_vfs is null) return;
 
-        Workspace?.Rescan();
+        ActiveLayer?.Rescan();
         _reselectPath = select ?? SelectedFile?.Path;
         GameVfs vfs = _vfs;
         IReadOnlyList<IModLayer> layers = Layers;

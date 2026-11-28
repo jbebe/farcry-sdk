@@ -292,7 +292,7 @@ public partial class MainWindow
 
     /// <summary>The Files tab's "Open in MGB Editor…" launcher. Unlike the fragment and save editors
     /// there's no XML in between: <see cref="MgbTabView"/> edits the decoded package model directly and
-    /// its own Save reserialises it into the workspace via <see cref="MainViewModel.StageContainer"/>.</summary>
+    /// its own Save reserialises it into the active layer via <see cref="MainViewModel.StageContainer"/>.</summary>
     private void OpenMgbEditorTab(VfsFile file)
         => OpenOrFocusEditorTab(_openMgbEditors, file.Hash, onRemoved =>
         {
@@ -312,7 +312,7 @@ public partial class MainWindow
     /// <summary>Open HKX editor tabs, keyed by the file's own hash.</summary>
     private readonly Dictionary<ulong, TabItem> _openHkxEditors = [];
 
-    /// <summary>The Files tab's "Open in HKX Editor…"; its Save stages the whole file in the workspace.</summary>
+    /// <summary>The Files tab's "Open in HKX Editor…"; its Save stages the whole file in the active layer.</summary>
     private void OpenHkxEditorTab(VfsFile file)
         => OpenOrFocusEditorTab(_openHkxEditors, file.Hash, onRemoved =>
         {

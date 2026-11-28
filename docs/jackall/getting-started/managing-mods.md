@@ -22,16 +22,38 @@ for their in-game tests. The 40 and 50 round test mods themselves haven't been p
 ![The Mods tab with three mods and the workspace](/img/jackall/managing-mods/01-mods.png)
 
 - **Order.** Mods apply from top to bottom. Select a mod and its arrows appear (1): move it up or
-  down. The **workspace**, your own edits, is always last, so your work beats every mod.
-- **Active** (2) switches a mod off without forgetting it. Untick it, deploy, and the game is as if
+  down. The active layer, where your own edits go, is always last, so your work beats every mod.
+  It's the **workspace** unless you make a [mod folder](#working-on-a-mod-folder) active.
+- **On** (2) switches a mod off without forgetting it. Untick it, deploy, and the game is as if
   the mod was never there.
-- **Open location** (3) opens the folder the mod's zip is in. For the workspace row, it opens the
-  workspace folder itself.
-- **Remove** (4) takes the mod off the list. The zip stays where it is on your disk.
-- **Rescan mods** (5) reads every zip and the workspace folder again. Use it after you replaced a
-  zip or edited a file in the workspace with another program.
+- **Open location** (3) opens the folder the mod's zip is in. For a mod folder or the workspace, it
+  opens that folder itself.
+- **Remove** (4) takes the mod off the list. The zip or folder stays where it is on your disk.
+- **Rescan mods** (5) reads every zip, mod folder and the workspace again. Use it after you replaced
+  a zip or edited a mod's files with another program.
 
 Nothing on this tab reaches the game until you click **Deploy mods**.
+
+## Working on a mod folder
+
+A mod you're building can stay a folder instead of a zip, laid out as the zip would be: game files
+under `mods\`, FCSE plugins under `plugins\`. **Add mod folder** puts one on the list. An empty
+folder is fine, for a mod you're about to start.
+
+Click a folder's circle in the **Active** column to make it the active layer. From then on, whatever
+you save on any tab goes into that folder, and the folder moves to the bottom of the list so your
+edits show. The workspace stays where it is among the other mods until you make it active again.
+The active layer can't be switched off or removed, and JackAll remembers which one it is.
+
+A mod folder isn't the workspace in two ways:
+
+- **Revert** deletes the file from the mod folder. Keep the folder in version control or a backup if
+  you may want it back.
+- A value saved in a mod folder doesn't settle a conflict between other mods. JackAll reports the
+  conflict, as it would for a player who installs your mod next to them.
+
+If a script of yours writes files into the folder, its next run replaces what you changed in those
+files with JackAll.
 
 ## How two mods combine
 

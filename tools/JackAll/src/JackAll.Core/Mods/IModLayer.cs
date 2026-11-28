@@ -1,16 +1,16 @@
 namespace JackAll.Core.Mods;
 
 /// <summary>
-/// A set of file overrides, keyed by the same CRC32 the engine uses. A zip on disk and the user's
-/// workspace folder are the same thing to everything downstream, except that the workspace is pinned
-/// last and its edits win the fragment merge (<see cref="IsWorkspace"/>).
+/// A set of file overrides, keyed by the same CRC32 the engine uses. A zip, a folder and the user's
+/// workspace folder are the same thing to everything downstream, except that the workspace settles
+/// conflicts (<see cref="IsWorkspace"/>).
 /// </summary>
 public interface IModLayer
 {
     string Name { get; }
     bool Enabled { get; set; }
 
-    /// <summary>The user's own edits: they win over the mods below and settle those mods' conflicts.</summary>
+    /// <summary>The user's own edits: they settle the conflicts of the layers applied before them.</summary>
     bool IsWorkspace => false;
 
     /// <summary>Every hash this layer overrides as a standalone archive entry. Disjoint from

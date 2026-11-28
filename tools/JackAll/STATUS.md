@@ -5,8 +5,8 @@ Stage: active
 
 ## Features
 
-- [done] Mods tab - ordered mod list, workspace pinned last; Deploy and Revert always rebuild from patch.dat.vanilla
-- [new] Mod folders in the mods list, and an active layer - the workspace or a mod folder takes every edit and is applied last; zips can't be active; only the workspace settles conflicts; remembered in config.ini
+- [done] Mods tab - ordered mod list, the active layer last; Deploy and Revert always rebuild from patch.dat.vanilla
+- [done] Mod folders in the mods list, and an active layer - the workspace or a mod folder takes every edit and is applied last; zips can't be active; only the workspace settles conflicts; remembered in config.ini - unreleased
 - [new] The Archetypes tab asks before dropping an unsaved edit when another archetype or mod row is picked; the Files tab asks on close, this one drops it silently - #86
 - [done] Fragments and three-way tree merge across mods - .fcb, MOVE, depload, strings, world descriptors, controls, .mgb, brains, fonts
 - [done] _layout.xml moves entities between mission layers or deletes them - unchecked in game
@@ -56,6 +56,8 @@ Stage: active
 - [scrapped] SoundBench as a JackAll tab - SoundBench stays standalone
 
 ## To validate
+
+- Add mod folder on a mod's layer\, make it active, save an archetype edit and see its file land in the folder; make the workspace active again; restart JackAll and both the list and the active one stay - UI Automation only (a mirrored file and its revert)
 
 
 ## Approvals

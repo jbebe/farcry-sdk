@@ -19,8 +19,11 @@ public sealed class AiTabViewModel : Observable
     private string _status = "";
     private bool _isBusy;
 
+    private readonly MainViewModel _vm;
+
     public AiTabViewModel(MainViewModel vm)
     {
+        _vm = vm;
         Soldiers = new AiArchetypesModel(vm, SoldierFields.Catalog,
             "Every soldier type the single-player worlds declare. Tick several to tune them together; each edit goes to both worlds' copies.",
             "Hover a setting to see what it does. Bold rows differ from the base game. Marksmanship is the aim model: every shot's hit chance is the product of the own and player's factors, gated by the reaction time.");
@@ -126,7 +129,7 @@ public sealed class AiTabViewModel : Observable
                 await Brains.SaveAsync();
                 saved.Add(Path.GetFileName(Brains.LoadedPath ?? "brain"));
             }
-            Status = saved.Count == 0 ? "Nothing to save" : $"Staged {string.Join(", ", saved)} into the workspace";
+            Status = saved.Count == 0 ? "Nothing to save" : $"Staged {string.Join(", ", saved)} into {_vm.ActiveName}";
         }, ex => error = ex.Message);
         return error;
     }

@@ -13,13 +13,14 @@ and compiles the result into a real `patch.dat` / `patch.fat` that the **stock, 
 loads**. No DLL, no injection, nothing running inside the game process — and the mods it produces are
 ordinary patch archives, so they're shareable with people who don't use this tool.
 
-- **Mods tab** — an ordered list of mod zips, applied top to bottom (later wins). Your own edits live
-  in `workspace\`, which is pinned last and can be switched off like any other mod.
+- **Mods tab** — an ordered list of mod zips and mod folders, applied top to bottom (later wins). Your
+  own edits go to the active layer, applied last: `workspace\`, or a mod folder you make active so
+  that you edit that mod in place.
 - **Files tab** — the merged view of all 13 archives, as the engine resolves them. Anything a mod
   supplies is highlighted, so "what have I actually changed" is answerable at a glance.
 - **Export as .fc2model** — on any `.xbg`, collects the model, its materials, textures, rig and
   (optionally) every animation bank that names it into one decoded file a 3D editor can open with no
-  format code of its own. **Apply .fc2model** stages what an editor changed back into the workspace,
+  format code of its own. **Apply .fc2model** stages what an editor changed back into the active layer,
   listing every game file it will touch first. See
   [`.fc2model`](../../docs/docs/file-formats/fc2model.md) and
   [`tools/BlenderFC2`](../BlenderFC2/README.md).

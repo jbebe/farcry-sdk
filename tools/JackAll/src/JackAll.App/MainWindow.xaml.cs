@@ -252,6 +252,10 @@ public partial class MainWindow : Window
         FilePicker.UseSource(_vm);
 
         await _vm.InitializeAsync();
+        if (_vm.ModsWarning is { } warning)
+        {
+            Warn(warning);
+        }
         await MapTab.InitializeAsync(_vm);
         LibraryTab.Initialize(_vm);
         MoveTab.Initialize();

@@ -413,7 +413,7 @@ public partial class MgbTabView : UserControl, ISavableTab
 
     public Task<string?> SaveAsync() => Task.FromResult(Save());
 
-    /// <summary>Reserialises the package and stages it in the workspace, or returns why it couldn't -
+    /// <summary>Reserialises the package and stages it in the active layer, or returns why it couldn't -
     /// the same path the Save button and the host's close-with-unsaved-changes prompt both take.</summary>
     public string? Save()
     {

@@ -395,6 +395,15 @@ public class PatchBuilderTests : IDisposable
     }
 
     [Fact]
+    public void A_workspace_applied_before_a_mod_does_not_settle_that_mods_conflict()
+    {
+        if (_install is null || MakeFieldClash() is not { } clash) return;
+
+        Assert.Throws<InvalidDataException>(() => Build(false, clash.Mod("mod_a", clash.Field, 1),
+            clash.Workspace(clash.Field, 3), clash.Mod("mod_b", clash.Field, 2)));
+    }
+
+    [Fact]
     public void The_workspace_wins_over_a_mod_on_the_same_field()
     {
         if (_install is null || MakeFieldClash() is not { } clash) return;

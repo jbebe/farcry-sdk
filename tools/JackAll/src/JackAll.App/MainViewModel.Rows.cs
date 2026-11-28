@@ -63,13 +63,32 @@ public sealed class ModFileNode(string name, bool isFile)
     public override string ToString() => Name;
 }
 
-/// <summary>A mod row in the Mods tab — a zip, or the pinned workspace.</summary>
-public sealed class ModRow(IModLayer layer, bool isWorkspace) : INotifyPropertyChanged
+/// <summary>A mod row in the Mods tab — a zip, a mod folder, or the workspace.</summary>
+public sealed class ModRow(IModLayer layer) : INotifyPropertyChanged
 {
     public IModLayer Layer { get; } = layer;
-    public bool IsWorkspace { get; } = isWorkspace;
+    public bool IsWorkspace => Layer.IsWorkspace;
 
-    public string Name => IsWorkspace ? "workspace  (your edits - always applied last)" : Layer.Name;
+    /// <summary>The folder a folder row or the workspace stands for; null for a zip, which can't be active.</summary>
+    public FolderModLayer? Folder => Layer as FolderModLayer;
+    public bool CanBeActive => Folder is not null;
+
+    /// <summary>The row's entry in config.ini.</summary>
+    public string ConfigEntry => IsWorkspace ? AppConfig.WorkspaceEntry : Folder?.RootPath ?? ((ZipModLayer)Layer).ZipPath;
+
+    /// <summary>Where edits go; always enabled and always the last row.</summary>
+    public bool IsActive
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string Name => Layer.Name;
 
     /// <summary>Whole-file overrides plus fragment overrides (each fragment counts as one, regardless
     /// of which container it's inside) plus plugin files — <see cref="IModLayer.Hashes"/> alone would
@@ -84,7 +103,7 @@ public sealed class ModRow(IModLayer layer, bool isWorkspace) : INotifyPropertyC
     /// This <see cref="ModRow"/> instance is never replaced once created (see
     /// <see cref="MainViewModel.LoadModsFromConfig"/>) - only its underlying <see cref="Layer"/>'s
     /// content changes, in place, whenever something stages or reverts a file (e.g. <c>Stage</c>
-    /// mutating the workspace's own dictionaries). <see cref="FileCount"/>/<see cref="FileCountText"/>
+    /// mutating the active layer's own dictionaries). <see cref="FileCount"/>/<see cref="FileCountText"/>
     /// are plain computed properties, so nothing re-reads them unless told to — call this after
     /// anything that could have changed <see cref="Layer"/>'s <see cref="IModLayer.Hashes"/>/
     /// <see cref="IModLayer.FragmentOverrides"/> (<see cref="MainViewModel.ReindexAsync"/> does, on

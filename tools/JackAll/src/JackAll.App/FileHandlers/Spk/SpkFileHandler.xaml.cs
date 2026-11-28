@@ -636,7 +636,7 @@ public partial class SpkFileHandler : UserControl
         // A read-back check: a bank that fails to parse is never staged.
         SpkBank.Parse(bytes);
         _replaceContent(bytes);
-        StatusText.Text = "Staged in your workspace.";
+        StatusText.Text = "Staged in the active layer.";
     }
 
     /// <summary>Lists errors and warnings, and counts the ids other banks must supply; false on an error.</summary>

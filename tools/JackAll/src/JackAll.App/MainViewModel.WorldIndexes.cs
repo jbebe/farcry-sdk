@@ -26,7 +26,7 @@ public sealed partial class MainViewModel
     /// <summary>Whether <paramref name="world"/> is one a layer creates; see <see cref="NewWorld.IsNew"/>.</summary>
     public bool IsNewWorld(string world) => _vfs is { } vfs && NewWorld.IsNew(vfs, world);
 
-    /// <summary>Stages a new world's files, made from tmpla as the game ships it, in the workspace.</summary>
+    /// <summary>Stages a new world's files, made from tmpla as the game ships it, in the active layer.</summary>
     public async Task CreateWorldAsync(string name, int side)
     {
         if (_vfs is { } vfs && NewWorld.Ships(vfs, name))

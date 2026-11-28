@@ -74,7 +74,7 @@ public partial class HkxTabView : UserControl, ISavableTab
 
     public event Action? DirtyChanged;
 
-    /// <summary>Saves the edits to the workspace; the text is why they were not, or null.</summary>
+    /// <summary>Saves the edits to the active layer; the text is why they were not, or null.</summary>
     public string? Save()
     {
         try

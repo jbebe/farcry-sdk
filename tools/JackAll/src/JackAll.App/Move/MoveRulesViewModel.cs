@@ -470,7 +470,7 @@ public sealed partial class MoveRulesViewModel(MainViewModel vm) : Observable
             MoveSavePlan plan = await Task.Run(session.Plan);
             vm.StageFragments(container, plan.Changes.Select(c => (c.Id, c.Xml, c.IsVanilla)));
             session.Commit(plan);
-            Status = $"Staged {plan.Changes.Count} fragment(s) into the workspace";
+            Status = $"Staged {plan.Changes.Count} fragment(s) into {vm.ActiveName}";
             RaiseDirty();
             return null;
         }

@@ -9,7 +9,7 @@ namespace JackAll.App.FileHandlers.Xbt;
 /// <summary>
 /// The file handler for .xbt textures. Splits the file into its DDS payload and a companion header
 /// XML on load, previews the DDS, and offers both export (DDS + XML pair) and import (rebuilding an
-/// .xbt from a replacement DDS, under its header XML or a fresh header, staged into the workspace).
+/// .xbt from a replacement DDS, under its header XML or a fresh header, staged into the active layer).
 /// </summary>
 public partial class XbtFileHandler : UserControl
 {
@@ -132,7 +132,7 @@ public partial class XbtFileHandler : UserControl
 
             _replaceContent(combined);
             Load(combined);
-            StatusText.Text += $"\n\nImported from:\n{ddsPath}\n{xmlPath ?? "a new header"}\n\nStaged in your workspace.";
+            StatusText.Text += $"\n\nImported from:\n{ddsPath}\n{xmlPath ?? "a new header"}\n\nStaged in the active layer.";
         }
         catch (Exception ex)
         {

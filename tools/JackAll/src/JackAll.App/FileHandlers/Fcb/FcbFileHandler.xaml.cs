@@ -11,7 +11,7 @@ namespace JackAll.App.FileHandlers.Fcb;
 /// <summary>
 /// The file handler for .fcb entity/weapon/vehicle/world-sector data. Decodes to Gibbed-compatible
 /// XML on load, exports that XML for editing, and imports a (possibly hand-edited) XML file back into
-/// a replacement .fcb staged into the workspace.
+/// a replacement .fcb staged into the active layer.
 ///
 /// When the file is modded the Preview shows the same trimmed diff-against-vanilla view as the plain
 /// XML/Lua text handler (<see cref="TextFileHandler.ApplyDiff"/>) instead of the full document. That
@@ -195,7 +195,7 @@ public partial class FcbFileHandler : UserControl
 
             _replaceContent(combined);
             await LoadAsync(combined);
-            StatusText.Text += $"\n\nImported from:\n{dialog.FileName}\n\nStaged in your workspace.";
+            StatusText.Text += $"\n\nImported from:\n{dialog.FileName}\n\nStaged in the active layer.";
         }
         catch (Exception ex)
         {

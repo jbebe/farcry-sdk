@@ -149,7 +149,7 @@ public sealed partial class MainViewModel
             OnPropertyChanged(nameof(HasSelection));
             OnPropertyChanged(nameof(NoSelection));
             OnPropertyChanged(nameof(CanRevert));
-            OnPropertyChanged(nameof(CanRevertFromWorkspace));
+            OnPropertyChanged(nameof(CanRevertFromActive));
             OnPropertyChanged(nameof(SizeText));
             OnPropertyChanged(nameof(OriginText));
             OnPropertyChanged(nameof(HashText));
@@ -176,13 +176,9 @@ public sealed partial class MainViewModel
     public bool IsMultiSelection => SelectedCount > 1;
     public bool CanRevert => SelectedFile?.IsModded == true;
 
-    /// <summary>Whether the Revert button can actually act on this row - the underlying
-    /// <see cref="Workspace"/>.Unstage only ever removes the workspace's own whole-file override (see
-    /// <see cref="Revert"/>), so this is narrower than <see cref="CanRevert"/> in two ways: a row whose
-    /// only "modded" signal is a fragment inside it (<see cref="VfsFile.FragmentOverrideSource"/>) has
-    /// nothing of its own to unstage, and a row overridden by some other mod zip isn't the workspace's
-    /// to remove - see Revert_Click's own messages for what each of those cases tells the user instead.</summary>
-    public bool CanRevertFromWorkspace => SelectedFile is { FragmentOverrideSource: null, SourceName: "workspace" };
+    /// <summary>Whether Revert can act on this row: the active layer holds the row itself, not only a
+    /// fragment inside it.</summary>
+    public bool CanRevertFromActive => SelectedFile is { FragmentOverrideSource: null } file && IsStagedInActive(file);
 
     /// <summary>Whether "Export original…" has anything worth exporting separately from "Export" -
     /// requires <see cref="CanRevert"/> (an unmodded file's original is identical to what "Export"

@@ -174,7 +174,7 @@ public partial class XbmFileHandler : UserControl
         // A read-back check: a material that fails to parse is never staged.
         XbmFile.Parse(bytes);
         _replaceContent(bytes);
-        StatusText.Text = "Staged in your workspace.";
+        StatusText.Text = "Staged in the active layer.";
     }
 
     private void Name_LostFocus(object sender, RoutedEventArgs e)

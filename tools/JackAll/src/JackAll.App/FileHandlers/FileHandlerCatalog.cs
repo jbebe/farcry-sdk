@@ -42,7 +42,7 @@ public static class FileHandlerCatalog
     /// <summary>
     /// Builds the view for <paramref name="file"/>, or null if no handler covers its type.
     /// <paramref name="readContent"/> is only invoked once a handler is found to actually need it.
-    /// <paramref name="replaceContent"/> lets a handler stage an edited replacement into the workspace.
+    /// <paramref name="replaceContent"/> lets a handler stage an edited replacement into the active layer.
     /// <paramref name="openEditor"/> hands the file to the host window's editor tab of the given kind,
     /// rather than anything embedded in this compact preview column.
     /// <paramref name="readOriginal"/> is used by the text, fragment, fcb and rml cases, to diff a

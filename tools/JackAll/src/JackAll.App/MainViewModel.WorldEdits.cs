@@ -6,7 +6,7 @@ using JackAll.Tools.World;
 
 namespace JackAll.App;
 
-/// <summary>The Map tab's save: a world's pending edits staged into the workspace.</summary>
+/// <summary>The Map tab's save: a world's pending edits staged into the active layer.</summary>
 public sealed partial class MainViewModel
 {
     /// <summary>
@@ -16,7 +16,7 @@ public sealed partial class MainViewModel
     /// </summary>
     public async Task<(int Staged, IReadOnlyList<string> Report)> SaveWorldEdits(WorldEditSession session)
     {
-        if (Workspace is not { } workspace || _vfs is not { } vfs)
+        if (ActiveLayer is not { } active || _vfs is not { } vfs)
         {
             throw new InvalidOperationException("No game install is loaded.");
         }
@@ -27,7 +27,7 @@ public sealed partial class MainViewModel
         int staged = 0;
         void Stage(string path, string xml)
         {
-            workspace.Stage(FolderModLayer.StorageKeyOf(path), path, "xml", AppText.EncodeUtf8(xml));
+            active.Stage(FolderModLayer.StorageKeyOf(path), path, "xml", AppText.EncodeUtf8(xml));
             report.Add($"staged {path}");
             staged++;
         }
@@ -49,7 +49,7 @@ public sealed partial class MainViewModel
                 .Union(placements.Select(g => g.Key), StringComparer.OrdinalIgnoreCase)
                 .Union(restored.Select(g => g.Key), StringComparer.OrdinalIgnoreCase))
             {
-                StageLayout(workspace, vfs, container, [.. deletes[container]], [.. placements[container]],
+                StageLayout(active, vfs, container, [.. deletes[container]], [.. placements[container]],
                     [.. restored[container]], Stage, report);
             }
 
@@ -114,17 +114,17 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// What one sector file's staged <c>_layout.xml</c> must say: the entities deleted from it and the
-    /// mission layers new entities are filed under. An entity the workspace itself added is simply
+    /// mission layers new entities are filed under. An entity the active layer itself added is simply
     /// unstaged rather than deleted, and a restored one has its earlier staged delete taken out.
     /// </summary>
     private static void StageLayout(
-        FolderModLayer workspace, Core.Vfs.GameVfs vfs, string containerPath, IReadOnlyList<DeletedEntity> deleted,
+        FolderModLayer active, Core.Vfs.GameVfs vfs, string containerPath, IReadOnlyList<DeletedEntity> deleted,
         IReadOnlyList<LayerSpec> placements, IReadOnlyList<DeletedEntity> restored, Action<string, string> stage,
         List<string> report)
     {
         uint containerHash = NameHash.Compute(containerPath);
         IReadOnlyList<FragmentOverride> staged =
-            workspace.FragmentOverrides.GetValueOrDefault(containerHash) ?? [];
+            active.FragmentOverrides.GetValueOrDefault(containerHash) ?? [];
         HashSet<string> retail = vfs.ReadOriginal(containerHash) is { } original
             ? [.. FcbFragments.List(FcbDocument.Deserialize(original)).Select(f => FcbFragments.Canonicalize(f.Id))]
             : [];
@@ -136,7 +136,7 @@ public sealed partial class MainViewModel
             FragmentOverride own = staged.FirstOrDefault(f => FcbFragments.IdComparer.Equals(f.FragmentId, id));
             if (own.FragmentId is not null)
             {
-                workspace.Unstage(own.EntryHash);
+                active.Unstage(own.EntryHash);
                 report.Add($"unstaged {entity.Name}");
             }
 
@@ -158,7 +158,7 @@ public sealed partial class MainViewModel
 
         ContainerLayout existing = layout.FragmentId is null
             ? new ContainerLayout([])
-            : ContainerLayout.Parse(AppText.DecodeUtf8(workspace.Read(layout.EntryHash)));
+            : ContainerLayout.Parse(AppText.DecodeUtf8(active.Read(layout.EntryHash)));
         HashSet<string> undeleted = new(restored.Select(r => FcbFragments.EntityFragmentId(r.Id)), FcbFragments.IdComparer);
         existing = new ContainerLayout(existing.Layers, existing.Removed, [.. existing.Deleted.Where(id => !undeleted.Contains(id))]);
         (ContainerLayout merged, bool conflict) = ContainerLayout.Merge(

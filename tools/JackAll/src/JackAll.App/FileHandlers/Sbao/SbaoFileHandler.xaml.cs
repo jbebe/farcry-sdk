@@ -11,7 +11,7 @@ namespace JackAll.App.FileHandlers.Sbao;
 /// The file handler for Ogg-backed .sbao audio (music, dialogue). Splits the file into its
 /// engine header and embedded Ogg Vorbis payload on load, offers export as the original Ogg or as
 /// mp3, imports any ffmpeg-readable audio (transcoded to Far Cry 2's required 48 kHz stereo Ogg
-/// Vorbis and staged into the workspace), and previews it via <see cref="Audio.AudioPreviewPanel"/>.
+/// Vorbis and staged into the active layer), and previews it via <see cref="Audio.AudioPreviewPanel"/>.
 /// </summary>
 public partial class SbaoFileHandler : UserControl
 {
@@ -185,7 +185,7 @@ public partial class SbaoFileHandler : UserControl
 
             _replaceContent(combined);
             Load(combined);
-            StatusText.Text += $"\n\nImported from:\n{dialog.FileName}\n\nStaged in your workspace.";
+            StatusText.Text += $"\n\nImported from:\n{dialog.FileName}\n\nStaged in the active layer.";
         }
         catch (Exception ex)
         {

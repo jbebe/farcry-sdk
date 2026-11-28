@@ -11,7 +11,7 @@ namespace JackAll.App;
 /// <remarks>
 /// A pack is the only thing a modeler's editor ever sees: everything in it is decoded, so nothing
 /// outside JackAll needs a line of Dunia format code. Exporting collects a model and its closure;
-/// applying encodes what came back and stages it into the workspace, which is the same route every
+/// applying encodes what came back and stages it into the active layer, which is the same route every
 /// other edit in the app takes.
 /// <para>
 /// Kept in its own partial for the same reason the xrefs are - a self-contained feature with its own
@@ -74,11 +74,11 @@ public sealed partial class MainViewModel
         => Fc2ModelApplier.Outputs(bundle);
 
     /// <summary>
-    /// Stages a pack's edits into the workspace, and reports what it wrote.
+    /// Stages a pack's edits into the active layer, and reports what it wrote.
     /// </summary>
     /// <remarks>
     /// Through the same <see cref="Core.Mods.FolderModLayer.Stage"/> every other edit uses, so a
-    /// packed model is an ordinary workspace override afterwards - revertable, buildable into a mod,
+    /// packed model is an ordinary override in the active layer afterwards - revertable, buildable into a mod,
     /// and visible in the file tree exactly like a hand-replaced file.
     /// </remarks>
     public int ApplyPack(Fc2ModelBundle bundle)

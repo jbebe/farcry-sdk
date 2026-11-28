@@ -22,7 +22,7 @@
                                 BorderBrush="{DynamicResource ControlBorderBrush}" Background="{Binding Swatch}"
                                 Visibility="{Binding HasSwatch, Converter={StaticResource BoolToVis}}" />
                         <Button Content="Pick…" Click="PickTexture_Click" Margin="6,0,0,0" Style="{StaticResource DenseButton}"
-                                ToolTip="Pick a texture from the game archives and the workspace"
+                                ToolTip="Pick a texture from the game archives and your mods"
                                 Visibility="{Binding IsTexture, Converter={StaticResource BoolToVis}}" />
                         <Button Content="Go to →" Click="GoTo_Click" Margin="6,0,0,0" Style="{StaticResource DenseButton}"
                                 Visibility="{Binding HasTexture, Converter={StaticResource BoolToVis}}" />

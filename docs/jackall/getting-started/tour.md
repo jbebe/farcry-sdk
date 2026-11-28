@@ -54,8 +54,8 @@ for the HUD and menus, and the Domino viewer for missions.
 
 Beside `JackAll.exe`:
 
-- `config.ini`: the game folder, your mods in their order, and the theme. A `!` in front of a mod's
-  path turns it off without removing it.
+- `config.ini`: the game folder, your mods in their order with the workspace among them, which one
+  is active, and the theme. A `!` in front of a mod's path turns it off without removing it.
 - `workspace\`: your own changes, laid out like a mod: game files under `mods\`, plugins under
   `plugins\`.
 - `data\`: the `ffmpeg.exe` JackAll converts audio with, and the prefabs you save on the Map tab.

@@ -264,7 +264,7 @@ public partial class MapTabView : UserControl
         StatusText.Text = maps.Count > 0 ? $"{maps.Count} maps - pick one and Load" : "No map terrain found";
     }
 
-    /// <summary>Makes a new map's files in the workspace, then opens it.</summary>
+    /// <summary>Makes a new map's files in the active layer, then opens it.</summary>
     private async void NewMap_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         if (_vm is null) return;
@@ -676,7 +676,7 @@ public partial class MapTabView : UserControl
         try
         {
             (int staged, IReadOnlyList<string> report) = await _vm.SaveWorldEdits(edits);
-            StatusText.Text = $"Staged {staged} files into the workspace";
+            StatusText.Text = $"Staged {staged} files into {_vm.ActiveName}";
             EntitySetChanged();
             System.Windows.MessageBox.Show(System.Windows.Window.GetWindow(this),
                 string.Join('\n', report), "Map edits saved");

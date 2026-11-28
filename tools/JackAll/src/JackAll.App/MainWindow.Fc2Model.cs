@@ -13,7 +13,7 @@ namespace JackAll.App;
 /// <remarks>
 /// This is the whole App side of the model pipeline, which is deliberately small - the format work
 /// lives in <see cref="Fc2ModelBuilder"/> and <see cref="Fc2ModelApplier"/>, and everything here
-/// does is pick files, report, and route the result through the workspace.
+/// does is pick files, report, and route the result through the active layer.
 /// </remarks>
 public partial class MainWindow
 {
@@ -70,7 +70,7 @@ public partial class MainWindow
     }
 
     /// <summary>
-    /// Stages a pack's edits into the workspace, listing every game file it will change first.
+    /// Stages a pack's edits into the active layer, listing every game file it will change first.
     /// </summary>
     /// <remarks>
     /// The list is not a formality. A pack carries the materials and textures a model shares with
@@ -112,7 +112,7 @@ public partial class MainWindow
 
         if (MessageBox.Show(
                 this,
-                $"Applying this pack will stage {outputs.Count} file(s) into your workspace:\n\n"
+                $"Applying this pack will stage {outputs.Count} file(s) into {_vm.ActiveName}:\n\n"
                 + string.Join(Environment.NewLine, outputs.Take(12).Select(o => o.Path))
                 + (outputs.Count > 12 ? $"{Environment.NewLine}… and {outputs.Count - 12} more" : "")
                 + "\n\nContinue?",

@@ -13,7 +13,7 @@ using JackAll.Tools.Xbm;
 namespace JackAll.App;
 
 /// <summary>The VFS facade half of <see cref="MainViewModel"/>: reads through the merged filesystem,
-/// workspace staging and reverts, legacy import, and building patch.dat.</summary>
+/// staging and reverts, legacy import, and building patch.dat.</summary>
 public sealed partial class MainViewModel
 {
     public byte[] Read(VfsFile file) => _vfs!.Read(file.Hash);
@@ -208,17 +208,17 @@ public sealed partial class MainViewModel
             _ => _vfs!.ReadOriginal(file.EngineHash),
         };
 
-    /// <summary>Whether the workspace already carries its own override for this exact file - queried
+    /// <summary>Whether the active layer already carries its own override for this exact file - queried
     /// before Mirror/Mirror original overwrite it (see MainWindow.xaml.cs's Mirror_Click/
     /// MirrorOriginal_Click), so the user gets a chance to back out first. Checks
     /// <see cref="IModLayer.FragmentOverrides"/> for a fragment row and <see cref="IModLayer.Hashes"/>
     /// otherwise, matching how <see cref="Replace"/> itself (via <c>FolderModLayer.Stage</c>) files a
     /// new override under one or the other.</summary>
-    public bool IsStagedInWorkspace(VfsFile file) => file switch
+    public bool IsStagedInActive(VfsFile file) => file switch
     {
-        { IsFragment: true } => Workspace!.FragmentOverrides.TryGetValue(file.ContainerHash!.Value, out var fragments)
+        { IsFragment: true } => ActiveLayer!.FragmentOverrides.TryGetValue(file.ContainerHash!.Value, out var fragments)
             && fragments.Any(f => FcbFragments.IdComparer.Equals(f.FragmentId, file.FragmentId)),
-        _ => Workspace!.Hashes.Contains(file.EngineHash),
+        _ => ActiveLayer!.Hashes.Contains(file.EngineHash),
     };
 
     /// <summary>The relative path a row's override is staged at — null for an unnamed plain file,
@@ -231,34 +231,34 @@ public sealed partial class MainViewModel
         _ => null,
     };
 
-    /// <summary>The workspace layer's own key for a row's override — never the row's VFS key (a
+    /// <summary>The active layer's own key for a row's override — never the row's VFS key (a
     /// fragment's is synthetic).</summary>
-    private static uint WorkspaceKeyOf(VfsFile file)
+    private static uint StageKeyOf(VfsFile file)
         => StagePathOf(file) is { } path ? FolderModLayer.StorageKeyOf(path) : file.EngineHash;
 
     /// <summary>
-    /// Puts a replacement file into the workspace, so it wins over everything below it. For a
+    /// Puts a replacement file into the active layer, so it wins over everything below it. For a
     /// fragment row this stages just that one child of a splitting container — <see cref="GameVfs"/> composes it into the container
     /// at read/build time instead of requiring a whole-file replacement for a one-entity edit.
     /// </summary>
     public void Replace(VfsFile file, byte[] content)
     {
-        Workspace!.Stage(WorkspaceKeyOf(file), StagePathOf(file), file.Type.Extension, content);
+        ActiveLayer!.Stage(StageKeyOf(file), StagePathOf(file), file.Type.Extension, content);
         Reindex();
     }
 
-    /// <summary>Puts a file, or a fragment by its staged path, into the workspace by game path, which
+    /// <summary>Puts a file, or a fragment by its staged path, into the active layer by game path, which
     /// may be one no archive has; the caller reindexes.</summary>
     public void Stage(string path, byte[] content)
     {
-        if (Workspace is null)
+        if (ActiveLayer is not { } active)
         {
-            throw new InvalidOperationException("The workspace is not available.");
+            throw new InvalidOperationException("There is no layer to stage into.");
         }
-        Workspace.Stage(NameHash.Compute(path), path, Path.GetExtension(path).TrimStart('.'), content);
+        active.Stage(NameHash.Compute(path), path, Path.GetExtension(path).TrimStart('.'), content);
     }
 
-    /// <summary>Stages a font in the workspace, registered in every UI package the game ships, and
+    /// <summary>Stages a font in the active layer, registered in every UI package the game ships, and
     /// returns how many files that took.</summary>
     public Task<int> StageFontAsync(BuiltFont built) => StageGeneratedAsync(read => FontLayer.Files(built, read));
 
@@ -281,7 +281,7 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// Stages several fragments of one container with a single reindex. A fragment back to its
-    /// retail text has the workspace's copy dropped instead, unless an enabled mod overrides it.
+    /// retail text has the active layer's copy dropped instead, unless an enabled mod overrides it.
     /// </summary>
     public void StageFragments(VfsFile container, IEnumerable<(string Id, string Xml, bool IsVanilla)> fragments)
         => StageFragments([(container, fragments)]);
@@ -318,33 +318,33 @@ public sealed partial class MainViewModel
 
     private void StageFragmentsOf(VfsFile container, IEnumerable<(string Id, string Xml, bool IsVanilla)> fragments)
     {
-        FolderModLayer workspace = Workspace!;
+        FolderModLayer active = ActiveLayer!;
         IReadOnlyDictionary<string, VfsFile> rows = FragmentsOf(container.EngineHash);
         foreach ((string id, string xml, bool isVanilla) in fragments)
         {
             string path = (rows.TryGetValue(id, out VfsFile? row) ? StagePathOf(row) : null)
                 ?? $"{container.Path}\\{id}";
-            bool overriddenBelow = Layers.Any(layer => layer != workspace && layer.Enabled
+            bool overriddenBelow = Layers.Any(layer => layer != active && layer.Enabled
                 && layer.FragmentOverrides.TryGetValue(container.EngineHash, out IReadOnlyList<FragmentOverride>? overrides)
                 && overrides.Any(o => FcbFragments.IdComparer.Equals(o.FragmentId, id)));
             if (isVanilla && !overriddenBelow)
             {
-                workspace.Unstage(FolderModLayer.StorageKeyOf(path));
+                active.Unstage(FolderModLayer.StorageKeyOf(path));
             }
             else
             {
-                workspace.Stage(FolderModLayer.StorageKeyOf(path), path, "xml", AppText.EncodeUtf8(xml));
+                active.Stage(FolderModLayer.StorageKeyOf(path), path, "xml", AppText.EncodeUtf8(xml));
             }
         }
     }
 
     /// <summary>
-    /// Drops the workspace's copy. Only ever removes *your* edit — a mod zip's override is removed
+    /// Drops the active layer's copy. Only ever removes *your* edit — another mod's override is removed
     /// by disabling the mod, and a base-game file can't be deleted at all.
     /// </summary>
     public bool Revert(VfsFile file)
     {
-        bool removed = Workspace!.Unstage(WorkspaceKeyOf(file));
+        bool removed = ActiveLayer!.Unstage(StageKeyOf(file));
         if (removed) Reindex();
         return removed;
     }
@@ -369,14 +369,14 @@ public sealed partial class MainViewModel
 
     /// <summary>
     /// Converts a legacy mod (a zip carrying a full replacement patch.dat/patch.fat, the old
-    /// build_patch.bat-style workflow) into the workspace's own format, keeping only what it actually
+    /// build_patch.bat-style workflow) into the active layer's own format, keeping only what it actually
     /// changed relative to the true vanilla game - see <see cref="LegacyPatchImporter"/> for how that
     /// diff works. Runs on a background thread; <see cref="Reindex"/> picks up the newly staged files
-    /// once it's done, same as any other workspace edit.
+    /// once it's done, same as any other edit.
     /// </summary>
     public async Task<LegacyImportResult> ImportLegacyMod(string zipPath)
     {
-        if (_vfs is not { } vfs || Workspace is not { } workspace || _names is not { } names)
+        if (_vfs is not { } vfs || ActiveLayer is not { } active || _names is not { } names)
         {
             throw new InvalidOperationException("No game install is loaded.");
         }
@@ -384,7 +384,7 @@ public sealed partial class MainViewModel
         var progress = new Progress<string>(s => Status = s);
         LegacyImportResult result = await Task.Run(() =>
             LegacyPatchImporter.Import(
-                zipPath, workspace, names, vfs.Definitions, vfs.ReadOriginal, vfs.ReadOriginalHash, progress));
+                zipPath, active, names, vfs.Definitions, vfs.ReadOriginal, vfs.ReadOriginalHash, progress));
         Reindex();
         return result;
     }

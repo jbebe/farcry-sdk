@@ -55,6 +55,6 @@ public partial class MainWindow
             return;
         }
         _vm.Reindex(select: dialog.GamePath);
-        _vm.Status = $"{dialog.GamePath} is in your workspace. A mesh draws with it once its material list names it.";
+        _vm.Status = $"{dialog.GamePath} is in {_vm.ActiveName}. A mesh draws with it once its material list names it.";
     }
 }

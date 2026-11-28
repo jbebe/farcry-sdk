@@ -85,7 +85,7 @@ $save = Find-Ui -Id AiSaveButton
 Wait-Ui { $save.Current.IsEnabled } -What 'Save to enable' | Out-Null
 Invoke-Ui $save
 $staged = Wait-Ui { Find-Ui -Type Text -Like 'Staged *' -Optional } -Timeout 180 -What 'the staged message'
-if ($staged.Current.Name -ne 'Staged 1 archetype(s), 1 archetype(s), 1 curve(s), behaviour odds, mercbrain.ai.rml into the workspace') {
+if ($staged.Current.Name -ne 'Staged 1 archetype(s), 1 archetype(s), 1 curve(s), behaviour odds, mercbrain.ai.rml into your workspace') {
     throw "Unexpected save: $($staged.Current.Name)"
 }
 $mods = Join-Path (Get-ShotPaths).App 'workspace\mods'

@@ -241,7 +241,7 @@ public partial class MainWindow
         {
             byte[] content = File.ReadAllBytes(dialog.FileName);
             if (!ConfirmFormat(file, dialog.FileName, content) || !ReplaceGuarded(file, content)) return;
-            _vm.Status = $"{file.FileName} staged in your workspace. Press Deploy mods on the Mods tab to put it into the game.";
+            _vm.Status = $"{file.FileName} staged in {_vm.ActiveName}. Press Deploy mods on the Mods tab to put it into the game.";
         }
         catch (Exception ex)
         {
@@ -287,12 +287,12 @@ public partial class MainWindow
             return;
         }
 
-        if (!ConfirmWorkspaceOverwrite(file)) return;
+        if (!ConfirmActiveOverwrite(file)) return;
 
         try
         {
             if (!ReplaceGuarded(file, _vm.Read(file))) return;
-            _vm.Status = $"{file.FileName} mirrored into your workspace. Press Deploy mods on the Mods tab to put it into the game.";
+            _vm.Status = $"{file.FileName} mirrored into {_vm.ActiveName}. Press Deploy mods on the Mods tab to put it into the game.";
         }
         catch (Exception ex)
         {
@@ -315,12 +315,12 @@ public partial class MainWindow
             return;
         }
 
-        if (!ConfirmWorkspaceOverwrite(file)) return;
+        if (!ConfirmActiveOverwrite(file)) return;
 
         try
         {
             if (!ReplaceGuarded(file, original)) return;
-            _vm.Status = $"{file.FileName} (original) mirrored into your workspace. Press Deploy mods on the Mods tab to put it into the game.";
+            _vm.Status = $"{file.FileName} (original) mirrored into {_vm.ActiveName}. Press Deploy mods on the Mods tab to put it into the game.";
         }
         catch (Exception ex)
         {
@@ -330,13 +330,13 @@ public partial class MainWindow
 
     /// <summary>Shared by Mirror_Click/MirrorOriginal_Click: true to proceed (nothing staged there
     /// yet, or the user confirmed overwriting what already is), false to back out untouched.</summary>
-    private bool ConfirmWorkspaceOverwrite(VfsFile file)
+    private bool ConfirmActiveOverwrite(VfsFile file)
     {
-        if (!_vm.IsStagedInWorkspace(file)) return true;
+        if (!_vm.IsStagedInActive(file)) return true;
 
         return MessageBox.Show(this,
-            $"'{file.FileName}' is already staged in your workspace. Overwrite it?",
-            "Mirror to workspace", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+            $"'{file.FileName}' is already staged in {_vm.ActiveName}. Overwrite it?",
+            $"Mirror to {_vm.ActiveName}", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
     }
 
     /// <summary>Files already questioned this session. An editor tab saves repeatedly, and asking
@@ -345,7 +345,7 @@ public partial class MainWindow
 
     /// <summary>
     /// Stages an edit, stopping first if the file it replaces is one the engine can never open.
-    /// Every path that writes to the workspace goes through here, so the warning cannot be reached
+    /// Every path that writes to the active layer goes through here, so the warning cannot be reached
     /// around by using a different button or an editor tab's Save.
     /// </summary>
     private bool ReplaceGuarded(VfsFile file, byte[] content)
@@ -416,7 +416,7 @@ public partial class MainWindow
         }
         else
         {
-            // It comes from a mod zip, not the workspace. The tool won't reach into someone else's
+            // It comes from another mod, not the active layer. The tool won't reach into someone else's
             // mod and delete from it — switching the mod off is the honest way to undo that.
             Warn($"'{file.FileName}' comes from the mod '{file.SourceName}', not from your own edits.\n\n" +
                  "Switch that mod off on the Mods tab to stop it applying.");

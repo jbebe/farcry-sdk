@@ -77,6 +77,10 @@ text. [What a file's details tell you](/jackall/finding-files#what-a-files-detai
 **Instance.** One object placed in the world. It keeps only the fields where it differs from its
 archetype. [Objects placed in a world](/jackall/value-editor#objects-placed-in-a-world)
 
+**Active layer.** Where everything you save goes: the workspace, or a mod folder you made active on
+the **Mods** tab. It's always last in the mod list.
+[Working on a mod folder](/jackall/managing-mods#working-on-a-mod-folder)
+
 **Layer.** A mod's zip, or a folder laid out the same way. The workspace is one too.
 [Manage mods from the command line](/jackall/cli-mods#build)
 
@@ -129,8 +133,9 @@ it shows. [Rename a weapon](/jackall/renaming)
 game's own patch the first deploy makes. Every build starts from it, so don't delete it.
 [Installing mods](/jackall/installing-mods#4-deploy)
 
-**Workspace.** The folder next to JackAll where your own changes live. It's always last in the mod
-list, and it is your mod. [Package and share your mod](/jackall/sharing-a-mod)
+**Workspace.** The folder next to JackAll where your own changes live while it's the active layer,
+as it is unless you make a mod folder active. Its value settles a conflict between the mods above
+it. [Package and share your mod](/jackall/sharing-a-mod)
 
 ## File types
 

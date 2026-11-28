@@ -23,6 +23,12 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public GameInstall? Install { get; private set; }
     public FolderModLayer? Workspace { get; private set; }
 
+    /// <summary>The layer every edit goes to: the workspace or a mod folder, always applied last.</summary>
+    public FolderModLayer? ActiveLayer => Mods.LastOrDefault(m => m.IsActive)?.Folder;
+
+    /// <summary>The active layer as messages name it.</summary>
+    public string ActiveName => ActiveLayer is { IsWorkspace: false } folder ? folder.Name : "your workspace";
+
     /// <summary>
     /// Archives (relative to <c>Data_Win32</c>) whose hash didn't match <see cref="VanillaHashes"/>,
     /// as of the last <see cref="CheckVanillaHashesAsync"/> call — empty when everything checked out.
@@ -132,7 +138,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
 
             LoadModsFromConfig();
 
-            // Applies the real layers (workspace + configured mods) before first paint - anything
+            // Applies the real layers before first paint - anything
             // already staged from a previous session has to show as modded the moment the window
             // opens, not only after the user's first edit this session actually calls Reindex().
             // includeFragments stays false here so this doesn't also pay for the full .fcb decode
@@ -205,12 +211,13 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public void SaveConfig()
     {
         Config.GamePath = Install?.RootPath ?? Config.GamePath;
-        Config.Mods.Clear();
-        foreach (ModRow row in Mods.Where(m => !m.IsWorkspace))
+        // Before the game folder is picked there are no rows, and the list read from the file stands.
+        if (Mods.Count > 0)
         {
-            Config.Mods.Add(new AppConfig.ModEntry(((ZipModLayer)row.Layer).ZipPath, row.Enabled));
+            Config.Mods.Clear();
+            Config.Mods.AddRange(Mods.Select(row => new AppConfig.ModEntry(row.ConfigEntry, row.Enabled)));
+            Config.Active = Mods.LastOrDefault(m => m.IsActive)?.ConfigEntry ?? AppConfig.WorkspaceEntry;
         }
-        Config.WorkspaceEnabled = Mods.FirstOrDefault(m => m.IsWorkspace)?.Enabled ?? Config.WorkspaceEnabled;
         Config.Save();
     }
 

@@ -282,10 +282,12 @@ edit it by hand), `data\` (the ffmpeg it converts audio with, and your saved pre
 
 **The workspace is where your edits live.** Everything you change inside JackAll, a texture, an
 entity, an applied model, gets written into `workspace\` as a normal file on its real game path. It's
-always last in the mod list, so your own work wins over every mod under it, and you can switch it off
-with the checkbox like any other mod when you want to see the game without it. There is no export or
+last in the mod list, so your own work wins over every mod above it, and you can switch it off with
+the checkbox like any other mod when you want to see the game without it. There is no export or
 package step: **the workspace is the mod**. Zip what's inside it and that zip is a mod anyone can
-drop into JackAll or install through Vortex.
+drop into JackAll or install through Vortex. A mod you keep as a folder can take the workspace's
+place: [make it active](/jackall/managing-mods#working-on-a-mod-folder) and your edits go straight
+into it.
 
 **Edits are saved per entity, not per file.** This is where JackAll works differently from the old
 Gibbed way. With Gibbed's tools you convert a whole `.fcb` to XML, edit it, and ship the whole file

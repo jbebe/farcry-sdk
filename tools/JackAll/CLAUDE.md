@@ -14,9 +14,9 @@ covers what it does and why a build is always safe; the user docs are in `docs/j
 
 ### New worlds
 
-- **Authored content goes to the workspace as fragments**, the same as an edit to a retail world.
-  Never edit a mod folder in place, and never remember which mod was opened.
-- **Files New map creates are real game files**, written to the workspace and edited whole there:
+- **Authored content goes to the active layer as fragments**, the same as an edit to a retail world:
+  the workspace, or a mod folder the user made active.
+- **Files New map creates are real game files**, written to the active layer and edited whole there:
   no definition file, no opaque package, no base to regenerate.
 - **Derived files come from `world pack`, at author time**: sectors, the entity library, the sector
   list, the navmesh, terrain and vegetation. A feature that derives a file adds it to the pack.

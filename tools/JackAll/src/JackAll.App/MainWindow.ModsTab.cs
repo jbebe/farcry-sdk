@@ -14,15 +14,13 @@ namespace JackAll.App;
 /// or reverting the game's patch archives.</summary>
 public partial class MainWindow
 {
-    /// <summary>Opens the selected mod's containing folder - the workspace's own staging folder for
-    /// that row, or the folder holding the zip for any other.</summary>
+    /// <summary>Opens the selected mod's folder - the folder itself for a mod folder or the workspace,
+    /// or the folder holding the zip.</summary>
     private void OpenModLocation_Click(object sender, RoutedEventArgs e)
     {
         if (_vm.SelectedMod is not { } mod) return;
 
-        string folder = mod.IsWorkspace
-            ? AppConfig.WorkspaceDir
-            : Path.GetDirectoryName(((ZipModLayer)mod.Layer).ZipPath)!;
+        string folder = mod.Folder?.RootPath ?? Path.GetDirectoryName(((ZipModLayer)mod.Layer).ZipPath)!;
 
         Directory.CreateDirectory(folder);
         Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
@@ -54,9 +52,7 @@ public partial class MainWindow
                     continue;
                 }
 
-                // The workspace row is pinned last, so new mods go in above it.
-                int insertAt = _vm.Mods.Count(m => !m.IsWorkspace);
-                _vm.Mods.Insert(insertAt, new ModRow(layer, isWorkspace: false));
+                InsertAboveActive(layer);
             }
             catch (Exception ex)
             {
@@ -68,10 +64,63 @@ public partial class MainWindow
         _vm.SaveConfig();
     }
 
+    /// <summary>Adds a folder laid out like a mod zip - a mod's <c>layer</c> folder - as a mod that can be made active.</summary>
+    private void AddModFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog { Title = "Add a mod folder" };
+        if (dialog.ShowDialog(this) != true) return;
+
+        string path = AppConfig.FullPathOf(dialog.FolderName);
+        if (_vm.Mods.Any(m => m.Folder?.RootPath.Equals(path, StringComparison.OrdinalIgnoreCase) == true))
+        {
+            Warn($"'{path}' is already in the list.");
+            return;
+        }
+
+        FolderModLayer layer;
+        try
+        {
+            layer = MainViewModel.OpenModFolder(path);
+        }
+        catch (InvalidDataException ex)
+        {
+            Warn($"Couldn't read '{path}': {ex.Message}");
+            return;
+        }
+
+        // An empty folder is a new mod; files with no mods\ or plugins\ around them mean the wrong folder.
+        bool laidOut = Directory.Exists(Path.Combine(path, "mods")) || Directory.Exists(Path.Combine(path, "plugins"));
+        if (!laidOut && Directory.EnumerateFileSystemEntries(path).Any())
+        {
+            Warn($"'{path}' has no mods\\ or plugins\\ folder. Pick the folder that holds them - for a mod " +
+                 "in a project, usually its layer\\ folder.");
+            return;
+        }
+
+        InsertAboveActive(layer);
+        _vm.Reindex();
+        _vm.SaveConfig();
+    }
+
+    private void InsertAboveActive(IModLayer layer)
+        => _vm.Mods.Insert(_vm.Mods.Count(m => !m.IsActive), new ModRow(layer));
+
+    /// <summary>Makes a row active when its radio is checked; the binding checking the active row's own radio is ignored.</summary>
+    private void MakeActive_Checked(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not ModRow { CanBeActive: true, IsActive: false } row) return;
+
+        _vm.MakeActive(row);
+        ModGrid.SelectedItem = row;
+        _vm.Reindex();
+        _vm.SaveConfig();
+        _vm.Status = $"Your edits now go to {_vm.ActiveName}.";
+    }
+
     /// <summary>
     /// "Import legacy…": picks a zip carrying a full replacement patch.dat/patch.fat (the old
     /// build_patch.bat-style workflow) and stages only what it actually changed relative to the base
-    /// game straight into the workspace - see <see cref="MainViewModel.ImportLegacyMod"/>. Unlike
+    /// game straight into the active layer - see <see cref="MainViewModel.ImportLegacyMod"/>. Unlike
     /// <see cref="AddMod_Click"/>, this doesn't add a new row to the Mods grid: the result becomes your
     /// own workspace edits, ready to zip up and share once you're happy with it.
     /// </summary>
@@ -94,8 +143,8 @@ public partial class MainWindow
                 : string.Empty;
             _vm.Status =
                 $"Imported '{Path.GetFileName(dialog.FileName)}': {result.Imported:N0} changed files{fragmentsNote} " +
-                $"staged to your workspace, {result.Skipped:N0} files and fragments identical to the base game left " +
-                "out. Select the workspace row to review them, then zip it up to share.";
+                $"staged to {_vm.ActiveName}, {result.Skipped:N0} files and fragments identical to the base game left " +
+                $"out. Select the {_vm.ActiveLayer?.Name} row to review them, then zip it up to share.";
 
             if (result.Refused.Count > 0)
             {
@@ -134,7 +183,14 @@ public partial class MainWindow
         }
     }
 
-    private void RescanMods_Click(object sender, RoutedEventArgs e) => _vm.RescanMods();
+    private void RescanMods_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.RescanMods();
+        if (_vm.ModsWarning is { } warning)
+        {
+            Warn(warning);
+        }
+    }
 
     private async void MakeFont_Click(object sender, RoutedEventArgs e)
     {
@@ -204,10 +260,10 @@ public partial class MainWindow
 
     private void RemoveMod_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedMod() is not { IsWorkspace: false } row)
+        if (SelectedMod() is not { IsWorkspace: false, IsActive: false } row)
         {
             Warn("Pick a mod to remove. (The workspace holds your own edits and can't be removed - " +
-                 "switch it off instead.)");
+                 "switch it off instead. The active mod folder can be removed once another layer is active.)");
             return;
         }
 
@@ -222,13 +278,13 @@ public partial class MainWindow
 
     private void MoveSelectedMod(int delta)
     {
-        if (SelectedMod() is not { IsWorkspace: false } row) return;
+        if (SelectedMod() is not { IsActive: false } row) return;
 
         int from = _vm.Mods.IndexOf(row);
         int to = from + delta;
 
-        // The workspace is always last; nothing may be moved past it.
-        int lastMovable = _vm.Mods.Count(m => !m.IsWorkspace) - 1;
+        // The active layer is always last; nothing may be moved past it.
+        int lastMovable = _vm.Mods.Count(m => !m.IsActive) - 1;
         if (to < 0 || to > lastMovable) return;
 
         _vm.Mods.Move(from, to);

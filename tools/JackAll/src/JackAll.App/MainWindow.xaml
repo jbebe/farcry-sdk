@@ -79,13 +79,15 @@
                                     Style="{StaticResource ToolbarButton}" Margin="0,0,16,0" />
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="Import mod" Click="AddMod_Click" Style="{StaticResource ToolbarButton}" />
+                                <Button x:Name="AddModFolderButton" Content="Add mod folder" Click="AddModFolder_Click" Style="{StaticResource ToolbarButton}"
+                                        ToolTip="Adds a folder laid out like a mod zip, with mods\ and plugins\ inside. A mod folder can be made active, so your edits go into it." />
                                 <Button Content="Import legacy mod" Click="ImportLegacy_Click" Style="{StaticResource ToolbarButton}" />
                                 <Button Content="Apply .fc2model" Click="ApplyPack_Click" Style="{StaticResource ToolbarButton}"
-                                        ToolTip="Encodes a model pack a 3D editor changed and stages the changed files into the workspace." />
+                                        ToolTip="Encodes a model pack a 3D editor changed and stages the changed files into the active layer." />
                                 <Button Content="Make a font" Click="MakeFont_Click" Style="{StaticResource ToolbarButton}"
-                                        ToolTip="Draws a font from a TrueType or OpenType file and stages it into the workspace, registered so a UI text can name it as its font family." />
+                                        ToolTip="Draws a font from a TrueType or OpenType file and stages it into the active layer, registered so a UI text can name it as its font family." />
                                 <Button Content="Rescan mods" Click="RescanMods_Click" Style="{StaticResource ToolbarButton}"
-                                        ToolTip="Re-reads every mod's zip and the workspace folder from disk - picks up a mod replaced or edited outside JackAll without needing a restart." />
+                                        ToolTip="Re-reads every mod's zip and folder and the workspace from disk - picks up a mod replaced or edited outside JackAll without needing a restart." />
                                 <Button Content="Check for dead edits" Click="LintArchetypes_Click" Style="{StaticResource ToolbarButton}"
                                         ToolTip="Finds archetype edits a later entity library overrides, which change the file but nothing in game." />
                             </StackPanel>
@@ -94,7 +96,7 @@
 
                     <DockPanel DockPanel.Dock="Top" Style="{StaticResource TabToolbar}">
                         <TextBlock VerticalAlignment="Center" Style="{StaticResource Secondary}" TextWrapping="Wrap"
-                                   Text="Mods are applied top to bottom - if two of them change the same file, the lower one wins. Workspace, the staging area for new mods, always goes last." />
+                                   Text="Mods are applied top to bottom - if two of them change the same file, the lower one wins. The active layer, where your edits go, is always last: the workspace or a mod folder." />
                     </DockPanel>
 
                     <Grid>
@@ -111,7 +113,7 @@
                         <DataGrid.Columns>
                             <!-- Reorder controls only make sense on the row currently selected, so they
                                  live in their own cell instead of the toolbar and stay hidden otherwise
-                                 (and never show on the workspace row, which is pinned last). -->
+                                 (and never show on the active row, which is pinned last). -->
                             <DataGridTemplateColumn Header="" Width="56" CanUserResize="False">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -123,7 +125,7 @@
                                                         <MultiDataTrigger>
                                                             <MultiDataTrigger.Conditions>
                                                                 <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True" />
-                                                                <Condition Binding="{Binding IsWorkspace}" Value="False" />
+                                                                <Condition Binding="{Binding IsActive}" Value="False" />
                                                                 <Condition Binding="{Binding DataContext.HasMultipleMods, RelativeSource={RelativeSource AncestorType=DataGrid}}" Value="True" />
                                                             </MultiDataTrigger.Conditions>
                                                             <Setter Property="Visibility" Value="Visible" />
@@ -139,11 +141,32 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Active" Width="50">
+                            <DataGridTemplateColumn Header="On" Width="40">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <CheckBox IsChecked="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}"
-                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <CheckBox.Style>
+                                                <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                            <Setter Property="IsEnabled" Value="False" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </CheckBox.Style>
+                                        </CheckBox>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <!-- Where edits go; only a folder can take them, so a zip row shows no button. -->
+                            <DataGridTemplateColumn Header="Active" Width="50">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <RadioButton IsChecked="{Binding IsActive, Mode=OneWay}" Checked="MakeActive_Checked"
+                                                     Visibility="{Binding CanBeActive, Converter={StaticResource BoolToVis}}"
+                                                     ToolTip="Send your edits here"
+                                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
@@ -152,7 +175,7 @@
                         <DataGrid.RowStyle>
                             <Style TargetType="DataGridRow">
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsWorkspace}" Value="True">
+                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
                                         <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
                                         <Setter Property="FontStyle" Value="Italic" />
                                     </DataTrigger>
@@ -176,19 +199,21 @@
                                                Margin="0,0,0,8" />
 
                                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
-                                        <!-- A zip mod opens the folder it's sitting in; the workspace row opens
-                                             the staging folder itself - same destination OpenWorkspace_Click
-                                             used to go to before this button replaced it. -->
+                                        <!-- A zip mod opens the folder it's sitting in; a mod folder or the
+                                             workspace opens the folder itself. -->
                                         <Button Content="Open location" Click="OpenModLocation_Click"
                                                 Margin="0,0,6,0" />
 
-                                        <!-- The workspace holds the user's own edits and can't be removed -
-                                             see RemoveMod_Click's guard. -->
+                                        <!-- Neither the workspace nor the active row can be removed - see
+                                             RemoveMod_Click's guard. -->
                                         <Button Content="Remove" Click="RemoveMod_Click">
                                             <Button.Style>
                                                 <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding SelectedMod.IsWorkspace}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding SelectedMod.IsActive}" Value="True">
                                                             <Setter Property="Visibility" Value="Collapsed" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
@@ -490,7 +515,7 @@
                     <Border Grid.Column="4" Style="{StaticResource SidebarPane}">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Note}" Margin="0,10,0,0"
-                                       Text="Replacing a file stages it in your workspace. Nothing reaches the game until you press Deploy mods on the Mods tab." />
+                                       Text="Replacing a file stages it in the active layer. Nothing reaches the game until you press Deploy mods on the Mods tab." />
 
                             <!-- Docked below the preview rather than inside it: references are worth
                                  showing for every selected file, including the ~25% whose type has no
@@ -576,7 +601,7 @@
                                             Visibility="{Binding HasOriginal, Converter={StaticResource BoolToVis}}" />
                                     <Button Content="Replace…" Click="Replace_Click" Margin="0,0,6,0" />
                                     <Button Content="Revert" Click="Revert_Click"
-                                            Visibility="{Binding CanRevertFromWorkspace, Converter={StaticResource BoolToVis}}" />
+                                            Visibility="{Binding CanRevertFromActive, Converter={StaticResource BoolToVis}}" />
                                 </StackPanel>
 
                                 <!-- Same content Export/Export original would write to a file, but staged
