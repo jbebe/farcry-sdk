@@ -10,9 +10,9 @@ release notes; see [RELEASING.md](../../RELEASING.md).
 
 ## What it does
 
-- **Off-road physics, on the car you drive.** Every physics step, the car's Havok vehicle is re-tuned
-  from its own retail values, by that car's own set of tunings. Getting out puts them all back, so AI
-  drivers keep the retail physics. The values below are the defaults for a car the overhaul does not
+- **Off-road physics, on every car.** Every physics step, each car's Havok vehicle is re-tuned from
+  its own retail values, by that car's own set of tunings, whoever drives it: the player, an AI driver
+  or no one. Switching the overhaul off for a car puts them all back. The values below are the defaults for a car the overhaul does not
   know. Each car it knows starts at the tuning made for it in game, its own list in
   `src\real_vehicle.cpp`; the ZIL-130's and the Unimog's were first worked out from the real trucks
   (an empty ZIL-130 does 90 km/h through its own gearbox, a Unimog 406 71 km/h).
@@ -122,7 +122,8 @@ With DevTools installed, its overlay has a **Vehicle Overhaul** window:
   the solid axles, and a slider for every value above.
 
 The switches and sliders keep a set of values for each real vehicle, and one for every car the overhaul
-does not know. They edit the car you drive, or any car picked while you are not driving. A switch that
+does not know, and apply to every car of that kind. They edit the car you drive, or any car picked while
+you are not driving. A switch that
 does nothing on the picked car, such as solid axles on a car with none, is greyed out. The values are
 kept in `bin\vehicle-overhaul.ini`, a section per car.
 

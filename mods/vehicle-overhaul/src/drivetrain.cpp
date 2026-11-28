@@ -83,9 +83,8 @@ namespace {
     }
 
     void Tick(void* pawn) {
-        const VehicleOverhaul::Wheeled::Car car = VehicleOverhaul::Wheeled::Player();
-        void* const vehicle = car != nullptr ? VehicleOverhaul::Vehicle::Current(pawn) : nullptr;
-        VehicleOverhaul::RealVehicle::Follow(car, vehicle);
+        void* const vehicle =
+            VehicleOverhaul::Wheeled::Player() != nullptr ? VehicleOverhaul::Vehicle::Current(pawn) : nullptr;
         g_vehicle = VehicleOverhaul::Entity::Of(vehicle);
         if (g_vehicle == nullptr) {
             g_car = nullptr;

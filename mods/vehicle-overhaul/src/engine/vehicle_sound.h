@@ -71,11 +71,16 @@ void* Callbacks(uint8_t* sound);
 // Whether the vehicle's engine runs, as its sound update last left it.
 bool EngineRunning(const uint8_t* sound);
 
-// Called with each vehicle's sound before its sound update, which starts and stops its sounds as it
-// changes: the player getting in or out, the engine starting or stopping, the wheels rolling.
+// The CVehicle the sound is of.
+void* Vehicle(const uint8_t* sound);
+
+// Called each frame with each vehicle's sound before its sound update, which starts and stops its
+// sounds as it changes: the player getting in or out, the engine starting or stopping, the wheels
+// rolling.
 using BeforeUpdateFn = void (*)(uint8_t* sound, bool playerIn);
 
-// False, and logged, when this build lacks the sound update or its test for the player.
+// Calls `before` after any subscribed before it. The first call hooks the update; false, and logged,
+// when this build lacks it or its test for the player.
 bool BeforeUpdate(BeforeUpdateFn before);
 
 }

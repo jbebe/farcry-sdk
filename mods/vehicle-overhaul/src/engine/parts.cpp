@@ -49,14 +49,18 @@ namespace {
     OnMoveFn g_originalOnMove = nullptr;
     SavedPartsFn g_originalSavedParts = nullptr;
 
-    VehicleOverhaul::Parts::MoveFn g_move = nullptr;
+    constexpr size_t kMaxMoves = 2;
+    VehicleOverhaul::Parts::MoveFn g_moves[kMaxMoves]{};
+    size_t g_moveCount = 0;
     uint32_t g_firstState = 0;
 
     uint8_t* Part(void* component, int part) { return At<uint8_t*>(component, kParts) + part * kPartStride; }
 
     void __fastcall OnMoveDetour(void* component, void* unused, float seconds) {
         g_originalOnMove(component, unused, seconds);
-        g_move(component);
+        for (size_t i = 0; i < g_moveCount; ++i) {
+            g_moves[i](component);
+        }
     }
 
     void __fastcall SavedPartsDetour(void* component, void* unused, SavedParts* saved) {
@@ -71,15 +75,23 @@ namespace {
 
 namespace VehicleOverhaul::Parts {
 
-bool Install(MoveFn move) {
-    const FCSE_PluginAPI* api = FCSE::ApiPointer();
-    if (!g_onMove || !g_gotoState) {
-        api->Log("parts: the vehicle parts' update was not found in this build");
+bool Subscribe(MoveFn move) {
+    if (g_moveCount == kMaxMoves) {
         return false;
     }
-    g_move = move;
-    return api->Hook(reinterpret_cast<void*>(g_onMove.address()), reinterpret_cast<void*>(&OnMoveDetour),
-                     reinterpret_cast<void**>(&g_originalOnMove));
+    if (g_moveCount == 0) {
+        const FCSE_PluginAPI* api = FCSE::ApiPointer();
+        if (!g_onMove || !g_gotoState) {
+            api->Log("parts: the vehicle parts' update was not found in this build");
+            return false;
+        }
+        if (!api->Hook(reinterpret_cast<void*>(g_onMove.address()), reinterpret_cast<void*>(&OnMoveDetour),
+                       reinterpret_cast<void**>(&g_originalOnMove))) {
+            return false;
+        }
+    }
+    g_moves[g_moveCount++] = move;
+    return true;
 }
 
 bool SaveInFirstState(uint32_t name) {

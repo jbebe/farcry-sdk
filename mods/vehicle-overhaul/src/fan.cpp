@@ -41,6 +41,6 @@ namespace {
 
 namespace VehicleOverhaul::Fan {
 
-bool Install() { return Parts::Install(&OnMove) && Parts::SaveInFirstState(kFan); }
+bool Install() { return Parts::Subscribe(&OnMove) && Parts::SaveInFirstState(kFan); }
 
 }

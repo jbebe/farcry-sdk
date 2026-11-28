@@ -1,6 +1,6 @@
-// The off-road physics: the car the player drives, re-tuned every physics step while they drive it
-// and put back as the game made it when they get out. Each step also moves its engine on, changes its
-// gear and springs its solid axles.
+// The off-road physics: every car, whoever drives it, re-tuned every physics step as the real vehicle
+// it depicts and put back as the game made it when its tuning is switched off. Each step also changes
+// its gear and springs its solid axles, and moves the engine of the car the player drives on.
 //
 // Every value is written from the car's retail one each step, so a moved slider applies at once.
 #include "physics.h"
@@ -27,7 +27,7 @@ namespace {
     // The ground's rolling resistance, 0.1 on every material in retail physicmaterial.xml.
     constexpr float kGroundRollResist = 0.1f;
 
-    // The retail values of the car the overhaul is changing, or has yet to put back. Engine power,
+    // The retail values of a car the overhaul is changing, or has yet to put back. Engine power,
     // gearing and the speed limiter are not kept: the game holds its own and resets them with the driver.
     struct Retail {
         Car car;
@@ -63,9 +63,44 @@ namespace {
         bool beams;
         // The suspension travel the tyre solver was last built for.
         float solverTravel = 1.0f;
+        // The share of its rolling resistance its tuning keeps, for the rolling resistance after the step.
+        float rolling;
+        // The car step it was last stepped in.
+        uint32_t seen;
     };
 
-    Retail g_retail{};
+    // Every car being changed; a slot with no car is free. Physics thread only.
+    Retail g_cars[VehicleOverhaul::Wheeled::kMaxCars]{};
+    // Car steps taken, all cars counted: the clock `seen` is read on.
+    uint32_t g_carSteps = 0;
+    // A slot unstepped for this many car steps belongs to a car the game has destroyed, a few seconds at
+    // the most cars the game runs at once.
+    constexpr uint32_t kGone = 10000;
+
+    Retail* Find(Car car) {
+        for (Retail& retail : g_cars) {
+            if (retail.car == car) {
+                return &retail;
+            }
+        }
+        return nullptr;
+    }
+
+    // A free slot or a destroyed car's, or null with every slot a live car's: a car taken over while
+    // still changed would be captured with the overhaul's values as its retail ones.
+    Retail* Claim() {
+        for (Retail& retail : g_cars) {
+            if (retail.car == nullptr) {
+                return &retail;
+            }
+            if (g_carSteps - retail.seen > kGone) {
+                constexpr float kStraight[VehicleOverhaul::Wheeled::kAxles] = {};
+                VehicleOverhaul::Wheeled::LeanWheels(retail.car, kStraight);
+                return &retail;
+            }
+        }
+        return nullptr;
+    }
 
     // Kept by the physics step, shown by the window.
     VehicleOverhaul::Physics::Status g_status{};
@@ -92,26 +127,26 @@ namespace {
     }
 
     // At the redline the engine gives no drive, as a rev limiter cuts it, so no gear runs the car on past it.
-    void Write(const Parts& parts, const VehicleOverhaul::Tuning::Values& t, bool redline) {
+    void Write(const Retail& original, const Parts& parts, const VehicleOverhaul::Tuning::Values& t, bool redline) {
         const float drive = redline ? 0.0f : 1.0f;
         *parts.enginePower = parts.retailEnginePower * t.enginePower * drive;
-        *parts.climbPower = g_retail.climbPower * t.climbAssist * drive;
+        *parts.climbPower = original.climbPower * t.climbAssist * drive;
         *parts.primaryRatio = parts.retailPrimaryRatio / t.topSpeed;
         *parts.speedLimiter = 0;
-        *parts.downforce = g_retail.downforce * t.downforce;
-        *parts.spinDamping = g_retail.spinDamping * t.spinDamping;
+        *parts.downforce = original.downforce * t.downforce;
+        *parts.spinDamping = original.spinDamping * t.spinDamping;
         *parts.lockTime = t.lockTime;
-        *parts.steeringLock = g_retail.steeringLock * t.steeringLock;
-        *parts.steeringAtSpeed = g_retail.steeringAtSpeed * t.steeringAtSpeed;
+        *parts.steeringLock = original.steeringLock * t.steeringLock;
+        *parts.steeringAtSpeed = original.steeringAtSpeed * t.steeringAtSpeed;
 
         // Havok never changes gear itself: the gearbox does it.
         *parts.upshift = std::numeric_limits<float>::max();
         *parts.downshift = -std::numeric_limits<float>::max();
         // The real vehicle's gearbox in place of Havok's, with Havok's top gear, so the car keeps its top speed.
-        const RealVehicle::Spec* real = g_retail.real;
+        const RealVehicle::Spec* real = original.real;
         const int gears = real != nullptr ? static_cast<int>(real->gears.size()) : 0;
-        if (gears > 0 && gears <= g_retail.gearCount && g_retail.gearCount <= kMaxGears) {
-            const float top = g_retail.gears[g_retail.gearCount - 1];
+        if (gears > 0 && gears <= original.gearCount && original.gearCount <= kMaxGears) {
+            const float top = original.gears[original.gearCount - 1];
             for (int i = 0; i < gears; ++i) {
                 parts.gears[i] = top * real->gears[i] / real->gears.back();
             }
@@ -124,13 +159,13 @@ namespace {
         for (int axis = 0; axis < 3; ++axis) {
             const float factor = parts.torqueFactors[axis];
             parts.chassisResponse[axis] =
-                g_retail.chassisResponse[axis] * (factor > 0.0f ? responses[axis] / factor : 1.0f) / t.inertia;
-            parts.inverseInertia[axis] = g_retail.inverseInertia[axis] / t.inertia;
+                original.chassisResponse[axis] * (factor > 0.0f ? responses[axis] / factor : 1.0f) / t.inertia;
+            parts.inverseInertia[axis] = original.inverseInertia[axis] / t.inertia;
         }
 
         for (int i = 0; i < parts.wheels; ++i) {
             const VehicleOverhaul::Wheeled::Wheel& wheel = parts.wheel[i];
-            const auto& retail = g_retail.wheel[i];
+            const auto& retail = original.wheel[i];
             *wheel.friction = retail.friction * t.tyreGrip;
             *wheel.maxFriction = retail.maxFriction * t.tyreGrip;
             *wheel.brakeTorque = retail.brakeTorque * t.brakeTorque;
@@ -142,29 +177,29 @@ namespace {
     }
 
     // `driving`: the player still drives it, with the overhaul switched off.
-    void Restore(const Parts& parts, bool driving) {
+    void Restore(const Retail& original, const Parts& parts, bool driving) {
         *parts.enginePower = parts.retailEnginePower;
-        *parts.climbPower = g_retail.climbPower;
+        *parts.climbPower = original.climbPower;
         *parts.primaryRatio = parts.retailPrimaryRatio;
         // As SetDriver leaves it for a human; any other change of driver has set it already.
         if (driving) {
             *parts.speedLimiter = 1;
         }
-        *parts.downforce = g_retail.downforce;
-        *parts.spinDamping = g_retail.spinDamping;
-        *parts.lockTime = g_retail.lockTime;
-        *parts.upshift = g_retail.upshift;
-        *parts.downshift = g_retail.downshift;
-        *parts.gearCount = g_retail.gearCount;
-        std::copy_n(g_retail.gears, (std::min)(g_retail.gearCount, kMaxGears), parts.gears);
-        *parts.steeringLock = g_retail.steeringLock;
-        *parts.steeringAtSpeed = g_retail.steeringAtSpeed;
-        std::copy_n(g_retail.chassisResponse, 3, parts.chassisResponse);
-        std::copy_n(g_retail.inverseInertia, 3, parts.inverseInertia);
+        *parts.downforce = original.downforce;
+        *parts.spinDamping = original.spinDamping;
+        *parts.lockTime = original.lockTime;
+        *parts.upshift = original.upshift;
+        *parts.downshift = original.downshift;
+        *parts.gearCount = original.gearCount;
+        std::copy_n(original.gears, (std::min)(original.gearCount, kMaxGears), parts.gears);
+        *parts.steeringLock = original.steeringLock;
+        *parts.steeringAtSpeed = original.steeringAtSpeed;
+        std::copy_n(original.chassisResponse, 3, parts.chassisResponse);
+        std::copy_n(original.inverseInertia, 3, parts.inverseInertia);
 
         for (int i = 0; i < parts.wheels; ++i) {
             const VehicleOverhaul::Wheeled::Wheel& wheel = parts.wheel[i];
-            const auto& retail = g_retail.wheel[i];
+            const auto& retail = original.wheel[i];
             *wheel.friction = retail.friction;
             *wheel.maxFriction = retail.maxFriction;
             *wheel.brakeTorque = retail.brakeTorque;
@@ -177,9 +212,9 @@ namespace {
 
     // Puts the centre of mass where `real` has it, over the car's own track and between its own axles, or
     // with `real` null back where the game had it. The tyre solver is left to be rebuilt.
-    void PlaceCentreOfMass(Car car, const Chassis& chassis, const RealVehicle::Spec* real) {
+    void PlaceCentreOfMass(Retail& original, Car car, const Chassis& chassis, const RealVehicle::Spec* real) {
         float centre[3];
-        std::copy_n(g_retail.centreOfMass, 3, centre);
+        std::copy_n(original.centreOfMass, 3, centre);
         if (real != nullptr) {
             if (real->frontWeight > 0.0f) {
                 centre[1] = chassis.rear + real->frontWeight * chassis.wheelbase;
@@ -188,91 +223,98 @@ namespace {
                                                                     : chassis.ground + chassis.track / (2.0f * real->stability);
         }
         VehicleOverhaul::Wheeled::MoveCentreOfMass(car, centre);
-        g_retail.centreMoved = real != nullptr;
+        original.centreMoved = real != nullptr;
     }
 
     void Step(Car car, float seconds) {
-        const Car player = VehicleOverhaul::Wheeled::Player();
-        if (car != g_retail.car && car != player) {
+        ++g_carSteps;
+        const bool driven = car == VehicleOverhaul::Wheeled::Player();
+        const RealVehicle::Spec* real = nullptr;
+        // A car not yet paired with the vehicle it depicts keeps the game's values for the step or two that takes.
+        const bool named = RealVehicle::Named(car, real);
+        const VehicleOverhaul::Tuning::Values tuning = VehicleOverhaul::Tuning::Current(real);
+        const bool wanted = named && tuning.enabled;
+        Retail* tuned = Find(car);
+        if (!driven && !wanted && tuned == nullptr) {
             return;
         }
 
         const Chassis chassis = VehicleOverhaul::Wheeled::ChassisOf(car);
-        const RealVehicle::Spec* real = car == player ? RealVehicle::OfPlayer(car) : g_retail.real;
-        const VehicleOverhaul::Tuning::Values tuning = VehicleOverhaul::Tuning::Current(real);
-        const bool wanted = car == player && tuning.enabled;
+        const VehicleOverhaul::Wheeled::Readout readout = VehicleOverhaul::Wheeled::ReadoutOf(car);
         const RealVehicle::Spec* beams = wanted && tuning.solidAxles ? real : nullptr;
-        bool redline = false;
-        VehicleOverhaul::Wheeled::Readout readout{};
-        if (car == player) {
-            readout = VehicleOverhaul::Wheeled::ReadoutOf(car);
-            redline = VehicleOverhaul::Drivetrain::AtRedline(readout);
+        if (driven) {
             const float height = chassis.centreOfMass[2] - chassis.ground;
             g_status = {readout, real, height,
                         chassis.wheelbase > 0.0f ? (chassis.centreOfMass[1] - chassis.rear) / chassis.wheelbase : 0.0f,
                         height > 0.0f ? chassis.track / (2.0f * height) : 0.0f, chassis.grip};
             g_status.motion.rpm = VehicleOverhaul::Drivetrain::Step(car, real, readout, seconds);
-            VehicleOverhaul::Axles::Lean(car, beams);
         }
-        if (car != g_retail.car && !wanted) {
-            return;
-        }
+        VehicleOverhaul::Axles::Lean(car, beams);
 
         const Parts parts = VehicleOverhaul::Wheeled::PartsOf(car);
         // A new car at the address of one destroyed while tuned: none of its values are ours.
-        if (car == g_retail.car && parts.vehicle != g_retail.vehicle) {
-            g_retail = {};
+        if (tuned != nullptr && parts.vehicle != tuned->vehicle) {
+            *tuned = {};
+            tuned = nullptr;
         }
-        if (car != g_retail.car) {
-            if (!wanted) {
+        if (tuned == nullptr) {
+            tuned = wanted ? Claim() : nullptr;
+            if (tuned == nullptr) {
                 return;
             }
-            g_retail = Capture(car, parts, chassis);
+            *tuned = Capture(car, parts, chassis);
         }
-        // The game thread names the car a step or two after the player gets in.
-        g_retail.real = real;
+        tuned->real = real;
+        tuned->rolling = tuning.rollingResistance;
+        tuned->seen = g_carSteps;
 
         if (wanted) {
-            Write(parts, tuning, redline);
+            Write(*tuned, parts, tuning, VehicleOverhaul::Drivetrain::AtRedline(readout));
             const VehicleOverhaul::Gearbox::Shifts shifts{
-                g_retail.upshift,
+                tuned->upshift,
                 real != nullptr && real->downshift > 0.0f ? VehicleOverhaul::Drivetrain::HavokRpm(real, real->downshift)
-                                                          : g_retail.downshift,
+                                                          : tuned->downshift,
                 tuning.shiftTime, tuning.downshiftTime};
             VehicleOverhaul::Gearbox::Step(parts, readout, shifts,
                                            kGroundRollResist * tuning.rollingResistance * readout.gravityDown,
                                            chassis.grip > 0.0f);
         } else {
-            Restore(parts, car == player);
+            Restore(*tuned, parts, driven);
         }
 
         // After the values, since the solver is built from the suspensions' length.
         const RealVehicle::Spec* centre = wanted && tuning.realCentreOfMass ? real : nullptr;
         const float travel = wanted ? tuning.suspensionTravel : 1.0f;
-        const bool moveCentre = (centre != nullptr) != g_retail.centreMoved;
+        const bool moveCentre = (centre != nullptr) != tuned->centreMoved;
         if (moveCentre) {
-            PlaceCentreOfMass(car, chassis, centre);
+            PlaceCentreOfMass(*tuned, car, chassis, centre);
         }
-        if (moveCentre || travel != g_retail.solverTravel) {
+        if (moveCentre || travel != tuned->solverTravel) {
             VehicleOverhaul::Wheeled::RebuildSolver(car);
-            g_retail.solverTravel = travel;
+            tuned->solverTravel = travel;
         }
         if (beams != nullptr) {
             VehicleOverhaul::Axles::Hang(parts, *beams);
         }
-        g_retail.beams = beams != nullptr;
+        tuned->beams = beams != nullptr;
         if (!wanted) {
-            g_retail = {};
+            *tuned = {};
         }
     }
 
     float Rolling(Car car) {
-        return car == g_retail.car ? VehicleOverhaul::Tuning::Current(g_retail.real).rollingResistance : 1.0f;
+        const Retail* tuned = Find(car);
+        return tuned != nullptr ? tuned->rolling : 1.0f;
     }
 
-    void Suspend(Car car, float mass, const VehicleOverhaul::Wheeled::Suspension* wheels, float* forces) {
-        if (car == g_retail.car && g_retail.beams) {
-            VehicleOverhaul::Axles::Spring(mass, *g_retail.real, wheels, forces);
+    void Suspend(const void* vehicle, float mass, const VehicleOverhaul::Wheeled::Suspension* wheels, float* forces) {
+        for (const Retail& tuned : g_cars) {
+            if (tuned.car != nullptr && tuned.vehicle == vehicle) {
+                if (tuned.beams) {
+                    VehicleOverhaul::Axles::Spring(mass, *tuned.real, wheels, forces);
+                }
+                return;
+            }
         }
     }
 }

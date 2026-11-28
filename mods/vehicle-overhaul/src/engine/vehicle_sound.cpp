@@ -137,11 +137,16 @@ namespace {
     FCSE::Relocation<UpdateSoundsFn> g_updateSounds{FCSE::Uplay(0x001AD900)};
     FCSE::Relocation<PlayerInFn> g_playerIn{FCSE::Uplay(0x000D6A40)};
     UpdateSoundsFn g_originalUpdateSounds = nullptr;
-    VehicleOverhaul::VehicleSound::BeforeUpdateFn g_before = nullptr;
+    constexpr size_t kMaxBefore = 2;
+    VehicleOverhaul::VehicleSound::BeforeUpdateFn g_before[kMaxBefore]{};
+    size_t g_beforeCount = 0;
     constexpr ptrdiff_t kSoundEngineRunning = 0x29C;
 
     void __fastcall UpdateSoundsDetour(uint8_t* sound, void* unused, uint32_t word) {
-        g_before(sound, g_playerIn(At<void*>(sound, kSoundComponent)));
+        const bool playerIn = g_playerIn(At<void*>(sound, kSoundComponent));
+        for (size_t i = 0; i < g_beforeCount; ++i) {
+            g_before[i](sound, playerIn);
+        }
         g_originalUpdateSounds(sound, unused, word);
     }
 }
@@ -182,15 +187,26 @@ void* Callbacks(uint8_t* sound) { return sound + kSoundCallbacks; }
 
 bool EngineRunning(const uint8_t* sound) { return At<uint8_t>(sound, kSoundEngineRunning) != 0; }
 
+void* Vehicle(const uint8_t* sound) { return At<void*>(sound, kSoundComponent); }
+
 bool BeforeUpdate(BeforeUpdateFn before) {
-    const FCSE_PluginAPI* api = FCSE::ApiPointer();
-    if (!g_updateSounds || !g_playerIn) {
-        api->Log("vehicle sound: the sound update or its test for the player was not found in this build");
+    if (g_beforeCount == kMaxBefore) {
         return false;
     }
-    g_before = before;
-    return api->Hook(reinterpret_cast<void*>(g_updateSounds.address()), reinterpret_cast<void*>(&UpdateSoundsDetour),
-                     reinterpret_cast<void**>(&g_originalUpdateSounds));
+    if (g_beforeCount == 0) {
+        const FCSE_PluginAPI* api = FCSE::ApiPointer();
+        if (!g_updateSounds || !g_playerIn) {
+            api->Log("vehicle sound: the sound update or its test for the player was not found in this build");
+            return false;
+        }
+        if (!api->Hook(reinterpret_cast<void*>(g_updateSounds.address()),
+                       reinterpret_cast<void*>(&UpdateSoundsDetour),
+                       reinterpret_cast<void**>(&g_originalUpdateSounds))) {
+            return false;
+        }
+    }
+    g_before[g_beforeCount++] = before;
+    return true;
 }
 
 }

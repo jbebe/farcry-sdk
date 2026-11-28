@@ -88,6 +88,7 @@ namespace {
     constexpr ptrdiff_t kBrakeLockTime = 0x14;
 
     constexpr ptrdiff_t kSuspensionWheels = 0x08;
+    constexpr ptrdiff_t kSuspensionWheelCount = 0x0C;
     constexpr ptrdiff_t kSuspensionWheelStride = 0x30;
     constexpr ptrdiff_t kSuspensionWheelDirection = 0x10;
     constexpr ptrdiff_t kSuspensionWheelLength = 0x20;
@@ -152,8 +153,23 @@ namespace {
 
     // Set on the game thread, read on the physics thread.
     std::atomic<Car> g_player{nullptr};
-    // Set on the physics thread, read where the wheels are drawn.
-    std::atomic<float> g_lean[kAxles];
+
+    // A car's drawn wheels leaning with its solid axles: set on the physics thread, read where the wheels
+    // are drawn. A slot with no car is free.
+    struct Leaning {
+        std::atomic<Car> car;
+        std::atomic<float> angle[kAxles];
+    };
+    Leaning g_leaning[VehicleOverhaul::Wheeled::kMaxCars]{};
+
+    Leaning* LeaningOf(Car car) {
+        for (Leaning& leaning : g_leaning) {
+            if (leaning.car == car) {
+                return &leaning;
+            }
+        }
+        return nullptr;
+    }
 
     uint8_t* Vehicle(Car car) { return At<uint8_t*>(car, kCarVehicle); }
 
@@ -215,14 +231,11 @@ namespace {
     void __fastcall CalcSuspensionDetour(uint8_t* suspension, void* unused, float seconds, uint8_t* vehicle,
                                          const uint8_t* collided, float* forces) {
         g_originalCalcSuspension(suspension, unused, seconds, vehicle, collided, forces);
-        const Car player = g_player;
-        if (player == nullptr || Vehicle(player) != vehicle) {
-            return;
-        }
         const uint8_t* params = Elements(suspension, kSuspensionWheels);
         const uint8_t* springs = Elements(suspension, kSuspensionSprings);
+        const int count = (std::min)(At<int>(suspension, kSuspensionWheelCount), kMaxWheels);
         VehicleOverhaul::Wheeled::Suspension wheels[kMaxWheels]{};
-        for (int i = 0; i < WheelCount(player); ++i) {
+        for (int i = 0; i < count; ++i) {
             const uint8_t* wheel = collided + i * kCollidedStride;
             const float* spring = &At<float>(springs, i * kSuspensionSpringStride);
             wheels[i] = {At<void*>(wheel, kCollidedContactBody) != nullptr,
@@ -234,13 +247,14 @@ namespace {
                          spring[1],
                          spring[2]};
         }
-        g_suspension(player, Mass(vehicle), wheels, forces);
+        g_suspension(vehicle, Mass(vehicle), wheels, forces);
     }
 
     float* __fastcall WheelRotationDetour(Car car, void* unused, float* rotation, uint32_t wheel, float steering) {
         g_originalWheelRotation(car, unused, rotation, wheel, steering);
-        if (car == g_player && wheel < kMaxWheels) {
-            const float angle = g_lean[AxleOf(wheel)];
+        const Leaning* leaning = wheel < kMaxWheels ? LeaningOf(car) : nullptr;
+        if (leaning != nullptr) {
+            const float angle = leaning->angle[AxleOf(wheel)];
             if (angle != 0.0f) {
                 Lean(rotation, angle);
             }
@@ -289,9 +303,21 @@ void WheelCentre(Car car, int wheel, float* centre) {
     }
 }
 
-void LeanWheels(const float* angles) {
+void LeanWheels(Car car, const float* angles) {
+    const bool leans = std::any_of(angles, angles + kAxles, [](float angle) { return angle != 0.0f; });
+    Leaning* leaning = LeaningOf(car);
+    if (leaning == nullptr) {
+        leaning = leans ? LeaningOf(nullptr) : nullptr;
+        if (leaning == nullptr) {
+            return;
+        }
+        leaning->car = car;
+    }
     for (int axle = 0; axle < kAxles; ++axle) {
-        g_lean[axle] = angles[axle];
+        leaning->angle[axle] = angles[axle];
+    }
+    if (!leans) {
+        leaning->car = nullptr;
     }
 }
 

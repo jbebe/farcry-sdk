@@ -14,8 +14,7 @@ void Hang(const Wheeled::Parts& parts, const RealVehicle::Spec& real);
 // springs. Physics thread only.
 void Spring(float mass, const RealVehicle::Spec& real, const Wheeled::Suspension* wheels, float* forces);
 
-// Leans the drawn wheels of the player's car, `car`, with its solid axles, `real`'s, or straightens them
-// for null.
+// Leans the drawn wheels of `car` with its solid axles, `real`'s, or straightens them for null.
 void Lean(Wheeled::Car car, const RealVehicle::Spec* real);
 
 }

@@ -10,8 +10,9 @@ namespace VehicleOverhaul::Parts {
 // Called on the game thread each frame a vehicle moves, once its hinged parts' bones follow their bodies.
 using MoveFn = void (*)(void* component);
 
-// Calls `move` for every vehicle that moves. False, and logged, when this build lacks the hook.
-bool Install(MoveFn move);
+// Calls `move` for every vehicle that moves, after any subscribed before it. The first call hooks the
+// update; false, and logged, when this build lacks it.
+bool Subscribe(MoveFn move);
 
 // Saves the part `name` in its first state, whatever state it is in. Once only; false, and logged,
 // when this build lacks the hook.

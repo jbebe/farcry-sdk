@@ -7,6 +7,7 @@
 #include "paint.h"
 #include "physics.h"
 #include "player_sounds.h"
+#include "real_vehicle.h"
 #include "sounds.h"
 #include "tuning.h"
 
@@ -16,7 +17,9 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     }
     VehicleOverhaul::Tuning::Load();
 
-    // Any loaded part leaves hooks live, so the plugin stays as long as one did.
+    // Any loaded part leaves hooks live, so the plugin stays as long as one did. Without the pairing every
+    // car keeps the game's physics.
+    const bool paired = VehicleOverhaul::RealVehicle::Install();
     const bool physics = VehicleOverhaul::Physics::Install();
     const bool drivetrain = VehicleOverhaul::Drivetrain::Install();
     const bool sounds = VehicleOverhaul::Sounds::Install();
@@ -24,7 +27,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     const bool lights = VehicleOverhaul::Lights::Install();
     const bool fan = VehicleOverhaul::Fan::Install();
     VehicleOverhaul::Paint::Install();
-    return physics || drivetrain || sounds || playerSounds || lights || fan;
+    return paired || physics || drivetrain || sounds || playerSounds || lights || fan;
 }
 
 // Runs after every plugin's FCSE_Load, so DevTools has loaded by now if it is installed at all.

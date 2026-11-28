@@ -45,13 +45,13 @@ struct Spec {
 
 constexpr float kAtTheAxles = 0.0f;
 
-// Names the vehicle the player's `car` depicts from its CVehicle, on the game thread; both are null while
-// the player drives nothing.
-void Follow(Wheeled::Car car, void* vehicle);
+// Pairs every car with the vehicle it depicts, through the entity its sound and its parts share. False,
+// and logged, when this build lacks either's update.
+bool Install();
 
-// The vehicle the player's `car` depicts, or null for one the overhaul does not know or has yet to name.
-// Any thread.
-const Spec* OfPlayer(Wheeled::Car car);
+// Whether `car` has been paired; `real` is then the vehicle it depicts, or null for one the overhaul does
+// not know. Any thread.
+bool Named(Wheeled::Car car, const Spec*& real);
 
 // Every vehicle the overhaul knows.
 std::span<const Spec> All();

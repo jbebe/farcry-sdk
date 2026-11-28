@@ -2,6 +2,7 @@
 // driven by, and the parts the overhaul tunes.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace VehicleOverhaul::Wheeled {
@@ -32,15 +33,18 @@ struct Suspension {
     float reboundDamping;
 };
 
-// Called on the physics thread once Havok has worked out the suspension forces of the car the player
-// drives, in newtons, which it may rewrite. `mass` is the chassis's.
-using SuspensionFn = void (*)(Car car, float mass, const Suspension* wheels, float* forces);
+// Called on the physics thread once Havok has worked out a car's suspension forces, in newtons, which it
+// may rewrite. `vehicle` is the car's Havok vehicle, as Parts::vehicle has it; `mass` is the chassis's.
+using SuspensionFn = void (*)(const void* vehicle, float mass, const Suspension* wheels, float* forces);
 
 // False, and logged, when this build lacks anything the steps need.
 bool Install(StepFn step, RollingFn rolling, SuspensionFn suspension);
 
 // The car the player is driving, or null. Any thread.
 Car Player();
+
+// The most cars the overhaul changes at once.
+constexpr size_t kMaxCars = 64;
 
 // The wheels come front left, front right, rear right, rear left: two to an axle.
 constexpr int kMaxWheels = 4;
@@ -50,9 +54,9 @@ constexpr int AxleOf(int wheel) { return wheel / 2; }
 // A wheel's centre in chassis space, where the game draws it.
 void WheelCentre(Car car, int wheel, float* centre);
 
-// Leans the drawn wheels of the player's car on each axle by that axle's entry in `angles`, in radians
-// about the chassis's forward axis, positive lowering the right. Any thread.
-void LeanWheels(const float* angles);
+// Leans the drawn wheels of `car` on each axle by that axle's entry in `angles`, in radians about the
+// chassis's forward axis, positive lowering the right; all zero lets the car go. Any thread.
+void LeanWheels(Car car, const float* angles);
 
 struct Wheel {
     // The tyre's grip, multiplied by the ground's own, and the most it may reach.

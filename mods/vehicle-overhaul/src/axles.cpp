@@ -87,7 +87,7 @@ void Lean(Wheeled::Car car, const RealVehicle::Spec* real) {
             angles[Wheeled::AxleOf(first)] = std::atan((a[2] - b[2]) / (b[0] - a[0]));
         }
     }
-    Wheeled::LeanWheels(angles);
+    Wheeled::LeanWheels(car, angles);
 }
 
 }

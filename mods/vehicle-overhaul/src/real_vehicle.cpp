@@ -1,7 +1,10 @@
 // The real vehicles the game's cars depict, told apart by their archetypes' iAnimVehicleType.
 #include "real_vehicle.h"
 
+#include "engine/entity.h"
+#include "engine/parts.h"
 #include "engine/vehicle.h"
+#include "engine/vehicle_sound.h"
 
 #include "fcse_api.h"
 
@@ -107,13 +110,26 @@ namespace {
          kZilFrontWeight, kZilGears, 1300.0f},
     };
 
-    struct Followed {
-        VehicleOverhaul::Wheeled::Car car;
+    using VehicleOverhaul::Wheeled::Car;
+
+    // A vehicle entity seen lately, on the game thread: its kind from its sound's CVehicle, its car from
+    // its parts, each seen every frame, and the frame it was last seen in.
+    struct Seen {
+        void* entity;
+        int animType = -1;
+        const Spec* spec;
+        Car car;
+        uint32_t frame;
+    };
+    // A car and the vehicle it depicts, for any thread, once both halves of a Seen are known.
+    struct Paired {
+        Car car;
         const Spec* spec;
     };
-    std::atomic<Followed> g_player{};
-    // The CVehicle Follow last named, on the game thread.
-    void* g_vehicle = nullptr;
+    constexpr size_t kMaxSeen = 64;
+    Seen g_seen[kMaxSeen]{};
+    std::atomic<Paired> g_paired[kMaxSeen]{};
+    uint32_t g_frame = 0;
 
     const Spec* OfType(int animType) {
         for (const Spec& spec : kVehicles) {
@@ -124,22 +140,70 @@ namespace {
         FCSE::Logf("vehicles: a car of iAnimVehicleType %d is not one the overhaul knows", animType);
         return nullptr;
     }
+
+    // The slot of `entity`, or the one seen longest ago given over to it.
+    size_t SlotOf(void* entity) {
+        size_t oldest = 0;
+        for (size_t i = 0; i < kMaxSeen; ++i) {
+            if (g_seen[i].entity == entity) {
+                return i;
+            }
+            if (g_seen[i].frame < g_seen[oldest].frame) {
+                oldest = i;
+            }
+        }
+        g_paired[oldest] = Paired{};
+        g_seen[oldest] = {entity};
+        return oldest;
+    }
+
+    void Publish(size_t slot) {
+        Seen& seen = g_seen[slot];
+        seen.frame = ++g_frame;
+        if (seen.car != nullptr && seen.animType >= 0) {
+            g_paired[slot] = Paired{seen.car, seen.spec};
+        }
+    }
+
+    void FromSound(uint8_t* sound, bool) {
+        void* vehicle = VehicleOverhaul::VehicleSound::Vehicle(sound);
+        void* entity = VehicleOverhaul::Entity::Of(vehicle);
+        if (entity == nullptr) {
+            return;
+        }
+        const size_t slot = SlotOf(entity);
+        const int animType = VehicleOverhaul::Vehicle::AnimType(vehicle);
+        if (animType != g_seen[slot].animType) {
+            g_seen[slot].animType = animType;
+            g_seen[slot].spec = OfType(animType);
+        }
+        Publish(slot);
+    }
+
+    void FromParts(void* component) {
+        void* entity = VehicleOverhaul::Entity::Of(component);
+        if (entity == nullptr) {
+            return;
+        }
+        const size_t slot = SlotOf(entity);
+        g_seen[slot].car = VehicleOverhaul::Parts::Car(component);
+        Publish(slot);
+    }
 }
 
 namespace VehicleOverhaul::RealVehicle {
 
-void Follow(Wheeled::Car car, void* vehicle) {
-    // Both, as the driver's car can be named before the seat is, or change under the same vehicle.
-    if (vehicle == g_vehicle && car == g_player.load().car) {
-        return;
-    }
-    g_vehicle = vehicle;
-    g_player = {car, vehicle != nullptr ? OfType(Vehicle::AnimType(vehicle)) : nullptr};
-}
+bool Install() { return VehicleSound::BeforeUpdate(&FromSound) && Parts::Subscribe(&FromParts); }
 
-const Spec* OfPlayer(Wheeled::Car car) {
-    const Followed followed = g_player;
-    return followed.car == car ? followed.spec : nullptr;
+bool Named(Wheeled::Car car, const Spec*& real) {
+    for (const std::atomic<Paired>& entry : g_paired) {
+        const Paired paired = entry;
+        if (paired.car == car) {
+            real = paired.spec;
+            return true;
+        }
+    }
+    return false;
 }
 
 std::span<const Spec> All() { return kVehicles; }
