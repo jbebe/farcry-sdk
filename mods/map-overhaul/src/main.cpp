@@ -1,5 +1,7 @@
 // Map Overhaul's plugin, for what the layer's data cannot do. See README.md.
+#include "compass.h"
 #include "fcse_api.h"
+#include "fold.h"
 #include "gps.h"
 #include "level.h"
 #include "markers.h"
@@ -12,8 +14,11 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     const bool gps = MapOverhaul::Gps::Install();
     const bool level = MapOverhaul::Level::Install();
     const bool markers = MapOverhaul::Markers::Install();
-    // Reading close turns the sheet through the hold, so it waits on it.
+    // Reading close turns the sheet through the hold, and folding and the compass run on its hooks, so they wait
+    // on it.
     if (level) {
+        MapOverhaul::Compass::Install();
+        MapOverhaul::Fold::Install();
         MapOverhaul::Read::Install();
     }
     return gps || level || markers;

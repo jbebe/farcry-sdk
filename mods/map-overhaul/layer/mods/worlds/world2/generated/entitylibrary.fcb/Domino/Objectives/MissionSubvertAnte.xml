@@ -1,0 +1,114 @@
+    <object hash="256A1FF9">
+      <value name="Name" type="String">Objectives.MissionSubvertAnte</value>
+      <object type="Entity">
+        <value name="hidName" type="String">Domino.Objectives.MissionSubvertAnte</value>
+        <value name="disEntityId" type="Int64">245</value>
+        <value name="text_hidEntityClass" type="String">CGameElementEntity</value>
+        <value name="hidEntityClass" type="Hash">90376561</value>
+        <value name="hidResourceCount" type="UInt32">0</value>
+        <value name="hidPos" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidAngles" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidPos_precise" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidConstEntity" type="Bool">False</value>
+        <object type="Components">
+          <object type="CMapElementComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="StateId" type="String"></value>
+            <value name="ObjectiveId" type="String"></value>
+            <value name="MarkerZ" type="Float">0.0004</value>
+            <value name="CompassMarkerZ" type="Float">0.004</value>
+            <value name="entEntityToFollow" type="Int64">-1</value>
+            <value name="selType" type="UInt32">0</value>
+            <value name="selState" type="UInt32">0</value>
+            <object type="Markers">
+              <value name="archMapEnabled" type="String">gadgets.ObjectiveIcons.MissionSubvertAnte</value>
+              <value name="archMapAvailable" type="String"></value>
+              <value name="archMapDir" type="String">gadgets.ObjectiveIcons.SubvertArrow</value>
+              <value name="archCompass" type="String"></value>
+              <value name="archCompassDir" type="String"></value>
+              <value name="archBlink" type="String"></value>
+              <value name="archBlinkCompass" type="String"></value>
+              <value name="archCompassVehicle" type="String"></value>
+              <value name="archCompassDirVehicle" type="String"></value>
+              <value name="archBlinkCompassVehicle" type="String"></value>
+            </object>
+            <object type="enumType">
+              <object type="enum">
+                <value name="Value" type="String">Objective</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">PGP</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">SafeHouse</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">CellTower</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">WeaponShop</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">BusStation</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Underground</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">HQ</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">MikesPlace</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Other</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">City</value>
+              </object>
+            </object>
+            <object type="enumState">
+              <object type="enum">
+                <value name="Value" type="String">Disabled</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Enabled</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Available</value>
+              </object>
+            </object>
+          </object>
+          <object type="CPersistComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="selLevel" type="UInt32">3</value>
+            <object type="enumLevel">
+              <object type="enum">
+                <value name="Value" type="String">None</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Limited</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Full</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Critical</value>
+              </object>
+            </object>
+          </object>
+        </object>
+      </object>
+    </object>

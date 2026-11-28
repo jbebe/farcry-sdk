@@ -13,10 +13,14 @@ endif()
 
 add_library(MapOverhaul SHARED
   "src/main.cpp"
+  "src/compass.cpp"
+  "src/engine.cpp"
   "src/gps.cpp"
+  "src/fold.cpp"
   "src/level.cpp"
   "src/markers.cpp"
   "src/read.cpp"
+  "src/seat.cpp"
 )
 
 target_include_directories(MapOverhaul PRIVATE

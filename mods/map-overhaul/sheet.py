@@ -1,12 +1,12 @@
-"""The sheet as a model: printed at render_map's scale to its trimmed edge, open in 3x3 panels, each a rigid
-part on a hinge bone at its fold, so the clips can bow and flex the side columns by turning their hinges.
-The centre panel is the map's root bone's middle, the middle row's and column's hang on it, and the corners
-on the middle row's. The side columns rest a few degrees toward the eye and the rows flat, so the creases
-across the columns stay closed as they bow. The paper is shaped as the clips hold it, its side columns
-turned HELD toward the eye, and each of the two folds between the columns is rounded over twice ROUND,
-then cut along its middle into the panels on either side, so the sheet bends there rather than kinks; the
-flex the clips add on top leaves too small a kink to see. The map's four corner bones stay, at the sheet's
-corners, for the strategy. The front draws the whole sheet, the back plain paper.
+"""The sheet as a model: printed at render_map's scale to its trimmed edge, open in 3x3 panels, each a flat
+rigid part on a hinge bone at its fold, so the clips can bow and flex the side columns by turning their
+hinges and the paper creases sharply there; the top-right panel's outer corner hangs back a little, as paper
+does under its own weight. Loops of paper on bones of their own make the bends a folded map shows at its
+edges, which the plugin sets on the stacked sheets. The centre panel is the map's root bone's middle, the middle
+row's and column's hang on it, and the corners on the middle row's. The side columns rest a few degrees
+toward the eye and the rows flat, so the creases across the columns stay closed as they bow. The map's four
+corner bones stay, at the sheet's corners, for the strategy, and a FORMAT bone carries the bank's word on
+how the sheet is held. The front draws the whole sheet, the back plain paper.
 
 Built into a copy of the map's pack; the mesh is left with no material for `fc2model add-material` to add
 the sheet's own as its first. The model's box and each node's place in it go to <nodes.json>, for the
@@ -29,13 +29,21 @@ RIG = "graphics/objects/mapcompass/sheet/sheet_ref.skeleton"
 SIZE = (render_map.EDGE[1] - render_map.EDGE[0]) / render_map.SCALE
 PANEL = SIZE / 3
 CENTRE = [0.0, 0.0, 0.0]
-# The cells across a panel's front, and more across each half of a rounded fold.
-CELLS = 8
-FOLD_CELLS = 8
-# The side columns' turn as the clips hold them, degrees: their rest below and hold.py's BOW, 24; and how
-# far each rounded fold reaches either side of the crease on the unfolded sheet, metres.
-HELD = 30.0
-ROUND = 0.02
+# The cells across a panel's front.
+CELLS = 16
+# The panel whose outer corner hangs back under its own weight, how far back its tip hangs and how far in from
+# it the paper curls, metres: sheet.h's kHangingPanel, kHangDepth and kHangLength, which place its icons.
+HANGING = "PanelTR"
+HANG_DEPTH, HANG_LENGTH = 0.04, 0.14
+# The bends a folded map shows at its stacked sheets' edges, badly folded: each a loop of paper from a sheet's
+# edge round to the next sheet behind it, printed outside as the map goes on round a fold, by its name how far
+# it bulges past the edge at its left end and its right and how far it puffs forward, metres, and where on the
+# picture its print starts, across and up. fold.cpp sets each on its sheet in the stack and hides them while
+# the map is open; BEND_GAP is its kGap, how far apart the stacked sheets lie.
+BENDS = {"BendB1": (0.014, 0.022, 0.007, 1 / 3, 1 / 3), "BendT1": (0.018, 0.011, 0.006, 0.0, 2 / 3),
+         "BendB2": (0.024, 0.015, 0.008, 2 / 3, 1 / 3), "BendT2": (0.012, 0.020, 0.006, 1 / 3, 2 / 3)}
+BEND_GAP = 0.0025
+BEND_STEPS = 12
 # A spot of plain paper on the sheet, for the backs: its top-left margin.
 BLANK = (0.02, 0.98)
 # How far the markers stand in front of the paper, as on the map.
@@ -59,6 +67,9 @@ PANELS = {
 CORNERS = {
     "UpperLeftCorner": (-1, 1), "LowerLeftCorner": (-1, -1), "LowerRightCorner": (1, -1), "UpperRightCorner": (1, 1),
 }
+# A bone with no paper on it whose offset from the root a bank keys to tell the plugin how the sheet is carried,
+# as hold.py keys it.
+FORMAT = "Format"
 
 
 def turn(axis, degrees):
@@ -97,76 +108,80 @@ def sheet_origin(name):
     return [origin[0] + hinge[0], origin[1] + hinge[1]]
 
 
-def held(s, y):
-    """Where the unfolded sheet's point (s, y) lies as the clips hold it, in the root's frame, and the front's
-    normal there. A rounded fold is an arc touching the middle column ROUND short of the crease and the side
-    column ROUND past it; the unfolded sheet is laid along the arc evenly, so the print keeps its place."""
-    turn = math.radians(HELD)
-    side = 1.0 if s > 0 else -1.0
-    out = abs(s)
-    radius = ROUND / math.tan(turn / 2)
-    if out <= H - ROUND:
-        x, z, bent = out, 0.0, 0.0
-    elif out <= H + ROUND:
-        bent = turn * (out - (H - ROUND)) / (2 * ROUND)
-        x, z = H - ROUND + radius * math.sin(bent), radius * (1 - math.cos(bent))
-    else:
-        x, z, bent = H + (out - H) * math.cos(turn), (out - H) * math.sin(turn), turn
-    return [side * x, y, z], [-side * math.sin(bent), 0.0, math.cos(bent)]
+def samples(low, high):
+    return [low + (high - low) * i / CELLS for i in range(CELLS + 1)]
 
 
-def turn_about_y(v, degrees):
-    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
-    return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]
-
-
-def held_turn(name):
-    """The panel's turn about its hinge as the clips hold it: the side columns' HELD, the middle's none."""
-    degrees = PANELS[name][3]
-    return math.copysign(HELD, degrees) if degrees else 0.0
-
-
-def samples(low, high, cells, folds):
-    """Evenly across low..high, and more closely over any rounded fold that falls in it."""
-    points = {round(low + (high - low) * i / cells, 7) for i in range(cells + 1)}
-    for fold in folds:
-        for i in range(-FOLD_CELLS, FOLD_CELLS + 1):
-            s = fold + ROUND * i / FOLD_CELLS
-            if low < s < high:
-                points.add(round(s, 7))
-    return sorted(points)
+def hang(name, x, y):
+    """How far behind its plane the panel's paper lies at (x, y) in its hinge's frame, and its slope either way:
+    on the hanging panel, back as the square of how far past the curl's line across the corner it is."""
+    past = (x + y - (2 * PANEL - HANG_LENGTH)) / HANG_LENGTH if name == HANGING else 0.0
+    if past <= 0.0:
+        return 0.0, 0.0
+    return -HANG_DEPTH * past * past, -2 * HANG_DEPTH * past / HANG_LENGTH
 
 
 def panel(name):
-    """The panel's front and back as the clips hold it, in its hinge's frame: positions, uvs, normals and
+    """The panel's front and back in its hinge's frame, flat but where it hangs: positions, uvs, normals and
     triangles of each."""
     (x0, x1), (y0, y1) = PANELS[name][4], PANELS[name][5]
     ox, oy = sheet_origin(name)
-    unturn = -held_turn(name)
-    xs = samples(x0 + ox, x1 + ox, CELLS, (-H, H))
-    ys = samples(y0 + oy, y1 + oy, CELLS, ())
+    xs, ys = samples(x0 + ox, x1 + ox), samples(y0 + oy, y1 + oy)
     front = {"positions": [], "uvs": [], "normals": [], "indices": []}
     back = {"positions": [], "uvs": [], "normals": [], "indices": []}
     for s in xs:
         for y in ys:
-            point, normal = held(s, y)
-            local = turn_about_y([point[0] - ox, point[1] - oy, point[2]], unturn)
-            facing = turn_about_y(normal, unturn)
+            depth, slope = hang(name, s - ox, y - oy)
+            local = [s - ox, y - oy, depth]
+            length = math.sqrt(2 * slope * slope + 1)
+            normal = [-slope / length, -slope / length, 1 / length]
             front["positions"] += local
             front["uvs"] += [s / SIZE + 0.5, y / SIZE + 0.5]
-            front["normals"] += facing
+            front["normals"] += normal
             back["positions"] += local
             back["uvs"] += list(BLANK)
-            back["normals"] += [-c for c in facing]
-    rows = len(ys)
-    for i in range(len(xs) - 1):
+            back["normals"] += [-n for n in normal]
+    knit(front, back, len(xs), len(ys))
+    return front, back
+
+
+def knit(front, back, columns, rows):
+    """The triangles of a grid of points, column by column: the front clockwise seen from the side its
+    normals face, the back the other way round."""
+    for i in range(columns - 1):
         for j in range(rows - 1):
             a = i * rows + j
             b, c, d = a + 1, a + rows + 1, a + rows
-            # Clockwise seen from +z, the side facing the eye; the back the other way round.
             front["indices"] += [a, b, c, c, d, a]
             back["indices"] += [a, c, b, c, a, d]
-    return front, back
+
+
+def bend(name):
+    """The bend's outside and inside in its bone's frame, the bone on the sheet's edge at its middle: from the
+    sheet there out past the edge along -y and round to BEND_GAP behind, bulging further at one end; its print
+    running on down the picture from where BENDS starts it, as far as the loop has come round."""
+    left, right, puff, across, up = BENDS[name]
+    outside = {"positions": [], "uvs": [], "normals": [], "indices": []}
+    inside = {"positions": [], "uvs": [], "normals": [], "indices": []}
+    for i, x in enumerate(samples(-PANEL / 2, PANEL / 2)):
+        reach = left + (right - left) * i / CELLS
+        come, last = 0.0, None
+        for j in range(BEND_STEPS + 1):
+            t = math.pi * j / BEND_STEPS
+            y, z = -reach * math.sin(t), -BEND_GAP / 2 * (1 - math.cos(t)) + puff * math.sin(t)
+            dy, dz = -reach * math.cos(t), -BEND_GAP / 2 * math.sin(t) + puff * math.cos(t)
+            come += math.hypot(y - last[0], z - last[1]) if last else 0.0
+            last = (y, z)
+            length = math.hypot(dy, dz)
+            normal = [0.0, dz / length, -dy / length]
+            print_at = [across + (x + PANEL / 2) / SIZE, up - come / SIZE]
+            for face, facing, uv in ((outside, normal, print_at), (inside, [-n for n in normal], list(BLANK))):
+                face["positions"] += [x, y, z]
+                face["uvs"] += uv
+                face["normals"] += facing
+    # The loop runs the other way round from a panel's grid, so its outside takes the back's winding.
+    knit(inside, outside, CELLS + 1, BEND_STEPS + 1)
+    return outside, inside
 
 
 with zipfile.ZipFile(SOURCE) as pack:
@@ -175,10 +190,11 @@ template = json.loads(files["model/mesh.json"])
 rig = json.loads(files["model/rig.json"])
 root_bone = rig["bones"][0]
 
-# The root, the four corners and the panels, in that order; each bone's links follow from its parent.
-names = ["Map"] + list(CORNERS) + list(PANELS)
-parents = [None] + ["Map"] * len(CORNERS) + [PANELS[n][0] for n in PANELS]
-local = {"Map": ([0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0])}
+# The root, the four corners, the panels, FORMAT and the bends, in that order; each bone's links follow from
+# its parent.
+names = ["Map"] + list(CORNERS) + list(PANELS) + [FORMAT] + list(BENDS)
+parents = [None] + ["Map"] * len(CORNERS) + [PANELS[n][0] for n in PANELS] + ["Map"] * (1 + len(BENDS))
+local = {name: ([0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0]) for name in ["Map", FORMAT] + list(BENDS)}
 for corner, (sx, sy) in CORNERS.items():
     local[corner] = ([CENTRE[0] + sx * SIZE / 2, CENTRE[1] + sy * SIZE / 2, CENTRE[2] + MARKER_LIFT], [0.0, 0.0, 0.0, 1.0])
 for name, (parent, hinge, axis, degrees, _, _) in PANELS.items():
@@ -197,7 +213,7 @@ for index, (name, parent) in enumerate(zip(names, parents)):
                       first_child=children[0] if children else 65535, next_sibling=later[0] if later else 65535,
                       child_to_parent=[-c for c in rotation], local_offset=translation,
                       length=math.sqrt(sum(c * c for c in translation)),
-                      animated_translation=1 if parent is None else 0))
+                      animated_translation=1 if parent is None or name == FORMAT else 0))
 
 places = {}
 for name, parent in zip(names, parents):
@@ -210,8 +226,7 @@ for name, parent in zip(names, parents):
 
 parts, geometry = [], []
 box_low, box_high = [1e9] * 3, [-1e9] * 3
-for name in PANELS:
-    front, back = panel(name)
+for name, (front, back) in [(n, panel(n)) for n in PANELS] + [(n, bend(n)) for n in BENDS]:
     positions, uvs, normals, indices = [], [], [], []
     for face in (front, back):
         base = len(positions) // 3

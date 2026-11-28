@@ -10,9 +10,10 @@ namespace MapOverhaul::Read {
 
 bool Install();
 
-// Once a frame on the game thread, with the pawn holding the map, or null while none does: zooms as left
-// mouse says and returns how far the look has turned since the zoom came in, eased back to nought once let
-// go, in radians, left positive; the sheet is to be turned back by as much.
-float Update(uint8_t* pawn, float seconds);
+// Once a frame on the game thread, with the pawn holding the map, or null while none does, and whether the
+// monocular is up, which takes the zoom over: zooms as left mouse says and returns how far the look has
+// turned since the zoom came in, eased back to nought once let go, in radians, left positive; the sheet is
+// to be turned back by as much.
+float Update(uint8_t* pawn, bool monocular, float seconds);
 
 }

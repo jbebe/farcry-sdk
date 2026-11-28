@@ -16,7 +16,10 @@ simplification rules for every language in this repo live there.
   you only; never hand it to the user to read.
 - **Questions go last, numbered** (1, 2, 3, options as a, b, c) so the user can answer "1b, 2a".
   Use the question dialog only when a few fixed options cover the real range; an open question is
-  plain text.
+  plain text. Every open question is written out in full at the end of the turn's final message,
+  never only between tool calls, and one still unanswered is written out again, not pointed back to.
+- **A standing rule from the user goes into this file** or the skill it belongs to, never into
+  memory: memory does not persist for every session.
 - **A feature or a new mod goes through three stages; only the user moves it on.**
   1. **Talk.** The user says what they want. Answer each wish with a line on what the game does now,
      then the options where there is a real choice, your pick marked. Research that makes it

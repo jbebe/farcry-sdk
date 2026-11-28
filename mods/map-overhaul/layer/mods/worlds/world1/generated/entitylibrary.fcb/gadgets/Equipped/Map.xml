@@ -28,7 +28,7 @@
             <value name="text_fileName" type="String">graphics\objects\mapcompass\sheet\sheet.xml</value>
             <value name="fileName" type="Hash">B003463B</value>
             <value name="hidDescriptor" type="Rml">
-              <hidDescriptor><component class="GraphicComponent" version="2" detail="0"><object index="0" meshName="PanelC" boneName="PanelC" bboxMin="-0.52585,-0.527778,0" bboxMax="0.52585,0.527778,0.0367785" /><object index="1" meshName="PanelT" boneName="PanelT" bboxMin="-0.52585,-0.527778,0" bboxMax="0.52585,0.527778,0.0367785" /><object index="2" meshName="PanelB" boneName="PanelB" bboxMin="-0.52585,-0.527778,0" bboxMax="0.52585,0.527778,0.0367785" /><object index="3" meshName="PanelL" boneName="PanelL" bboxMin="-0.52585,-0.527778,0" bboxMax="0.52585,0.527778,0.0367785" /><object index="4" meshName="PanelR" boneName="PanelR" bboxMin="-0.52585,-0.527778,0" bboxMax="0.52585,0.527778,0.0367785" /><object index="5" meshName="PanelTL" boneName="PanelTL" bboxMin="-0.52585,-0.527778,0" bboxMax="0.52585,0.527778,0.0367785" /><object index="6" meshName="PanelTR" boneName="PanelTR" bboxMin="-0.52585,-0.527778,0" bboxMax="0.52585,0.527778,0.0367785" /><object index="7" meshName="PanelBL" boneName="PanelBL" bboxMin="-0.52585,-0.527778,0" bboxMax="0.52585,0.527778,0.0367785" /><object index="8" meshName="PanelBR" boneName="PanelBR" bboxMin="-0.52585,-0.527778,0" bboxMax="0.52585,0.527778,0.0367785" /><resource fileName="graphics\objects\mapcompass\sheet\sheet.xbg" bboxMin="-0.52585,-0.527778,0" bboxMax="0.52585,0.527778,0.0367785" /><skeleton name="Map" pos="0,0,0" rot="1,-0,-0,-0"><bone name="UpperLeftCorner" pos="-0.527778,0.527778,0.004" rot="1,0,0,0" /><bone name="LowerLeftCorner" pos="-0.527778,-0.527778,0.004" rot="1,0,0,0" /><bone name="LowerRightCorner" pos="0.527778,-0.527778,0.004" rot="1,0,0,0" /><bone name="UpperRightCorner" pos="0.527778,0.527778,0.004" rot="1,0,0,0" /><bone name="PanelC" pos="0,0,0" rot="1,0,0,0" /><bone name="PanelT" pos="0,0.175926,0" rot="1,0,0,0" /><bone name="PanelB" pos="0,-0.175926,0" rot="1,0,0,0" /><bone name="PanelL" pos="-0.175926,0,0" rot="0.99863,0,0.052336,0" /><bone name="PanelR" pos="0.175926,0,0" rot="0.99863,0,-0.052336,0" /><bone name="PanelTL" pos="-0.175926,0.175926,0" rot="0.99863,0,0.052336,0" /><bone name="PanelTR" pos="0.175926,0.175926,0" rot="0.99863,0,-0.052336,0" /><bone name="PanelBL" pos="-0.175926,-0.175926,0" rot="0.99863,0,0.052336,0" /><bone name="PanelBR" pos="0.175926,-0.175926,0" rot="0.99863,0,-0.052336,0" /></skeleton></component></hidDescriptor>
+              <hidDescriptor><component class="GraphicComponent" version="2" detail="0"><object index="0" meshName="PanelC" boneName="PanelC" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="1" meshName="PanelT" boneName="PanelT" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="2" meshName="PanelB" boneName="PanelB" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="3" meshName="PanelL" boneName="PanelL" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="4" meshName="PanelR" boneName="PanelR" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="5" meshName="PanelTL" boneName="PanelTL" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="6" meshName="PanelTR" boneName="PanelTR" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="7" meshName="PanelBL" boneName="PanelBL" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="8" meshName="PanelBR" boneName="PanelBR" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="9" meshName="BendB1" boneName="BendB1" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="10" meshName="BendT1" boneName="BendT1" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="11" meshName="BendB2" boneName="BendB2" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><object index="12" meshName="BendT2" boneName="BendT2" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><resource fileName="graphics\objects\mapcompass\sheet\sheet.xbg" bboxMin="-0.52585,-0.527778,-0.00300234" bboxMax="0.530031,0.527778,0.0367785" /><skeleton name="Map" pos="0,0,0" rot="1,-0,-0,-0"><bone name="UpperLeftCorner" pos="-0.527778,0.527778,0.004" rot="1,0,0,0" /><bone name="LowerLeftCorner" pos="-0.527778,-0.527778,0.004" rot="1,0,0,0" /><bone name="LowerRightCorner" pos="0.527778,-0.527778,0.004" rot="1,0,0,0" /><bone name="UpperRightCorner" pos="0.527778,0.527778,0.004" rot="1,0,0,0" /><bone name="PanelC" pos="0,0,0" rot="1,0,0,0" /><bone name="PanelT" pos="0,0.175926,0" rot="1,0,0,0" /><bone name="PanelB" pos="0,-0.175926,0" rot="1,0,0,0" /><bone name="PanelL" pos="-0.175926,0,0" rot="0.99863,0,0.052336,0" /><bone name="PanelR" pos="0.175926,0,0" rot="0.99863,0,-0.052336,0" /><bone name="PanelTL" pos="-0.175926,0.175926,0" rot="0.99863,0,0.052336,0" /><bone name="PanelTR" pos="0.175926,0.175926,0" rot="0.99863,0,-0.052336,0" /><bone name="PanelBL" pos="-0.175926,-0.175926,0" rot="0.99863,0,0.052336,0" /><bone name="PanelBR" pos="0.175926,-0.175926,0" rot="0.99863,0,-0.052336,0" /><bone name="Format" pos="0,0,0" rot="1,0,0,0" /><bone name="BendB1" pos="0,0,0" rot="1,0,0,0" /><bone name="BendT1" pos="0,0,0" rot="1,0,0,0" /><bone name="BendB2" pos="0,0,0" rot="1,0,0,0" /><bone name="BendT2" pos="0,0,0" rot="1,0,0,0" /></skeleton></component></hidDescriptor>
             </value>
           </object>
           <object type="CGraphicComponent">
@@ -149,6 +149,50 @@
               <value name="hidNodeName" type="Hash">510C0B30</value>
               <value name="text_hidNodeNameLOD0" type="String">PanelBR_LOD0</value>
               <value name="hidNodeNameLOD0" type="Hash">B8339224</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">9</value>
+              <value name="text_objModel" type="String">graphics\objects\mapcompass\sheet\sheet.xbg</value>
+              <value name="objModel" type="Hash">A049837C</value>
+              <value name="hidMeshName" type="String">BendB1</value>
+              <value name="text_hidNodeName" type="String">BendB1</value>
+              <value name="hidNodeName" type="Hash">A5363C88</value>
+              <value name="text_hidNodeNameLOD0" type="String">BendB1_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">AC545516</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">10</value>
+              <value name="text_objModel" type="String">graphics\objects\mapcompass\sheet\sheet.xbg</value>
+              <value name="objModel" type="Hash">A049837C</value>
+              <value name="hidMeshName" type="String">BendT1</value>
+              <value name="text_hidNodeName" type="String">BendT1</value>
+              <value name="hidNodeName" type="Hash">B9AE895F</value>
+              <value name="text_hidNodeNameLOD0" type="String">BendT1_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">A85AFCE2</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">11</value>
+              <value name="text_objModel" type="String">graphics\objects\mapcompass\sheet\sheet.xbg</value>
+              <value name="objModel" type="Hash">A049837C</value>
+              <value name="hidMeshName" type="String">BendB2</value>
+              <value name="text_hidNodeName" type="String">BendB2</value>
+              <value name="hidNodeName" type="Hash">3C3F6D32</value>
+              <value name="text_hidNodeNameLOD0" type="String">BendB2_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">2AC027B8</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">12</value>
+              <value name="text_objModel" type="String">graphics\objects\mapcompass\sheet\sheet.xbg</value>
+              <value name="objModel" type="Hash">A049837C</value>
+              <value name="hidMeshName" type="String">BendT2</value>
+              <value name="text_hidNodeName" type="String">BendT2</value>
+              <value name="hidNodeName" type="Hash">20A7D8E5</value>
+              <value name="text_hidNodeNameLOD0" type="String">BendT2_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">2ECE8E4C</value>
               <value name="hidDetailObject" type="Bool">False</value>
             </object>
           </object>

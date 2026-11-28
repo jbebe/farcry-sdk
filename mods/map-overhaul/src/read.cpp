@@ -1,6 +1,7 @@
 #include "read.h"
 
 #include "fcse_api.h"
+#include "fold.h"
 
 #include <algorithm>
 #include <atomic>
@@ -25,8 +26,7 @@ namespace {
     constexpr uint32_t kStartShooting = FCSE::Crc32("startshooting");
     constexpr uint32_t kStopShooting = FCSE::Crc32("stopshooting");
     constexpr uint32_t kToggleIcons = FCSE::Crc32("toggleicons");
-    constexpr uint32_t kDrawMonocular = FCSE::Crc32("draw_monocular");
-    constexpr uint32_t kHolsterMonocular = FCSE::Crc32("holster_monocular");
+    constexpr uint32_t kFlipSide = FCSE::Crc32("flipside");
     // A signal no listener knows, which one taken becomes.
     constexpr uint32_t kTaken = FCSE::Crc32("MapOverhaul.Taken");
 
@@ -55,10 +55,9 @@ namespace {
     constexpr float kReach = 0.6f;
     constexpr float kPi = 3.14159265f;
 
-    // Whether the map is out, left mouse held and the monocular up, as the signals and the map last said.
+    // Whether the map is out and left mouse held, as the map and the signals last said.
     std::atomic<bool> g_out{false};
     std::atomic<bool> g_pressed{false};
-    std::atomic<bool> g_monocular{false};
     // On the game thread: the pawn zoomed, the look's yaw when the zoom came in, how far the sheet is turned
     // back against it, and that turn and how long ago when it was let go.
     uint8_t* g_zoomed = nullptr;
@@ -90,11 +89,11 @@ namespace {
                     id = kTaken;
                 }
                 break;
-            case kDrawMonocular:
-                g_monocular = true;
-                break;
-            case kHolsterMonocular:
-                g_monocular = false;
+            case kFlipSide:
+                // R, which turned the map over, folds and opens the sheet instead.
+                if (Fold::Toggle()) {
+                    id = kTaken;
+                }
                 break;
             }
         }
@@ -127,16 +126,16 @@ bool Install() {
     return hooked;
 }
 
-float Update(uint8_t* pawn, float seconds) {
+float Update(uint8_t* pawn, bool monocular, float seconds) {
     g_out = pawn != nullptr;
-    const bool wanted = pawn != nullptr && g_pressed && !g_monocular;
+    const bool wanted = pawn != nullptr && g_pressed && !monocular;
     if (wanted && g_zoomed == nullptr) {
         Zoom(pawn, true);
         g_zoomed = pawn;
         g_fromYaw = Field<float>(Field<uint8_t*>(pawn, kPawnData), kDataYaw);
     } else if (!wanted && g_zoomed != nullptr) {
         // The monocular, come up, takes the zoom over and lets it go itself.
-        if (!g_monocular) {
+        if (!monocular) {
             Zoom(g_zoomed, false);
         }
         g_zoomed = nullptr;

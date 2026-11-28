@@ -1,8 +1,10 @@
 #include "markers.h"
 
+#include "engine.h"
 #include "fcse_api.h"
+#include "fold.h"
+#include "sheet.h"
 
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <unordered_map>
@@ -10,23 +12,17 @@
 namespace MapOverhaul::Markers {
 
 namespace {
+    using Engine::Field;
     using ProcessFn = void(__fastcall*)(uint8_t* strategy, void* unused, uint8_t* marker, void* pawn, int sector,
                                         uint32_t* count);
     using PlaceFn = bool(__fastcall*)(uint8_t* strategy, void* unused, int sector, const float* from, const float* at,
                                       float* out, float* angle, bool* outside);
     using CategoryFn = const uint32_t*(__fastcall*)(void* equipment, void* unused);
-    using LockFn = void(__fastcall*)(uint8_t* entity, void* unused);
-    using BindFn = void(__fastcall*)(uint8_t* parent, void* unused, uint8_t* child, const uint32_t* bone, int zero,
-                                     int no);
 
     // CGadgetMapStrategy's ProcessMarker, which places one marker's icons on the map every frame the map is
-    // out, and the WorldSpaceToGadgetMapSpace it asks where; CEntity::Lock, which finishes an entity's
-    // loading before it is used, and CEntity::Bind, which hangs an entity on a bone of another, taking a
-    // handle by value it lets go of.
+    // out, and the WorldSpaceToGadgetMapSpace it asks where, which unspawns a marker's icons when it says no.
     FCSE::Relocation<uint8_t*> g_processSite{FCSE::Uplay(0x006F1640)};
     FCSE::Relocation<uint8_t*> g_placeSite{FCSE::Uplay(0x006ED0B0)};
-    FCSE::Relocation<LockFn> g_lock{FCSE::Uplay(0x004DD4F0)};
-    FCSE::Relocation<BindFn> g_bind{FCSE::Uplay(0x004E11B0)};
     ProcessFn g_process = nullptr;
     PlaceFn g_place = nullptr;
 
@@ -41,39 +37,18 @@ namespace {
     constexpr ptrdiff_t kRecordCount = 0x150;
     constexpr ptrdiff_t kRecordSize = 0x1C;
     constexpr ptrdiff_t kRecordIcons[] = {0x08, 0x0C};
-    // A handle's count of holders and its entity; the equipment's handle of its own entity.
-    constexpr ptrdiff_t kHandleCount = 0x08;
+    // A handle's entity; the equipment's handle of its own entity.
     constexpr ptrdiff_t kHandleEntity = 0x0C;
     constexpr ptrdiff_t kEquipmentEntity = 0x08;
 
-    // The sheet as render_map.py draws it and sheet.py folds it: the world from 660 to 4460 m each way at
-    // 1:3 600, its middle the root's, cut in 3x3 panels, the side columns held turned 30 degrees toward the
-    // eye and the folds between the columns rounded over 2 cm either side; the icons stand a little in front
-    // of the paper.
-    constexpr float kMiddle = 2560.0f;
-    constexpr float kScale = 3600.0f;
-    constexpr float kSize = 3800.0f / kScale;
-    constexpr float kPanel = kSize / 3.0f;
-    constexpr float kHeld = 0.52359878f;
-    constexpr float kRound = 0.02f;
+    // How far the icons stand in front of the paper.
     constexpr float kLift = 0.002f;
-    // Each panel's bone by row from the bottom and column from the left.
-    constexpr uint32_t kPanels[3][3] = {
-        {FCSE::Crc32("PanelBL"), FCSE::Crc32("PanelB"), FCSE::Crc32("PanelBR")},
-        {FCSE::Crc32("PanelL"), FCSE::Crc32("PanelC"), FCSE::Crc32("PanelR")},
-        {FCSE::Crc32("PanelTL"), FCSE::Crc32("PanelT"), FCSE::Crc32("PanelTR")},
-    };
 
     // On the game thread, while a marker of the map is placed: the strategy, and the panel the marker lies
     // on once asked; and each icon entity's panel, as last hung.
     uint8_t* g_strategy = nullptr;
     uint32_t g_panel = 0;
     std::unordered_map<uint8_t*, uint32_t> g_hung;
-
-    template <class T>
-    T& Field(const void* object, ptrdiff_t offset) {
-        return *reinterpret_cast<T*>(static_cast<uint8_t*>(const_cast<void*>(object)) + offset);
-    }
 
     bool IsMap(uint8_t* strategy) {
         void* equipment = Field<void*>(strategy, kStrategyEquipment);
@@ -97,68 +72,34 @@ namespace {
     }
 
     uint8_t* IconOf(uint8_t* record, ptrdiff_t slot) {
-        return record != nullptr ? Field<uint8_t*>(Field<uint8_t*>(record, slot), kHandleEntity) : nullptr;
+        return record != nullptr ? Engine::EntityOf(Field<uint8_t*>(record, slot)) : nullptr;
     }
 
-    // v turned about the y axis.
-    void TurnAboutY(float* v, float angle) {
-        const float c = std::cos(angle), s = std::sin(angle);
-        const float x = v[0] * c + v[2] * s, z = -v[0] * s + v[2] * c;
-        v[0] = x;
-        v[2] = z;
-    }
-
-    // Where a world position lies on the held sheet: its panel, and the spot in that panel's frame, as
-    // sheet.py's held() shapes the paper.
+    // Where a world position lies on the held sheet: its panel, and the spot in that panel's frame, whose
+    // hinge lies on the panel's edge toward the middle, in front of the paper where it hangs back too.
     uint32_t Place(const float* at, float* out, bool* outside) {
-        float x = (at[0] - kMiddle) / kScale;
-        float y = (at[1] - kMiddle) / kScale;
-        const float half = kSize / 2.0f, fold = kPanel / 2.0f;
-        *outside = std::fabs(x) > half || std::fabs(y) > half;
-        x = std::fmax(-half, std::fmin(half, x));
-        y = std::fmax(-half, std::fmin(half, y));
-        const int column = x < -fold ? -1 : x > fold ? 1 : 0;
-        const int row = y < -fold ? -1 : y > fold ? 1 : 0;
-        // In the root's frame: flat in the middle column, along an arc over a rounded fold, turned beyond it.
-        const float side = x > 0.0f ? 1.0f : -1.0f, from = std::fabs(x);
-        const float radius = kRound / std::tan(kHeld / 2.0f);
-        float across, toward, bent;
-        if (from <= fold - kRound) {
-            across = from, toward = 0.0f, bent = 0.0f;
-        } else if (from <= fold + kRound) {
-            bent = kHeld * (from - (fold - kRound)) / (2.0f * kRound);
-            across = fold - kRound + radius * std::sin(bent), toward = radius * (1.0f - std::cos(bent));
-        } else {
-            across = fold + (from - fold) * std::cos(kHeld), toward = (from - fold) * std::sin(kHeld), bent = kHeld;
-        }
-        float point[3] = {side * across - column * fold, y - row * fold, toward};
-        float normal[3] = {-side * std::sin(bent), 0.0f, std::cos(bent)};
-        // Into the panel's frame, which the clips hold turned toward the eye on either side.
-        const float unturn = column < 0 ? -kHeld : column > 0 ? kHeld : 0.0f;
-        TurnAboutY(point, unturn);
-        TurnAboutY(normal, unturn);
-        for (int k = 0; k < 3; ++k) {
-            out[k] = point[k] + kLift * normal[k];
-        }
-        return static_cast<uint32_t>((row + 1) * 3 + column + 1);
+        const Sheet::Spot spot = Sheet::SpotOf(at);
+        const float fold = Sheet::kPanel / 2.0f;
+        const uint32_t panel = spot.Panel();
+        *outside = spot.outside;
+        out[0] = spot.x - static_cast<float>(spot.column) * fold;
+        out[1] = spot.y - static_cast<float>(spot.row) * fold;
+        out[2] = kLift + (panel == Sheet::kHangingPanel ? Sheet::Hang(out[0], out[1]) : 0.0f);
+        return panel;
     }
 
     uint32_t BoneOf(uint32_t panel) {
-        return kPanels[panel / 3][panel % 3];
+        return Sheet::kPanels[panel];
     }
 
     // Hangs an icon already spawned on another panel on its marker's; the strategy places it there next frame.
     void Rehang(uint8_t* strategy, uint8_t* record, ptrdiff_t slot, uint32_t panel) {
         uint8_t* handle = Field<uint8_t*>(record, slot);
-        uint8_t* map = Field<uint8_t*>(Field<uint8_t*>(Field<uint8_t*>(strategy, kStrategyEquipment),
-                                                       kEquipmentEntity), kHandleEntity);
+        uint8_t* map = Engine::EntityOf(Field<uint8_t*>(Field<uint8_t*>(strategy, kStrategyEquipment), kEquipmentEntity));
         if (map == nullptr) {
             return;
         }
-        const uint32_t bone = BoneOf(panel);
-        ++Field<int32_t>(handle, kHandleCount);
-        g_lock(map, nullptr);
-        g_bind(map, nullptr, handle, &bone, 0, 0);
+        Engine::Bind(map, handle, BoneOf(panel));
     }
 
     bool __fastcall OnPlace(uint8_t* strategy, void* unused, int sector, const float* from, const float* at, float* out,
@@ -167,6 +108,9 @@ namespace {
             return g_place(strategy, unused, sector, from, at, out, angle, outside);
         }
         g_panel = Place(at, out, outside);
+        if (Fold::Hidden(g_panel)) {
+            return false;
+        }
         *angle = 0.0f;
         // An icon spawned after this is hung on the marker's panel; ProcessMarker puts the corner back.
         Field<uint32_t>(strategy, kSpawnBone) = BoneOf(g_panel);
@@ -213,7 +157,7 @@ namespace {
 }
 
 bool Install() {
-    const bool hooked = g_lock && g_bind && Hook(g_placeSite.address(), &OnPlace, &g_place) &&
+    const bool hooked = Engine::Found() && Hook(g_placeSite.address(), &OnPlace, &g_place) &&
                         Hook(g_processSite.address(), &OnProcess, &g_process);
     FCSE::Logf("markers: %s", hooked ? "the map's icons at their places on the whole sheet, hung on its panels"
                                      : "off, the map's marker placing was not found");

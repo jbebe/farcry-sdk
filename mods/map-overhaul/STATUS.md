@@ -11,14 +11,23 @@ Stage: active
 - [done] No player arrow on the map - seen in game
 - [done] No GPS in the hand or on a vehicle's dashboard - seen gone in game from an old save
 - [done] Whole sheet held open in both hands, 3x3 fold panels, below the level view - 62.5 cm at 1:3 600 (d717551f) not yet seen in game
-- [done] The sheet stays level as the view looks up and down - seen by script only
+- [done] The sheet stays level as the view looks up and down, letting go while the monocular is up - seen by script only; the monocular: user: "monocular is fixed"
+- [done] Carried folded while running and sliding, the user's "good, it makes it more compact"; now the folded format's stack, in either format
 - [done] Left mouse held reads the sheet close - seen by script; the monocular during the zoom untried
 - [done] Only the mission targets' icons, each fixed on its fold panel - the game's own icons for now; jitter #40
-- [done] Bent, not cut, at the folds - seen by script
-- [done] The paper lit by the world's light - seen by script; brightness not judged by the user
-- [on hold] Lap sheet in vehicles, a small part folded crudely - car view parked by the user
+- [done] Flat panels creasing sharply at the folds, the rounding taken out - user: "good"
+- [done] The paper's picture at 2048 px, half - user: "good"
+- [done] The paper lit by the world's light - seen by script; user: "the map is too bright", toned from 0.5 to 0.35; user: "all works perfectly"
+- [done] Two formats: the sheet folded down to the fold panel you are in, out by default, held at its edges in both hands, all nine panels stacked; R puts it away and takes out the other format, folding to where you are now; left mouse reads either close on foot; running carries it folded - user's design, "you have all the important bits nailed"; R: user: "the cycling is perfect"; the take-out: user: "All works well now"
+- [done] In a vehicle, the folded format only, held up over the right knee in the right hand so the view looked down as far as it goes sees it whole, the left on the wheel, R putting it away and taking it out folded again to where you are; left mouse left as the game has it; every seat and boat alike; swinging up from beside the thigh with the hand in 0.4 s, drifting and giving with the car's jolts - user's picks; user: "the whole car part is now good and verified and works"
+- [scrapped] The full sheet on the game's desk map mesh, the running carry on its rolled map, the folded format on the magazine mesh - user: "ignore the model changes", since it needs the map's own model rebuilt
+- [done] The full sheet more papery: worn along its folds, rubbed, creased and wrinkled, the most where they cross, painted; the top-right corner curling back 4 cm under its own weight, a dog-ear when folded - the user's picks, the wear moved from the edges to the folds and the curl deepened at the user's word; user: "Everything looks good now"
+- [done] The folded map badly folded: loose printed loops at its top and bottom where it folds round, three of the sheets behind the shown one sticking out up to 11 mm and 3 degrees, the same each time - the user's picks, the loops at the user's word; user: "Everything looks good now"
+- [done] A compass, the multiplayer one (compassmulti.xbg), in place of the GPS, a save's too, no GPS icons or arrows on it, its needle holding north, its card swinging slowly round to north on a damped spring as you turn (the user's pick, simple): on foot with the small map, the game's own map hold, the folded map in the left hand and the compass in the right; running with the big map too; in a vehicle R swaps the right hand between the small map and the compass, held over the knee, the map first - the user's design and picks; user: "everything looks good except" the small map 5 cm nearer, the compass 5 cm lower in the hand, both held lower than the horizon, done; user: "it all looks better now" but the GPS's map screen, gone, the left hand out to the folded edge, the glass dimmed; then 1 cm lower; user: "all works perfectly, only the car compass is not visible yet"; in a vehicle R swaps them by the plugin alone, the card slowed; user: "Now its all good"
 - [new] World 2 sheet - the same choices as world 1
-- [postponed] Objectives as a red sharpie circle, the user's own icons in place of the game's - the user makes them later
+- [postponed] A few important map icons in the new map style, the game's own replaced - user: "Keep the mission trackers the same for now"
+- [in progress] The opening mission's map tutorial completes, the story's phone call coming: R tells the game the map's scale changed, as its own flip did - user: "check the map tutorial so the tutorial completes"
+- [done] The phone with the map out, on foot and in a vehicle - user: "I tested the phone in every situation, it works"
 - [scrapped] Mast (cell tower) notes - user: useless info
 - [scrapped] Guard posts' supplies and gun counts - G.P. only, the user's pick
 
@@ -27,8 +36,11 @@ Stage: active
 - The sheet held at 62.5 cm, 1:3 600 - not seen
 - The sheet level as the view looks up and down - script only
 - Left mouse held reads the sheet close; the monocular during the zoom - script only, the monocular untried
-- Bent at the folds - script only
-- The paper's brightness under the world's light - not judged
+- Sprinting with the map out, open and folded: the folded block clear of the right hand - Blender only
+- The map in a passenger seat and in a boat - not seen
+- Out of the vehicle after the compass: the map on foot with the compass in the right hand as before - not seen
+- A new game: TU09 "Press R to change the scale of your map" goes on R, then closing the map, and the lieutenant's call comes - not seen; the user tests it at the end of the mod's testing
+- Quitting or loading with the compass out in a vehicle: no crash - crashed once in the user's run (Dunia.dll+0x6DEFF0, the put-away's stale pawn), not tried since
 
 ## Approvals
 

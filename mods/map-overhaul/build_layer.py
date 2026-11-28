@@ -1,7 +1,7 @@
 # Builds layer/ from the sheet and the game's own files: the sheet in place of world 1's map textures,
-# its named places drawn again as town plans, the sheet as the model held in the hand, and the archetype
-# fragments that put that model on the map, take the GPS out of the vehicles and the player's arrow off the
-# map, and leave the map only the mission targets' icons.
+# its named places drawn again as town plans, the sheet as the model held in the hand, open and folded, with
+# the folded hold's own arm set, and the archetype fragments that put that model on the map, take the GPS
+# out of the vehicles and the player's arrow off the map, and leave the map only the mission targets' icons.
 import argparse
 import json
 import re
@@ -10,16 +10,20 @@ import struct
 import subprocess
 import sys
 import tempfile
+import zipfile
+import zlib
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
+import paper
 import render_map
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-from entity_fragments import crc, fragment_path, prototypes, replace_hashed, write
+from entity_fragments import crc, fragment_path, object_lines, prototypes, replace_hashed, write
 from modstatus import MAIN_TREE
 
 LAYER = HERE / "layer" / "mods"
@@ -34,13 +38,41 @@ LIBRARIES = {
 VEHICLE_GPS = ('<value name="archGPSVehicleArchetype" type="String">gadgets.Equipped.Compass_Vehicle</value>',
                '<value name="archGPSVehicleArchetype" type="String"></value>')
 PLAYER_ARROW = ('<value name="archPlayerMarker" type="String">gadgets.ObjectiveIcons.PlayerPosition</value>',
-                '<value name="archPlayerMarker" type="String"></value>')
+                '<value name="archPlayerMarker" type="String"></value>')# The GPS in the hand, which a save keeps, given the multiplayer compass from the full library: its descriptor,
+# graphic objects and skeleton, its part name kept the GPS's so the map's banks hang it on the right hand, and
+# the GPS's objectives silenced, no icons in range and no diamond light. The compass's model, whose materials and
+# their textures each world's dependency index gets where it lacks them.
+GPS = "gadgets.Equipped.CompassSingle"
+MULTI_COMPASS = "gadgets.Equipped.CompassMulti"
+FULL_LIBRARY = "worlds/worlds/worlds/world1/generated/entitylibrary_full.fcb"
+MULTI_PARTS = ("CFileDescriptorComponent", "CGraphicComponent", "CSimpleAnimationComponent")
+PART_NAME = ('<value name="sPartName" type="String">compassmulti</value>',
+             '<value name="sPartName" type="String">compass</value>')
+SILENCED = (('<value name="fX" type="Float">400</value>', '<value name="fX" type="Float">0</value>'),
+            ('<value name="fY" type="Float">400</value>', '<value name="fY" type="Float">0</value>'),
+            ('<value name="fDistanceRange" type="Float">50</value>', '<value name="fDistanceRange" type="Float">0</value>'))
+# The GPS's screen, the area map drawn on a square above the needle sized between its corner bones, 2 cm on a model
+# without them: every corner on the compass's root, so it has no size.
+SCREEN_CORNERS = ("UpperLeft", "UpperRight", "LowerLeft", "LowerRight")
+SCREEN_ROOT = "CompassMulti"
+COMPASS_MODEL = Path("graphics/objects/mapcompass/compassmulti.xbg")
+# The compass's lens on a copy of the glass it shares with the watch, GLASS as bright, as glossy and as reflective,
+# so the dial reads through it; and the parts of the marks multiplayer fills, which single player never does.
+WATCH_GLASS = r"GRAPHICS\_MATERIALS\SDORE2-M-2007121334267153.xbm"
+LENS = r"graphics\objects\mapcompass\compasslens.xbm"
+GLASS = 0.5
+DIMMED = ("DiffuseColor1", "SpecularColor1", "ReflectionPower")
+MARKS = "MULTIMARKER"
 # The map shows only the mission targets, the markers its visibility tables call Objective: the sheet's
 # print and notes show the rest. The town plans' icons of what lies about and the diamonds' go too.
 OTHER_MARKERS = ("PGP", "SafeHouse", "CellTower", "WeaponShop", "BusStation", "Underground", "HQ", "MikesPlace",
                  "Other", "City")
 OTHER_ICONS = ("archMedicKit", "archAmmoPile", "archExplosivePile", "archFuelPile", "archMountedWeapon",
                "archSniperPoint", "archLandVehicle", "archWaterVehicle", "archAirVehicle", "archDiamondMarker")
+# The GPS's icons of the objectives, which it spawns on the compass, and an arrow toward each one out of its screen's
+# range: emptied on every objective naming them, so the compass shows none.
+COMPASS_ICONS = re.compile(r'(<value name="(?:archCompass|archCompassDir|archCompassVehicle|archCompassDirVehicle|'
+                           r'archBlinkCompass|archBlinkCompassVehicle)" type="String">)([^<]*)(</value>)')
 # Lettering and lines on a town plan, against the sheet's; its ground is drawn 1024 px across.
 PLAN_SYMBOLS = 3
 TILE = 1024
@@ -51,9 +83,9 @@ TILE = 1024
 # the hands do; PAPER tones the paper down instead, which without the flag came out overbright.
 SHEET = Path(r"graphics\objects\mapcompass\sheet")
 SHEET_FILES = ("sheet.xbg", "sheet_ref.skeleton", "sheet.xbm")
-SHEET_TEXTURE = 4096
+SHEET_TEXTURE = 2048
 MAPTOP = r"GRAPHICS\_MATERIALS\JFCARRIER2-M-1708200746783136.xbm"
-PAPER = 0.5
+PAPER = 0.35
 # The map's banks on foot, which hold.py remakes for the sheet in both hands, in place.
 BANK_FOLDER = Path(r"graphics\characters\_common\animations\equipment\equipped_gadget")
 BANKS = ("aimcyclecrh_+000fw_nowep_eqmpcp_i1", "aimoffset_+090rt_nowep_i1_eqmpcp", "aimoffset_-090lt_nowep_i1_eqmpcp",
@@ -62,6 +94,17 @@ BANKS = ("aimcyclecrh_+000fw_nowep_eqmpcp_i1", "aimoffset_+090rt_nowep_i1_eqmpcp
          "jumpidle_+000fw_nowep_i1_eqmpcp", "jumpstart_+000fw_nowep_i1_eqmpcp", "run_+000fw_nowep_eqmpcp_i1",
          "slideend_+000fw_nowep_i1_eqmpcp", "slidepose_+000fw_nowep_i1_eqmpcp", "slidestart_+000fw_nowep_i1_eqmpcp",
          "walk_+000fw_nowep_i1_eqmpcp", "walkcrh_+000fw_nowep_i1_eqmpcp")
+# The map's banks in a vehicle, remade by hold.py for the folded sheet on the right thigh; both arm sets play
+# them at their own paths.
+VEHICLE_BANKS = ("drawvehicule_+000fw_nowep_i1_eqmpcp", "flipmapvehicule_+000fw_nowep_i1_eqmpcp",
+                 "holstervehicule_+000fw_nowep_i1_eqmpcp", "idlevehicule_+000fw_nowep_eqmpcp_i1")
+# The folded map's animation set: MOVE's EquippedWeapon 9, the map's, cloned to FOLDED_SET and pointed at the
+# banks hold.py remakes folded, which take the map's names with eqmpcp spelt FOLDED_TAG.
+MAP_SET, FOLDED_SET = 9, 45
+FOLDED_TAG = "eqmpfold"
+MOVE = Path("common/graphics/move/movemgr.bin")
+# Each world's depload, by its path in the game; the extracted worlds archive holds it under worlds/worlds.
+DEPLOADS = {world: Path(f"worlds/{world}/generated/{world}_depload.dat") for world in ("world1", "world2")}
 # The map's model, its materials, the banks and the body the export carries, by their paths in the worlds archive.
 VANILLA_FOLDERS = (Path("graphics/objects/mapcompass"), BANK_FOLDER, Path("graphics/actors/principal_yabeck"))
 VANILLA_FILES = (Path("graphics/characters/_common/pelvis_ref.skeleton"),
@@ -136,54 +179,183 @@ def vanilla_tree(source, work):
     return tree
 
 
+def hold(blender, work, held_as):
+    # Blender exits 0 when the script fails, so only the pack it writes tells.
+    pack = work / f"{held_as}.fc2model"
+    held = subprocess.run([blender, "-b", "--python", HERE / "hold.py", "--", work / "sheet.fc2model", pack, held_as],
+                          capture_output=True, text=True)
+    print("\n".join(l for l in held.stdout.splitlines()
+                    if "frames" in l or "VEHICLE_GRIP" in l or "Error" in l or "Traceback" in l))
+    if not pack.exists():
+        sys.exit(f"hold.py {held_as} failed:\n{held.stdout[-3000:]}{held.stderr[-3000:]}")
+    return pack
+
+
+def folded_name(name):
+    return name.replace("eqmpcp", FOLDED_TAG)
+
+
 def sheet_model(source, game, tools, blender, work):
     # sheet.py's panels, drawn with a copy of the map's paper material that shows the whole sheet, and the
-    # map's banks remade by hold.py for both hands.
+    # map's banks remade by hold.py for both hands, open and, under their folded names, folded.
     cli, texconv = tools
-    clips = [a for bank in BANKS for a in ("--clip", (BANK_FOLDER / f"1stge_uppb_{bank}.mab").as_posix())]
+    clips = [a for bank in BANKS + VEHICLE_BANKS
+             for a in ("--clip", (BANK_FOLDER / f"1stge_uppb_{bank}.mab").as_posix())]
     model = vanilla_tree(source, work) / "graphics/objects/mapcompass/map.xbg"
     run(cli, "fc2model", "export", model, *clips, "-o", work / "map.fc2model")
     run(sys.executable, HERE / "sheet.py", work / "map.fc2model", work / "sheet.fc2model", work / "sheet.json")
     run(cli, "fc2model", "add-material", work / "sheet.fc2model", SHEET / "sheet.xbm", "--from", MAPTOP, "--name", "SHEET")
-    # Blender exits 0 when the script fails, so only the pack it writes tells.
-    held = subprocess.run([blender, "-b", "--python", HERE / "hold.py", "--", work / "sheet.fc2model",
-                           work / "held.fc2model"], capture_output=True, text=True)
-    print("\n".join(l for l in held.stdout.splitlines() if "frames" in l or "Error" in l or "Traceback" in l))
-    if not (work / "held.fc2model").exists():
-        sys.exit(f"hold.py failed:\n{held.stdout[-3000:]}{held.stderr[-3000:]}")
-    run(cli, "fc2model", "extract", work / "held.fc2model", "-o", work / "sheet", "--all")
-    # The pack preview_hold.py draws.
-    shutil.copy(work / "held.fc2model", HERE / "work" / "held.fc2model")
+    for held_as in ("open", "folded"):
+        run(cli, "fc2model", "extract", hold(blender, work, held_as), "-o", work / held_as, "--all")
+    # The packs preview_hold.py draws.
+    shutil.copy(work / "open.fc2model", HERE / "work" / "held.fc2model")
+    shutil.copy(work / "folded.fc2model", HERE / "work" / "folded.fc2model")
     out = LAYER / SHEET
     out.mkdir(parents=True, exist_ok=True)
     for name in SHEET_FILES:
-        shutil.copy(work / "sheet" / "mods" / SHEET / name, out / name)
+        shutil.copy(work / "open" / "mods" / SHEET / name, out / name)
     (LAYER / BANK_FOLDER).mkdir(parents=True, exist_ok=True)
     for bank in BANKS:
         name = f"1stge_uppb_{bank}.mab"
-        shutil.copy(work / "sheet" / "mods" / BANK_FOLDER / name, LAYER / BANK_FOLDER / name)
+        shutil.copy(work / "open" / "mods" / BANK_FOLDER / name, LAYER / BANK_FOLDER / name)
+        shutil.copy(work / "folded" / "mods" / BANK_FOLDER / name, LAYER / BANK_FOLDER / folded_name(name))
+    for bank in VEHICLE_BANKS:
+        name = f"1stge_uppb_{bank}.mab"
+        shutil.copy(work / "open" / "mods" / BANK_FOLDER / name, LAYER / BANK_FOLDER / name)
     run(cli, "xbm", "set", out / "sheet.xbm", f"DiffuseTexture1={SHEET / 'sheet.xbt'}", f"DiffuseColor1={PAPER}",
         "--remove", "Map", "-g", game)
 
-    # The paper to its trimmed edge, which lies symmetric about the world's middle.
+    # The paper to its trimmed edge, which lies symmetric about the world's middle, worn along its folds.
     png = work / "sheet.png"
     low, high = render_map.EDGE[0], render_map.WORLD - render_map.EDGE[0]
-    paper = Image.open(HERE / "work/world1-sheet.png").convert("RGB").crop((low, low, high, high))
-    paper.resize((SHEET_TEXTURE,) * 2, Image.LANCZOS).save(png)
+    sheet = Image.open(HERE / "work/world1-sheet.png").convert("RGB").crop((low, low, high, high))
+    sheet = np.asarray(sheet.resize((SHEET_TEXTURE,) * 2, Image.LANCZOS))
+    Image.fromarray(paper.folds(sheet, SHEET_TEXTURE / ((high - low) / render_map.SCALE * 1000))).save(png)
     shutil.copy(png, HERE / "work" / "sheet.png")
     run(texconv, "-nologo", "-f", "BC1_UNORM", "-m", 0, "-dx9", "-y", "-o", work, png)
     run(cli, "xbt", "build", work / "sheet.dds", "-o", out / "sheet.xbt")
     return json.loads((work / "sheet.json").read_text())
 
 
+def folded_set(source, cli, work):
+    # MOVE's map branches cloned onto FOLDED_SET and pointed at the folded banks, as fragments; and each folded
+    # bank loaded in each world wherever its open twin is, as depload fragments.
+    pairs = [((BANK_FOLDER / f"1stge_uppb_{bank}.mab").as_posix().replace("/", "\\"),
+              (BANK_FOLDER / folded_name(f"1stge_uppb_{bank}.mab")).as_posix().replace("/", "\\")) for bank in BANKS]
+    (work / "pairs.tsv").write_text("".join(f"{old}\t{new}\n" for old, new in pairs), encoding="utf-8")
+    retail, cloned, repointed = source / MOVE, work / "cloned.bin", work / "repointed.bin"
+    run(cli, "move", "clone", retail, cloned, "--from", MAP_SET, "--to", FOLDED_SET)
+    run(cli, "move", "repoint", cloned, repointed, "--weapon", FOLDED_SET, "--map", work / "pairs.tsv")
+    run(cli, "move", "fragments", repointed, "--base", retail, "--out", LAYER / "graphics/move/movemgr.bin")
+
+    labels = {}
+    for line in (REPO / "tools/JackAll/assets/fc2.movenames.tsv").read_text(encoding="utf-8").splitlines():
+        if not line.startswith("#") and "\t" in line:
+            hashed, name = line.split("\t")[:2]
+            labels[int(hashed, 16)] = name
+    for world, depload in DEPLOADS.items():
+        scratch = work / depload.name
+        shutil.copy(source / "worlds/worlds" / depload, scratch)
+        run(cli, "depload", "decode", scratch, "-o", scratch.with_suffix(".xml"))
+        owners, owner = {}, None
+        for line in scratch.with_suffix(".xml").read_text(encoding="utf-8").splitlines():
+            if line.startswith("\t<") and not line.startswith("\t</"):
+                owner = int(re.search(r'crc_ID="(\d+)"', line).group(1))
+            elif line.startswith("\t\t") and (found := re.search(r'crc_ID="(\d+)"', line)):
+                owners.setdefault(int(found.group(1)), []).append(owner)
+        touched = {}
+        for old, new in pairs:
+            for parent in owners.get(zlib.crc32(old.lower().encode()), []):
+                run(cli, "depload", "add", scratch, "--parent", f"{parent:08X}", "--child", new,
+                    "--type", "CAnimationResource")
+                touched[parent] = new
+        out = LAYER / depload
+        out.mkdir(parents=True, exist_ok=True)
+        for parent, child in touched.items():
+            label = labels.get(parent, f"{parent:08X}")
+            run(cli, "depload", "add", scratch, "--parent", label, "--child", child, "--type", "CAnimationResource",
+                "--fragment", "-o", out / f"{label}.{parent}.xml")
+        print(f"{world}: {len(touched)} depload parents")
+
+
+def compass_model(source, cli, work):
+    # The compass's model, its lens on a dimmer glass of its own and its marks shrunk to a point; and the model
+    # with its materials, and each material with its textures, as fragments of each world's dependency index that
+    # lacks them, so the model loads with its materials.
+    tree, pack = work / "vanilla", work / "compass.fc2model"
+    run(cli, "fc2model", "export", tree / COMPASS_MODEL, "-o", pack)
+    for material in json.loads(zipfile.ZipFile(pack).read("model/mesh.json"))["materials"]:
+        game = Path(material.lower().replace("\\", "/"))
+        (tree / game).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(source / "worlds/worlds" / game, tree / game)
+    run(cli, "fc2model", "export", tree / COMPASS_MODEL, "-o", pack)
+    run(cli, "fc2model", "add-material", pack, LENS, "--from", WATCH_GLASS, "--name", "COMPASSLENS")
+    run(cli, "fc2model", "assign-material", pack, "--from", WATCH_GLASS, "--to", LENS)
+
+    with zipfile.ZipFile(pack) as archive:
+        files = {name: archive.read(name) for name in archive.namelist()}
+    def file_of(path):
+        return next(e["file"] for e in json.loads(files["manifest.json"])["entries"]
+                    if e["path"].lower().replace("/", "\\") == path.lower())
+
+    lens = json.loads(files[file_of(LENS)])
+    for value in lens["floats"]:
+        if value["key"] in DIMMED:
+            value["value"] = [v * GLASS for v in value["value"]]
+    files[file_of(LENS)] = json.dumps(lens).encode()
+    mesh = json.loads(files["model/mesh.json"])
+    marks = {i for i, part in enumerate(mesh["parts"]) if part["name"].startswith(MARKS)}
+    for lod in mesh["lods"]:
+        for piece in lod["geometry"]:
+            if piece["part"] in marks:
+                piece["positions"] = [0.0] * len(piece["positions"])
+    files["model/mesh.json"] = json.dumps(mesh).encode()
+    with zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in files.items():
+            archive.writestr(name, data)
+    run(cli, "fc2model", "extract", pack, "-o", work / "compass", "--all")
+    for game in (COMPASS_MODEL, Path(LENS)):
+        out = LAYER / game
+        out.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(work / "compass" / "mods" / game, out)
+
+    materials = mesh["materials"]
+    textures = {m: [t["path"] for t in json.loads(files[file_of(m)])["textures"]] for m in materials}
+    nodes = {str(COMPASS_MODEL).replace("/", "\\"): [("CMaterialResource", m) for m in materials]}
+    nodes.update({m: [("CTextureResource", t) for t in ts] for m, ts in textures.items()})
+
+    def path_crc(path):
+        return zlib.crc32(path.lower().encode())
+
+    for world, depload in DEPLOADS.items():
+        xml = work / f"{world}_compass.xml"
+        run(cli, "depload", "decode", source / "worlds/worlds" / depload, "-o", xml)
+        owned = {int(found.group(1)) for line in xml.read_text(encoding="utf-8").splitlines()
+                 if line.startswith("\t<") and not line.startswith("\t</")
+                 and (found := re.search(r'crc_ID="(\d+)"', line))}
+        out = LAYER / depload
+        out.mkdir(parents=True, exist_ok=True)
+        added = 0
+        for parent, children in nodes.items():
+            if path_crc(parent) in owned:
+                continue
+            body = "".join(f'\t<{kind} crc_ID="{path_crc(child)}" />\n' for kind, child in children)
+            name = parent.replace("\\", "/").rsplit("/", 1)[-1].lower()
+            (out / f"{name}.{path_crc(parent)}.xml").write_text(
+                f'<Resource crc_ID="{path_crc(parent)}">\n{body}</Resource>\n', encoding="utf-8")
+            added += 1
+        print(f"{world}: the compass's model and {added - 1} of its materials added to the dependency index")
+
+
 def held_sheet(text, sheet):
-    # The map's archetype pointed at the sheet: its descriptor, a graphic object for each panel, its skeleton.
+    # The map's archetype pointed at the sheet: its descriptor, a graphic object for each panel and bend, its
+    # skeleton.
     def floats(values):
         return ",".join("%g" % v for v in values)
 
     model, skeleton = SHEET / "sheet.xbg", SHEET / "sheet_ref.skeleton"
     box = 'bboxMin="%s" bboxMax="%s"' % (floats(sheet["box"][:3]), floats(sheet["box"][3:]))
-    panels = [name for name in sheet["nodes"] if name.startswith("Panel")]
+    panels = [name for name in sheet["nodes"] if name.startswith(("Panel", "Bend"))]
     objects = "".join(f'<object index="{i}" meshName="{n}" boneName="{n}" {box} />' for i, n in enumerate(panels))
     bones = "".join(f'<bone name="{n}" pos="{floats(p)}" rot="{floats(r)}" />'
                     for n, (p, r) in sheet["nodes"].items() if n != "Map")
@@ -223,7 +395,28 @@ def targets_only(text):
                   text[:start] + tables + text[end:])
 
 
+def compass(gps, multi):
+    """The GPS's prototype lines given the multiplayer compass's parts, its part name kept, its objectives
+    silenced and its screen shrunk away."""
+    lines = list(gps)
+    for kind in MULTI_PARTS:
+        first, last, _ = object_lines(lines, kind)
+        multi_first, multi_last, _ = object_lines(multi, kind)
+        lines[first:last + 1] = multi[multi_first:multi_last + 1]
+    text = "\n".join(lines).replace(*PART_NAME)
+    for old, new in SILENCED:
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
+    for corner in SCREEN_CORNERS:
+        text = replace_hashed(text, corner + "Bone", corner + "Corner", SCREEN_ROOT)
+    return text
+
+
 def fragments(source, cli, work, sheet):
+    full = work / "full.xml"
+    run(cli, "fcb", "decode", source / FULL_LIBRARY, "-o", full)
+    full_lines = full.read_text(encoding="utf-8").splitlines()
+    multi = next(full_lines[start:end] for name, start, end in prototypes(full_lines) if name == MULTI_COMPASS)
     for library, extracted in LIBRARIES.items():
         xml = work / f"{library[1]}.xml"
         run(cli, "fcb", "decode", source / extracted, "-o", xml)
@@ -232,8 +425,12 @@ def fragments(source, cli, work, sheet):
             text = "\n".join(lines[start:end])
             if name == "gadgets.Equipped.Map":
                 text = targets_only(held_sheet(text.replace(*PLAYER_ARROW), sheet))
+            elif name == GPS:
+                text = compass(lines[start:end], multi)
             elif VEHICLE_GPS[0] in text:
                 text = text.replace(*VEHICLE_GPS)
+            elif any(found.group(2) for found in COMPASS_ICONS.finditer(text)):
+                text = COMPASS_ICONS.sub(r"\1\3", text)
             else:
                 continue
             write(fragment_path(LAYER, library, name), text.split("\n"))
@@ -254,6 +451,8 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         textures(source, tools, Path(work))
         sheet = sheet_model(source, args.game, tools, args.blender, Path(work))
+        folded_set(source, args.cli, Path(work))
+        compass_model(source, args.cli, Path(work))
         fragments(source, args.cli, Path(work), sheet)
     print(f"Wrote {LAYER}")
 

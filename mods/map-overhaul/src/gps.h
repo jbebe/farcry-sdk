@@ -1,5 +1,5 @@
-// No GPS: the one the map is held with stays in the pocket, and the one a vehicle's dashboard shows is
-// hidden as the player sits down.
+// No GPS on the dashboard: the one a vehicle shows is hidden as the player sits down. The one the map is held
+// with is the compass now (compass.h).
 #pragma once
 
 namespace MapOverhaul::Gps {
