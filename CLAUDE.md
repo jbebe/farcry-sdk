@@ -30,6 +30,9 @@ simplification rules for every language in this repo live there.
   3. **Build.** Only when the user says to start. If they say to revise, rework the plan and
      summarize it again. Code, deploys and commits wait for this stage; fixes to features already
      agreed are exempt.
+- **Clean slate: no backward compatibility.** Our mods and JackAll's layer formats never support
+  their own earlier versions. A format change replaces the old form outright, with no fallback or
+  migration, and every layer that used it is rebuilt.
 - **Single-player only.** Skip networking and multiplayer code in reverse engineering and tooling
   unless asked. Files JackAll marks unused (`assets/fc2.unused.tsv`, the `tmpla` world) stay unused.
 - **Real work binds a detached worktree, `/worktree`** (`.claude/worktrees/<name>`): when the user
