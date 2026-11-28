@@ -28,6 +28,10 @@ namespace {
     constexpr double kJitter = 0.5 * kHour;
     constexpr double kSegmentBlend = 0.75 * kHour;
     constexpr double kStageBlend = kHour / 3.0;
+    // A playthrough opens on a clear day: its air masses before the first midnight are a few cumulus,
+    // with no storm cells and no morning fog.
+    constexpr double kOpening = kDay;
+    constexpr const char* kOpeningRow = "C4";
 
     // Each family's share of the air mass's time per zone, in percent, and the share of the world
     // each zone covers, which the world-wide air mass follows. Its storms are the fronts; the cells
@@ -214,6 +218,10 @@ namespace {
     void AddKeys(long long segment, Key* keys, int& count) {
         const double start = Start(segment);
         const double end = Start(segment + 1);
+        if (start < kOpening) {
+            keys[count++] = {start, kSegmentBlend, SkyOverhaul::Weather::Find(kOpeningRow)};
+            return;
+        }
         const Family family = PickFamily(Roll(segment, 1));
         if (family == Family::Storm) {
             if (Roll(segment, 3) < kStrongShare) {
@@ -457,6 +465,9 @@ namespace {
 
     // How much morning fog the hour and the night before allow, before the zone's odds.
     float MorningFog(double t, float sunHeight) {
+        if (t < kOpening) {
+            return 0.0f;
+        }
         const double day = std::floor(t / kDay);
         const float hour = static_cast<float>((t - day * kDay) / kHour);
         float envelope = 0.0f;
@@ -629,6 +640,9 @@ void SkyOverhaul::Weather::Drift(double seconds, double speed, double out[2]) {
 }
 
 float SkyOverhaul::Weather::Instability(double seconds) {
+    if (seconds < kOpening) {
+        return 0.0f;
+    }
     const long long segment = static_cast<long long>(std::floor(seconds / kSegment));
     const Family family = PickFamily(Roll(segment, 1));
     const float instability = kFamilyInstability[static_cast<int>(family)];

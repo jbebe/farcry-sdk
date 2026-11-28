@@ -2,7 +2,8 @@
 // between two moments a minute apart, a storm warning always ends in a storm, the families take the
 // shares the design log gives them, storms come oftener in the jungle than on the savannah and
 // seldom in the desert, a planted storm stands where it was put, no rain or morning fog where the
-// rules forbid them, and clouds take the moon's light as far as they cover the sky.
+// rules forbid them, clouds take the moon's light as far as they cover the sky, and a playthrough
+// opens on a few cumulus.
 #include "weather/timeline.h"
 #include "weather/zones.h"
 
@@ -309,6 +310,18 @@ namespace {
         std::printf("dusty desert noons: %d of %d\n", dusty, kDaysChecked);
         Check(dusty > kDaysChecked / 5 && dusty < kDaysChecked * 4 / 5, "dust comes on some days");
     }
+
+    void OpensOnAFewCumulus() {
+        for (double t = 0.0; t < kDay; t += 600.0) {
+            for (const Moment& moment : {At(t), At(t, 0.0f, 1.0f)}) {
+                const Reading reading = Read(moment);
+                if (!Is(Shown(reading), "C4") || reading.cell > 0.0f || reading.mist > 0.0f) {
+                    Check(false, "a playthrough's first day is a few cumulus, with no storm or fog");
+                    return;
+                }
+            }
+        }
+    }
 }
 
 int main() {
@@ -322,6 +335,7 @@ int main() {
     PuddlesFillAndDrain();
     RainbowAfterRain();
     CloudsTakeTheMoon();
+    OpensOnAFewCumulus();
     std::printf(g_failures == 0 ? "weather: OK\n" : "weather: %d failed\n", g_failures);
     return g_failures == 0 ? 0 : 1;
 }
