@@ -69,7 +69,7 @@ public sealed class MoveEditSession
     public void SetCondition(MoveObject owner, MoveCondition condition, MoveConditionSpec spec)
     {
         GuardPin(owner, condition.Criterion);
-        bool weaponTest = IsWeaponChannel(condition.Channel) || IsWeaponChannel(spec.Channel);
+        bool weaponTest = MoveWeapons.IsWeaponChannel(condition.Channel) || MoveWeapons.IsWeaponChannel(spec.Channel);
         if (!Guarded(() => MoveCriteria.TryWrite(condition.Criterion, spec, Channels.TypeOf(spec.Channel))))
         {
             MoveObject replacement = Build(spec);
@@ -152,7 +152,7 @@ public sealed class MoveEditSession
     public MoveCloneResult CloneWeapon(int donor, int target, string? package)
     {
         MoveCloneResult? result = null;
-        Structural(() => result = MoveEdits.CloneWeapon(File, Index, Rules, Names, donor, target, package));
+        Structural(() => result = MoveEdits.CloneWeapon(File, Index, Names, donor, target, package));
         return result!;
     }
 
@@ -169,7 +169,8 @@ public sealed class MoveEditSession
         ids.UnionWith(mine.List().Select(r => r.Id));
         ids.UnionWith(baseline.List().Select(r => r.Id));
 
-        IReadOnlyList<FragmentChange> changed = Guarded(() => FragmentDiff.Changed(mine, baseline, ids));
+        _vanilla ??= _vanillaBytes is null ? null : _splitter.Open(_vanillaBytes);
+        IReadOnlyList<FragmentChange> changed = Guarded(() => FragmentDiff.Changed(mine, baseline, ids, _vanilla));
         byte[] rebuilt = Guarded(() => _splitter.Apply(_baselineBytes, changed.ToDictionary(c => c.Id, c => c.Xml)));
         if (!rebuilt.AsSpan().SequenceEqual(edited))
         {
@@ -178,7 +179,6 @@ public sealed class MoveEditSession
                 + "them gives a different file. Nothing was staged.");
         }
 
-        _vanilla ??= _vanillaBytes is null ? null : _splitter.Open(_vanillaBytes);
         return new MoveSavePlan(
             [.. changed.Select(c => new MoveFragmentChange(c.Id, c.Xml, _vanilla?.Extract(c.Id) == c.Xml))],
             edited)
@@ -203,9 +203,6 @@ public sealed class MoveEditSession
         IsDirty = false;
     }
 
-    private static bool IsWeaponChannel(int channel)
-        => channel is MoveWeapons.EquippedWeaponChannel or MoveWeapons.DesiredWeaponChannel;
-
     private MoveObject Build(MoveConditionSpec spec)
     {
         MoveValueType type = Channels.TypeOf(spec.Channel);
@@ -218,14 +215,14 @@ public sealed class MoveEditSession
         return Guarded(() => MoveCriteria.Build(spec, type));
     }
 
-    /// <summary>Refuses to change the test that pins a branch to its weapon.</summary>
+    /// <summary>Refuses to change the test that pins a branch to its weapon or species.</summary>
     private void GuardPin(MoveObject owner, MoveObject criterion)
     {
         if (MoveUnits.PinCriterionOf(owner) == criterion && MoveUnits.PinOf(owner) is { } pin)
         {
             throw new MoveEditException(
-                $"This condition is what makes it the {Channels.Format(pin.Channel, pin.Weapon)} branch. "
-                + "To give another weapon these animations, copy the weapon's set instead.");
+                $"This condition is what makes it the {Channels.Format(pin.Channel, pin.Value)} branch. "
+                + "To give another value these animations, copy its set instead.");
         }
     }
 
@@ -255,7 +252,7 @@ public sealed class MoveEditSession
                 && sites.Count(s => s.Unit == site.Unit) == 1)
             {
                 throw new MoveEditException(
-                    "This is the weapon's only branch in its state, and a mod fragment cannot remove a "
+                    "This is its value's only branch in its state, and a mod fragment cannot remove a "
                     + "branch outright. Delete the rules inside it, or change its clip.");
             }
         }

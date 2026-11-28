@@ -3,6 +3,13 @@
 Notable changes to Inventory Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **Installs alongside Map Overhaul.** The notebook's animations ship as their own copy of the map's,
+  where they replaced 18 of the game's animation states whole, so the two mods would not build
+  together. Needs a JackAll newer than 1.9.0, or a Vortex extension newer than 0.8.0.
+
 ## [1.1.1] - 2026-11-21
 
 ### Fixed

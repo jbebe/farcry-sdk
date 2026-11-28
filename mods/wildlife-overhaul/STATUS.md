@@ -30,6 +30,7 @@ Stage: unfinished
 ## To validate
 
 - A buffalo's gore knocks the player down, and they get up unless it killed - not seen in game
+- Every new animal still walks, runs and dies on its own clips with the species branches shipped as their own MOVE fragments - the graph compared against the previous one, nothing seen in game
 - Hyena hunt: on the test range spawn three or four `Animals.DLC.Hyena` about 50 m off and stand still. Each is Far Cry 3's cut spotted hyena with a dark mane and tail tuft, walking, trotting and running on its own clips, and one shot dead plays its death and lies on its side. They trot in, one runs in, rears and snaps, and backs off to about 12 m while the rest hold there, then the next one goes; a shot makes them flee
 - Snake: on the test range spawn an `Animals.DLC.Snake` 10 m off and walk up; at about 6 m it rears facing you and hisses, at arm's length it strikes. Shoot it: it stays where it died, still, and does not fly off
 - Crocodile: in world 1 walk to the pond at about (2214, 1770); one lies in the reeds on the east bank. At about 8 m it rises with its jaws open and hisses; step within 3 m and it lunges and knocks you down. Shoot it: it plays its death and rolls onto its side
@@ -55,5 +56,6 @@ Stage: unfinished
 ## Release order
 
 - after fcse-1.5.0
+- with JackAll's and the Vortex extension's next releases: the MOVE fragments are in their new form
 
 ## Collisions

@@ -113,7 +113,7 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
   the world exit; the mission givers are other kinds (`HQ`, `CellTower`, `WeaponShop`, `Underground`)
   **(seen in data)**.
 - **The opening mission's map tutorial gates the story.** `a1bu00_storymission` has the player open the map
-  (tutorial 1, `TutorialMapSelected`), then shows TU09, "Press {flipside} to change the scale of your map",
+  (tutorial 1, `TutorialMapSelected`), then shows TU09, "Press `{flipside}` to change the scale of your map",
   and waits on tutorial 16, `TutorialToggleAreaMap`, then on 21, `TutorialCloseMap`; only after them does it
   set `Tutmapdone` and, 9 s on, start the lieutenant's phone call that carries the story (seen in data). A
   script's tutorial number is the challenge `GetTutorialType` names; `TutorialToggleAreaMap` completes on the

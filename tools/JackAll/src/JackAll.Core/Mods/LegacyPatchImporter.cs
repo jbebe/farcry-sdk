@@ -445,7 +445,7 @@ public static class LegacyPatchImporter
         {
             // A listed fragment that will not extract means the splitter disagrees with itself, and
             // going on would drop whatever the mod put there without saying so.
-            if (legacy.Extract(row.Id) is not { } xml)
+            if (legacy.ExtractOver(row.Id, vanilla) is not { } xml)
             {
                 return $"it lists a fragment, {row.Id}, that it will not then hand over";
             }

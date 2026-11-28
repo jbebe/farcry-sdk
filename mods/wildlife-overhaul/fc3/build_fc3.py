@@ -1164,7 +1164,7 @@ def action_state(name, action):
 
 
 def move_graph():
-    """Every animal's species branches cloned into one graph, staged as the states that differ from retail."""
+    """Every animal's species branches cloned into one graph, staged as the branches retail lacks."""
     with tempfile.TemporaryDirectory() as scratch:
         graph = MOVEMGR
         for name, spec in ANIMALS.items():
@@ -1189,14 +1189,10 @@ def move_graph():
 def die_by_clip(fragments, name, species, ragdoll):
     """Points the species' branch of the death state at the animal's own death clip, played once under the given
     ragdoll control, where every other species loops an idle under its ragdoll (control 1)."""
-    path = next(fragments.glob("Quadruped_Die.*.xml"))
-    branches = re.split(r'(?=\n  <obj n="CMoveDescriptor" class="CMoveGroup")', path.read_text(encoding="utf-8"))
-    for i, branch in enumerate(branches):
-        if f'<s32 n="m_Value" v="{species}" />' in branch:
-            branch = re.sub(r'(m_animNameHash" v=")\d+', rf"\g<1>{path_id(action_clip(name, 'die'))}", branch)
-            branch = re.sub(r'(m_ragdollController" v=")\d+', rf"\g<1>{ragdoll}", branch)
-            branches[i] = re.sub(r'(m_loopOverride" v=")\d+', r"\g<1>0", branch)
-    path.write_bytes("".join(branches).encode("utf-8"))
+    path = next(fragments.glob(f"Quadruped_Die_ch{ANIMAL_SPECIES}_v{species}.*.xml"))
+    branch = re.sub(r'(m_animNameHash" v=")\d+', rf"\g<1>{path_id(action_clip(name, 'die'))}", path.read_text(encoding="utf-8"))
+    branch = re.sub(r'(m_ragdollController" v=")\d+', rf"\g<1>{ragdoll}", branch)
+    path.write_bytes(re.sub(r'(m_loopOverride" v=")\d+', r"\g<1>0", branch).encode("utf-8"))
 
 
 def gosm():

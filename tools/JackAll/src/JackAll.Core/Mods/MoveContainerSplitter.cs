@@ -86,7 +86,6 @@ public sealed class MoveContainerSplitter(MoveNames? names = null) : IContainerS
 
         MoveFile file = MoveCodec.Load(baseBytes);
         MoveStateIndex index = MoveStateIndex.Build(file);
-        Dictionary<uint, MoveUnit> known = Catalogue(index);
 
         // A staged unit belongs to a state; a state is rebuilt only once, from whichever of its units
         // were staged plus the rest taken from the base graph.
@@ -175,7 +174,7 @@ public sealed class MoveContainerSplitter(MoveNames? names = null) : IContainerS
         foreach ((uint stateHash, Dictionary<uint, MoveFragment> units) in byState)
         {
             (MoveObject state, List<(MoveObject, int, MoveAddress)> external) =
-                AssembleState(index, known, stateHash, units);
+                AssembleState(index, stateHash, units);
             states[stateHash] = state;
             pending.AddRange(external);
         }
@@ -204,33 +203,12 @@ public sealed class MoveContainerSplitter(MoveNames? names = null) : IContainerS
         return MoveCodec.Save(file);
     }
 
-    /// <summary>Every unit the base graph holds, by the number a fragment id resolves to.</summary>
-    private static Dictionary<uint, MoveUnit> Catalogue(MoveStateIndex index)
-    {
-        Dictionary<uint, MoveUnit> known = [];
-        foreach (MoveObject state in index.TopLevelStates)
-        {
-            if (MoveStateIndex.NameHashOf(state) is not { } hash)
-            {
-                continue;
-            }
-
-            foreach (MoveUnit unit in MoveUnits.UnitsOf(state, hash))
-            {
-                known[unit.Id] = unit;
-            }
-        }
-
-        return known;
-    }
-
     /// <summary>
     /// Rebuilds one state from the units a mod staged, taking every unit it did not stage from the
     /// base graph. A mod that edits one weapon's branch never has to ship the state around it.
     /// </summary>
     private static (MoveObject State, List<(MoveObject, int, MoveAddress)> External) AssembleState(
         MoveStateIndex index,
-        IReadOnlyDictionary<uint, MoveUnit> known,
         uint stateHash,
         IReadOnlyDictionary<uint, MoveFragment> staged)
     {
@@ -263,12 +241,22 @@ public sealed class MoveContainerSplitter(MoveNames? names = null) : IContainerS
         // Units the mod left alone still have to be supplied, from the graph as it stands.
         if (original is not null)
         {
+            HashSet<uint> marked = remainder.Markers();
             foreach (MoveUnit unit in MoveUnits.UnitsOf(original, stateHash))
             {
-                if (!unit.IsRemainder && !branches.ContainsKey(unit.Id))
+                if (unit.IsRemainder || branches.ContainsKey(unit.Id))
                 {
-                    branches[unit.Id] = MoveFragmentXml.LiftBranches(index, original, unit);
+                    continue;
                 }
+
+                int? after = marked.Contains(unit.Id)
+                    ? null
+                    : MoveUnits.AnchorOf(index, original, stateHash, unit, u => marked.Contains(u.Id))
+                      ?? throw new InvalidDataException(
+                          $"The fragment for state {stateHash} has no <branch> marker for {unit}, which "
+                          + "the graph it is built on has, and that branch does not sit where a copy of "
+                          + "another value's would. A fragment cannot remove a branch.");
+                branches[unit.Id] = MoveFragmentXml.LiftBranches(index, original, unit, after);
             }
         }
 
@@ -396,6 +384,9 @@ public sealed class MoveContainerSplitter(MoveNames? names = null) : IContainerS
 
         private readonly Dictionary<uint, (MoveObject State, MoveUnit Unit)> _units;
 
+        /// <summary>Each state's branch units, by its hash.</summary>
+        private readonly Dictionary<uint, List<MoveUnit>> _branchUnits;
+
         /// <summary>Built here rather than on demand: a build hands one tree to every fragment of a
         /// container at once, in parallel, so nothing about it may be populated late.</summary>
         public Tree(MoveFile file, MoveNames? names)
@@ -403,7 +394,7 @@ public sealed class MoveContainerSplitter(MoveNames? names = null) : IContainerS
             _index = MoveStateIndex.Build(file);
             _names = names ?? MoveNames.Empty;
             _sections = MoveSections.Ranges(file) is { } ranges ? [.. ranges.Keys] : [];
-            _units = Catalogue();
+            (_units, _branchUnits) = Catalogue();
         }
 
         public string? Extract(string fragmentId)
@@ -416,17 +407,46 @@ public sealed class MoveContainerSplitter(MoveNames? names = null) : IContainerS
                     : null;
             }
 
-            if (FragmentId.NumberOf(fragmentId) is not { } id
-                || !_units.TryGetValue(id, out (MoveObject state, MoveUnit unit) found))
+            if (!TryUnit(fragmentId, out (MoveObject State, MoveUnit Unit) found))
             {
                 return null;
             }
 
-            (MoveObject state, MoveUnit unit) = found;
+            return MoveFragmentXml.Render(found.Unit.IsRemainder
+                ? MoveFragmentXml.LiftState(_index, found.State)
+                : MoveFragmentXml.LiftBranches(_index, found.State, found.Unit));
+        }
 
-            return MoveFragmentXml.Render(unit.IsRemainder
-                ? MoveFragmentXml.LiftState(_index, state)
-                : MoveFragmentXml.LiftBranches(_index, state, unit));
+        /// <summary>
+        /// A branch group <paramref name="reference"/> lacks names the value it follows, and a state
+        /// leaves such groups out - see <see cref="MoveFragment.After"/>.
+        /// </summary>
+        public string? ExtractOver(string fragmentId, IContainerTree reference)
+        {
+            if (reference is not Tree other || !TryUnit(fragmentId, out (MoveObject State, MoveUnit Unit) found))
+            {
+                return Extract(fragmentId);
+            }
+
+            (MoveObject state, MoveUnit unit) = found;
+            bool Exists(MoveUnit u) => other._units.ContainsKey(u.Id);
+            if (unit.IsRemainder)
+            {
+                HashSet<MoveUnit> added = [.. _branchUnits[unit.StateHash].Where(u => !Exists(u))];
+                return added.Count == 0 ? Extract(fragmentId) : MoveFragmentXml.Render(MoveFragmentXml.LiftState(_index, state, added));
+            }
+
+            if (Exists(unit))
+            {
+                return Extract(fragmentId);
+            }
+
+            int after = MoveUnits.AnchorOf(_index, state, unit.StateHash, unit, Exists)
+                ?? throw new InvalidDataException(
+                    $"{IdOf(unit, _names.Of(unit.StateHash))} is a branch the base graph lacks, and it does "
+                    + "not sit where a copy of another value's branches would. Make it with move clone, "
+                    + "move clone-channel or the Animations tab's copy of a set.");
+            return MoveFragmentXml.Render(MoveFragmentXml.LiftBranches(_index, state, unit, after));
         }
 
         /// <summary>
@@ -439,9 +459,10 @@ public sealed class MoveContainerSplitter(MoveNames? names = null) : IContainerS
         /// Branches go in first so a state overwrites one that collides with it, keeping the
         /// precedence the search this replaced had: a state wins over a branch of the same number.
         /// </remarks>
-        private Dictionary<uint, (MoveObject State, MoveUnit Unit)> Catalogue()
+        private (Dictionary<uint, (MoveObject State, MoveUnit Unit)>, Dictionary<uint, List<MoveUnit>>) Catalogue()
         {
             Dictionary<uint, (MoveObject, MoveUnit)> units = [];
+            Dictionary<uint, List<MoveUnit>> branchUnits = [];
             foreach (MoveObject state in _index.TopLevelStates)
             {
                 if (MoveStateIndex.NameHashOf(state) is not { } hash)
@@ -449,7 +470,8 @@ public sealed class MoveContainerSplitter(MoveNames? names = null) : IContainerS
                     continue;
                 }
 
-                foreach (MoveUnit unit in MoveUnits.UnitsOf(state, hash).Where(u => !u.IsRemainder))
+                branchUnits[hash] = [.. MoveUnits.UnitsOf(state, hash).Where(u => !u.IsRemainder)];
+                foreach (MoveUnit unit in branchUnits[hash])
                 {
                     units[unit.Id] = (state, unit);
                 }
@@ -463,7 +485,16 @@ public sealed class MoveContainerSplitter(MoveNames? names = null) : IContainerS
                 }
             }
 
-            return units;
+            return (units, branchUnits);
+        }
+
+        /// <summary>The state or branch group a fragment id names, sections aside.</summary>
+        private bool TryUnit(string fragmentId, out (MoveObject State, MoveUnit Unit) found)
+        {
+            found = default;
+            return MoveSections.Parse(fragmentId) is null
+                && FragmentId.NumberOf(fragmentId) is { } id
+                && _units.TryGetValue(id, out found);
         }
 
         /// <summary>

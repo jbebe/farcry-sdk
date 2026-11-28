@@ -11,18 +11,20 @@ public static class FragmentDiff
 {
     /// <summary>
     /// The listed fragments of <paramref name="mine"/> whose text differs from
-    /// <paramref name="baseline"/>'s, or all of them when there is no baseline.
+    /// <paramref name="baseline"/>'s, or all of them when there is no baseline. Both are read as staged
+    /// over <paramref name="reference"/>, the unmodded container, or the baseline when not given.
     /// </summary>
     /// <exception cref="InvalidDataException">A listed fragment is missing from <paramref name="mine"/>,
     /// which a fragment override has no way to say.</exception>
     public static IReadOnlyList<FragmentChange> Changed(
-        IContainerTree mine, IContainerTree? baseline, IEnumerable<string> ids)
+        IContainerTree mine, IContainerTree? baseline, IEnumerable<string> ids, IContainerTree? reference = null)
     {
+        IContainerTree? over = reference ?? baseline;
         List<FragmentChange> changed = [];
         foreach (string id in ids)
         {
-            string? before = baseline?.Extract(id);
-            string xml = mine.Extract(id)
+            string? before = baseline?.ExtractOver(id, over!);
+            string xml = (over is null ? mine.Extract(id) : mine.ExtractOver(id, over))
                 ?? throw new InvalidDataException(
                     $"'{id}' is gone, and a fragment override can change or add a unit but never remove one.");
             if (xml != before)

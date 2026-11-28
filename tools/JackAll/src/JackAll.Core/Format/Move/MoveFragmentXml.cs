@@ -50,6 +50,12 @@ public sealed class MoveFragment(MoveUnit unit, List<MoveObject> roots)
     /// </remarks>
     public Dictionary<MoveObject, MoveUnit> Elided { get; } = [];
 
+    /// <summary>Units whose elided branches leave no marker, placed by their <see cref="After"/>.</summary>
+    public IReadOnlySet<MoveUnit> Omitted { get; init; } = new HashSet<MoveUnit>();
+
+    /// <summary>The value whose sites this branch group's roots follow, for one with no markers.</summary>
+    public int? After { get; init; }
+
     public uint StateHash => Unit.StateHash;
 
     /// <summary>Which pointer ops point out of this fragment, and at what.</summary>
@@ -73,6 +79,9 @@ public sealed class MoveFragment(MoveUnit unit, List<MoveObject> roots)
     public bool IsElided(MoveObject node)
         => node.ClassName == BranchPlaceholder || Elided.ContainsKey(node);
 
+    public bool IsOmitted(MoveObject node)
+        => Elided.TryGetValue(node, out MoveUnit unit) && Omitted.Contains(unit);
+
     private void Visit(MoveObject node, List<MoveObject> into)
     {
         if (IsElided(node))
@@ -86,6 +95,33 @@ public sealed class MoveFragment(MoveUnit unit, List<MoveObject> roots)
             if (op.Kind == MoveOpKind.PointerNew)
             {
                 Visit(op.Target!, into);
+            }
+        }
+    }
+
+    /// <summary>The units this fragment leaves a <c>&lt;branch&gt;</c> marker for.</summary>
+    public HashSet<uint> Markers()
+    {
+        HashSet<uint> units = [];
+        foreach (MoveObject root in Roots)
+        {
+            Visit(root);
+        }
+
+        return units;
+
+        void Visit(MoveObject node)
+        {
+            foreach (MoveOp op in node.Ops.Where(op => op.Kind == MoveOpKind.PointerNew && !IsOmitted(op.Target!)))
+            {
+                if (IsElided(op.Target!))
+                {
+                    units.Add(BranchUnitId(op.Target!));
+                }
+                else
+                {
+                    Visit(op.Target!);
+                }
             }
         }
     }
@@ -109,8 +145,9 @@ public sealed class MoveFragment(MoveUnit unit, List<MoveObject> roots)
 ///   - a reference leaving the fragment is <c>&lt;xref state="…" path="…"/&gt;</c> rather than
 ///     <c>&lt;ref&gt;</c>. The path is relative to the assembled state, so a reference between a
 ///     state's remainder and one of its branches uses the same form as one to another state.
-///   - a weapon branch elided out of a state leaves <c>&lt;branch unit="…"/&gt;</c> behind. Sites are
-///     matched back up by pre-order, so no fragment records a position.
+///   - a pinned branch elided out of a state leaves <c>&lt;branch unit="…"/&gt;</c> behind. Sites are
+///     matched back up by pre-order, so no fragment records a position. A branch the base graph lacks
+///     leaves nothing behind: its own fragment's <c>after</c> places it.
 ///
 /// See docs/docs/file-formats/move.md.
 /// </remarks>
@@ -154,14 +191,15 @@ public static class MoveFragmentXml
         }
     }
 
-    /// <summary>Lifts a state out of a graph with its weapon branches elided.</summary>
-    public static MoveFragment LiftState(MoveStateIndex index, MoveObject state)
+    /// <summary>Lifts a state out of a graph with its pinned branches elided, those of the units in
+    /// <paramref name="omit"/> leaving no marker.</summary>
+    public static MoveFragment LiftState(MoveStateIndex index, MoveObject state, IReadOnlySet<MoveUnit>? omit = null)
     {
         uint hash = MoveStateIndex.NameHashOf(state)
             ?? throw new MoveFormatException(
                 $"a {state.ClassName} with no m_stateNameHash cannot be a fragment");
 
-        MoveFragment fragment = new(new MoveUnit(hash, 0, null), [state]);
+        MoveFragment fragment = new(new MoveUnit(hash, 0, null), [state]) { Omitted = omit ?? new HashSet<MoveUnit>() };
         foreach (MoveUnits.Site site in MoveUnits.BranchesOf(state, hash))
         {
             fragment.Elided[site.Branch] = site.Unit;
@@ -171,8 +209,8 @@ public static class MoveFragmentXml
         return fragment;
     }
 
-    /// <summary>Lifts every branch of one weapon within a state.</summary>
-    public static MoveFragment LiftBranches(MoveStateIndex index, MoveObject state, MoveUnit unit)
+    /// <summary>Lifts every branch of one value within a state.</summary>
+    public static MoveFragment LiftBranches(MoveStateIndex index, MoveObject state, MoveUnit unit, int? after = null)
     {
         List<MoveUnits.Site> sites =
             [.. MoveUnits.BranchesOf(state, unit.StateHash).Where(s => s.Unit == unit)];
@@ -181,7 +219,7 @@ public static class MoveFragmentXml
             throw new MoveFormatException($"state {unit.StateHash:X8} has no branches for {unit}");
         }
 
-        MoveFragment fragment = new(unit, [.. sites.Select(s => s.Branch)]);
+        MoveFragment fragment = new(unit, [.. sites.Select(s => s.Branch)]) { After = after };
         fragment.RootNames.AddRange(sites.Select(s => s.Name));
         Record(index, fragment);
         return fragment;
@@ -194,7 +232,8 @@ public static class MoveFragmentXml
     /// <remarks>
     /// Sites are matched to subtrees by pre-order - the k-th <c>&lt;branch unit="U"/&gt;</c> takes the
     /// k-th root of U's fragment - so neither side records a position, and a fragment stays valid when
-    /// an unrelated branch of the same state grows or shrinks.
+    /// an unrelated branch of the same state grows or shrinks. A group with no markers goes in by its
+    /// <see cref="MoveFragment.After"/>, its k-th root after the k-th site of that value.
     ///
     /// Assembly runs <em>before</em> addresses are resolved, so a reference from a state's remainder
     /// into one of its own branches is resolved against the finished state exactly like a reference
@@ -203,25 +242,67 @@ public static class MoveFragmentXml
     public static (MoveObject State, List<(MoveObject Owner, int Index, MoveAddress Address)> External)
         Assemble(MoveFragment remainder, IReadOnlyDictionary<uint, MoveFragment> branches)
     {
-        Dictionary<uint, int> taken = [];
+        Dictionary<uint, List<MoveObject>> owners = [];
         List<(MoveObject, int, MoveAddress)> external =
             [.. remainder.External.Select(e => (e.Key.Owner, e.Key.Index, e.Value))];
 
         Splice(remainder.Roots[0]);
 
+        List<MoveFragment> anchored = [];
         foreach ((uint id, MoveFragment group) in branches)
         {
-            if (taken.GetValueOrDefault(id) != group.Roots.Count)
+            int sites = owners.GetValueOrDefault(id)?.Count ?? 0;
+            if (sites == 0 && group.After is not null)
+            {
+                anchored.Add(group);
+            }
+            else if (sites != group.Roots.Count)
             {
                 throw new InvalidDataException(
                     $"unit {id} supplies {group.Roots.Count} branches but state "
-                    + $"{remainder.StateHash} has {taken.GetValueOrDefault(id)} sites for it. Adding "
-                    + "or removing a branch means editing the state fragment too, so that its "
-                    + "<branch> markers still match.");
+                    + $"{remainder.StateHash} has {sites} sites for it. A branch sits at its <branch> "
+                    + "marker in the state, or, with none, names the value it follows in an after "
+                    + "attribute.");
             }
         }
 
+        foreach (MoveFragment group in anchored.OrderBy(b => b.Unit.Value))
+        {
+            Anchor(group);
+        }
+
         return (remainder.Roots[0], external);
+
+        void Anchor(MoveFragment group)
+        {
+            MoveUnit unit = group.Unit;
+            uint anchor = new MoveUnit(unit.StateHash, unit.Channel, group.After).Id;
+            List<MoveObject> at = owners.GetValueOrDefault(anchor) ?? [];
+            if (at.Count != group.Roots.Count)
+            {
+                throw new InvalidDataException(
+                    $"{unit} follows value {group.After} with {group.Roots.Count} branches, but state "
+                    + $"{remainder.StateHash} has {at.Count} sites of value {group.After} on "
+                    + $"channel {unit.Channel}. A copied branch follows its source's, one for one.");
+            }
+
+            for (int k = 0; k < at.Count; k++)
+            {
+                MoveObject owner = at[k];
+                int slot = MoveUnits.InsertAfter(owner, branches[anchor].Roots[k], group.Roots[k], unit.Channel, unit.Value!.Value);
+
+                // A reference recorded past the slot now sits one op later.
+                for (int e = 0; e < external.Count; e++)
+                {
+                    if (external[e] is (var from, var index, var address) && from == owner && index >= slot)
+                    {
+                        external[e] = (from, index + 1, address);
+                    }
+                }
+            }
+
+            external.AddRange(group.External.Select(e => (e.Key.Owner, e.Key.Index, e.Value)));
+        }
 
         void Splice(MoveObject node)
         {
@@ -248,7 +329,12 @@ public static class MoveFragmentXml
                         + "branch sites alone.");
                 }
 
-                int at = taken.GetValueOrDefault(id);
+                if (!owners.TryGetValue(id, out List<MoveObject>? spliced))
+                {
+                    owners[id] = spliced = [];
+                }
+
+                int at = spliced.Count;
                 if (at >= group.Roots.Count)
                 {
                     throw new InvalidDataException(
@@ -257,7 +343,7 @@ public static class MoveFragmentXml
                         + "about how many branches this weapon has.");
                 }
 
-                taken[id] = at + 1;
+                spliced.Add(node);
                 node.Ops[i] = op.WithTarget(group.Roots[at]);
                 if (at == 0)
                 {
@@ -324,7 +410,11 @@ public static class MoveFragmentXml
                 Attribute(writer, "unit", unit.Id);
                 Attribute(writer, "state", unit.StateHash);
                 Attribute(writer, "channel", (uint)unit.Channel);
-                Attribute(writer, "weapon", (uint)unit.Weapon!.Value);
+                Attribute(writer, "value", (uint)unit.Value!.Value);
+                if (fragment.After is { } after)
+                {
+                    Attribute(writer, "after", (uint)after);
+                }
                 for (int i = 0; i < fragment.Roots.Count; i++)
                 {
                     MoveObject root = fragment.Roots[i];
@@ -365,6 +455,9 @@ public static class MoveFragmentXml
                     writer.WriteStartElement("null");
                     writer.WriteAttributeString("n", op.Name);
                     writer.WriteEndElement();
+                    break;
+
+                case MoveOpKind.PointerNew when fragment.IsOmitted(op.Target!):
                     break;
 
                 case MoveOpKind.PointerNew when fragment.IsElided(op.Target!):
@@ -422,6 +515,7 @@ public static class MoveFragmentXml
         List<string> rootNames = [];
         MoveObject? current = null;
         MoveUnit unit = default;
+        int? after = null;
         bool branchDocument = false;
         MoveSection? section = null;
 
@@ -472,7 +566,8 @@ public static class MoveFragmentXml
             {
                 unit = new MoveUnit(
                     Number(reader, "state"), (int)Number(reader, "channel"),
-                    (int)Number(reader, "weapon"));
+                    (int)Number(reader, "value"));
+                after = reader.GetAttribute("after") is not null ? (int)Number(reader, "after") : null;
                 branchDocument = true;
                 continue;
             }
@@ -551,7 +646,7 @@ public static class MoveFragmentXml
             throw new MoveFormatException($"no <{StateRoot}> or <{BranchRoot}> element");
         }
 
-        MoveFragment fragment = new(unit, roots) { Section = section };
+        MoveFragment fragment = new(unit, roots) { Section = section, After = after };
         fragment.RootNames.AddRange(rootNames);
         foreach ((MoveObject owner, int index, int targetId) in pending)
         {

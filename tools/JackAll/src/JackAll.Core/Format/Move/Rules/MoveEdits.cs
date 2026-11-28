@@ -55,7 +55,7 @@ internal static class MoveEdits
     /// donor's own, in every state that has any.
     /// </summary>
     public static MoveCloneResult CloneWeapon(
-        MoveFile file, MoveStateIndex index, MoveRuleSet rules, MoveNames names, int donor, int target, string? package)
+        MoveFile file, MoveStateIndex index, MoveNames names, int donor, int target, string? package)
     {
         List<uint> states = [];
         List<string> skipped = [];
@@ -67,15 +67,16 @@ internal static class MoveEdits
                 continue;
             }
 
-            IReadOnlyList<MoveUnits.Site> sites = MoveUnits.BranchesOf(state, hash);
-            List<MoveUnits.Site> donors = [.. sites.Where(s => s.Unit.Weapon == donor)];
+            IReadOnlyList<MoveUnits.Site> sites =
+                [.. MoveUnits.BranchesOf(state, hash).Where(s => MoveWeapons.IsWeaponChannel(s.Unit.Channel))];
+            List<MoveUnits.Site> donors = [.. sites.Where(s => s.Unit.Value == donor)];
             if (donors.Count == 0)
             {
                 continue;
             }
 
             string name = new MoveUnit(hash, 0, null).LabelFor(names.Of(hash));
-            if (sites.Any(s => s.Unit.Weapon == target))
+            if (sites.Any(s => s.Unit.Value == target))
             {
                 skipped.Add($"{name} already has animations for index {target}");
                 continue;
@@ -91,10 +92,7 @@ internal static class MoveEdits
             {
                 MoveObject copy = DeepCopy(site.Branch);
                 Repin(copy, donor, target, MoveWeapons.EquippedWeaponChannel, MoveWeapons.DesiredWeaponChannel);
-                MoveObject owner = index.OwnerOf(site.Branch)!;
-                int at = owner.Ops.FindIndex(op => op.Kind == MoveOpKind.PointerNew && op.Target == site.Branch);
-                int slot = SlotFor(owner, at, rules.RulesOf(state), site.Unit.Channel, target);
-                owner.Ops.Insert(slot, owner.Ops[at].WithTarget(copy));
+                MoveUnits.InsertAfter(index.OwnerOf(site.Branch)!, site.Branch, copy, site.Unit.Channel, target);
                 copies.Add(copy);
             }
 
@@ -107,28 +105,6 @@ internal static class MoveEdits
         }
 
         return new MoveCloneResult(states, copies.Count, skipped);
-    }
-
-    /// <summary>
-    /// Where the copy of the branch at <paramref name="slot"/> goes: past every later sibling that cannot
-    /// answer for <paramref name="target"/>, so the fewest siblings move.
-    /// </summary>
-    private static int SlotFor(MoveObject owner, int slot, IReadOnlyList<MoveRule> rules, int channel, int target)
-    {
-        if (owner.Ops[slot].Name != "CMoveDescriptor")
-        {
-            return slot + 1;
-        }
-
-        MoveSituation situation = new() { [channel] = target };
-        int at = slot + 1;
-        while (owner.Ops[at] is { Name: "CMoveDescriptor", Target: { } sibling }
-               && !rules.Any(r => r.Chain.Contains(sibling) && situation.Test(r) != MoveMatch.No))
-        {
-            at++;
-        }
-
-        return at;
     }
 
     /// <summary>Rewrites every test on one of the channels in a copied branch that names the donor.</summary>

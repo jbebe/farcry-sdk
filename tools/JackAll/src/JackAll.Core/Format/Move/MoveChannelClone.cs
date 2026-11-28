@@ -11,8 +11,8 @@ public sealed record MoveChannelCloneResult(int Branches, int ClipsRemapped, IRe
 /// </summary>
 /// <remarks>
 /// A branch is an object whose own criterion is <c>CMoveCriteriaEnumEqual</c> on the channel and the
-/// donor value, with no such branch above it. Each copy goes right after its donor: values of one enum
-/// exclude each other, so the order among them decides nothing.
+/// donor value, with no such branch above it. Each copy goes after its donor by
+/// <see cref="MoveUnits.Place"/>, as the weapon's copy does.
 /// </remarks>
 public static class MoveChannelClone
 {
@@ -57,9 +57,7 @@ public static class MoveChannelClone
                 }
             }
 
-            MoveObject owner = index.OwnerOf(branch)!;
-            int at = owner.Ops.FindIndex(op => op.Kind == MoveOpKind.PointerNew && op.Target == branch);
-            owner.Ops.Insert(at + 1, owner.Ops[at].WithTarget(copy));
+            MoveUnits.InsertAfter(index.OwnerOf(branch)!, branch, copy, channel, target);
         }
 
         file.Reindex();

@@ -24,6 +24,8 @@ Stage: maintenance
 
 ## To validate
 
+- The reload plays its own animation with the regenerated MOVE fragments - byte comparison only
+
 ## Approvals
 
 - played: 32925996 2026-11-18 - the re-encoded shot: "vss shot is heard, everything is happy"
@@ -37,6 +39,7 @@ Stage: maintenance
 
 - after fcse-1.4.0
 - after aiming-overhaul-1.1.0
+- with JackAll's and the Vortex extension's next releases: the MOVE fragments are in their new form
 
 ## Collisions
 

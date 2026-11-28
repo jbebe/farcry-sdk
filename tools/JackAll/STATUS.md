@@ -8,7 +8,7 @@ Stage: active
 - [done] Mods tab - ordered mod list, the active layer last; Deploy and Revert always rebuild from patch.dat.vanilla
 - [done] Mod folders in the mods list, and an active layer - the workspace or a mod folder takes every edit and is applied last; zips can't be active; only the workspace settles conflicts; remembered in config.ini - unreleased
 - [new] The Archetypes tab asks before dropping an unsaved edit when another archetype or mod row is picked; the Files tab asks on close, this one drops it silently - #86
-- [new] A weapon or animal species copied onto a new value ships as standalone MOVE fragments, placed after the source's branches at build, no state fragment; claimed values listed in the modding docs - Inventory and Map Overhaul fail mod build together today
+- [done] A weapon or animal species copied onto a new value ships as standalone MOVE fragments, placed after the source's branches at build, no state fragment; addresses name a branch by its value, so adding one moves no reference; claimed values listed in the modding docs - unreleased; Inventory and Map Overhaul together, user: "it works correctly"
 - [done] Fragments and three-way tree merge across mods - .fcb, MOVE, depload, strings, world descriptors, controls, .mgb, brains, fonts
 - [done] _layout.xml moves entities between mission layers or deletes them - unchecked in game
 - [done] Legacy mod import, plus legacy analyze/changes/check/pick to layer only the features picked
@@ -59,6 +59,7 @@ Stage: active
 ## To validate
 
 - Add mod folder on a mod's layer\, make it active, save an archetype edit and see its file land in the folder; make the workspace active again; restart JackAll and both the list and the active one stay - UI Automation only (a mirrored file and its revert)
+- The VSS reload and a Wildlife hyena still play their own animations with the regenerated MOVE fragments - not seen in game
 
 
 ## Approvals
@@ -71,5 +72,7 @@ Stage: active
 - simplify: 934fab1c 2026-11-21 - since jackall-1.8.0; the gosm, game-modes and input-config splitters moved onto one base, XmlElementSplitter
 
 ## Release order
+
+- with Inventory Overhaul, VSS Vintorez and the Vortex extension: their released MOVE fragments do not build with this JackAll
 
 ## Collisions

@@ -33,6 +33,9 @@ simplification rules for every language in this repo live there.
 - **Clean slate: no backward compatibility.** Our mods and JackAll's layer formats never support
   their own earlier versions. A format change replaces the old form outright, with no fallback or
   migration, and every layer that used it is rebuilt.
+- **A mod claiming a MOVE value** (a new weapon index or animal species, copied with `move clone` or
+  `clone-channel`) takes a free one from `docs/docs/modding/claimed-move-values.md` and adds its row
+  in the same commit.
 - **Single-player only.** Skip networking and multiplayer code in reverse engineering and tooling
   unless asked. Files JackAll marks unused (`assets/fc2.unused.tsv`, the `tmpla` world) stay unused.
 - **Real work binds a detached worktree, `/worktree`** (`.claude/worktrees/<name>`): when the user

@@ -246,6 +246,7 @@ def folded_set(source, cli, work):
     retail, cloned, repointed = source / MOVE, work / "cloned.bin", work / "repointed.bin"
     run(cli, "move", "clone", retail, cloned, "--from", MAP_SET, "--to", FOLDED_SET)
     run(cli, "move", "repoint", cloned, repointed, "--weapon", FOLDED_SET, "--map", work / "pairs.tsv")
+    shutil.rmtree(LAYER / "graphics/move/movemgr.bin", ignore_errors=True)
     run(cli, "move", "fragments", repointed, "--base", retail, "--out", LAYER / "graphics/move/movemgr.bin")
 
     labels = {}

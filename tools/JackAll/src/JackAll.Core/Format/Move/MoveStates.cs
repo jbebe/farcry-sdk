@@ -11,10 +11,9 @@ namespace JackAll.Core.Format.Move;
 /// `depload` fragment carries no <c>childIndex</c>, so a reference that leaves a fragment is written
 /// as this instead: the owning state's <c>m_stateNameHash</c>, plus the route down to the object.
 ///
-/// <see cref="Path"/> is the chain of <em>child ordinals</em> - at each step, which of that object's
-/// created children to descend into - dotted, and empty for the state itself. Ordinals rather than op
-/// indices because they survive any edit that does not insert, remove or reorder child objects; an op
-/// index would also move when a scalar field was added.
+/// <see cref="Path"/> is the dotted chain of children to descend into, empty for the state itself. A
+/// pinned branch is named by its pin, <c>17=9#0</c> for the first weapon-9 branch there, any other child
+/// by its ordinal among those that are not, so adding or removing a branch moves no other address.
 /// </remarks>
 public readonly record struct MoveAddress(uint StateHash, string Path)
 {
@@ -167,16 +166,28 @@ public sealed class MoveStateIndex
             return null;
         }
 
-        List<int> path = [];
-        for (MoveObject node = obj; node != state;)
+        List<MoveObject> chain = [];
+        for (MoveObject node = obj; node != state; node = _owners[node])
         {
-            MoveObject parent = _owners[node];
-            path.Add(ChildrenOf(parent).IndexOf(node));
-            node = parent;
+            chain.Add(node);
         }
 
-        path.Reverse();
-        return new MoveAddress(hash, string.Join('.', path));
+        chain.Reverse();
+        List<string> steps = [];
+        MoveObject parent = state;
+        bool inBranch = false;
+        foreach (MoveObject node in chain)
+        {
+            (int Channel, int Value)? pin = inBranch ? null : MoveUnits.PinOf(node);
+            int k = ChildrenOf(parent).TakeWhile(s => s != node).Count(s => Counts(s, pin, inBranch));
+            steps.Add(pin is { } p
+                ? string.Create(CultureInfo.InvariantCulture, $"{p.Channel}={p.Value}#{k}")
+                : k.ToString(CultureInfo.InvariantCulture));
+            inBranch |= pin is not null;
+            parent = node;
+        }
+
+        return new MoveAddress(hash, string.Join('.', steps));
     }
 
     /// <summary>The object an address names, or null when the route no longer resolves - which is
@@ -184,7 +195,7 @@ public sealed class MoveStateIndex
     public MoveObject? Resolve(MoveAddress address)
         => ByHash(address.StateHash) is { } state ? Walk(state, address.Path) : null;
 
-    /// <summary>Follows a dotted child-ordinal path down from one state.</summary>
+    /// <summary>Follows a dotted path of <see cref="MoveAddress"/> steps down from one state.</summary>
     public static MoveObject? Walk(MoveObject state, string path)
     {
         if (path.Length == 0)
@@ -192,23 +203,36 @@ public sealed class MoveStateIndex
             return state;
         }
 
-        MoveObject node = state;
+        MoveObject? node = state;
+        bool inBranch = false;
         foreach (string step in path.Split('.'))
         {
-            if (!int.TryParse(step, NumberStyles.None, CultureInfo.InvariantCulture, out int ordinal))
+            (int Channel, int Value)? pin = null;
+            int? k = Number(step);
+            if (step.Split('=', '#') is [var channel, var value, var occurrence])
+            {
+                pin = !inBranch && Number(channel) is { } c && Number(value) is { } v ? (c, v) : null;
+                k = pin is null ? null : Number(occurrence);
+            }
+
+            bool within = inBranch;
+            node = k is { } at ? ChildrenOf(node!).Where(s => Counts(s, pin, within)).ElementAtOrDefault(at) : null;
+            if (node is null)
             {
                 return null;
             }
 
-            List<MoveObject> children = ChildrenOf(node);
-            if (ordinal < 0 || ordinal >= children.Count)
-            {
-                return null;
-            }
-
-            node = children[ordinal];
+            inBranch |= pin is not null;
         }
 
         return node;
+
+        static int? Number(string text)
+            => int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int n) ? n : null;
     }
+
+    /// <summary>Whether a step to a child with this pin counts <paramref name="sibling"/>: all of them inside a
+    /// branch, those with the same pin, or those with none.</summary>
+    private static bool Counts(MoveObject sibling, (int Channel, int Value)? pin, bool inBranch)
+        => inBranch || MoveUnits.PinOf(sibling) == pin;
 }

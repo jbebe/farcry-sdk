@@ -51,6 +51,7 @@ Stage: active
 
 ## To validate
 
+
 ## Approvals
 
 - played: 33965adb 2026-11-19 - "IO is verified by all aspects"; "they are all ready by me, the tester"
@@ -66,6 +67,7 @@ Stage: active
 - after fcse-1.5.0
 - after jackall-1.7.0
 - after vortex-0.6.0
+- with JackAll's and the Vortex extension's next releases: the MOVE fragments are in their new form
 
 ## Collisions
 

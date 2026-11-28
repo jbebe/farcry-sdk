@@ -850,32 +850,35 @@ holding one branch per weapon, so a weapon's clips live inside subtrees of thous
 VSS Vintorez changes **81 clip hashes, 324 bytes**, and per-state fragments cost **11.8 MB of XML** to
 say it, which is worse than the binary they replace.
 
-So a state splits again at its **weapon-pinned branches**: the outermost objects whose own
-`CMoveCriteriaEnumEqual` tests channel 17 (`EquippedWeapon`) or 18 (`DesiredWeapon`), with no pinned
-ancestor inside the state. Measured over `movemgr.bin`:
+So a state splits again at its **pinned branches**: the outermost objects whose own
+`CMoveCriteriaEnumEqual` tests channel 17 (`EquippedWeapon`), 18 (`DesiredWeapon`) or 27
+(`AnimalSpecies`), with no pinned ancestor inside the state - the channels whose value picks a
+weapon's or an animal's animation set. Measured over `movemgr.bin`:
 
-| | per state | per weapon branch |
+| | per state | per pinned branch |
 |---|---:|---:|
-| units | 1,687 | 2,308 |
+| units | 1,687 | 2,342 |
 | largest unit | 2,515 objects, 4.74 MB | **606 objects, 960 KB** |
 | median unit | 3 objects | 3 objects, 2.7 KB |
 | the VSS mod ships | 15 files, 11.8 MB | **17 files, 265 KB** |
 
-Only **43 of 1,687** states have pinned branches, so the rest are untouched by this. Branches
-themselves are small — 1,137 of them, median 4 objects, max 63.
+Only **48 of 1,687** states have pinned branches - 43 a weapon's, 5 a species', none both - so the
+rest are untouched by this. Branches themselves are small: 1,174 of them (1,034 on
+`EquippedWeapon`, 103 on `DesiredWeapon`, 37 on `AnimalSpecies`), median 4 objects, max 63. One
+`DesiredWeapon` branch holds an `EquippedWeapon` test inside it; that test belongs to its branch.
 
-The independence is the point. Every one of the VSS mod's 17 fragments is named `…_w39`, so a mod
-retargeting the MGL-140 writes `…_w40` files and the two compose without either noticing.
+The independence is the point. Every one of the VSS mod's 17 fragments is named `…_v39`, so a mod
+retargeting the MGL-140 writes `…_v40` files and the two compose without either noticing.
 
 ```
 mods\graphics\move\movemgr.bin\
-    state_f817501a_ch17_w39.1503244246.xml    everything state F817501A pins to weapon 39
-    state_ffce5970_ch18_w39.4037165567.xml    ... and what it pins to the weapon being drawn
+    state_f817501a_ch17_v39.1482409441.xml    everything state F817501A pins to weapon 39
+    state_ffce5970_ch18_v39.4049611720.xml    ... and what it pins to the weapon being drawn
 ```
 
 A fragment id is `<label>.<number>.xml`, the scheme `depload` uses, so `FcbFragments.IdComparer`
 collapses the label and **the number is what binds**. For a state the number is its
-`m_stateNameHash`; for a branch group it is the hash of `movestate:<hash>:ch<channel>:w<weapon>` —
+`m_stateNameHash`; for a branch group it is the hash of `movestate:<hash>:ch<channel>:v<value>` —
 three engine-assigned values and no positional component, which is what keeps a composite key inside
 the one thing the comparer can collapse, a numeric tail.
 
@@ -887,46 +890,52 @@ Three details the format forces:
 - **A fragment carries no file position.** Object ids restart at 0 within each fragment, exactly as a
   `depload` fragment omits `childIndex` — a stream index shifts whenever anything earlier changes and
   would churn every fragment on every unrelated edit.
-- **A reference leaving a fragment becomes an address**, `<xref state="…" path="…"/>`, where the path
-  is a chain of child ordinals from the state's root. It has to: **753** of `movemgr.bin`'s
-  back-references leave the state holding them, and **687 of those land deep inside another state**
-  rather than on its root, up to 29 levels down. A state is reassembled from its remainder and its
-  branches *before* addresses are resolved, so a reference between a state and its own branch uses
-  the same form as one to another state.
+- **A reference leaving a fragment becomes an address**, `<xref state="…" path="…"/>`. It has to:
+  **753** of `movemgr.bin`'s back-references leave the state holding them, and **687 of those land
+  deep inside another state** rather than on its root, up to 29 levels down. The path is a dotted
+  chain of steps from the state's root. A step to a pinned branch names it by its pin, `17=9#0` for
+  the first weapon-9 branch under that object; any other step is an ordinal among the children that
+  are not pinned branches, and below a pinned branch every child counts. So adding or removing a
+  branch moves no other object's address - inserting a copy after each of the map's branches would
+  otherwise shift 47 references from other states and 49 within them. A state is reassembled from
+  its remainder and its branches *before* addresses are resolved, so a reference between a state and
+  its own branch uses the same form as one to another state.
 - **Elided branches leave `<branch unit="…"/>` behind**, matched back up by pre-order. Neither side
   records a position, so a fragment stays valid when an unrelated branch of the same state changes
-  size.
+  size. A branch the base graph lacks leaves nothing behind: its own fragment places it (see
+  [Adding a weapon, as fragments](#adding-a-weapon-as-fragments)).
 
 #### Adding a weapon, as fragments
 
 Retargeting a weapon is a **value** edit — the branches already exist, and a mod rewrites the clip
-hashes in them. A *new* weapon index has no branches at all, so something must create them, and that
-is a **structural** edit. The scheme supports it, at a cost worth stating plainly.
+hashes in them. A *new* weapon index has no branches at all, so something must create them: a copy
+of an existing weapon's set. `jackall-cli move clone <in> <out> --from 9 --to 44` makes it, as the
+Animations tab's copy of a weapon's set does.
 
-A branch lives at a `<branch unit="…"/>` marker inside its state, so **adding a branch means editing
-the state fragment too** — one file to hold the new marker, one to hold the branch:
+**A copy ships as its own branches and nothing else.** A copy goes after its donor's branch, then
+past every branch right behind it on the same channel whose value is no greater - a sorted insertion,
+so copies land in value order whichever is made first. That is safe because two values of one channel
+never both match, so the order among them decides nothing. A branch group the base graph lacks
+carries the value it follows instead of a marker in its state:
 
 ```
-Pawn_Generic_Reload.1920121392.xml          the state, with a marker added
-Pawn_Generic_Reload_ch17_w44.<id>.xml       the new weapon's branch
+<MoveBranch unit="…" state="…" channel="17" value="44" after="36">
 ```
 
-Ship only the branch and the build refuses it — the state has no site for that unit, so the two
-fragments disagree about how many branches the weapon has and it says so rather than dropping one
-silently. Both directions are pinned by `MoveNewWeaponTests`, which clones weapon 39's branch onto
-index 44 and checks that 44 then reaches the clips 39 reaches while 39 itself is unchanged.
+At build its k-th root goes in by the same rule after the k-th branch of that value. `move fragments`
+finds the anchor itself - the highest retail value whose branches the copy's sites follow by that
+rule - and refuses a new branch that sits anywhere a copy would not. The map's set (9) copied onto
+44 is **13 files, 110 KB**, all of them new branches; no state changes, because no address moved.
 
-`jackall-cli move clone <in> <out> --from 9 --to 44` makes the copies, as the Animations tab's copy
-of a weapon's set does. A reference into a state from another fragment addresses its target by child
-position, so a branch inserted mid-list rewrites every such reference past it. To keep that rare, a
-copy goes as late as it can while nothing it passes could answer for the new index, which the search
-treats exactly like the slot right after the donor's. Cloning the map's set (9) onto 44 writes 39
-fragments that way, against 63 with every copy right after its donor: the 12 states that gained a
-branch, 13 new branches, and 14 fragments that only point past a copy stopped before a fallback.
+Two mods copying onto different values therefore share no file: Inventory Overhaul's 44 and Map
+Overhaul's 45 build together, in either order, into the graph that copying both directly gives. The
+same index twice is the same file name, which the build reports as a clash. Which mod holds which
+value is listed in [Claimed MOVE values](../modding/claimed-move-values.md). `MoveCopiedSetTests` pins
+all of this, and that copying a set moves no other object's address.
 
-That placement is a mitigation. Two mods that each insert before the same fallback both ship the
-same shifted address and merge into a reference that lands one sibling short, with no error. See
-[Open questions](#open-questions).
+A state fragment written over a graph that already holds another mod's copy, as the Animations tab
+saves one, carries no marker for that copy either; the build puts the copy back where the rule put
+it, after checking that the rule gives exactly that position.
 
 **Confirmed in game:** the map's set cloned onto 44, repointed at copies of its clips
 at new paths, plays for a gadget whose `iAnimationValue` is 44, exactly as the map's plays for 9.
@@ -941,9 +950,9 @@ new species value is cloned the same way as a weapon, with the clip map applied 
 jackall-cli move clone-channel movemgr.bin out.bin --channel 27 --from 4 --to 7 --map hyena.tsv
 ```
 
-Each copy goes right after its donor, since two values of one channel can never both match. The
-branches carry no weapon unit, so `move fragments` stages their states whole: the goat's clone is 5
-states, 353 KB. Wildlife Overhaul also lists the new clips in each world's depload under the
+Copies are placed and staged as a weapon's are: a species copy ships as its own branches, each with
+the value it follows. The goat's copy onto 7 is 5 files, 48 KB, one per state the goat has branches
+in. Wildlife Overhaul also lists the new clips in each world's depload under the
 movement states that list the donor's, as [depload](depload.md) lists the map's arm clips; whether
 they would play without it is open ([clip membership](../engine-internals/animals.md#clip-membership)).
 
@@ -993,8 +1002,8 @@ JackAll ships it as `assets/fc2.movenames.tsv` (1,880 rows), so fragments file u
 out of the box:
 
 ```
-Pawn_Generic_Reload_ch17_w39.1920121392.xml      the reload branch for weapon 39
-Pawn_Generic_Draw_ch18_w39.4037165567.xml        ... and the draw, gated on DesiredWeapon
+Pawn_Generic_Reload_ch17_v39.1940967431.xml      the reload branch for weapon 39
+Pawn_Generic_Draw_ch18_v39.4049611720.xml        ... and the draw, gated on DesiredWeapon
 _packages.xml                                    the manager's package list
 ```
 
@@ -1211,11 +1220,6 @@ Still open:
   untested, and is the cheapest experiment available.
 - **What the graph does when no state matches** an `iAnimationValue` is untested. 44 itself is
   driven unclamped.
-- **Fragment addresses are positional.** An `<xref path>` counts children from the state's root, so
-  any structural edit shifts the addresses past it, in fragments the editing mod did not otherwise
-  touch. Addressing a target by its weapon branch and its path within it, and remainder children
-  without counting branch sites, would let branches come and go without moving any address. The
-  shipped VSS fragments use the positional form, so it would have to stay readable.
 
 ## Related
 

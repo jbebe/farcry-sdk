@@ -242,11 +242,11 @@ So, cheapest first:
    weapon. This is what every shipped mod in this repo does, and it is the right default.
 2. **Commandeer a slot that nothing uses.** `Ratchet`, `Phone`, `Watch`, `MapCompass` and `Compass`
    are candidates; check what actually references them first.
-3. **Ship a MOVE expansion that covers a new index.** Possible — an expansion needs no
-   value container, and its criteria can name 44 as readily as 43. The format is
-   [fully decoded and writable](../file-formats/move.md#writing-move-files); a reference codec in
-   `tools/misc/move-python-reference/` will clone an existing weapon's states onto a new index for
-   you. Untested in game, and the clones still point at the donor's `.mab` clips.
+3. **Copy a weapon's animation set onto a new index.** `jackall-cli move clone --from 9 --to 44`
+   copies the donor's branches, `move repoint` points the copies at your own `.mab` clips, and
+   `move fragments` stages only the new branches, which merge with every other mod's
+   ([Adding a weapon, as fragments](../file-formats/move.md#adding-a-weapon-as-fragments)). Take a
+   free index from [Claimed MOVE values](./claimed-move-values.md) and add yours there.
 4. **Replace `movemgr.bin` wholesale.** The base path comes from a config key (`files` / `Move File`
    in `common/config/defaultengineconfig.xml`), so repointing it is cheap to try — but note the
    file's channel count is fixed at exactly 105 by `MSAnim::LoadMoves`.

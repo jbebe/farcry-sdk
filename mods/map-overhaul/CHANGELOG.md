@@ -32,3 +32,8 @@ Notable changes to Map Overhaul, loosely following
   rising past it and dropping onto it; putting the full sheet away, the hands go down.
 - The monocular raised over the map sits at the eye; the hold that keeps the sheet level no longer turns
   it off the view as you look up or down.
+
+### Fixed
+- **Installs alongside Inventory Overhaul.** The folded map's animations ship as their own copy of the
+  map's, where they replaced 18 of the game's animation states whole, so the two mods would not build
+  together. Needs a JackAll newer than 1.9.0, or a Vortex extension newer than 0.8.0.

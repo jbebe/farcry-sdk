@@ -56,6 +56,13 @@ public interface IContainerTree
     string? Extract(string fragmentId);
 
     /// <summary>
+    /// This fragment as a mod stages it over <paramref name="reference"/>, the container whose content
+    /// counts as already there. The same as <see cref="Extract"/> for every format but MOVE, where a
+    /// branch the reference lacks is placed by rule rather than by a marker.
+    /// </summary>
+    string? ExtractOver(string fragmentId, IContainerTree reference) => Extract(fragmentId);
+
+    /// <summary>
     /// Every fragment this container splits into, with the size to show against it - what the file
     /// browser lists under the container, and the set a mod picks from when staging an override.
     /// </summary>

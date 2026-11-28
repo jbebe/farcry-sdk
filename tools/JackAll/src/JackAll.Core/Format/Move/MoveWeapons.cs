@@ -27,7 +27,10 @@ public static class MoveWeapons
     internal const string ClipField = "m_animNameHash";
 
     /// <summary>The weapon this object's own criteria pin it to, if any - see <see cref="MoveUnits.PinOf"/>.</summary>
-    public static int? WeaponOf(MoveObject obj) => MoveUnits.PinOf(obj)?.Weapon;
+    public static int? WeaponOf(MoveObject obj)
+        => MoveUnits.PinOf(obj) is { } pin && IsWeaponChannel(pin.Channel) ? pin.Value : null;
+
+    public static bool IsWeaponChannel(int channel) => channel is EquippedWeaponChannel or DesiredWeaponChannel;
 
     /// <summary>Every EquippedWeapon index that scopes anything, in order.</summary>
     public static IReadOnlyList<int> Indices(MoveFile file) =>

@@ -24,6 +24,20 @@ Notable changes to JackAll, loosely following [Keep a Changelog](https://keepach
   which then moves to the bottom of the list. Everything you save on any tab goes into it, and
   `config.ini` remembers which one it is. The checkbox column is called **On**.
 
+### Changed
+- **A weapon's or animal's animation set copied onto a new value ships as its own branches.**
+  `move fragments`, the Animations tab and the Files tab stage only the copied branches, each naming
+  the value it follows, and none of the states around them: the map's set copied onto 44 is 13 files,
+  110 KB, where it was 39. A reference into a state names a weapon's or species' branch by its value,
+  so adding a branch moves no other reference. Branch fragments are named `_ch17_v39` where they were
+  `_ch17_w39`, an animal species' branches split out like a weapon's, and MOVE fragments made by an
+  earlier JackAll have to be made again.
+
+### Fixed
+- **Two mods that each copy an animation set onto a new value build together.** Inventory Overhaul
+  and Map Overhaul failed `mod build` with "unit … supplies 1 branches but state … has 0 sites for
+  it": both shipped the same states whole, and the merge kept one mod's.
+
 ## [1.9.0] - 2026-11-21
 
 ### Added

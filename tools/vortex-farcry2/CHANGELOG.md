@@ -3,6 +3,13 @@
 Notable changes to the Vortex Far Cry 2 extension, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **Mods that copy a weapon's or animal's animations onto a new value install together,** such as
+  Inventory Overhaul and Map Overhaul, which Vortex refused to deploy side by side. Such mods need
+  their releases made for this version.
+
 ## [0.8.0] - 2026-11-21
 
 ### Added

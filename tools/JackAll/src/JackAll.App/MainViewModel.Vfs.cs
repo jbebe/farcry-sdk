@@ -312,7 +312,7 @@ public sealed partial class MainViewModel
         }
 
         IContainerTree? original = ReadOriginal(file) is { } bytes ? splitter.Open(bytes) : null;
-        StageFragments(file, FragmentDiff.Changed(mine, current, mine.List().Select(r => r.Id))
+        StageFragments(file, FragmentDiff.Changed(mine, current, mine.List().Select(r => r.Id), original)
             .Select(c => (c.Id, c.Xml, original?.Extract(c.Id) == c.Xml)));
     }
 

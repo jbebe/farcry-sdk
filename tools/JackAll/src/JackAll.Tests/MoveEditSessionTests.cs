@@ -94,7 +94,7 @@ public sealed class MoveEditSessionTests
         Assert.Equal("Jammed", added.Describe(session.Channels));
 
         MoveSavePlan plan = session.Plan();
-        Assert.Equal(["Pawn_Generic_Reload_ch17_w39.1920121392.xml"], plan.Changes.Select(c => c.Id));
+        Assert.Equal(["Pawn_Generic_Reload_ch17_v39.1940967431.xml"], plan.Changes.Select(c => c.Id));
 
         session.SetCondition(rule.Node, added, new MoveConditionSpec(jammed, MoveConditionOp.Is, 0));
         Assert.Equal("not Jammed", MoveCondition.Of(rule.Node).Single().Describe(session.Channels));
@@ -169,7 +169,8 @@ public sealed class MoveEditSessionTests
 
         MoveSavePlan plan = session.Plan();
         Assert.Contains(plan.Changes, c => c.Id == "_packages.xml");
-        Assert.Contains(plan.Changes, c => c.Id.Contains("_w44.", StringComparison.Ordinal));
+        Assert.Contains(plan.Changes, c => c.Id.Contains("_v44.", StringComparison.Ordinal));
+        Assert.DoesNotContain(plan.Changes, c => c.Xml.StartsWith("<MoveState", StringComparison.Ordinal));
     }
 
     /// <summary>

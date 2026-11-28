@@ -42,3 +42,6 @@ Notable changes to Wildlife Overhaul, loosely following
 ### Changed
 - **Needs FCSE 1.5.0.** Built for its plugin API 10; an older FCSE leaves this mod unloaded and says
   so in `fcse.log`.
+- **Needs a JackAll newer than 1.9.0, or a Vortex extension newer than 0.8.0.** The animals'
+  animations ship as their own copies of the goat's, where they replaced five of the game's animation
+  states whole, so they install alongside other mods that change those states.

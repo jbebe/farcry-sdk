@@ -37,7 +37,7 @@ mods/ui/textures/hud/icons_weapons/hud_icon_sniperdart.xbt  the HUD and bazaar i
 mods/ui/textures/guns/gun_icon_sniperdart.xbt               the multiplayer weapon select
 mods/languages/<language>/oasisstrings.fragment.xml         the name, ten strings x 11 languages
 mods/graphics/characters/.../vss_vintorez/...vssvi_i1.mab   the reload, at a new path
-mods/graphics/move/movemgr.bin/Pawn_Generic_*_w39.*.xml     17 MOVE fragments, clips repointed
+mods/graphics/move/movemgr.bin/Pawn_Generic_*_v39.*.xml     17 MOVE fragments, clips repointed
 mods/soundbinary/004bf5e9.spk                               the shot, first person (stereo)
 mods/soundbinary/004bf5eb.spk                               the shot, third person (mono)
 mods/worlds/world1/generated/entitylibrary.fcb/...          four archetype fragments
@@ -60,9 +60,9 @@ no barrel at close range and grew one back at distance — LOD1 and below fold `
 **The MOVE edit ships as fragments, not as the graph.** All 81 changed clip references sit in
 branches the graph pins to `EquippedWeapon == 39`, so the mod stages those branches and nothing else:
 17 files, 265 KB, against the 1.8 MB `movemgr.bin` this used to ship whole. Every filename ends
-`_w39`, so a mod retargeting a different weapon cannot collide with it — where two whole-file copies
+`_v39`, so a mod retargeting a different weapon cannot collide with it — where two whole-file copies
 of the graph would have silently overwritten each other. The names say which states they are
-(`Pawn_Generic_Reload_ch17_w39`, `Pawn_Generic_Draw_ch18_w39` — the draw is gated on *DesiredWeapon*,
+(`Pawn_Generic_Reload_ch17_v39`, `Pawn_Generic_Draw_ch18_v39` — the draw is gated on *DesiredWeapon*,
 the weapon being switched to), and the number after each one is what actually binds. Regenerate them
 with
 `jackall-cli move fragments <edited.bin> --base <retail.bin> --out <dir>`, and check a set against the

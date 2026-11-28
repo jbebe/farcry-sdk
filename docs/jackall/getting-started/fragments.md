@@ -59,7 +59,7 @@ lists it changes is in it whole, so it works next to any other mod that changes 
 | World sectors, `…\worldsectors\worldsector<N>.data.fcb`, and a world's `omnis`, `managers` and `mapsdata` | One object placed in the world | `mods\levels\w1_c_4\generated\worldsectors\worldsector3331.data.fcb\land.jeepliberty_0.2054243731923553576.xml` |
 | Dependency lists, `<world>_depload.dat` | One resource and everything it loads with it | `mods\worlds\world1\generated\world1_depload.dat\dragunov.3882209901.xml` |
 | UI dependency lists, `ui\localized\<aspect>\<lang>\ui\_depload.xml` | One UI package and everything the game preloads with it | `mods\ui\localized\pc\eng\ui\_depload.xml\hud.mgb.desc.1430943848.xml` |
-| The animation graphs, `graphics\move\movemgr.bin` and `dlc1.bin` | One situation, or one weapon's rules in it | `mods\graphics\move\movemgr.bin\Pawn_Generic_Reload_ch17_w39.1920121392.xml` |
+| The animation graphs, `graphics\move\movemgr.bin` and `dlc1.bin` | One situation, or one weapon's or animal species' rules in it | `mods\graphics\move\movemgr.bin\Pawn_Generic_Reload_ch17_v39.1940967431.xml` |
 | The text table, `languages\<language>\oasisstrings.rml` | One string | `mods\languages\english\oasisstrings.fragment.xml`; see [The text table](#the-text-table) |
 | World descriptors, `<world>.game.xml` | One mission, or one section such as the environment | `mods\worlds\world1\generated\world1.game.xml\_environment.xml` |
 | Controls, `config\inputactionmap*.xml` and `config\defaultusercontrols.xml` | One action map or category | `mods\config\inputactionmapcommon.xml\common_gameplay.xml` |
