@@ -8,6 +8,9 @@ Notable changes to UFCP, loosely following [Keep a Changelog](https://keepachang
 - **Machete swing**: the hand holds the machete through a swing as it does at rest. For the swing
   the game moved the machete behind the arms' drawing, so the fingers covered the handle until the
   swing ended. The blade is drawn in front of what it hits rather than sinking into it.
+- **Critical healing on Infamous**: on the last bar the player bleeds out as on the other
+  difficulties, so the critical healing animations play again. The game named a curve for Infamous
+  that does not exist.
 
 ## [1.5.0] - 2026-11-21
 

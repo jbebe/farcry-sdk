@@ -110,3 +110,4 @@ Stage: active
 - flashlight: fixed by moving the guards' sight of the light into this mod - Flashlight no longer hooks CSensorySystem::AdjustFOV, this mod reads its beam on flashlight.beam
 - aiming-overhaul: merged by JackAll, no shared field - both edit the guns' entity-library archetypes and particle libraries
 - sound-overhaul: merged by JackAll, no shared field - both edit the guns' entity-library archetypes
+- UFCP: merged by JackAll, no shared field - both ship gamemodesconfig.xml's DefaultCountersService; this mod changes the hit locations, UFCP the Infamous bleed-out curve

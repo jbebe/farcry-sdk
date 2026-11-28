@@ -23,7 +23,7 @@ Stage: active
 - [done] Display mode: borderless
 - [done] Weapon switch during a bolt or pump gun's cycle after a shot: the two Preparing_Weapon states added to weapons.gosm's AllowWeaponSwitch, a fragment in a layer again, merged by JackAll 1.9.0 - fc2drive (tests/weapon_switch.py): the pistol up 0.6 s after an M1903 shot against 2.0 s as shipped, the first ~0.35 s of the shot still drops a press; the rifle fires when drawn back; user 2026-11-20: works #81
 - [done] Machete swing: the hand holds the handle through a swing as at rest - the swing's start keeps the machete in the arms' near depth range, which the game took it out of; the weapon field of view's own swing hold removed, made redundant - unreleased; user 2026-11-27: "it works!"
-- [new] Critical healing on Infamous: the single-player HealthDegenerationLevels name InfamousDegenerationRate in place of the missing InfamousHealTime, so the last bar bleeds out and the healing animations play - a gamemodesconfig.xml fragment in the layer; asked for on Nexus
+- [done] Critical healing on Infamous: the single-player HealthDegenerationLevels name InfamousDegenerationRate in place of the missing InfamousHealTime, so the last bar bleeds out and the healing animations play - a gamemodesconfig.xml fragment in the layer; asked for on Nexus - unreleased; user 2026-11-28: "let's call it validated now", not run in game
 - [scrapped] Ships as a JackAll layer with the monocular's gamepad look speed 0.061 - dropped by the user 2026-11-17; a plain DLL
 - [scrapped] Processor affinity option - removed in 1.3.0; the game's processors are chosen for it
 - [scrapped] Extra job workers - the engine's jobs crash when two run at once (1.3.0)
@@ -49,5 +49,6 @@ Stage: active
 
 ## Collisions
 
+- combat-overhaul: merged by JackAll, no shared field - both ship gamemodesconfig.xml's DefaultCountersService; Combat Overhaul changes the hit locations, UFCP the Infamous bleed-out curve
 - sky-overhaul: fixed by design: Sky never swaps the grass spot-light shaders and that pass writes no Z - grass shaders
 - 0x00345C70: stacks - UFCP's frame-limiter and DevTools' precache mid-hooks sit 0x4A1 bytes apart on both builds, neither inside the other's pattern

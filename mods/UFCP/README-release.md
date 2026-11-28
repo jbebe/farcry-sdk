@@ -1,8 +1,8 @@
 # UFCP — Unofficial Far Cry Patch
 
 Bugs Ubisoft never patched, almost all fixed in the running game instead of in the files on disk.
-The one data change, the weapon switch's, merges with the data mods you already have, and nothing
-is left behind when you remove it.
+The two data changes, the weapon switch's and Infamous healing's, merge with the data mods you
+already have, and nothing is left behind when you remove them.
 
 Requires FCSE (the Far Cry Script Extender) 1.5.0 or later, the plugin loader, released from the
 same place as this archive — and Far Cry 2 v1.03, either the Steam/Ubisoft Connect build or the
@@ -43,6 +43,9 @@ Always applied. A fix that needs a switch is a preference in disguise.
   deadzone.
 - **Weapon switch after a shot** — after a shot from the M1903, the Ithaca, the Dart Rifle or the
   silenced shotgun, no other weapon could be drawn until the bolt or pump had been worked.
+- **Critical healing on Infamous** — the critical healing animations never played on Infamous: the
+  game named a setting for it that does not exist. On the last bar you now bleed out as on the
+  other difficulties.
 - **Monocular** — with a mouse, the zoomed view turned as fast as the unzoomed one, so the smallest
   movement jumped across the picture. It now turns the way a scope does at its zoom.
 - **High-precision timer** — loading screens ran far below the 30 FPS they are paced for.
