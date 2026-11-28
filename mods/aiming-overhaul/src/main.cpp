@@ -135,6 +135,7 @@ namespace {
             AimingOverhaul::Tuning::Follow();
             AimingOverhaul::Recoil::FollowWeapon(weapon);
             AimingOverhaul::ShotShake::FollowWeapon(weapon);
+            AimingOverhaul::Ready::Drop();
         }
         const AimingOverhaul::Scopes::Scope* scope = AimingOverhaul::Scopes::Follow(weapon);
         if (scope == nullptr) {
@@ -161,22 +162,23 @@ namespace {
                !Pawn::InVehicle(pawn) && !Pawn::GadgetOut(pawn);
     }
 
-    // Whether the aim key is held, and whether the gun near walls or after a sprint let go of the
+    // Whether the aim key is held, and whether the gun near walls or low after a sprint let go of the
     // sights it asked for.
     constexpr uint32_t kAim = FCSE::Crc32("startironsight");
     constexpr uint32_t kAimReleased = FCSE::Crc32("stopironsight");
     bool g_aimHeld = false;
     bool g_sightsDropped = false;
 
-    // Whether the gun is down, swung out of a wall or not yet up after a sprint, and so neither fires
-    // nor aims.
+    // Whether the gun is down, swung out of a wall or held by a sprint or its end, and so neither
+    // fires nor aims.
     bool GunDown() {
-        return AimingOverhaul::Wall::Blocked() || AimingOverhaul::Ready::Lowered();
+        return AimingOverhaul::Wall::Blocked() || AimingOverhaul::Ready::Holding();
     }
 
     void OnSignal(uint32_t signal) {
         AimingOverhaul::Breath::OnSignal(signal);
         AimingOverhaul::Lean::OnSignal(signal);
+        AimingOverhaul::Ready::OnSignal(signal);
         if (signal == kAim) {
             g_aimHeld = true;
         } else if (signal == kAimReleased) {
@@ -199,8 +201,9 @@ namespace {
         const float roll = Lean::Update(pawn, seconds, !sprinting, Body::Found());
         float forward[3];
         Aim::Forward(forward);
-        Wall::Update(seconds, GunInHands(pawn) ? Aim::Eye() : nullptr, forward);
-        Ready::Update(seconds, sprinting, Weight::Kilograms());
+        const bool gunInHands = GunInHands(pawn);
+        Wall::Update(seconds, gunInHands ? Aim::Eye() : nullptr, forward);
+        Ready::Update(seconds, sprinting, Weight::Kilograms(), gunInHands);
         // Sights let go of come back once the gun is free, if the aim key is still held.
         if (GunDown()) {
             Pawn::DropSights(pawn);
@@ -311,7 +314,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
          Toggles(&AimingOverhaul::Wall::SetEnabled)},
         {"Inertia", FCSE_CHECKBOX(true), &OnToggled,
          Toggles(&AimingOverhaul::Inertia::SetEnabled)},
-        {"Gun up after sprint", FCSE_CHECKBOX(true), &OnToggled,
+        {"Gun low after sprint", FCSE_CHECKBOX(true), &OnToggled,
          Toggles(&AimingOverhaul::Ready::SetEnabled)},
         {"Recoil that stays", FCSE_CHECKBOX(true), &OnToggled,
          Toggles(&AimingOverhaul::Recoil::SetEnabled)},

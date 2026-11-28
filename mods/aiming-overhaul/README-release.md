@@ -2,13 +2,13 @@
 
 How the player aims and moves in Far Cry 2, from the hands to the shot leaving the gun: sway driven
 by the breath and the heart, holding the breath on a sniper scope, leaning, a gun that swings down
-at walls and comes up slowly after a sprint, recoil that stays in the aim, a view that kicks with
-each shot and reels when you are hit, a blurred gun down the iron sights, scopes seen from the
-eyepiece with the world around them, and tracers. It changes no damage and no AI. Its data merges
-with other mods field by field: the weapon data sets tracers, how the mod draws each scope, which
-guns can hold the breath, what each weapon weighs and which keep the game's recoil, the player's data
-how quickly a walk and a sprint get going, and the HUD data takes away the marks pointing to whoever
-hit you.
+at walls and is kept low after a sprint until you fire or aim, recoil that stays in the aim, a view
+that kicks with each shot and reels when you are hit, a blurred gun down the iron sights, scopes
+seen from the eyepiece with the world around them, and tracers. It changes no damage and no AI. Its
+data merges with other mods field by field: the weapon data sets tracers, how the mod draws each
+scope, which guns can hold the breath, what each weapon weighs and which keep the game's recoil,
+the player's data how quickly a walk and a sprint get going, and the HUD data takes away the marks
+pointing to whoever hit you.
 
 ## Aiming
 
@@ -49,9 +49,10 @@ hit you.
 - **Getting going.** A walk takes half a second to reach its pace and a sprint a second and a half
   to reach its top. The top speeds and the jump are the game's, and letting go of every key still
   stops you at once.
-- **Gun up after a sprint.** The gun is carried lower in a sprint and takes a moment to come back
-  up after it, longer the heavier it is: 0.38 s for an AK-47, half a second for a PKM. Until it is
-  up it neither fires nor comes to the sights.
+- **Gun low after a sprint.** The gun is carried lower in a sprint and stays low after it until you
+  fire or aim. Right as the sprint ends it takes a moment before it fires or aims, longer the
+  heavier it is: 0.38 s for an AK-47, half a second for a PKM. After that, fire or aim works at once,
+  the gun coming up as it does. A gun you switch to comes up as the game draws it.
 - **Gun near walls.** A gun that would reach into a wall swings down out of it, the view staying
   where it is, and does not fire until it is back up. It waits for the way to stay clear before it
   comes back up, so a trunk swaying at the edge of its reach doesn't shake it.
@@ -117,7 +118,7 @@ a switch, all on by default:
 | Hold breath | sprint down the sights does what the game does with it |
 | Gun near walls | the gun goes into walls, as in the game |
 | Inertia | the arms slide behind a turn as the game has them, sideways only |
-| Gun up after sprint | the gun fires and aims as soon as the sprint ends |
+| Gun low after sprint | the gun comes up, fires and aims as soon as the sprint ends, as in the game |
 | Recoil that stays | the game's recoil, and a burst no longer spreads or shakes |
 | Shot shake | the view holds still as the gun fires |
 | Dirt in the eye | no round throws dirt |

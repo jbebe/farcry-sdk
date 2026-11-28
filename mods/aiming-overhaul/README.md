@@ -70,10 +70,13 @@ both field by field with other mods' edits, reporting any clash.
   after a hard twitch, which is forgotten over a second. Down the iron sights the gun turns about its own middle instead,
   its muzzle leading the turn and its stock trailing, 1.5° at 126° a second and 4° at the most, by
   the same easing. A scope's eyepiece lags behind the turn the same way.
-- **Gun up after a sprint.** A sprint carries the gun lower than the game does, and after it the gun
-  takes 0.25 s and 0.03 s more for each kilogram it weighs to come back up: 0.38 s for an AK-47,
-  half a second for a PKM. Until it is up it neither fires nor comes to the sights, and the sights
-  come up by themselves then if the aim key is still held.
+- **Gun low after a sprint.** A sprint carries the gun lower than the game does, and it stays low
+  after the sprint until fire or aim is pressed; pressed during the sprint, they bring it up once
+  the sprint ends. It takes 0.25 s and 0.03 s more for each kilogram it weighs to come up: 0.38 s
+  for an AK-47, half a second for a PKM. The sprint and as long after it hold the gun: it neither
+  fires nor comes to the sights, and the sights come up by themselves then if the aim key is still
+  held. After that, fire or aim pressed fires or aims at once, the gun coming up as it does. A gun
+  switched to, the map, a vehicle or a mounted gun puts it back up at once.
 - **Getting going.** A walk takes half a second to reach its pace, not a seventh of one, and a
   sprint a second and a half to reach its top, not half a second, before it falls back to a run as
   the game's does. Walking out of a sprint, or into the sights' slower pace, slows over a moment.
@@ -302,7 +305,7 @@ On the plugin's page in the Mod Configuration Menu, stored under `[AimingOverhau
 | Hold breath | Yes / No | Yes |
 | Gun near walls | Yes / No | Yes |
 | Inertia | Yes / No | Yes |
-| Gun up after sprint | Yes / No | Yes |
+| Gun low after sprint | Yes / No | Yes |
 | Recoil that stays | Yes / No | Yes |
 | Shot shake | Yes / No | Yes |
 | Dirt in the eye | Yes / No | Yes |
@@ -318,8 +321,8 @@ On the plugin's page in the Mod Configuration Menu, stored under `[AimingOverhau
 With Sway off neither the eye nor the aim drifts, and there is nothing for the breath to steady.
 With Hold breath off, sprint down the sights does what the game does with it. With Inertia
 off, the arms slide behind a turn as the game has them, sideways only; a scope's eyepiece still
-lags. With Gun up after sprint off, the gun fires and aims as soon as the sprint ends, as in the game.
-With Recoil that stays off, the game's recoil comes back as it was and a
+lags. With Gun low after sprint off, the gun comes up, fires and aims as soon as the sprint ends,
+as in the game. With Recoil that stays off, the game's recoil comes back as it was and a
 burst no longer spreads or shakes. With Shot shake off, the view holds still as the gun fires. With Dirt in the eye off, no round throws dirt. With Being hit off, a hit shows only what the game shows. With Health in
 the picture off, the picture keeps its colour at any health. How quickly the player gets going is the player data's, and stays. With
 Iron sight zoom

@@ -11,6 +11,11 @@ Notable changes to Aiming Overhaul, loosely following
   surroundings cover it. Down the Dart Rifle's scope that took a frame's GPU time from 3.35 ms to
   2.54 ms on an RTX 4060 Ti at 1080p, against the game's own scope's 2.46 ms. Nothing looks
   different.
+- **The gun stays low after a sprint.** It no longer comes up by itself when the sprint ends: it
+  stays low until you fire or aim. Right as the sprint ends it still takes a moment before it fires
+  or aims, longer the heavier it is; after that, fire or aim works at once and the gun comes up as it
+  does. A gun you switch to comes up as the game draws it. The switch is now called Gun low after
+  sprint.
 
 ### Fixed
 - **Mounted guns keep your hands on them.** Looking around on a mounted gun close to sandbags or a
