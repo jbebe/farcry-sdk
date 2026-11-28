@@ -8,6 +8,7 @@ Stage: active
 - [done] Mods tab - ordered mod list, the active layer last; Deploy and Revert always rebuild from patch.dat.vanilla
 - [done] Mod folders in the mods list, and an active layer - the workspace or a mod folder takes every edit and is applied last; zips can't be active; only the workspace settles conflicts; remembered in config.ini - unreleased
 - [new] The Archetypes tab asks before dropping an unsaved edit when another archetype or mod row is picked; the Files tab asks on close, this one drops it silently - #86
+- [new] A weapon or animal species copied onto a new value ships as standalone MOVE fragments, placed after the source's branches at build, no state fragment; claimed values listed in the modding docs - Inventory and Map Overhaul fail mod build together today
 - [done] Fragments and three-way tree merge across mods - .fcb, MOVE, depload, strings, world descriptors, controls, .mgb, brains, fonts
 - [done] _layout.xml moves entities between mission layers or deletes them - unchecked in game
 - [done] Legacy mod import, plus legacy analyze/changes/check/pick to layer only the features picked
