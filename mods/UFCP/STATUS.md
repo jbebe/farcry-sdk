@@ -39,7 +39,7 @@ Stage: active
 
 ## Checks
 
-- simplify: 9a67ee12 2026-11-27 - since ufcp-1.5.0; the machete swing fix, its comments and the README row tightened
+- simplify: 08791c22 2026-11-28 - since ufcp-1.5.0; the machete swing fix tightened on 2026-11-27, the Infamous healing fragment and its doc lines clean
 
 ## Release order
 
