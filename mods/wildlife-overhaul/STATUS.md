@@ -59,3 +59,4 @@ Stage: unfinished
 - with JackAll's and the Vortex extension's next releases: the MOVE fragments are in their new form
 
 ## Collisions
+- bus-stop: deploy apart - sound ids 0x00FF0000-07 in both; user 2026-11-28: both WIP, not fixed for now

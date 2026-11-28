@@ -24,3 +24,4 @@ Stage: active
 - after dialog-system's first release
 
 ## Collisions
+- wildlife-overhaul: deploy apart - sound ids 0x00FF0000-07 in both; user 2026-11-28: both WIP, not fixed for now
