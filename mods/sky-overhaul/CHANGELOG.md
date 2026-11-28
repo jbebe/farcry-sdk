@@ -12,8 +12,9 @@ Notable changes to Sky Overhaul, loosely following
 ### Fixed
 - Turning Flatten, Grass, Leaves, Grade, Rain or Clouds off in the Mod Configuration Menu while
   playing could crash the game.
-- **A new game opens on a clear day** with a few cumulus, where it could open overcast and turn to
-  a storm by mid-morning. The weather starts to change after the first midnight.
+- **A new game opens on three dry, hot days**, where it could open overcast and turn to a storm by
+  mid-morning: a first day with a few cumulus, then clear skies, sometimes hazy with dust. The first
+  rain comes on the fourth day at the earliest.
 
 ## [1.7.0] - 2026-11-23
 

@@ -28,10 +28,11 @@ namespace {
     constexpr double kJitter = 0.5 * kHour;
     constexpr double kSegmentBlend = 0.75 * kHour;
     constexpr double kStageBlend = kHour / 3.0;
-    // A playthrough opens on a clear day: its air masses before the first midnight are a few cumulus,
-    // with no storm cells and no morning fog.
-    constexpr double kOpening = kDay;
-    constexpr const char* kOpeningRow = "C4";
+    // A playthrough opens on dry, hot days: air masses that start in its first three days are clear
+    // weathers, the first day's a few cumulus, with no storm cells and no morning fog.
+    constexpr double kOpening = 3.0 * kDay;
+    constexpr double kFirstDay = kDay;
+    constexpr const char* kFirstDayRow = "C4";
 
     // Each family's share of the air mass's time per zone, in percent, and the share of the world
     // each zone covers, which the world-wide air mass follows. Its storms are the fronts; the cells
@@ -75,6 +76,8 @@ namespace {
     };
     constexpr Pick kClear[] = {{"C1", 10.0f}, {"C2", 15.0f}, {"C3", 10.0f}, {"C4", 20.0f},
                                {"C5", 25.0f}, {"C6", 10.0f}, {"C7", 10.0f}};
+    // The opening's: the clear weathers with the sun's full heat, hazy with dust about a third of the time.
+    constexpr Pick kHot[] = {{"C1", 25.0f}, {"C2", 15.0f}, {"C4", 30.0f}, {"C7", 30.0f}};
     constexpr Pick kFoggy[] = {{"F1", 1.0f}, {"F2", 1.0f}};
     constexpr Pick kOvercast[] = {{"O1", 5.0f}, {"O2", 3.0f}, {"O3", 2.0f}};
     constexpr Pick kWind[] = {{"W1", 6.0f}, {"W2", 4.0f}};
@@ -219,7 +222,9 @@ namespace {
         const double start = Start(segment);
         const double end = Start(segment + 1);
         if (start < kOpening) {
-            keys[count++] = {start, kSegmentBlend, SkyOverhaul::Weather::Find(kOpeningRow)};
+            const int row = start < kFirstDay ? SkyOverhaul::Weather::Find(kFirstDayRow)
+                                              : PickRow(kHot, Roll(segment, 2));
+            keys[count++] = {start, kSegmentBlend, row};
             return;
         }
         const Family family = PickFamily(Roll(segment, 1));

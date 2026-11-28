@@ -29,8 +29,9 @@ agreed; every number is a first draft.
   cloud shader reads a coverage map instead of one number; the clouds are already a noise field in
   world space.
 - **No seasons** (2026-11-19). The zone shares below hold all game.
-- **A clear opening** (2026-11-28). A playthrough opens on a clear day: until its first midnight the
-  air mass is C4, a few cumulus, with no cells and no morning fog.
+- **A dry, hot opening** (2026-11-28). A playthrough opens on three dry, hot days with no cells and
+  no morning fog, so the first rain comes on the fourth day at the earliest: the first day is C4, a
+  few cumulus, the next two C1, C2, C4 and C7, hazy with dust about a third of the time.
 - **Visuals only** (2026-11-19). Weather does not change what guards see or hear, or how cars grip.
 - **Wet ground later** (2026-11-19), once rain itself has been seen in play.
 - **The sandstorm stays the missions'** (2026-11-19): the retail `SandStorm` presets play only where
