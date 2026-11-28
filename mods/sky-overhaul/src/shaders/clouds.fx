@@ -150,13 +150,16 @@ float3 Flashes(float3 at) {
 
 // The engine's own sky fog, register for register, so our clouds sit in the same haze the dome
 // does. See docs/docs/engine-internals/sky-and-clouds.md. FogColour.w is ours: how far the weather's
-// fog swallows the land before the horizon, as Veiled takes it.
+// fog swallows the land before the horizon, as Veiled takes it; so is FogColourRange.w: how far a
+// script's fog hides the sky, clouds and sun alike.
 float4 FogColour : register(c80);
 float4 FogColourRange : register(c81);
 float4 FogValues : register(c82);
 float4 FogHeightValues : register(c83);
 // xy: the engine's fog vector. zw: our sky's filled land, as Filled takes it.
 float4 FogColourVector : register(c84);
+// How far a script's fog hides the sky for nothing of the clouds to be marched at all.
+#define FOGGED_OUT 0.999f
 
 float Remap(float value, float fromLow, float fromHigh, float toLow, float toHigh) {
     return toLow + (value - fromLow) / (fromHigh - fromLow) * (toHigh - toLow);
@@ -409,6 +412,9 @@ void Span(float3 ray, out float enter, out float stride, out float reach) {
 
 
 float4 March(float3 rayIn, float2 screen) {
+    [branch] if (FogColourRange.w >= FOGGED_OUT) {
+        return float4(0.0f, 0.0f, 0.0f, 1.0f);
+    }
     float3 ray = normalize(rayIn);
     float enter;
     float stride;
@@ -502,6 +508,7 @@ float4 March(float3 rayIn, float2 screen) {
     colour += (halo + (dither - 0.5f) / 255.0f * saturate(halo.b * 255.0f)) * (1.0f - cover);
 
     colour = lerp(colour, dot(colour, LUMA), MoonGlow.w);
+    colour = lerp(colour, horizon * cover, FogColourRange.w);
     return float4(colour * Eye.w, 1.0f - cover);
 }
 
@@ -534,6 +541,9 @@ float4 CompositePS(float2 screen : VPOS) : COLOR0 {
 // How much of a ray the clouds cover, as March draws them, with the march offset by `dither`, and
 // the filled land under the horizon with them. `cheap` leaves the edges uneroded.
 float Cover(float3 rayIn, float dither, uniform bool cheap) {
+    [branch] if (FogColourRange.w >= FOGGED_OUT) {
+        return 1.0f;
+    }
     float3 ray = normalize(rayIn);
     float enter;
     float stride;
@@ -557,7 +567,8 @@ float Cover(float3 rayIn, float dither, uniform bool cheap) {
         HighCloud(ray, dot(ray, Light.xyz), 0.0f, cirrusCover);
         cover += cirrusCover * (1.0f - cover);
     }
-    return cover + Filled(ray, FogColourVector.zw) * (1.0f - cover);
+    cover += Filled(ray, FogColourVector.zw) * (1.0f - cover);
+    return lerp(cover, 1.0f, FogColourRange.w);
 }
 
 // Discards a pixel with the likelihood that the clouds or the land cover its ray.

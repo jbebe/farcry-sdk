@@ -3,6 +3,7 @@
 #include "engine/com.h"
 #include "engine/depth_texture.h"
 #include "engine/engine_device.h"
+#include "engine/environment.h"
 #include "engine/fog_tint.h"
 #include "engine/frame.h"
 #include "engine/known_shaders.h"
@@ -350,8 +351,9 @@ namespace {
         };
 
         // The engine fogs the moon by the height of its sprite, which hides all but a high moon in
-        // the night's near-black fog; our sky already carries the air's colour in front of it.
-        // Without that fog the moon is also held under saturation, so its face stays readable.
+        // the night's near-black fog; our sky already carries the air's colour in front of it, and
+        // keeps only as much of that fog as a script's fog hides the sky. Without it the moon is
+        // also held under saturation, so its face stays readable.
         float fog[4] = {};
         float params[4] = {};
         if (IsMoon(device, numVertices, primitiveCount) &&
@@ -362,7 +364,8 @@ namespace {
             if (peak > kMoonPeak) {
                 held[2] *= kMoonPeak / peak;
             }
-            const float unfogged[4] = {fog[0], fog[1], 0.0f, fog[3]};
+            const float unfogged[4] = {fog[0], fog[1],
+                                       fog[2] * SkyOverhaul::Environment::ScriptedFog(), fog[3]};
             device->SetVertexShaderConstantF(kFogValues, unfogged, 1);
             device->SetPixelShaderConstantF(kMoonParams, held, 1);
             const HRESULT drawn = engineDraw();

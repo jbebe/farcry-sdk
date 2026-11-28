@@ -8,6 +8,7 @@
 #include "engine/cloud_layer.h"
 #include "engine/depth_texture.h"
 #include "engine/dome_draw.h"
+#include "engine/environment.h"
 #include "engine/screen_draw.h"
 #include "engine/shader.h"
 #include "fcse_api.h"
@@ -107,8 +108,10 @@ void SkyOverhaul::Shadows::OnScenePass(const Frame::Pass& pass) {
     if (!Camera::Read(pass.device, view) || !CloudLayer::Latest(lighting)) {
         return;
     }
+    // A script's fog hides the sun the shadows are cast by.
     const float sun =
-        std::clamp((lighting.sunDirection[2] - kSunLow) / (kSunHigh - kSunLow), 0.0f, 1.0f);
+        std::clamp((lighting.sunDirection[2] - kSunLow) / (kSunHigh - kSunLow), 0.0f, 1.0f) *
+        (1.0f - Environment::ScriptedFog());
     Draw(pass, view, depth, Tuning::Current().shadowStrength, sun);
 }
 

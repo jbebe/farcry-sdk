@@ -59,15 +59,16 @@ struct Air {
     Levers sky;
     float storminess;
     // The haze the air carries, how dark the cloud base is, the share of the heat haze left, how
-    // milky haze through the whole air makes the sky, and how far the weather's fog swallows the
-    // land before the horizon.
+    // milky haze through the whole air makes the sky, how far the weather's fog or a script's
+    // swallows the land before the horizon, and how far a script's fog hides the sky.
     float haze;
     float shade;
     float heat;
     float milk;
     float veil;
-    // Only while `weather`: how much of the moon's light the clouds over the player keep off the
-    // ground.
+    float scripted;
+    // How much of the moon's light the clouds over the player, only while `weather`, and a script's
+    // fog keep off the ground.
     float cover;
 };
 Air AirNow(float engineStorm);

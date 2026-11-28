@@ -13,4 +13,8 @@ void Install();
 // reshapes the land's. From any thread; false before the first frame.
 bool SkyFogHeight(float out[4]);
 
+// How far a script's fog hides the sky, nought to one: by how close its fog ends and how far it has
+// come in, nought with none. From any thread.
+float ScriptedFog();
+
 }

@@ -167,6 +167,7 @@ float4 Moon : register(c78);
 
 // x: how milky haze through the whole air makes the sky. y: how far the weather's fog is close
 // enough to swallow the land before the horizon, so that sky and land meet in one veil there.
+// z: how far a script's fog hides the whole sky.
 float4 Milk : register(c79);
 
 // How much of a milky sky's paling reaches the zenith, against all of it at the horizon.
@@ -391,8 +392,9 @@ float4 MainPS(float3 rayIn : TEXCOORD0, float2 screen : VPOS) : COLOR0 {
     colour *= lerp(1.0f, Air.z, pow(skyward.z, ZENITH_HOLD_FALLOFF));
 
     // Where the sky ends up at the horizon: the engine's own fog colour along this heading.
+    float3 horizon = HorizonAlong(heading);
     float fog = pow(below, HORIZON_FALLOFF);
-    colour = lerp(colour, HorizonAlong(heading), fog);
+    colour = lerp(colour, horizon, fog);
     colour = TurnFromSun(colour, below, turn);
 
     // Haze through the whole air pales the sky toward the horizon's brightness in the haze's hue, the
@@ -421,18 +423,19 @@ float4 MainPS(float3 rayIn : TEXCOORD0, float2 screen : VPOS) : COLOR0 {
     float filled = Filled(ray, Fill.xy);
     colour = lerp(colour, Land(heading), filled);
     colour = lerp(colour, dot(colour, LUMA), Air.w);
+    colour = lerp(colour, horizon, Milk.z);
 
     // Opaque by day, and at night as much as the sky is bright, taken before the exposure as the
     // dome takes it, but never under the stars' cover. The dome's own alpha keeps covering the
-    // stars until the night factor is one, which hides them for hours before dawn. The land is
-    // opaque.
+    // stars until the night factor is one, which hides them for hours before dawn. The land and a
+    // script's fog are opaque.
     float luminance = dot(colour, LUMA);
     float nearMoon = smoothstep(MOON_CLEAR_EDGE, MOON_CLEAR_FULL, dot(ray, Moon.xyz));
     float starsCover = 1.0f - (1.0f - STARS_COVER) * (1.0f - STARS_MILK * Milk.x) *
                               smoothstep(STARS_LOWEST, STARS_ALL, ray.z);
     float alpha = saturate(max(saturate(1.0f - Sun.w / STARS_FADE) + luminance * 0.5f,
                                starsCover * (1.0f - nearMoon)));
-    alpha = lerp(alpha, 1.0f, filled);
+    alpha = lerp(alpha, 1.0f, max(filled, Milk.z));
     return Output(colour, alpha, screen);
 }
 

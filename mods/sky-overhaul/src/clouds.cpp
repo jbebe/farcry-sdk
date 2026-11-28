@@ -321,7 +321,7 @@ namespace {
             light.back[0], light.back[1], light.back[2], pixelAngle,
             kMaxDistance, kFadeDistance, kMarchDistance, v.cloudHaze,
             view.fogColour[0], view.fogColour[1], view.fogColour[2], air.veil,
-            view.fogColourRange[0], view.fogColourRange[1], view.fogColourRange[2], 0.0f,
+            view.fogColourRange[0], view.fogColourRange[1], view.fogColourRange[2], air.scripted,
             view.fogValues[0], view.fogValues[1], view.fogValues[2], 0.0f,
             skyFog[0], skyFog[1], skyFog[2], skyFog[3],
             view.fogColourVector[0], view.fogColourVector[1], fill[0], fill[1],

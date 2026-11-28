@@ -15,6 +15,10 @@ Notable changes to Sky Overhaul, loosely following
 - **A new game opens on three dry, hot days**, where it could open overcast and turn to a storm by
   mid-morning: a first day with a few cumulus, then clear skies, sometimes hazy with dust. The first
   rain comes on the fourth day at the earliest.
+- **A mission's fog no longer lies under a clear blue sky.** Where a mission rolls in its own fog -
+  the escape from Pala after the first firefight, Hornet's Nest, the sandstorms, the defoliant
+  plane - the sky, clouds, sun and moon fade into it as far as it hides them, and shadows fade
+  with the sun. The weather comes back as the mission's fog lifts.
 
 ## [1.7.0] - 2026-11-23
 

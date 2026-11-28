@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <intrin.h>
@@ -37,14 +38,16 @@ namespace {
     // CLightingSetup: the sun's and the moon's multiplier, the moon's colour, the ambient light's
     // multiplier and its colour.
     constexpr size_t kLightMultiplier = 0x4;
+    constexpr size_t kSunColour = 0x10;
     constexpr size_t kMoonColour = 0x20;
     constexpr size_t kAmbientMultiplier = 0x30;
     constexpr size_t kAmbientColour = 0x40;
 
-    // At full night, the share of the light the moon has to give for its shadows to be drawn at all:
-    // below it the clouds or the hour leave the moon nothing to cast, and drawing the shadow maps
-    // costs a frame for a picture that shows none.
-    constexpr float kFullNight = 0.99f;
+    // How far in the night or a script's fog counts as full; and at full night, the share of the
+    // light the moon has to give for its shadows to be drawn at all: below it the clouds or the hour
+    // leave the moon nothing to cast, and drawing the shadow maps costs a frame for a picture that
+    // shows none.
+    constexpr float kFull = 0.99f;
     constexpr float kShadowedShare = 0.15f;
     // UpdateLight's store of the scene light's cast-shadow flag, which it sets every frame, as where
     // its immediate sits inside the match; and where its own call for the lighting returns to.
@@ -79,6 +82,12 @@ namespace {
 
     // Rain lighter than this is no rain, so it stops once the weather has eased it out.
     constexpr float kRainFloor = 0.02f;
+
+    // A script's fog ending this far off leaves the sky showing, and this near hides it; and the
+    // share of the sun's light it gives back through the ambient once the sun is hidden.
+    constexpr float kSkyShowing = 250.0f;
+    constexpr float kSkyHidden = 60.0f;
+    constexpr float kFoggedLightKept = 0.5f;
 
     using UpdateWeatherFn = void(__fastcall*)(uint8_t* self, void* unused, float delta);
     using ApplyWindFn = void(__fastcall*)(uint8_t* self);
@@ -117,6 +126,8 @@ namespace {
     uint8_t* g_manager = nullptr;
     // What the cast-shadow store writes now: 1, 0, or -1 before the first frame.
     int g_casting = -1;
+    // How far a script's fog hides the sky, as the fog setters last saw it.
+    std::atomic<float> g_scriptedFog{0.0f};
 
     float& Float(uint8_t* base, size_t offset) {
         return *reinterpret_cast<float*>(base + offset);
@@ -197,12 +208,30 @@ namespace {
         ScaleMoon(out, 1.0f + gain * night);
     }
 
-    // Has the scene light cast shadows or not from this frame on, by the share of the light the moon
-    // gives at full night, taken before a lightning flash so a strike does not switch them.
-    void CastShadows(uint8_t* out, float night) {
+    // A script's fog takes the sun's or the moon's light off the ground as it hides the sky, and gives
+    // part of it back through the ambient, so the shadows fade with it.
+    void Diffuse(uint8_t* out, float night, float fogged) {
+        if (fogged <= 0.0f) {
+            return;
+        }
+        const float ambient = Luma(out, kAmbientColour);
+        if (ambient <= 0.0f) {
+            return;
+        }
+        const float direct =
+            Mix(Luma(out, kSunColour), Luma(out, kMoonColour), night) * Float(out, kLightMultiplier);
+        Float(out, kAmbientMultiplier) += direct * fogged * kFoggedLightKept / ambient;
+        Float(out, kLightMultiplier) *= 1.0f - fogged;
+    }
+
+    // Has the scene light cast shadows or not from this frame on: not once a script's fog hides the
+    // sky, nor at full night with the moon giving too small a share of the light. Taken before a
+    // lightning flash so a strike does not switch them.
+    void CastShadows(uint8_t* out, float night, float fogged) {
         const float moon = Luma(out, kMoonColour) * Float(out, kLightMultiplier);
         const float ambient = Luma(out, kAmbientColour) * Float(out, kAmbientMultiplier);
-        const bool dark = night >= kFullNight && moon < kShadowedShare * (moon + ambient);
+        const bool dark =
+            fogged >= kFull || (night >= kFull && moon < kShadowedShare * (moon + ambient));
         const int cast = dark ? 0 : 1;
         if (!g_castShadows || cast == g_casting) {
             return;
@@ -210,13 +239,14 @@ namespace {
         const uint8_t value = static_cast<uint8_t>(cast);
         if (FCSE::ApiPointer()->Patch(g_castShadows.get() + kCastImmediate, &value, 1)) {
             g_casting = cast;
-            FCSE::Logf("shadows: %s", dark ? "off, too dark for the moon to cast any" : "on");
+            FCSE::Logf("shadows: %s", dark ? "off, no light bright enough to cast any" : "on");
         }
     }
 
     // The light the presets give for this hour, the moon's kept off the ground by the weather's
     // clouds and the night's ambient dimmed with it, never less than the brightest night's cloud
-    // keeps; a script's lighting override keeps its own. A lightning flash then raises it.
+    // keeps; a script's lighting override keeps its own. A script's fog then diffuses it, and a
+    // lightning flash raises it.
     void __fastcall FinalLightingDetour(uint8_t* self, void* unused, float timeOfDay, uint8_t* out) {
         g_originalFinalLighting(self, unused, timeOfDay, out);
         const float night = SkyOverhaul::SkyModel::Night(Float(self, kSunHeight));
@@ -228,8 +258,10 @@ namespace {
             ScaleMoon(out, 1.0f - cover);
             Float(out, kAmbientMultiplier) *= 1.0f - kCloudedAmbientLoss * cover * night;
         }
+        const float fogged = g_scriptedFog.load();
+        Diffuse(out, night, fogged);
         if (g_sceneLighting && _ReturnAddress() == g_sceneLighting.get() + kSceneLightingReturn) {
-            CastShadows(out, night);
+            CastShadows(out, night, fogged);
         }
         Flash(out, night);
     }
@@ -255,13 +287,18 @@ namespace {
     void FogHandler(FCSE_MidHookContext* ctx) {
         float* fog = reinterpret_cast<float*>(ctx->esp + kFogSetting);
         PublishSkyFogHeight(fog);
+        if (g_manager == nullptr) {
+            return;
+        }
+        const float scripted = Overridden(g_manager, kFogOverride, kFogOverrideWeight);
+        g_scriptedFog.store(scripted * fog[kAmount] *
+                            SkyOverhaul::Smooth(kSkyShowing, kSkyHidden, fog[kEnd]));
         Reading reading;
-        if (g_manager == nullptr || !SkyOverhaul::Weather::ForEngine(reading)) {
+        if (!SkyOverhaul::Weather::ForEngine(reading)) {
             return;
         }
         const SkyOverhaul::Weather::Fog ours = SkyOverhaul::Weather::FogOf(reading.levers);
-        const float amount = reading.levers.fogWeight *
-                             (1.0f - Overridden(g_manager, kFogOverride, kFogOverrideWeight));
+        const float amount = reading.levers.fogWeight * (1.0f - scripted);
         if (ours.end <= 0.0f || amount <= 0.0f) {
             return;
         }
@@ -308,6 +345,10 @@ void SkyOverhaul::Environment::Install() {
     if (!g_fogSetters || !FCSE::ApiPointer()->MidHook(g_fogSetters.get(), &FogHandler)) {
         FCSE::Logf("weather: the fog was not found in this build - it stays the game's");
     }
+}
+
+float SkyOverhaul::Environment::ScriptedFog() {
+    return g_scriptedFog.load();
 }
 
 bool SkyOverhaul::Environment::SkyFogHeight(float out[4]) {

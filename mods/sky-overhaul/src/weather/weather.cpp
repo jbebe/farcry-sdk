@@ -1,6 +1,7 @@
 #include "weather/weather.h"
 
 #include "blend.h"
+#include "engine/environment.h"
 #include "engine/seqlock.h"
 #include "engine/time_of_day.h"
 #include "sky_model.h"
@@ -186,6 +187,7 @@ int SkyOverhaul::Weather::Showing() {
 }
 
 SkyOverhaul::Weather::Air SkyOverhaul::Weather::AirNow(float engineStorm) {
+    const float scripted = Environment::ScriptedFog();
     Reading reading;
     if (Latest(reading)) {
         const Levers& levers = reading.levers;
@@ -198,10 +200,11 @@ SkyOverhaul::Weather::Air SkyOverhaul::Weather::AirNow(float engineStorm) {
                 reading.sky.shade,
                 levers.heat,
                 levers.milk,
-                levers.fogWeight * veiled,
-                Cover(levers)};
+                (std::max)(levers.fogWeight * veiled, scripted),
+                scripted,
+                Mix(Cover(levers), 1.0f, scripted)};
     }
     const float storminess = SkyModel::Storminess(engineStorm);
     return {false, {}, storminess, SkyModel::Haze(storminess), storminess * kStormBaseShade,
-            1.0f - storminess, 0.0f, 0.0f, 0.0f};
+            1.0f - storminess, 0.0f, scripted, scripted, scripted};
 }

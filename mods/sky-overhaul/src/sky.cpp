@@ -205,7 +205,7 @@ namespace {
             view.fogColourVector[0], view.fogColourVector[1], 0.0f, 0.0f,
             fill[0], fill[1], v.horizonFillHaze, LandBrightness(hour),
             lighting.moonDirection[0], lighting.moonDirection[1], lighting.moonDirection[2], 0.0f,
-            air.milk, air.veil, 0.0f, 0.0f};
+            air.milk, air.veil, air.scripted, 0.0f};
         std::copy_n(&view.corners[0][0], 12, &g_corners[0][0]);
 
         // The frame's air goes into the table at its end, for the next frame's dome; until a table
