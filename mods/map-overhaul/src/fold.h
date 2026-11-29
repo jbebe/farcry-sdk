@@ -22,7 +22,8 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds);
 // R pressed, from the signal listener: whether the map is out, and so took it.
 bool Toggle();
 
-// Whether the map is out, with it the compass and the monocular, which come up only from it.
+// Whether the map is out, with it the compass and the monocular, which come up only from it; also while R puts it
+// away to take it out again.
 bool Out();
 
 // Whether the pawn holding the map sits in a vehicle.

@@ -405,7 +405,7 @@ bool Toggle() {
 }
 
 bool Out() {
-    return g_mapOut;
+    return g_mapOut || g_switching;
 }
 
 bool InVehicle() {
