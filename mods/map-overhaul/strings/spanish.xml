@@ -1,0 +1,10 @@
+<oasisstrings>
+  <section name="Objectives">
+    <string enum="A1BU00_07_ABM_01" value="Localiza los diamantes con los pitidos del receptor de mi cinturón." />
+    <string enum="A1BU00_07_UBM_01" value="Localiza los diamantes con los pitidos del receptor de mi cinturón." />
+  </section>
+  <section name="Tutorial">
+    <string enum="TU30_MESSAGE" value="El pitido de tu cinturón es el receptor de diamantes: hay un maletín de diamantes cerca. Pitará más deprisa si te acercas." />
+    <string enum="TU43_MESSAGE" value="A veces oirás pitar el receptor de diamantes de tu cinturón, que indica la presencia cercana de un maletín de diamantes. Pitará más deprisa a medida que te acerques." />
+  </section>
+</oasisstrings>

@@ -1,0 +1,10 @@
+<oasisstrings>
+  <section name="Objectives">
+    <string enum="A1BU00_07_ABM_01" value="Locate the diamonds by the beeping of the receiver on my belt." />
+    <string enum="A1BU00_07_UBM_01" value="Locate the diamonds by the beeping of the receiver on my belt." />
+  </section>
+  <section name="Tutorial">
+    <string enum="TU30_MESSAGE" value="The beeping on your belt is the diamond receiver: a diamond case is near. It beeps faster the closer you get." />
+    <string enum="TU43_MESSAGE" value="Sometimes you'll hear the diamond receiver on your belt beeping. This means a diamond case is near you. The beeps come faster as you get closer to the case." />
+  </section>
+</oasisstrings>

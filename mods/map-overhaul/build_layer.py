@@ -2,7 +2,8 @@
 # its named places drawn again as town plans, the sheet as the model held in the hand, open and folded, with
 # the folded hold's own arm set, and the archetype fragments that put that model on the map, take the GPS
 # out of the vehicles and the player's arrow off the map, leave the map only the mission targets' icons, and keep
-# the road signs plain; and the diamond receiver's beep.
+# the road signs plain; and the diamond receiver's beep, with the game's lines on the GPS's diamond light
+# telling of it instead.
 import argparse
 import json
 import re
@@ -478,6 +479,13 @@ def receiver_bank(source, cli, work):
     run(cli, "spk", "encode", bank, "-o", LAYER / "soundbinary" / f"{BEEP_EVENT[2:]}.spk")
 
 
+def strings():
+    for language in (HERE / "strings").glob("*.xml"):
+        out = LAYER / "languages" / language.stem
+        out.mkdir(parents=True, exist_ok=True)
+        shutil.copy(language, out / "oasisstrings.fragment.xml")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", default=str(MAIN_TREE / "tmp/gamefiles"), help="the game's archives, extracted")
@@ -496,6 +504,7 @@ def main():
         compass_model(source, args.cli, Path(work))
         fragments(source, args.cli, Path(work), sheet)
         receiver_bank(source, args.cli, Path(work))
+    strings()
     print(f"Wrote {LAYER}")
 
 

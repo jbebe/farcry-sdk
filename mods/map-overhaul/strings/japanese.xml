@@ -1,0 +1,10 @@
+<oasisstrings>
+  <section name="Objectives">
+    <string enum="A1BU00_07_ABM_01" value="ベルトの受信機のビープ音を頼りにダイヤモンドが入ったブリーフケースを見つける" />
+    <string enum="A1BU00_07_UBM_01" value="ベルトの受信機のビープ音を頼りにダイヤモンドが入ったブリーフケースを見つける" />
+  </section>
+  <section name="Tutorial">
+    <string enum="TU30_MESSAGE" value="ベルトのビープ音はダイヤモンド受信機のもので、近くにダイヤモンドのケースがあることを示している。&#xA;ケースに近いほどビープ音は速くなる" />
+    <string enum="TU43_MESSAGE" value="ベルトのダイヤモンド受信機がビープ音を鳴らすことがある。これはダイヤの入ったブリーフケースが近くにあることを示している。ブリーフケースに近づくにつれ、ビープ音はより速くなる" />
+  </section>
+</oasisstrings>

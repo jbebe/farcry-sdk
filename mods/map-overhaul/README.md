@@ -81,6 +81,7 @@ skipping a little on the grain, so it reads as written on the sheet rather than 
 | `gadgets\Equipped\Map` fragments | also `archPlayerMarker` emptied: no arrow for the player on the map; the three `MarkerVisibility` tables keep only `Objective`, the mission targets, since the print and the notes show the rest; and the town plans' icons of what lies about and the diamonds' emptied |
 | `OA_MissionPickups\MissionPickups\DiamondBriefcase_*` fragments | each diamond case's own beep silenced, `fBeepRange` 5 to 0, in both worlds: the receiver beeps for it |
 | `soundbinary\00f80002.spk` | the diamond receiver's beep: the phone's message alert (`00455cff.spk`), its audio, sample and event given this mod's ids `0x00F80000` to `0x00F80002`, the audio unchanged |
+| `languages\*\oasisstrings.fragment.xml` | copied from `strings\`: the opening mission's objective and the two tutorial hints that sent the player to the GPS's diamond light (`A1BU00_07_ABM_01`, `A1BU00_07_UBM_01`, `TU30_MESSAGE`, `TU43_MESSAGE`) tell of the receiver, in all 11 languages |
 
 Each texture keeps the game file's header and its levels, a `_mip0` the top level alone and the other
 the rest of the chain, compressed to DXT1 by `tools\third-party\FCBConverter\texconv.exe`. The textures

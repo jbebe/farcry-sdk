@@ -65,6 +65,10 @@ reason is known, the linked page has it.
   day outright, a jump. A mod that follows the game clock sees it race or jump, and one that smooths
   per frame takes a large step (read from code). See
   [Time of day](../engine-internals/time-of-day-and-lighting.md).
+- **The game's own text.** Objectives and tutorial hints name the devices and keys they teach: the
+  opening mission and two hints send the player to the GPS's flashing diamond light (`A1BU00_07_ABM_01`,
+  `TU30_MESSAGE`, `TU43_MESSAGE`). A mod that takes a device away or changes it rewrites those lines,
+  in every language.
 - **A new act.** Act 2 is world 2, reached through the ordinary world change with the player's state
   kept; world 2 loads its own library and sectors, so state a mod keeps per entity or per world starts
   over (read from code). See [World loading](../engine-internals/world-loading.md).
@@ -234,6 +238,9 @@ reason is known, the linked page has it.
   outdoor echo reaches inside.
 - **The player's own sounds** are world sounds, heard through the same occlusion indoors.
 - **Audio backends**: a replaced `dsound.dll`, headphones with HRTF, OpenAL Soft's limiter.
+- **Only the pause menu stops the game clock.** A sound a mod plays from a per-frame hook, timed on the
+  game clock, plays on through a phone call, a scripted scene and the opening taxi ride (read from
+  code).
 
 ## Drawing
 
