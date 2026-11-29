@@ -64,7 +64,9 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
   where the GPS's light was at its fastest from 22 m; distance only, no facing. Its beep is the phone's
   message alert, unchanged. Marks on the map were the other way, but they want searching fallen soldiers
   first. It beeps 20 a minute at 50 m and 130 a minute at the case (2026-11-29, the user's re-timing of once
-  a second to five a second).
+  a second to five a second). It beeps only while the map, the compass or the monocular is out, on foot or
+  in a vehicle, as the GPS's light showed only with the map out (2026-11-29, the user's word, over beeping
+  through phone calls and scripted scenes).
 - **Objectives are a red sharpie circle** around the mission's location.
 - **The sheet in the hand is fold panels**, flat planes with slight bumps and creases at the bent
   edges, like a map opened and folded a million times, and it has a realistic idle animation.
@@ -299,7 +301,9 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
   through the player's foley as Flashlight's click is. It installed and beeped on GOG, a case 13 m away (seen
   in `fcse.log`); the user then re-timed it to 20 a minute at 50 m and 130 at the case, and had the case's
   own beep go: `fBeepRange` 0 on every case, since `CPickupDiamond::Update` beeps while the player's squared
-  distance is no more than the range's **(RE-verified on the server)**.
+  distance is no more than the range's **(RE-verified on the server)**. It listens only while the plugin's
+  folding has the map out: the map's equipment wielded, the compass and the monocular with it, since the
+  monocular comes up only from the map's action map (`common_mapcompass`); not yet heard in game.
 - **Lit as the world is** (2026-11-07): the paper no longer uses the map's lighting, which gave it half
   the sky's light whichever way it faced and never let it shade below a fifth of the sun; it takes the
   world's light as the hands do, its colour toned to 0.5 (seen in game, by script, under trees and in

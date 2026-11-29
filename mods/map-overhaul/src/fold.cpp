@@ -404,6 +404,10 @@ bool Toggle() {
     return true;
 }
 
+bool Out() {
+    return g_mapOut;
+}
+
 bool InVehicle() {
     return g_vehicle;
 }

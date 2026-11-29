@@ -5,6 +5,6 @@
   </section>
   <section name="Tutorial">
     <string enum="TU30_MESSAGE" value="Das Piepen an Ihrem Gürtel kommt vom Diamantenempfänger: Ein Diamantenkoffer ist in der Nähe. Je näher Sie kommen, desto schneller piept er." />
-    <string enum="TU43_MESSAGE" value="Manchmal hören Sie den Diamantenempfänger an Ihrem Gürtel piepen. Er zeigt an, dass sich in Ihrer Nähe ein Diamantenkoffer befindet. Je näher Sie dem Koffer kommen, desto schneller piept er." />
+    <string enum="TU43_MESSAGE" value="Bei geöffneter Karte hören Sie manchmal den Diamantenempfänger an Ihrem Gürtel piepen. Er zeigt an, dass sich in Ihrer Nähe ein Diamantenkoffer befindet. Je näher Sie dem Koffer kommen, desto schneller piept er." />
   </section>
 </oasisstrings>

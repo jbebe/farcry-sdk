@@ -2,6 +2,7 @@
 
 #include "engine.h"
 #include "fcse_api.h"
+#include "fold.h"
 #include "sound.h"
 
 #include <cmath>
@@ -124,7 +125,7 @@ namespace {
             return;
         }
         Sound::Hold(kBeep);
-        const float distance = Nearest(&Field<float>(player, kEntityPosition));
+        const float distance = Fold::Out() ? Nearest(&Field<float>(player, kEntityPosition)) : -1.0f;
         if (distance < 0.0f) {
             g_wait = 0.0f;
             return;
@@ -155,7 +156,7 @@ bool Install() {
         hooked = FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(g_update.address()), reinterpret_cast<void*>(&OnUpdate),
                                           reinterpret_cast<void**>(&g_originalUpdate));
     }
-    FCSE::Logf("receiver: %s", hooked ? "beeps for diamond cases within 50 m"
+    FCSE::Logf("receiver: %s", hooked ? "beeps for diamond cases within 50 m while the map is out"
                                       : "a site was not found in this build, no diamond receiver");
     return hooked;
 }
