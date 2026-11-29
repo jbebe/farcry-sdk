@@ -599,15 +599,18 @@ flip that way)**.
 
 ### What R shows
 
-Pressing R raises a `CWeaponEventReload`, and `CFCXMainHudUI::OnEvent` (Steam `0x1080CBE0`) answers it
-by setting the HUD's tried-reload flag, a byte at `+0x264` (`0x1080CDAE`). On its next update every
+The HUD hears R itself: its terminal input listener, `0x70` into `CFCXMainHudUI`, sets the HUD's
+tried-reload flag, a byte at `+0x264`, for the `reload` signal while `+0x80` is set (`Execute`, Steam
+`0x10806170`, the write at `0x108061CB`). A reload starting sets it too: the reload state sends a
+`CWeaponEventReload`, which `CFCXMainHudUI::OnEvent` (`0x1080CBE0`) answers with the same write
+(`0x1080CDAE`), so a reload that starts without R also shows the HUD. On its next update every
 group R shows reads the flag - the health bar (`0x10808220`), the syringes (`0x10808850`), the ammo
 and the grenade groups - and the last of them, counted at `+0x26C` up to `+0x268`, clears it. The
 health bar and the ammo and grenade groups top their countdowns up to `fadeOutDelay`, a float at
 `+0x250` read from `CFCXMainHudUI`'s entry in `gamemodesconfig.xml`, and show until it runs out; the
-ammo group only for a weapon with an ammo counter **(RE-verified: the flag, the health bar and the
-syringes in the Steam build, the ammo and grenade groups in the server build; `mods/flashlight` shows
-its icon from the flag being set)**.
+ammo group only for a weapon with an ammo counter **(RE-verified: both writes, the health bar and the
+syringes in the Steam build, the ammo and grenade groups and the reload state's event in the server
+build; `mods/flashlight` shows its icon from both writes)**.
 
 ### Sounds a layout plays
 

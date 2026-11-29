@@ -27,19 +27,31 @@ namespace {
     // magma::Area's milliseconds per frame.
     constexpr ptrdiff_t kAreaFrameTime = 0x18;
 
-    // CFCXMainHudUI::OnEvent setting the HUD's tried-reload flag for a CWeaponEventReload, with the
-    // HUD in ESI.
-    FCSE::Relocation<uint8_t*> g_triedReload{
+    // The two places the HUD sets its tried-reload flag: its input listener for the reload key, with
+    // the listener in ECX, and CFCXMainHudUI::OnEvent for a CWeaponEventReload, with the HUD in ESI.
+    FCSE::Relocation<uint8_t*> g_reloadKey{FCSE::Pattern(
+        "83 79 10 00 74 15 8B 44 24 04 8B 15 ?? ?? ?? ?? 39 10 75 07 C6 81 F4 01 00 00 01 C2 08 00")};
+    constexpr size_t kKeySetsFlag = 20;
+    constexpr ptrdiff_t kHudListener = 0x70;
+    FCSE::Relocation<uint8_t*> g_reloadEvent{
         FCSE::Pattern("83 C4 04 85 C0 74 0E 5F 5D C6 86 64 02 00 00 01 5E 5B C2 04 00")};
-    constexpr size_t kSetFlag = 9;
+    constexpr size_t kEventSetsFlag = 9;
     // CFCXMainHudUI's fadeOutDelay.
     constexpr ptrdiff_t kFadeOutDelay = 0x250;
 
     void* const* g_server = nullptr;
     Flashlight::Hud::ShownFn g_onShown = nullptr;
 
-    void OnTriedReload(FCSE_MidHookContext* ctx) {
-        g_onShown(*reinterpret_cast<const float*>(ctx->esi + kFadeOutDelay));
+    void Shown(uintptr_t hud) {
+        g_onShown(*reinterpret_cast<const float*>(hud + kFadeOutDelay));
+    }
+
+    void OnReloadKey(FCSE_MidHookContext* ctx) {
+        Shown(ctx->ecx - kHudListener);
+    }
+
+    void OnReloadEvent(FCSE_MidHookContext* ctx) {
+        Shown(ctx->esi);
     }
 }
 
@@ -56,8 +68,11 @@ void Install(ShownFn onShown) {
     }
     g_server = *reinterpret_cast<void* const* const*>(getKeyframe + kServerOperand);
     g_onShown = onShown;
-    if (!g_triedReload || !api->MidHook(g_triedReload.get() + kSetFlag, &OnTriedReload)) {
+    if (!g_reloadKey || !api->MidHook(g_reloadKey.get() + kKeySetsFlag, &OnReloadKey)) {
         api->Log("hud: R's show of the HUD could not be hooked - the icon never shows");
+    }
+    if (!g_reloadEvent || !api->MidHook(g_reloadEvent.get() + kEventSetsFlag, &OnReloadEvent)) {
+        api->Log("hud: a reload's show of the HUD could not be hooked - the icon shows only on R");
     }
 }
 
