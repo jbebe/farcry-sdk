@@ -19,8 +19,8 @@ bool Install();
 // whether the monocular is up, which has an arm set of its own, and the frame's seconds.
 void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds);
 
-// Lets go of the map's skeleton and the body's, as the map goes away and as the world unloads, which frees them;
-// the update finds them again as the map comes out.
+// As the world unloads: lets go of the map's skeleton and the body's, which go with the world, and of an R under
+// way, so the loaded game does not take the map out by itself.
 void Forget();
 
 // R pressed, from the signal listener: whether the map is out, and so took it.

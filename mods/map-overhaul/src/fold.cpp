@@ -156,6 +156,12 @@ namespace {
     float g_waited = 0.0f;
     bool g_swapping = false;
 
+    // Lets go of the map's skeleton and the body's, which the update finds again as the map comes out.
+    void LetGo() {
+        g_skeleton = nullptr;
+        g_body = nullptr;
+    }
+
     uint8_t* MapSkeleton(uint8_t* strategy) {
         uint8_t* map = Engine::EntityOf(Field<uint8_t*>(Field<uint8_t*>(strategy, kStrategyEquipment), kEquipmentEntity));
         uint8_t* graphic = map != nullptr ? Engine::ComponentOf(map, kGraphicComponent) : nullptr;
@@ -281,7 +287,7 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
         g_out = false;
         g_mapOut = false;
         g_toggle = false;
-        Forget();
+        LetGo();
         Seat::Ride(nullptr, seconds);
         // The game gives the arms the map's set as it comes out: the one for the format it will come out in, so
         // its take-out plays from the start; folded but for R's change, and the map's own in a vehicle.
@@ -406,8 +412,9 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
 }
 
 void Forget() {
-    g_skeleton = nullptr;
-    g_body = nullptr;
+    LetGo();
+    g_switching = false;
+    g_pawn = nullptr;
 }
 
 bool Toggle() {
