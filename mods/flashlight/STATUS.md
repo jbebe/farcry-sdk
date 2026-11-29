@@ -22,7 +22,7 @@ Stage: maintenance
 
 ## To validate
 
-- The HUD icon: L switches the light with no icon coming up; R brings it up with the rest of the HUD in the light's state and it fades with the HUD; L while it is up changes it on the spot; R again while it is up keeps it up without a flicker - not seen
+- range, a gun in hand: L switches the light with no icon coming up; R brings it up with the rest of the HUD in the light's state and it fades with the HUD; L while it is up changes it on the spot; R again while it is up keeps it up without a flicker - not seen
 
 ## Approvals
 

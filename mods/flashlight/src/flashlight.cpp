@@ -78,7 +78,6 @@ namespace {
     bool g_wanted = false;
     float g_switchIn = kNever;
     float g_litFor = 0.0f;
-    bool g_iconSynced = false;
     float g_hideIn = kNever;
 
     float Radians(float degrees) { return degrees * std::numbers::pi_v<float> / 180.0f; }
@@ -107,20 +106,17 @@ namespace {
         g_on = false;
         g_wanted = false;
         g_switchIn = kNever;
-        g_iconSynced = false;
         g_hideIn = kNever;
     }
 
-    // Shows the icon for `lit` whenever the group is up. False while no HUD is loaded.
-    bool SyncIcon(bool lit) {
+    // Shows the icon for `lit` whenever the group is up, in the HUD loaded now.
+    void SyncIcon(bool lit) {
         void* on = Flashlight::Hud::Find(kHudOn);
         void* off = Flashlight::Hud::Find(kHudOff);
-        if (on == nullptr || off == nullptr) {
-            return false;
+        if (on != nullptr && off != nullptr) {
+            Flashlight::Hud::SetVisible(on, lit);
+            Flashlight::Hud::SetVisible(off, !lit);
         }
-        Flashlight::Hud::SetVisible(on, lit);
-        Flashlight::Hud::SetVisible(off, !lit);
-        return true;
     }
 
     void PlayGroup(int frame) {
@@ -151,13 +147,11 @@ namespace {
             g_wanted = !g_wanted;
             Flashlight::Sound::Play(kClick, kFoleyPlayer);
             g_switchIn = kSwitchDelay;
-            g_iconSynced = false;
+            SyncIcon(g_wanted);
         }
-        if (!g_iconSynced) {
-            g_iconSynced = SyncIcon(g_wanted);
-        }
-        // An R while the group is up keeps it up.
+        // R syncs the icon too, for a HUD loaded since the last press; an R while it is up keeps it up.
         if (const float shown = g_hudShown.exchange(kNever); shown != kNever) {
+            SyncIcon(g_wanted);
             if (g_hideIn == kNever) {
                 PlayGroup(kHudShowFrame);
             }
