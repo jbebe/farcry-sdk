@@ -52,6 +52,8 @@ Stage: active
 
 ## Checks
 
+- reach: 4372f666 2026-11-29 - since 7c799155
+
 ## Release order
 
 - after fcse-1.5.0
