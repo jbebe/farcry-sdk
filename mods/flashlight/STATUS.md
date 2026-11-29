@@ -33,6 +33,7 @@ Stage: maintenance
 ## Checks
 
 - simplify: 6d24fd7 2026-11-15 - since flashlight-1.2.1
+- reach: 31d7cae3 2026-11-29 - since 4b9384d2
 
 ## Release order
 

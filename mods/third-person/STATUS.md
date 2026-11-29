@@ -38,6 +38,7 @@ Stage: active
 ## Checks
 
 - simplify: 2091bf87 2026-11-23 - since third-person-1.0.1; one depth format accepted beside the old, nothing to cut
+- reach: 51e419bc 2026-11-29 - since 4b9384d2
 
 ## Release order
 
