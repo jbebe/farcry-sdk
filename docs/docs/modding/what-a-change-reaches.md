@@ -91,6 +91,8 @@ reason is known, the linked page has it.
   its own, not a gun with sights.
 - **The camera taken away**: a cutscene, a load, a vehicle, a mounted gun. An offset a mod keeps (a
   lean, a lowered gun) must end there and not come back on its own.
+- **A camera away from the eye**, such as DevTools' free camera, sees the player from outside while
+  every player state runs on, so a change that swaps the player's models for one state reaches it.
 - **Third person.** Pickups, doors, the briefcase and the medicine box wait for animations only the
   first-person view plays; the HUD's crosshair shows only for a first-person wielder; out of first
   person everything the player carries is seen; the body runs the NPCs' animation states, which have no

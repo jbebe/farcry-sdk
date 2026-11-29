@@ -28,7 +28,7 @@ Stage: active
 
 ## To validate
 
-- A critical heal and a syringe in first person: the legs go for the heal and come back after it - not seen
+- range, first person on foot, hurt: a syringe, then a critical heal with health in its last bar - the legs go for each heal and come back after it - not seen
 
 ## Approvals
 

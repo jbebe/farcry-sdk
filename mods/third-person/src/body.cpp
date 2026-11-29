@@ -77,11 +77,13 @@ namespace {
 
     View Wanted(uint8_t* pawn, uint8_t* graphic, bool firstPerson) {
         if (!g_enabled || !firstPerson || graphic == nullptr ||
-            Graphic::Count(graphic) <= Graphic::kAvatar || !Pawn::OnFoot(pawn) ||
-            Pawn::InGroup(Pawn::StateDriver(pawn), kHealingGroup)) {
+            Graphic::Count(graphic) <= Graphic::kAvatar || !Pawn::OnFoot(pawn)) {
             return View::Engine;
         }
-        return Outside(pawn, graphic) ? View::Whole : View::Legs;
+        if (Outside(pawn, graphic)) {
+            return View::Whole;
+        }
+        return Pawn::InGroup(Pawn::StateDriver(pawn), kHealingGroup) ? View::Engine : View::Legs;
     }
 
     // The hips and the legs; bones come after their parents.
