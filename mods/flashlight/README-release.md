@@ -10,8 +10,8 @@ at night it gives you away.
   60 m, and a guard you shine it on notices you even with his back turned. Without Difficulty
   Overhaul the guards ignore the light.
 - **A switch click**, with the light coming up just after it.
-- **A HUD icon** above the diamond counter, showing on or off. It fades in when you toggle and out
-  again with the rest of the HUD.
+- **A HUD icon** above the diamond counter, showing on or off. It shows with the rest of the HUD when
+  you press R and fades out with it; switching the light changes it without bringing it up.
 
 ## Settings
 

@@ -8,7 +8,7 @@ Stage: maintenance
 - [done] Flashlight control on L, rebindable, named in every language the game ships
 - [done] A real spot light at the head: the headlights' warm white, 25 m, casting shadows
 - [done] Switch click, from an unused game sound, with the light coming up just after it
-- [done] HUD icon above the diamond counter, on or off, fading with the HUD
+- [done] HUD icon above the diamond counter, on or off, shown only with the rest of the HUD when R shows it and for as long, a toggle changing it unseen - user 2026-11-29: "flashlight should not trigger an icon show event"
 - [done] Cone (small, medium, large) and Shadows settings in the Mod Configuration Menu
 - [done] The beam sent on FCSE's flashlight.beam channel every frame it is on, for other mods - read by Combat Overhaul, fc2drive-checked
 - [done] Off in vehicles: getting in switches it off with its click
@@ -21,6 +21,8 @@ Stage: maintenance
 - [scrapped] Guards see it on their own: lit counts as just fired, all around inside the beam, 60 m in the dark - moved into Combat Overhaul, user 2026-11-14: "flashlight mod doesnt change AI behavior"
 
 ## To validate
+
+- The HUD icon: L switches the light with no icon coming up; R brings it up with the rest of the HUD in the light's state and it fades with the HUD; L while it is up changes it on the spot; R again while it is up keeps it up without a flicker - not seen
 
 ## Approvals
 

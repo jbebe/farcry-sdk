@@ -374,7 +374,8 @@ makes them visible is not known. Author new images with `FFFFFFFF`.
 **Showing it on demand.** The icon rests at frame 0, transparent, with a `Stop` on the area there, so
 it is hidden while nothing plays it. Frames 1-5 fade `STATECOLOR` in, 5-75 hold, 75-90 fade out and
 stop again. Code shows the icon by jumping the area to frame 1 and playing it, the call pair
-[engine interop](./engine-interop.md#driving-an-areas-timeline-from-code) describes; the playhead
+[engine interop](./engine-interop.md#driving-an-areas-timeline-from-code) describes, and the
+flashlight does so when [R shows the HUD](./engine-interop.md#what-r-shows); the playhead
 then advances in real time **(measured)**, though the finished fade has not yet been seen in game.
 Export the
 area and each image in the `GENERICOBJECTTABLE` through the page's instance, as the stock exports do:

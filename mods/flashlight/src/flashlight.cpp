@@ -1,8 +1,8 @@
 // The flashlight: a spot light at the player's head, switched by the Flashlight control, with a
 // click and a HUD icon.
 //
-// A press plays the click at once, switches the light a moment later and eases it up to full; the
-// HUD icon for the new state fades in and out again after the stock HUD's delay.
+// A press plays the click at once, switches the light a moment later and eases it up to full, and
+// turns the HUD icon to the new state without showing it; the icon shows when R shows the HUD.
 #include "flashlight.h"
 
 #include "beam.h"
@@ -58,14 +58,14 @@ namespace {
     // The group fades in from frame 1 and holds at 5, and fades out from 6.
     constexpr int kHudShowFrame = 1;
     constexpr int kHudHideFrame = 6;
-    // Seconds the group stays up after a toggle: CFCXMainHudUI's fadeOutDelay.
-    constexpr float kHudHold = 3.0f;
 
     constexpr float kNever = -1.0f;
 
     // Set on the dispatcher, spent on the frame. A press arrives once from each active action map
     // that binds the control, so a frame takes it once however many times it came.
     std::atomic<bool> g_pressed{false};
+    // Set on the HUD's event, spent on the frame: the seconds R keeps the HUD up.
+    std::atomic<float> g_hudShown{kNever};
 
     // Settings, set before the first frame by their registration and on every change after.
     std::atomic<size_t> g_cone{0};
@@ -137,6 +137,7 @@ namespace {
         }
         if (player == nullptr) {
             g_pressed = false;
+            g_hudShown = kNever;
             return;
         }
         Flashlight::Sound::Hold(kClick);
@@ -151,11 +152,16 @@ namespace {
             Flashlight::Sound::Play(kClick, kFoleyPlayer);
             g_switchIn = kSwitchDelay;
             g_iconSynced = false;
-            PlayGroup(kHudShowFrame);
-            g_hideIn = kHudHold;
         }
         if (!g_iconSynced) {
             g_iconSynced = SyncIcon(g_wanted);
+        }
+        // An R while the group is up keeps it up.
+        if (const float shown = g_hudShown.exchange(kNever); shown != kNever) {
+            if (g_hideIn == kNever) {
+                PlayGroup(kHudShowFrame);
+            }
+            g_hideIn = shown;
         }
         if (Elapsed(g_hideIn, seconds)) {
             PlayGroup(kHudHideFrame);
@@ -192,6 +198,10 @@ namespace {
             g_pressed = true;
         }
     }
+
+    void OnHudShown(float seconds) {
+        g_hudShown = seconds;
+    }
 }
 
 namespace Flashlight {
@@ -202,7 +212,7 @@ bool Install() {
     }
     // Frame placed the first hook: a refusal now would unload the plugin with it live, so these only log.
     Sound::Install();
-    Hud::Install();
+    Hud::Install(&OnHudShown);
     Vehicle::Install();
     Input::Install(&OnSignal);
     return true;

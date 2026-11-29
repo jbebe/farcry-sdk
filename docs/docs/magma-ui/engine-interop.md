@@ -597,6 +597,18 @@ Only a visible element takes a time: `Element::SetTime` skips one whose `+0x34` 
 false moves every element without running any **(RE-verified; `mods/inventory-overhaul` steps the page
 flip that way)**.
 
+### What R shows
+
+Pressing R raises a `CWeaponEventReload`, and `CFCXMainHudUI::OnEvent` (Steam `0x1080CBE0`) answers it
+by setting the HUD's tried-reload flag, a byte at `+0x264` (`0x1080CDAE`). On its next update every
+group R shows reads the flag - the health bar (`0x10808220`), the syringes (`0x10808850`), the ammo
+and the grenade groups - and the last of them, counted at `+0x26C` up to `+0x268`, clears it. The
+health bar and the ammo and grenade groups top their countdowns up to `fadeOutDelay`, a float at
+`+0x250` read from `CFCXMainHudUI`'s entry in `gamemodesconfig.xml`, and show until it runs out; the
+ammo group only for a weapon with an ammo counter **(RE-verified: the flag, the health bar and the
+syringes in the Steam build, the ammo and grenade groups in the server build; `mods/flashlight` shows
+its icon from the flag being set)**.
+
 ### Sounds a layout plays
 
 The `SoundEvent` action is handled by `CSoundMenuManager::OnActionSignal` (Steam `0x100BD220`)

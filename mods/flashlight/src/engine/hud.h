@@ -5,8 +5,11 @@
 
 namespace Flashlight::Hud {
 
-// Logs when this build lacks the Magma calls; Find then finds nothing.
-void Install();
+// Called when R shows the whole HUD, with the seconds it stays up.
+using ShownFn = void (*)(float seconds);
+
+// Logs what this build lacks; without the Magma calls Find finds nothing.
+void Install(ShownFn onShown);
 
 // The live object exported under the name whose magma::Id is `id`, or null while no loaded package
 // exports it.
