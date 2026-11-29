@@ -139,10 +139,11 @@ Retail ids run up to `0x004F2211`, so a mod's own sounds go above them, as `0xMM
 - A mod's ids count up from `CCCC = 0000` with no gaps. A new event takes the next free id, and
   `spk new` gives its records the ids after it.
 - The prefixes stay below `0x0100`. The mods in this repository hold these, and the next new mod
-  takes `0x00F8`, then down:
+  takes `0x00F7`, then down:
 
 | Prefix | Mod |
 | --- | --- |
+| `0x00F8` | Map Overhaul |
 | `0x00F9` | Sky Overhaul |
 | `0x00FA` | Flashlight |
 | `0x00FB` | Aiming Overhaul |

@@ -6,6 +6,7 @@
 #include "level.h"
 #include "markers.h"
 #include "read.h"
+#include "receiver.h"
 
 extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     if (api->apiVersion != FCSE_API_VERSION || !FCSE::Bind(api)) {
@@ -14,6 +15,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     const bool gps = MapOverhaul::Gps::Install();
     const bool level = MapOverhaul::Level::Install();
     const bool markers = MapOverhaul::Markers::Install();
+    const bool receiver = MapOverhaul::Receiver::Install();
     // Reading close turns the sheet through the hold, and folding and the compass run on its hooks, so they wait
     // on it.
     if (level) {
@@ -21,5 +23,5 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
         MapOverhaul::Fold::Install();
         MapOverhaul::Read::Install();
     }
-    return gps || level || markers;
+    return gps || level || markers || receiver;
 }

@@ -21,6 +21,9 @@ Notable changes to Map Overhaul, loosely following
   back, and R again brings the map back, folded to where you are.
 - The held paper takes the world's light, toned so it does not glare or swing the eye's adjustment to light as it
   comes and goes.
+- A diamond receiver on your belt in place of the GPS's diamond light: within 50 m of a diamond case you have not
+  opened it beeps 20 times a minute, quickening to 130 a minute as you reach the case, and keeps quiet while the
+  game is paused. The case no longer beeps itself.
 - The map comes out folded down to the fold panel you are in, held at its edges in both hands. R puts it
   away and takes out the whole sheet, and again the folded one, to where you are then. Left mouse held
   reads either close.

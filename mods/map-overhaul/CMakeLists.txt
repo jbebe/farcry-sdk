@@ -21,7 +21,9 @@ add_library(MapOverhaul SHARED
   "src/level.cpp"
   "src/markers.cpp"
   "src/read.cpp"
+  "src/receiver.cpp"
   "src/seat.cpp"
+  "src/sound.cpp"
 )
 
 target_include_directories(MapOverhaul PRIVATE

@@ -2,7 +2,7 @@
 # its named places drawn again as town plans, the sheet as the model held in the hand, open and folded, with
 # the folded hold's own arm set, and the archetype fragments that put that model on the map, take the GPS
 # out of the vehicles and the player's arrow off the map, leave the map only the mission targets' icons, and keep
-# the road signs plain.
+# the road signs plain; and the diamond receiver's beep.
 import argparse
 import json
 import re
@@ -39,7 +39,10 @@ LIBRARIES = {
 VEHICLE_GPS = ('<value name="archGPSVehicleArchetype" type="String">gadgets.Equipped.Compass_Vehicle</value>',
                '<value name="archGPSVehicleArchetype" type="String"></value>')
 PLAYER_ARROW = ('<value name="archPlayerMarker" type="String">gadgets.ObjectiveIcons.PlayerPosition</value>',
-                '<value name="archPlayerMarker" type="String"></value>')# The GPS in the hand, which a save keeps, given the multiplayer compass from the full library: its descriptor,
+                '<value name="archPlayerMarker" type="String"></value>')
+# A diamond case's own beep within 5 m, silenced: the receiver beeps for it instead.
+CASE_BEEP = ('<value name="fBeepRange" type="Float">5</value>', '<value name="fBeepRange" type="Float">0</value>')
+# The GPS in the hand, which a save keeps, given the multiplayer compass from the full library: its descriptor,
 # graphic objects and skeleton, its part name kept the GPS's so the map's banks hang it on the right hand, and
 # the GPS's objectives silenced, no icons in range and no diamond light. The compass's model, whose materials and
 # their textures each world's dependency index gets where it lacks them.
@@ -114,6 +117,10 @@ VANILLA_FOLDERS = (Path("graphics/objects/mapcompass"), BANK_FOLDER, Path("graph
 VANILLA_FILES = (Path("graphics/characters/_common/pelvis_ref.skeleton"),
                  *(Path("graphics/_materials") / f"JFCARRIER2-M-{n}.xbm"
                    for n in ("1708200746783136", "0307200865578952", "0307200863141764")))
+# The diamond receiver's beep: the phone's message alert, its records given this mod's own ids, the audio unchanged.
+BEEP_BANK = Path("worlds/worlds/soundbinary/00455cff.spk")
+BEEP_EVENT = "0x00f80002"
+BEEP_IDS = {"0x00455cef": "0x00f80000", "0x00455cf7": "0x00f80001", "0x00455cff": BEEP_EVENT}
 
 
 def run(*args):
@@ -443,6 +450,8 @@ def fragments(source, cli, work, sheet):
                 text = compass(lines[start:end], multi)
             elif VEHICLE_GPS[0] in text:
                 text = text.replace(*VEHICLE_GPS)
+            elif CASE_BEEP[0] in text:
+                text = text.replace(*CASE_BEEP)
             elif any(found.group(2) for found in COMPASS_ICONS.finditer(text)):
                 text = COMPASS_ICONS.sub(r"\1\3", text)
             elif ROAD_SIGN in text:
@@ -451,6 +460,22 @@ def fragments(source, cli, work, sheet):
                 continue
             write(fragment_path(LAYER, library, name), text.split("\n"))
             print(f"{'/'.join(library[:2])}: {name}")
+
+
+def receiver_bank(source, cli, work):
+    retail = work / "beep"
+    run(cli, "spk", "decode", source / BEEP_BANK, "-o", retail)
+    text = (retail / BEEP_BANK.with_suffix(".xml").name).read_text(encoding="utf-8")
+    text = re.sub(r' key="[0-9A-F]+"', "", text)
+    text = re.sub(r'preamble="[^"]*"', f'preamble="{BEEP_EVENT}"', text)
+    for old, new in BEEP_IDS.items():
+        text = text.replace(old, new).replace(f"{old[2:]}.ima", f"{new[2:]}.ima")
+        if (retail / f"{old[2:]}.ima").exists():
+            shutil.copy(retail / f"{old[2:]}.ima", retail / f"{new[2:]}.ima")
+    bank = retail / f"{BEEP_EVENT[2:]}.xml"
+    bank.write_text(text, encoding="utf-8")
+    (LAYER / "soundbinary").mkdir(parents=True, exist_ok=True)
+    run(cli, "spk", "encode", bank, "-o", LAYER / "soundbinary" / f"{BEEP_EVENT[2:]}.spk")
 
 
 def main():
@@ -470,6 +495,7 @@ def main():
         folded_set(source, args.cli, Path(work))
         compass_model(source, args.cli, Path(work))
         fragments(source, args.cli, Path(work), sheet)
+        receiver_bank(source, args.cli, Path(work))
     print(f"Wrote {LAYER}")
 
 

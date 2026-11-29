@@ -58,6 +58,13 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
   right on the GPS's motion; running with the full sheet, the compass in the right hand too; held open in
   both hands, none. In a vehicle R swaps the right hand between the folded map and the compass, held up over
   the knee, dial to the eye; the map always comes out first.
+- **A diamond receiver in place of the GPS's diamond light** (2026-11-29, the user's picks): the cases
+  carry a beeper, so the player carries the receiver tuned to it, on the belt, heard and never seen. It
+  beeps for the nearest case still to open within 50 m, the GPS's reach, faster evenly as the case nears,
+  where the GPS's light was at its fastest from 22 m; distance only, no facing. Its beep is the phone's
+  message alert, unchanged. Marks on the map were the other way, but they want searching fallen soldiers
+  first. It beeps 20 a minute at 50 m and 130 a minute at the case (2026-11-29, the user's re-timing of once
+  a second to five a second).
 - **Objectives are a red sharpie circle** around the mission's location.
 - **The sheet in the hand is fold panels**, flat planes with slight bumps and creases at the bent
   edges, like a map opened and folded a million times, and it has a realistic idle animation.
@@ -153,6 +160,19 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
 - **The map strategy's `Update` runs every frame** whether the map is out or not; its equipment's
   wielder is the player while the map is out and through the holster, and no one from just after
   `OnUnequip` (seen in game, 2026-11-07, by a probe in Map Overhaul's plugin).
+- **The diamond cases the GPS finds are a list.** `CDiamondsManager::ms_instance`, an entity's handle, keeps
+  each case's place and entity id: `RegisterDiamond` adds it as a `CPickupDiamond` activates, and as a
+  `CPickupMissionItem` with `bAddToDiamondIndicator` does (`CarverTape`, in both worlds' libraries);
+  `UnregisterDiamond` takes it out as it deactivates or shuts down, as it is opened (`GivePickup`) and as a
+  save that has it opened loads (`PostStateLoad`). So it holds the cases still to open in the sectors loaded.
+  The GPS's `CFCXCompassObjectives::UpdateDiamondLocator` takes the nearest within `fDistanceRange` whose
+  entity has no `CPickupDiamond` or one that `IsPickable` (not opened, and `bPickable`); its light flashes
+  every `max(fFlashRateMin, (d / range)² × fFlashRate)` seconds, 1 s at 50 m and 0.2 s from 22 m in, and
+  stays lit within `fAngleRange`, 5°, of facing the case **(RE-verified on the server)**. On Windows the list
+  is at `+0xE0`, its count at `+0xE4` of the manager's entity, 0x18 bytes a case, the id at `+0x10`;
+  `IsPickable` is the pickup's vtable slot `0xA0`; Steam's `UpdateDiamondLocator` is `0x106C2660`
+  **(RE-verified on Steam)**. Each case also beeps itself within its `fBeepRange`, 5 m, once a second (seen
+  in data).
 - **What the sheet can show** is three sets of textures: the world map, an area map for each level
   cell at 1 m a pixel, and detail maps of named places ([the map textures](../engine-internals/world-loading.md#the-map-textures)).
 
@@ -272,6 +292,14 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
   starts it by `SetUser` **(RE-verified on the server)**. The objectives naming them, `MissionObjective`
   (`MissionArrowGPS`, the yellow arrow), `GRINObjective`, `MissionSubvertAnte`, `PartnerMissionObjective`,
   `WorldExit` and in world 2 `UnLockedSafeHouse`, have them emptied (not yet seen in game).
+- **The diamond receiver** (2026-11-29): once a frame, at the end of `CXGame::Update`, the plugin walks the
+  manager's list as the GPS does and beeps for the nearest case that counts within 50 m, `60 / (130 − 2.2d)`
+  seconds apart. Its time is the game clock's, which stands still while the game is paused. The beep is the
+  phone's message alert, the audio record copied unchanged into the layer's own bank, `00f80002.spk`, played
+  through the player's foley as Flashlight's click is. It installed and beeped on GOG, a case 13 m away (seen
+  in `fcse.log`); the user then re-timed it to 20 a minute at 50 m and 130 at the case, and had the case's
+  own beep go: `fBeepRange` 0 on every case, since `CPickupDiamond::Update` beeps while the player's squared
+  distance is no more than the range's **(RE-verified on the server)**.
 - **Lit as the world is** (2026-11-07): the paper no longer uses the map's lighting, which gave it half
   the sky's light whichever way it faced and never let it shade below a fifth of the sun; it takes the
   world's light as the hands do, its colour toned to 0.5 (seen in game, by script, under trees and in

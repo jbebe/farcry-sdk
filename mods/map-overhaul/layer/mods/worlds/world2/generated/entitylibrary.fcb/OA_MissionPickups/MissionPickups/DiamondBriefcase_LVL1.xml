@@ -1,0 +1,525 @@
+    <object hash="256A1FF9">
+      <value name="Name" type="String">MissionPickups.DiamondBriefcase_LVL1</value>
+      <object type="Entity">
+        <value name="hidName" type="String">OA_MissionPickups.MissionPickups.DiamondBriefcase_LVL1</value>
+        <value name="disEntityId" type="Int64">4410</value>
+        <value name="text_hidEntityClass" type="String">CEntity</value>
+        <value name="hidEntityClass" type="Hash">50C95067</value>
+        <value name="hidResourceCount" type="UInt32">5</value>
+        <value name="hidPos" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidAngles" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidPos_precise" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidConstEntity" type="Bool">False</value>
+        <object type="Components">
+          <object type="CPickupDiamond">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="bEnable" type="Bool">True</value>
+            <value name="fRespawnTime" type="Float">0</value>
+            <value name="bCustomBoundingBox" type="Bool">False</value>
+            <value name="vectorBoundingBoxSize" type="Vector3">
+              <x>0</x>
+              <y>0</y>
+              <z>0</z>
+            </value>
+            <value name="vectorBoundingBoxOffset" type="Vector3">
+              <x>0</x>
+              <y>0</y>
+              <z>0</z>
+            </value>
+            <value name="bAffectedLightPickup" type="Bool">True</value>
+            <value name="bPickable" type="Bool">True</value>
+            <value name="sUsageString" type="String"></value>
+            <value name="objGeometryPreload" type="String"></value>
+            <value name="Priority" type="UInt32">0</value>
+            <value name="bCanBeScouted" type="Bool">False</value>
+            <value name="fLookAtMaxDif" type="Float">0.5</value>
+            <value name="fAngleMaxDif" type="Float">1.2</value>
+            <value name="fUseMaxDist" type="Float">2.5</value>
+            <value name="fOpenDuration" type="Float">1</value>
+            <value name="fOpenMaxAngle" type="Float">1.6</value>
+            <value name="fRotationOffset" type="Float">-1.57</value>
+            <value name="vPickupOffsetPos" type="Vector3">
+              <x>0</x>
+              <y>0</y>
+              <z>0.1</z>
+            </value>
+            <value name="vPickupOffsetRot" type="Vector3">
+              <x>0</x>
+              <y>0</y>
+              <z>0</z>
+            </value>
+            <value name="iBoneAxis" type="Int32">1</value>
+            <value name="text_sDoorBone" type="String">BriefcaseDiamondsTopState1</value>
+            <value name="sDoorBone" type="Hash">DA974B89</value>
+            <value name="text_sUseSignal" type="String">open_briefcase</value>
+            <value name="sUseSignal" type="Hash">DE83299A</value>
+            <value name="archPickupArchetype" type="String">props.Props.Diamonds3d</value>
+            <value name="bVisiblePickup" type="Bool">True</value>
+            <value name="fResetTimer" type="Float">-1</value>
+            <value name="nDiamonds" type="UInt8">1</value>
+            <value name="fBeepRange" type="Float">0</value>
+            <value name="fBeepsPerSecond" type="Float">1</value>
+            <object type="Sounds">
+              <value name="sndPickupGrabSound_1st" type="String">0xFFFFFFFF</value>
+              <value name="sndtpPickupGrabSoundType_1st" type="Int32">-1</value>
+              <value name="sndPickupGrabSound_3rd" type="String">0xFFFFFFFF</value>
+              <value name="sndtpPickupGrabSoundType_3rd" type="Int32">-1</value>
+              <value name="sndPickupEquipSound_1st" type="String">0xFFFFFFFF</value>
+              <value name="sndtpPickupEquipSoundType_1st" type="Int32">-1</value>
+              <value name="sndPickupEquipSound_3rd" type="String">0xFFFFFFFF</value>
+              <value name="sndtpPickupEquipSoundType_3rd" type="Int32">-1</value>
+            </object>
+            <object type="OpeningPickupSounds">
+              <value name="sndOpen" type="String">0x004E1F11</value>
+              <value name="sndtpOpenType" type="Int32">11</value>
+            </object>
+            <object type="PickupDiamondSounds">
+              <value name="sndPickupSound" type="String">0xFFFFFFFF</value>
+              <value name="sndtpPickupSoundType" type="Int32">-1</value>
+              <value name="sndBeepSound" type="String">0x004EBEC0</value>
+              <value name="sndtpBeepSoundType" type="Int32">11</value>
+            </object>
+          </object>
+          <object type="CFileDescriptorComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="text_fileName" type="String">graphics\objects\equipment\briefcase\briefcasediamonds.xml</value>
+            <value name="fileName" type="Hash">EFE33FE3</value>
+            <value name="hidDescriptor" type="Rml">
+              <hidDescriptor>
+                <component class="GraphicComponent" version="2" detail="1">
+                  <object index="0" meshName="BriefcaseDiamondsBottomState1" boneName="BriefcaseDiamondsBottomState1" bboxMin="-0.457638,-0.250033,-0.0989996" bboxMax="0.00386791,0.249316,1.7643e-006" />
+                  <object index="1" meshName="BriefcaseDiamondsTopState1" boneName="BriefcaseDiamondsTopState1" bboxMin="-0.394009,-0.250209,-0.000340817" bboxMax="0.00386899,0.248818,0.0492768" />
+                  <object index="2" meshName="BriefcaseDiamondsBottomState2" boneName="BriefcaseDiamondsBottomState2" bboxMin="-0.457638,-0.250033,-0.0989996" bboxMax="0.00386791,0.249316,1.7643e-006" />
+                  <object index="3" meshName="BriefcaseDiamondsTopState2" boneName="BriefcaseDiamondsTopState2" bboxMin="-0.000712644,-0.250209,-0.0161136" bboxMax="0.177898,0.248818,0.369838" />
+                  <resource fileName="graphics\Objects\Equipment\Briefcase\BriefCaseDiamonds.xbg" bboxMin="-0.196183,-0.250588,0.0292877" bboxMax="0.441059,0.248938,0.498667" />
+                  <skeleton name="BriefCaseDiamonds" pos="0,0,0" rot="1,-0,-0,-0">
+                    <bone name="BriefcaseDiamondsState" pos="0,0,0" rot="1,0,0,0">
+                      <bone name="BriefcaseDiamondsBottomState1" pos="0.261455,-0.000378,0.128287" rot="1,0,0,0" />
+                      <bone name="BriefcaseDiamondsTopState1" pos="0.261455,-0.000378,0.128287" rot="1,0,0,0" />
+                      <bone name="BriefcaseDiamondsBottomState2" pos="0.261455,-0.000378,0.128287" rot="1,0,0,0" />
+                      <bone name="BriefcaseDiamondsTopState2" pos="0.261455,-0.000378,0.128287" rot="1,0,0,0" />
+                    </bone>
+                  </skeleton>
+                </component>
+                <component class="CompoundPhysComponent">
+                  <nodes stateIndexStart="4" hasStatic="1">
+                    <stateNode boneIndex="1" index="4" name="BriefcaseDiamondsState">
+                      <state index="0">
+                        <body index="0" objectIndex="0" boneIndex="2" name="BriefcaseDiamondsBottomState1" />
+                        <body index="2" objectIndex="1" boneIndex="3" name="BriefcaseDiamondsTopState1" />
+                      </state>
+                      <state index="1">
+                        <body index="1" objectIndex="2" boneIndex="4" name="BriefcaseDiamondsBottomState2" />
+                        <body index="3" objectIndex="3" boneIndex="5" name="BriefcaseDiamondsTopState2" />
+                      </state>
+                    </stateNode>
+                  </nodes>
+                  <resource fileName="graphics\Objects\Equipment\Briefcase\BriefCaseDiamonds.hkx" />
+                </component>
+              </hidDescriptor>
+            </value>
+          </object>
+          <object type="CGraphicComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="bCastShadow" type="Bool">True</value>
+            <value name="bReceiveShadow" type="Bool">True</value>
+            <value name="bCastAmbientShadow" type="Bool">True</value>
+            <value name="olgLightGroup" type="Hash">00000001</value>
+            <value name="bAllowCullBySize" type="Bool">True</value>
+            <value name="agAmbientGroup" type="Hash">00000000</value>
+            <value name="bBehaveLikeAPickup" type="Bool">False</value>
+            <value name="bShowInReflection" type="Bool">True</value>
+            <value name="bAlwaysShowInReflection" type="Bool">False</value>
+            <value name="bOverrideLODSphere" type="Bool">False</value>
+            <value name="fLODSphereRadius" type="Float">0</value>
+            <value name="hidSkyOcclusion0" type="Hash">FFFFFFFF</value>
+            <value name="hidSkyOcclusion1" type="Hash">FFFFFFFF</value>
+            <value name="hidSkyOcclusion2" type="Hash">FFFFFFFF</value>
+            <value name="hidSkyOcclusion3" type="Hash">FFFFFFFF</value>
+            <value name="hidGroundColor" type="Hash">FFFFFFFF</value>
+            <value name="hidObjectHeight" type="Float">3</value>
+            <value name="hidHeightAbove" type="Float">0</value>
+            <value name="hidHasAmbientValues" type="Bool">False</value>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">0</value>
+              <value name="text_objModel" type="String">graphics\objects\equipment\briefcase\briefcasediamonds.xbg</value>
+              <value name="objModel" type="Hash">FFA9FAA4</value>
+              <value name="hidMeshName" type="String">BriefcaseDiamondsBottomState1</value>
+              <value name="text_hidNodeName" type="String">BriefcaseDiamondsBottomState1</value>
+              <value name="hidNodeName" type="Hash">10E4F2A1</value>
+              <value name="text_hidNodeNameLOD0" type="String">BriefcaseDiamondsBottomState1_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">E1A83AF5</value>
+              <value name="hidDetailObject" type="Bool">True</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">1</value>
+              <value name="text_objModel" type="String">graphics\objects\equipment\briefcase\briefcasediamonds.xbg</value>
+              <value name="objModel" type="Hash">FFA9FAA4</value>
+              <value name="hidMeshName" type="String">BriefcaseDiamondsTopState1</value>
+              <value name="text_hidNodeName" type="String">BriefcaseDiamondsTopState1</value>
+              <value name="hidNodeName" type="Hash">DA974B89</value>
+              <value name="text_hidNodeNameLOD0" type="String">BriefcaseDiamondsTopState1_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">17C1B6ED</value>
+              <value name="hidDetailObject" type="Bool">True</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">2</value>
+              <value name="text_objModel" type="String">graphics\objects\equipment\briefcase\briefcasediamonds.xbg</value>
+              <value name="objModel" type="Hash">FFA9FAA4</value>
+              <value name="hidMeshName" type="String">BriefcaseDiamondsBottomState2</value>
+              <value name="text_hidNodeName" type="String">BriefcaseDiamondsBottomState2</value>
+              <value name="hidNodeName" type="Hash">89EDA31B</value>
+              <value name="text_hidNodeNameLOD0" type="String">BriefcaseDiamondsBottomState2_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">673C485B</value>
+              <value name="hidDetailObject" type="Bool">True</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">3</value>
+              <value name="text_objModel" type="String">graphics\objects\equipment\briefcase\briefcasediamonds.xbg</value>
+              <value name="objModel" type="Hash">FFA9FAA4</value>
+              <value name="hidMeshName" type="String">BriefcaseDiamondsTopState2</value>
+              <value name="text_hidNodeName" type="String">BriefcaseDiamondsTopState2</value>
+              <value name="hidNodeName" type="Hash">439E1A33</value>
+              <value name="text_hidNodeNameLOD0" type="String">BriefcaseDiamondsTopState2_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">9155C443</value>
+              <value name="hidDetailObject" type="Bool">True</value>
+            </object>
+          </object>
+          <object type="CSimpleAnimationComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="text_fileSkeleton" type="String">graphics\objects\equipment\briefcase\briefcasediamonds_ref.skeleton</value>
+            <value name="fileSkeleton" type="Hash">BE78EE12</value>
+            <value name="sPartName" type="String">briefcasediamonds</value>
+          </object>
+          <object type="CObjectSoundAndFXComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <object type="Impact">
+              <value name="text_matimpDropImpact" type="String"></value>
+              <value name="matimpDropImpact" type="Hash">FFFFFFFF</value>
+              <value name="fSpeedForMaxDropImpactVolume" type="Float">0</value>
+              <value name="fMinimalCollisionSpeed" type="Float">1</value>
+              <value name="bIsSingleDropImpactObject" type="Bool">False</value>
+              <object type="MovementSound">
+                <value name="sndRollingSound" type="String">0xFFFFFFFF</value>
+                <value name="sndRollingSoundEnd" type="String">0xFFFFFFFF</value>
+                <value name="sndtpRollingSoundType" type="Int32">-1</value>
+                <value name="sndSlidingSound" type="String">0xFFFFFFFF</value>
+                <value name="sndSlidingSoundEnd" type="String">0xFFFFFFFF</value>
+                <value name="sndtpSlidingSoundType" type="Int32">-1</value>
+                <value name="sndmlObjectMovementMultilayer" type="Hash">FFFFFFFF</value>
+              </object>
+            </object>
+            <object type="Falling">
+              <value name="bAllowAfterCollision" type="Bool">False</value>
+              <value name="sndFallingSound" type="String">0xFFFFFFFF</value>
+              <value name="sndtpFallingType" type="Int32">-1</value>
+              <value name="fSpeedToPlayFallingSound" type="Float">0</value>
+            </object>
+            <object type="Water">
+              <value name="fZSpeedToTriggerSplash" type="Float">0</value>
+              <value name="fZSpeedForMaxSplashVolume" type="Float">0</value>
+            </object>
+          </object>
+          <object type="CCompoundPhysComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="text_hidResourceId" type="String">graphics\objects\equipment\briefcase\briefcasediamonds.hkx</value>
+            <value name="hidResourceId" type="Hash">BF45EF68</value>
+            <value name="bAnimateable" type="Bool">False</value>
+            <value name="bCreateAsStatic" type="Bool">False</value>
+            <value name="bUseMaxTerrainSlope" type="Bool">False</value>
+            <value name="bUseFastCollision" type="Bool">True</value>
+            <value name="bAnimatedControlPos" type="Bool">False</value>
+            <value name="fSelfCollOverrideSpeed" type="Float">200</value>
+            <value name="hidHasStatic" type="Bool">True</value>
+            <value name="hidNodeType" type="UInt32">0</value>
+            <value name="sndExitSound" type="String">0xFFFFFFFF</value>
+            <value name="sndExitGroupSound" type="String">0xFFFFFFFF</value>
+            <value name="sndtpSoundType" type="Int32">-1</value>
+            <object type="Damage">
+              <value name="bDamageable" type="Bool">True</value>
+              <value name="bPlayerOnly" type="Bool">False</value>
+            </object>
+            <object type="RootNode">
+              <value name="text_disName" type="String">BriefcaseDiamondsState</value>
+              <value name="disName" type="Hash">2E3695B3</value>
+              <value name="FirstStateIndex" type="UInt32">0</value>
+              <value name="hidBoneIndex" type="UInt32">1</value>
+              <object type="States">
+                <object type="State">
+                  <value name="disIndex" type="UInt32">0</value>
+                  <value name="hidNodeType" type="Int32">3</value>
+                  <object type="StateSubNode">
+                    <value name="text_disName" type="String"></value>
+                    <value name="disName" type="Hash">FFFFFFFF</value>
+                    <value name="bHealthByAverage" type="Bool">True</value>
+                    <object type="hidNodeTypes">
+                      <object type="hidNode">
+                        <value name="hidType" type="Int32">1</value>
+                      </object>
+                      <object type="hidNode">
+                        <value name="hidType" type="Int32">1</value>
+                      </object>
+                    </object>
+                    <object type="NodeList">
+                      <object type="Node">
+                        <value name="text_disName" type="String">BriefcaseDiamondsBottomState1</value>
+                        <value name="disName" type="Hash">10E4F2A1</value>
+                        <value name="fHealth" type="Float">100</value>
+                        <value name="sndInitSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndExitSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndExitGroupSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndtpSoundType" type="Int32">-1</value>
+                        <value name="bSoundMustFollowEntity" type="Bool">False</value>
+                        <value name="vectorCenterOfMassOffset" type="Vector3">
+                          <x>0</x>
+                          <y>0</y>
+                          <z>0</z>
+                        </value>
+                        <value name="fFloatingScale" type="Float">1</value>
+                        <value name="fWaterFriction" type="Float">2</value>
+                        <value name="bStartEffectsOnCreate" type="Bool">False</value>
+                        <value name="bExplodes" type="Bool">False</value>
+                        <value name="hidResIndex" type="UInt32">0</value>
+                        <value name="hidGraphicIndex" type="UInt32">0</value>
+                        <value name="index" type="UInt32">0</value>
+                        <object type="Stim">
+                          <value name="bPierceStim" type="Bool">True</value>
+                          <value name="bCrushStim" type="Bool">True</value>
+                          <value name="bBurnStim" type="Bool">True</value>
+                          <value name="fBulletImpulseScale" type="Float">1</value>
+                          <value name="fExplosionImpulseScale" type="Float">1</value>
+                        </object>
+                        <object type="hidEffectBones" />
+                      </object>
+                      <object type="Node">
+                        <value name="text_disName" type="String">BriefcaseDiamondsTopState1</value>
+                        <value name="disName" type="Hash">DA974B89</value>
+                        <value name="fHealth" type="Float">100</value>
+                        <value name="sndInitSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndExitSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndExitGroupSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndtpSoundType" type="Int32">-1</value>
+                        <value name="bSoundMustFollowEntity" type="Bool">False</value>
+                        <value name="vectorCenterOfMassOffset" type="Vector3">
+                          <x>0</x>
+                          <y>0</y>
+                          <z>0</z>
+                        </value>
+                        <value name="fFloatingScale" type="Float">1</value>
+                        <value name="fWaterFriction" type="Float">2</value>
+                        <value name="bStartEffectsOnCreate" type="Bool">False</value>
+                        <value name="bExplodes" type="Bool">False</value>
+                        <value name="hidResIndex" type="UInt32">0</value>
+                        <value name="hidGraphicIndex" type="UInt32">1</value>
+                        <value name="index" type="UInt32">1</value>
+                        <object type="Stim">
+                          <value name="bPierceStim" type="Bool">True</value>
+                          <value name="bCrushStim" type="Bool">True</value>
+                          <value name="bBurnStim" type="Bool">True</value>
+                          <value name="fBulletImpulseScale" type="Float">1</value>
+                          <value name="fExplosionImpulseScale" type="Float">1</value>
+                        </object>
+                        <object type="hidEffectBones" />
+                      </object>
+                    </object>
+                  </object>
+                  <object type="OnDamage">
+                    <value name="selNextState" type="UInt32">2</value>
+                    <object type="enumNextState">
+                      <object type="enum">
+                        <value name="Value" type="String">Destroy</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Stay</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Next</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Specify...</value>
+                      </object>
+                    </object>
+                  </object>
+                  <object type="OnEvent">
+                    <value name="bTriggerEffects" type="Bool">False</value>
+                    <value name="selNextState" type="UInt32">2</value>
+                    <value name="sndExitSound" type="String">0xFFFFFFFF</value>
+                    <value name="sndExitGroupSound" type="String">0xFFFFFFFF</value>
+                    <value name="sndtpSoundType" type="Int32">-1</value>
+                    <value name="bSoundMustFollowEntity" type="Bool">False</value>
+                    <value name="bExplodes" type="Bool">False</value>
+                    <object type="enumNextState">
+                      <object type="enum">
+                        <value name="Value" type="String">Destroy</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Stay</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Next</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Specify...</value>
+                      </object>
+                    </object>
+                  </object>
+                </object>
+                <object type="State">
+                  <value name="disIndex" type="UInt32">1</value>
+                  <value name="hidNodeType" type="Int32">3</value>
+                  <object type="StateSubNode">
+                    <value name="text_disName" type="String"></value>
+                    <value name="disName" type="Hash">FFFFFFFF</value>
+                    <value name="bHealthByAverage" type="Bool">True</value>
+                    <object type="hidNodeTypes">
+                      <object type="hidNode">
+                        <value name="hidType" type="Int32">1</value>
+                      </object>
+                      <object type="hidNode">
+                        <value name="hidType" type="Int32">1</value>
+                      </object>
+                    </object>
+                    <object type="NodeList">
+                      <object type="Node">
+                        <value name="text_disName" type="String">BriefcaseDiamondsBottomState2</value>
+                        <value name="disName" type="Hash">89EDA31B</value>
+                        <value name="fHealth" type="Float">100</value>
+                        <value name="sndInitSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndExitSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndExitGroupSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndtpSoundType" type="Int32">-1</value>
+                        <value name="bSoundMustFollowEntity" type="Bool">False</value>
+                        <value name="vectorCenterOfMassOffset" type="Vector3">
+                          <x>0</x>
+                          <y>0</y>
+                          <z>0</z>
+                        </value>
+                        <value name="fFloatingScale" type="Float">1</value>
+                        <value name="fWaterFriction" type="Float">2</value>
+                        <value name="bStartEffectsOnCreate" type="Bool">False</value>
+                        <value name="bExplodes" type="Bool">False</value>
+                        <value name="hidResIndex" type="UInt32">0</value>
+                        <value name="hidGraphicIndex" type="UInt32">2</value>
+                        <value name="index" type="UInt32">0</value>
+                        <object type="Stim">
+                          <value name="bPierceStim" type="Bool">True</value>
+                          <value name="bCrushStim" type="Bool">True</value>
+                          <value name="bBurnStim" type="Bool">True</value>
+                          <value name="fBulletImpulseScale" type="Float">1</value>
+                          <value name="fExplosionImpulseScale" type="Float">1</value>
+                        </object>
+                        <object type="hidEffectBones" />
+                      </object>
+                      <object type="Node">
+                        <value name="text_disName" type="String">BriefcaseDiamondsTopState2</value>
+                        <value name="disName" type="Hash">439E1A33</value>
+                        <value name="fHealth" type="Float">100</value>
+                        <value name="sndInitSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndExitSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndExitGroupSound" type="String">0xFFFFFFFF</value>
+                        <value name="sndtpSoundType" type="Int32">-1</value>
+                        <value name="bSoundMustFollowEntity" type="Bool">False</value>
+                        <value name="vectorCenterOfMassOffset" type="Vector3">
+                          <x>0</x>
+                          <y>0</y>
+                          <z>0</z>
+                        </value>
+                        <value name="fFloatingScale" type="Float">1</value>
+                        <value name="fWaterFriction" type="Float">2</value>
+                        <value name="bStartEffectsOnCreate" type="Bool">False</value>
+                        <value name="bExplodes" type="Bool">False</value>
+                        <value name="hidResIndex" type="UInt32">0</value>
+                        <value name="hidGraphicIndex" type="UInt32">3</value>
+                        <value name="index" type="UInt32">1</value>
+                        <object type="Stim">
+                          <value name="bPierceStim" type="Bool">True</value>
+                          <value name="bCrushStim" type="Bool">True</value>
+                          <value name="bBurnStim" type="Bool">True</value>
+                          <value name="fBulletImpulseScale" type="Float">1</value>
+                          <value name="fExplosionImpulseScale" type="Float">1</value>
+                        </object>
+                        <object type="hidEffectBones" />
+                      </object>
+                    </object>
+                  </object>
+                  <object type="OnDamage">
+                    <value name="selNextState" type="UInt32">1</value>
+                    <object type="enumNextState">
+                      <object type="enum">
+                        <value name="Value" type="String">Destroy</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Stay</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Next</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Specify...</value>
+                      </object>
+                    </object>
+                  </object>
+                  <object type="OnEvent">
+                    <value name="bTriggerEffects" type="Bool">False</value>
+                    <value name="selNextState" type="UInt32">0</value>
+                    <value name="sndExitSound" type="String">0xFFFFFFFF</value>
+                    <value name="sndExitGroupSound" type="String">0xFFFFFFFF</value>
+                    <value name="sndtpSoundType" type="Int32">-1</value>
+                    <value name="bSoundMustFollowEntity" type="Bool">False</value>
+                    <value name="bExplodes" type="Bool">False</value>
+                    <object type="enumNextState">
+                      <object type="enum">
+                        <value name="Value" type="String">Destroy</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Stay</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Next</value>
+                      </object>
+                      <object type="enum">
+                        <value name="Value" type="String">Specify...</value>
+                      </object>
+                    </object>
+                  </object>
+                </object>
+              </object>
+            </object>
+          </object>
+          <object type="CPersistComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="selLevel" type="UInt32">3</value>
+            <object type="enumLevel">
+              <object type="enum">
+                <value name="Value" type="String">None</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Limited</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Full</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Critical</value>
+              </object>
+            </object>
+          </object>
+          <object type="CSoundComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="sndptSoundPoint" type="Hash">FFFFFFFF</value>
+          </object>
+        </object>
+      </object>
+    </object>
