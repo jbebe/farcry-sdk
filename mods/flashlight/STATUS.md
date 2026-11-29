@@ -8,7 +8,7 @@ Stage: maintenance
 - [done] Flashlight control on L, rebindable, named in every language the game ships
 - [done] A real spot light at the head: the headlights' warm white, 25 m, casting shadows
 - [done] Switch click, from an unused game sound, with the light coming up just after it
-- [done] HUD icon above the diamond counter, on or off, shown only with the rest of the HUD when R shows it and for as long, a toggle changing it unseen - user 2026-11-29: "flashlight should not trigger an icon show event"
+- [done] HUD icon above the diamond counter, on or off, shown only with the rest of the HUD when R shows it and for as long, a toggle changing it unseen - user 2026-11-29: "flashlight should not trigger an icon show event"; user 2026-11-29: "it all works nicely"
 - [done] Cone (small, medium, large) and Shadows settings in the Mod Configuration Menu
 - [done] The beam sent on FCSE's flashlight.beam channel every frame it is on, for other mods - read by Combat Overhaul, fc2drive-checked
 - [done] Off in vehicles: getting in switches it off with its click
@@ -22,11 +22,10 @@ Stage: maintenance
 
 ## To validate
 
-- range, a gun in hand: L switches the light with no icon coming up; R brings it up with the rest of the HUD in the light's state and it fades with the HUD; L while it is up changes it on the spot; R again while it is up keeps it up without a flicker - not seen
 
 ## Approvals
 
-- played: 1d366b0d 2026-11-17 - "it works alright"
+- played: e2b80204 2026-11-29 - "it all works nicely"
 - page text: ec69a311 2026-11-17 - "yes", BBCode and short message checked
 - page text: 4ede99ff 2026-11-19 - Difficulty Overhaul renamed to Combat Overhaul in it, counted as read, by the user
 

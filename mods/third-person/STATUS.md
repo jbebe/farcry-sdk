@@ -5,7 +5,7 @@ Stage: active
 
 ## Features
 
-- [done] Legs and boots under the first-person view, a stride that follows the movement, two-bone IK - seen in scripted shots (e7c1ccd3); gone while healing, the syringe and the critical heals, the state group Aiming Overhaul stops the lean in - user 2026-11-29: "during a critical heal ... we also need to turn off the legs in 1st person"
+- [done] Legs and boots under the first-person view, a stride that follows the movement, two-bone IK - seen in scripted shots (e7c1ccd3); gone while healing, the syringe and the critical heals, the state group Aiming Overhaul stops the lean in - user 2026-11-29: "during a critical heal ... we also need to turn off the legs in 1st person"; user 2026-11-29: "it all works nicely"
 - [done] A crouch with the knees out, so the lowered eye sees past them - seen in scripted shots
 - [done] The whole body seen from a camera away from the eye, such as DevTools' free camera - seen in scripted shots
 - [done] Feet tucked up in the air - user 2026-11-17 checklist: works
@@ -28,11 +28,10 @@ Stage: active
 
 ## To validate
 
-- range, first person on foot, hurt: a syringe, then a critical heal with health in its last bar - the legs go for each heal and come back after it - not seen
 
 ## Approvals
 
-- played: 01de3b31 2026-11-23 - "all is verified", with Sky Overhaul 1.7.0
+- played: e2b80204 2026-11-29 - "it all works nicely"
 - page text: 150efa45 2026-11-17 - "played and text approved"
 
 ## Checks
