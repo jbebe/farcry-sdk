@@ -33,6 +33,12 @@ SAVES = {
     "bigtruck": "162773352691.sav",
     "weather": "39053700748.sav",
 }
+# The save bank: tmp/saves/<name>/<file>.sav in the main tree, each made by `bank` or given by the user,
+# listed with how it was made in tmp/saves/SOURCE.txt.
+BANK = MAIN_TREE / "tmp" / "saves"
+SAVE_SETTLE = 3.0
+SAVE_TIMEOUT = 30.0
+CSIDL_PERSONAL = 5
 
 # Seconds: a launch's wait for the pipe, a world's for loading and then for staying loaded, a gun's for
 # coming to hand and then for its draw animation, NVIDIA's for writing a clip, and the game's for
@@ -93,6 +99,46 @@ def install():
     if game is None:
         raise SystemExit("no game copy is bound to this session: /deploy binds one, or set FC2_GAME")
     return game
+
+
+def save_folder():
+    """Documents\\My Games\\Far Cry 2\\Saved Games, found through the shell as the game finds it."""
+    path = ctypes.create_unicode_buffer(wintypes.MAX_PATH)
+    ctypes.windll.shell32.SHGetFolderPathW(None, CSIDL_PERSONAL, None, 0, path)
+    return Path(path.value) / "My Games" / "Far Cry 2" / "Saved Games"
+
+
+def save_file(save):
+    """The file -load opens for a SAVES name, a bank name (copied into the save folder) or a file name."""
+    if save in SAVES:
+        return SAVES[save]
+    banked = sorted((BANK / save).glob("*.sav"))
+    if not banked:
+        return save
+    target = save_folder() / banked[0].name
+    if not target.exists():
+        shutil.copyfile(banked[0], target)
+    return banked[0].name
+
+
+def bank(name, base, x, y, z, yaw):
+    """The quicksave made after a teleport from `base`, kept in the bank as `name`."""
+    folder = save_folder()
+    before = {p.name for p in folder.glob("*.sav")}
+    with launch(base) as game:
+        game.goto(x, y, z, yaw=yaw)
+        time.sleep(SAVE_SETTLE)
+        game.action("quicksave", 1.0)
+        written = eventually(lambda: [p for p in folder.glob("*.sav") if p.name not in before], SAVE_TIMEOUT)
+    if not written:
+        raise GameError(f"no save was written within {SAVE_TIMEOUT:.0f} s of the quicksave")
+    shelf = BANK / name
+    shutil.rmtree(shelf, ignore_errors=True)
+    shelf.mkdir(parents=True)
+    shutil.copyfile(written[0], shelf / written[0].name)
+    with (BANK / "SOURCE.txt").open("a", encoding="utf-8") as source:
+        source.write(f"{name}/{written[0].name}: python fc2drive.py bank {name} {base} {x} {y} {z} {yaw}\n")
+    return shelf / written[0].name
 
 
 def __getattr__(name):
@@ -388,7 +434,7 @@ def start(save=None, args=(), env=None):
 
     command = [str(install() / "bin" / "FCSE.exe"), "-devtoolsremote", "-combatlog"]
     if save:
-        command += ["-load", SAVES.get(save, save)]
+        command += ["-load", save_file(save)]
     game = Game(subprocess.Popen(command + list(args), cwd=install() / "bin", env={**os.environ, **(env or {})}))
     game.connect(PIPE_TIMEOUT)
     if save:
@@ -648,7 +694,8 @@ def approve(folder):
 
 def main():
     parser = argparse.ArgumentParser(description="One command to a running game, start or stop it, or approve a run's pictures.")
-    parser.add_argument("command", help="start, stop, wait, approve <run folder>, or a remote command: state, look, "
+    parser.add_argument("command", help="start, stop, wait, approve <run folder>, bank <name> <save> <x> <y> <z> <yaw>, "
+                                        "or a remote command: state, look, "
                                         "lua, eval, console, setting, action, shot, goto, guns, give, rounds, gunhealth, "
                                         "spawnpickup, spawn, clear, entity, sight, pause, weather, record, stoprecord, play")
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
@@ -663,6 +710,9 @@ def main():
         print(json.dumps(Game().wait_ready()))
     elif options.command == "approve":
         approve(options.arguments[0])
+    elif options.command == "bank":
+        name, base, *place = options.arguments
+        print(bank(name, base, *map(float, place)))
     else:
         print(json.dumps(Game().call(" ".join([options.command, *options.arguments]))))
 

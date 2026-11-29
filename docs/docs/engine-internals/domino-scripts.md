@@ -53,6 +53,8 @@ directly):
 This lines up closely with — and gives concrete node-level granularity to — the global Lua functions
 catalogued in [the Lua API surface page](./lua-api-surface.md) (e.g. `SpawnReinforcementScenario`,
 `StartDefenceReversal`, `PopUpObjective`, `PlayEmotion` all have an obvious node-name counterpart here).
+What every node waits for, does and leaves set, with the engine code behind each, is in
+[What a mission script can do](./domino-capabilities.md).
 
 ## `domino\user\` — 832 authored mission graphs
 

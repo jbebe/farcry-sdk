@@ -19,7 +19,9 @@ REPO = Path(__file__).resolve().parent.parent
 
 STATES = ("in progress", "new", "done", "on hold", "postponed", "scrapped")
 OPEN_STATES = ("in progress", "new")
-RECORDS = ("played", "page text", "simplify")
+RECORDS = ("played", "page text", "simplify", "reach")
+# The reach check covers only work after /reach existed: a mod with nothing newer passes.
+REACH_SINCE = "82aa8fbb"
 PAGE_TEXT = ("assets/nexus-summary.txt", "assets/nexus-description.bbcode")
 SUMMARY_LIMIT = 350
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp")
@@ -465,6 +467,7 @@ def has_commit(sha):
     return git_ok("cat-file", "-e", f"{sha}^{{commit}}")
 
 
+@functools.cache
 def is_ancestor(older, newer):
     return git_ok("merge-base", "--is-ancestor", older, newer)
 
@@ -605,6 +608,28 @@ def simplify_check(project, tag):
     return check
 
 
+def reach_check(project, tag):
+    """/reach recorded after the last code change, over a range that starts no later than the release's:
+    the last tag, or REACH_SINCE where that is newer."""
+    if not project.is_mod:
+        return Check("reach", "pass", "a tool, not a mod: /reach is for mods/")
+    since, label = REACH_SINCE, REACH_SINCE
+    if tag and tag[2] and is_ancestor(REACH_SINCE, tag[2]):
+        since, label = tag[2], tag[0]
+    fix = f"run /reach {project.dir} since {label}, then record it"
+    pathspecs = project.code_pathspecs()
+    if not commits(since, pathspecs) and not dirty_under(pathspecs):
+        return Check("reach", "pass", f"nothing new since {label}")
+    check = record_check(project, "reach", pathspecs, fix)
+    if check.state != "pass":
+        return check
+    record = project.status.records["reach"]
+    start = re.match(r"since (\S+)", record.note)
+    if not start or not has_commit(start.group(1)) or not is_ancestor(start.group(1), since):
+        return Check("reach", "stale", f"{record.sha} covers {record.note or 'no range'}, not since {label}", fix)
+    return check
+
+
 def assets_check(project):
     # A mod keeps its pictures in assets/images/ (the skeleton); a tool's assets/ is laid out its own way.
     folder = project.path / "assets" / ("images" if project.is_mod else "")
@@ -670,6 +695,7 @@ def quick_checks(state):
             record_check(project, "played", project.code_pathspecs(),
                          "play it, and record the user's approval in STATUS.md"),
             simplify_check(project, state.tag),
+            reach_check(project, state.tag),
             notes_check(state),
             assets_check(project),
             record_check(project, "page text", [f"{project.dir}/{p}" for p in PAGE_TEXT],

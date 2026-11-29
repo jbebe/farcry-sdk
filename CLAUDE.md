@@ -84,6 +84,8 @@ simplification rules for every language in this repo live there.
   decisions; the format and the rules for recording are in `.claude/skills/status/SKILL.md`
 - `/status` - the board of every mod, or one mod in full; a SessionStart hook loads the board
 - `/release-check <mod>` - the release bar, row by row (`.claude/skills/release-check/SKILL.md`)
+- `/reach <mod>` - the game situations a change reaches beyond the one it was tried in, settled before
+  the user plays it; the catalog is `docs/docs/modding/what-a-change-reaches.md`
 
 ## Knowledge about Far Cry 2
 

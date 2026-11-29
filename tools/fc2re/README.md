@@ -32,6 +32,10 @@ graph are all recoverable as ABI-specified data; field layouts are the part that
 | `export_checkpoint.py` | Writes a `.gzf` snapshot to `reverse/ghidra/` |
 | `DumpHavokClasses.java` | Dumps Dunia.dll's Havok 5.5 classes as JackAll's `HavokClasses.json`; run in Ghidra on Dunia.dll |
 | `dump_havok_classes.py` | The same from a DLL's image, no Ghidra needed: Far Cry 3's `FC3.dll` for `HavokClasses.fc3.json` |
+| `DumpLuaBindings.java` | Every Lua binding Dunia.dll registers, with its handler; `--write` names each handler `Lua_<Name>`; run in Ghidra on Dunia.dll (Steam) |
+| `domino_census.py` | What each Domino node calls, waits on and sends, which graphs use it, the world objects each graph names, and the brain subtree answering each order; no Ghidra needed |
+| `resolve_entities.py` | Finds each world object a graph names in the extracted `.fcb` files: where it is placed, its name and archetype; no Ghidra needed |
+| `DumpScriptEvents.java` | The Dunia.dll functions that post each event a Domino node waits on; `--write` makes a function at a poster none covers, `--names` on `FarCry2_server` names the classes behind each |
 | `tests/` | Logic tests, no JVM needed |
 | `out/` | Generated artifacts |
 

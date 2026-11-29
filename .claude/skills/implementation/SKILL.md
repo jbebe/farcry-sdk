@@ -48,6 +48,8 @@ one, so spend the effort there.
   and why.
 - When the change is complete, run `/simplify` and apply what it finds. The pass that wrote the
   code is anchored on it, so the review needs a different objective than the one that produced it.
+- Then, for a change to a mod, run `/reach` over it: the situations it reaches beyond the one it was
+  tried in, each settled before the user plays it.
 
 ## Features and commits
 
@@ -56,6 +58,8 @@ Each mod's `STATUS.md` holds its feature list; the format is in `.claude/skills/
 - When a new feature or idea comes up during work, add it to that mod's feature list as `new` before
   continuing, and tell the user in one line. A commit that finishes or changes a feature updates its
   STATUS.md line in the same commit.
+- A fix for a bug that broke in a situation `docs/docs/modding/what-a-change-reaches.md` lacks adds
+  that situation to it in the same commit.
 - Before every commit, run `python scripts/affected_mods.py <the paths being committed>` (PowerShell
   tool). Add a line under `## [Unreleased]` in the CHANGELOG.md of every mod it lists as affected,
   creating the section, or the file, where it is missing. A mod listed only as running on the

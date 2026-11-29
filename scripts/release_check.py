@@ -351,6 +351,7 @@ def main():
         Check("unused parts", "review" if unused else "pass", f"{len(unused)} candidates" if unused else "none found",
               "go through the candidates below"),
         checks["simplify"],
+        checks["reach"],
         build,
         unit_tests(project, steps),
         game,

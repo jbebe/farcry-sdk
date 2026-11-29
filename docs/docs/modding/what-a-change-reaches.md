@@ -1,0 +1,300 @@
+---
+sidebar_position: 16
+---
+
+# What a change reaches
+
+A mod is built and tried in one situation: on foot, with a rifle, in daylight, on a fresh load. The
+game runs the same systems in many others, and a change reaches all of them. This page lists, system by
+system, the situations where Far Cry 2 runs a system differently from that usual case. Check a change
+against its system's sections, against [Every change](#every-change) and against
+[Mission scripts](#mission-scripts).
+
+:::info[Seen in game]
+Every situation here is seen in game (GOG v1.03), except lines marked "read from code" and the
+[Mission scripts](#mission-scripts) section, read from the scripts and the engine. Where the engine's
+reason is known, the linked page has it.
+:::
+
+## Every change
+
+- **Saving and loading.** A save keeps engine state a mod may change: the pawn's first-person bit, and
+  with it the input listener the engine adds only while that bit is set; a car's sound-slot ids and the
+  state of its parts; the map's compass entity and the vehicle GPS handle. The game restores a save's
+  state after a plugin's own load work, so a value written during the load is overwritten. Try a save
+  made in the mod's own state (third person, notebook out, leaning), loaded twice, and a save made
+  before the mod and with its previous version. A value a save keeps cannot change once a mod is
+  released: a sound id written into a vehicle's slots stays in every save made with it. See
+  [Loading a save](../engine-internals/loading-a-save.md).
+- **A new game.** Some lists are built once at launch (the buddy missions' property lists), so a
+  change to them reaches only a new game; a new game's clock starts at a fixed hour.
+- **A setting changed mid-game.** The Mod Configuration Menu changes it while draws and sounds are in
+  flight: a draw can read a hook pointer as it is cleared, and a sound already started must still be
+  allowed to stop. A pause page the menu keeps is not rebuilt by itself.
+- **Difficulty.** Easy, Normal, Hardcore and Infamous change health, the last bar and healing. On
+  Infamous the stock game never plays the critical healing animations, because its counters name a
+  bleed-out curve no library holds; UFCP restores them.
+- **Every world and library.** World 1, world 2, the DLC and the test range each have their own entity
+  library, and many archetypes have `.Persistent` and multiplayer twins: a data edit is written for each.
+- **The test range is not the campaign.** Soldiers spawned without guard posts are blind for about
+  7 s, and travelling from world 1 to the range crashes the GOG build. A result on the range is checked
+  again on the map.
+- **Our other mods on the same code.** FCSE stacks hooks on one address, but a byte pattern that starts
+  inside another plugin's hook bytes does not match once that plugin is in. `scripts/collisions.py`
+  lists the shared sites.
+- **Our other mods on the same file.** A layer file shipped whole replaces every other mod's copy:
+  controls, `hud.mgb` and its dependency lists, `gamemodesconfig.xml`, particle libraries, the merc
+  brain, a MOVE graph. JackAll merges fragments of these; it does not merge `.gosm` files.
+- **Shared namespaces.** Sound ids, `.spk` names and MOVE values are one space across all mods: see
+  [Claimed MOVE values](./claimed-move-values.md).
+- **Community mods alongside.** A mod that ships a whole `patch.dat` (Realism Plus Redux) replaces our
+  layer unless it goes in through the installer. Redux, Realism Plus and Scubrah's patch each ship
+  their own `weapons.gosm.xml`.
+- **GOG and Steam.** On GOG the address library resolves only functions it knows; a hook on any other
+  address resolves to nothing and is silently skipped. A run on Steam proves nothing about GOG.
+- **Display.** dgVoodoo, a DLSS injector or ReShade put a device of their own between the game and
+  Direct3D, so a hook on Direct3D's own interfaces sees nothing; the engine's device class is reached
+  either way. Alt+Tab, a resolution change and a full-screen toggle reset the device, and resources in
+  `D3DPOOL_DEFAULT` are freed and made again around it. The HUD has a widescreen variant and a copy per
+  language.
+- **Hardware.** A per-frame cost that fits on one GPU can overrun on another; with v-sync at 75 Hz a
+  1-2 ms overrun halves the frame rate. The stock game crashes at start on 32 or more logical
+  processors (UFCP fixes it).
+- **Time racing or jumping.** Sleeping on a bedroll runs the clock fast: the time scale follows the
+  bedroll's curve every frame until the wake hour, so hours pass in seconds. Bus travel sets the time of
+  day outright, a jump. A mod that follows the game clock sees it race or jump, and one that smooths
+  per frame takes a large step (read from code). See
+  [Time of day](../engine-internals/time-of-day-and-lighting.md).
+- **A new act.** Act 2 is world 2, reached through the ordinary world change with the player's state
+  kept; world 2 loads its own library and sectors, so state a mod keeps per entity or per world starts
+  over (read from code). See [World loading](../engine-internals/world-loading.md).
+
+## Player states
+
+- **Full-arm animations**: the critical heal, repairs, doors, getting into a vehicle, ladders, the hang
+  glider, computers. They run their own camera framing and arm animation, so anything drawn in the
+  arms, or a changed field of view, reaches them.
+- **Mounted guns.** The camera reports the player on foot while on a mounted gun, and its recoil runs
+  its own path. A change to the gun in the hands must leave it out or handle it.
+- **Vehicle seats**: the driver's hands are on the wheel; a passenger's weapon has its own recoil path;
+  turrets, boats and the hang glider each take the camera. The opening taxi ride is a passenger seat.
+- **Movement banks.** Sprinting, walking, crouching, jumping and landing each have their own arm
+  animations, with the hands in other places.
+- **Gadgets in the hand.** The map, the monocular and the phone hang from the same bones as a gun, so a
+  hook that takes every equipped item for a gun moves them too. The monocular is a gadget with a zoom of
+  its own, not a gun with sights.
+- **The camera taken away**: a cutscene, a load, a vehicle, a mounted gun. An offset a mod keeps (a
+  lean, a lowered gun) must end there and not come back on its own.
+- **Third person.** Pickups, doors, the briefcase and the medicine box wait for animations only the
+  first-person view plays; the HUD's crosshair shows only for a first-person wielder; out of first
+  person everything the player carries is seen; the body runs the NPCs' animation states, which have no
+  crouch-walk.
+- **Other states that take the input or the view**: a malaria attack, a buddy rescue, the player's
+  death, sleeping.
+- **Death and what follows.** Running out of health ends one of three ways: a buddy rescue (the fall,
+  the buddy's arrival, the heal), a scripted death, or no rescue, with its own variants in water and
+  from a vehicle; each takes the player's pose, view and HUD its own way (read from code). See
+  [Player death](../engine-internals/player-death.md).
+- **Swimming.** The swim update is what kills a drowning player, and death in water takes the drowning
+  ending (read from code).
+- **Malaria over a playthrough**: attacks come and pills run out, and missions switch the pill mode and
+  set off blackouts (read from code). See [Malaria](../engine-internals/campaign.md#malaria).
+- A facing set on the player's body is undone the next frame; a turn goes through the look.
+
+## Input and controls
+
+- **Each place has its own action map**: on foot, driving, a mounted gun, the safe houses, and the
+  armory and other rooms without guns (`common_briefinginteraction`). A new control goes into every
+  map it should work in; an on-foot binding does nothing in the others. See
+  [Presentation and input](../engine-internals/presentation-and-input.md).
+- **One press per map.** A key bound in two active maps arrives twice, so a toggle reads the key's
+  level, not its presses.
+- **Fixed keys.** E and Q for the machete finish and the watch cannot be rebound. Moving the use key
+  moves leaving vehicles and mounted guns and healing a downed buddy with it.
+- **The pause menu** listens before the game and keeps keys such as Tab for itself.
+- **Missions name keys**: the opening's tutorial says "Press R to change scale" for the map.
+- **A gamepad** has its own look curves.
+
+## Weapons and gadgets
+
+- **Every class**: sniper rifles, launchers (the Carl Gustaf's barrel sits in its own view), shotguns,
+  pistols, the machete, throwables, the dart rifle, the flare gun, the DLC guns and the crossbow, the
+  monocular. A scope or zoom is named from the equipped weapon; the machete's swing moves into a depth
+  range of its own.
+- **Weapon states**: jammed, reloading, a bolt or pump gun's cycle after a shot, broken, switching. A
+  gun on the ground cannot be picked up while the one in hand is jammed, and the stock game forbids a
+  switch during a cycle.
+- **A gun is many archetypes**: the weapon, its properties, the pickup on the ground and its
+  multiplayer twin, the shop's and Mike's rusty variants, `.Persistent` copies, the DLC copies, its
+  MOVE branches, depload entries and sound banks. Anything found by name misses some of them.
+- **Sharing a rig.** A gun given another gun's animation set takes clips from the donor.
+- **World objects react to impact level**, not to bullets: red and yellow barrels, the outposts'
+  molotov and grenade stations, ammo boxes. See [Stims and damage](../engine-internals/stims-and-damage.md).
+- **Muzzle flash and light** belong to the gun, so they reach every shooter, soldiers included. See
+  [Muzzle flash](../engine-internals/muzzle-flash.md).
+- **Two guns of one class.** The stock game selects guns by class.
+- **Hit locations and cartridges** are data for every shooter: a change to damage reaches soldiers,
+  buddies and the player alike.
+- **Wear over a long run.** A gun starts at reliability 1000 and each shot takes its maximum ÷
+  `iClipsForSelfDestruct` ÷ the magazine off; a reload rolls for a jam, and at 0 a breakable gun
+  breaks and leaves no pickup when dropped. A gun late in a run is not a fresh one. See
+  [Cheat flags and economy](../engine-internals/cheat-flags-and-economy.md).
+
+## Pickups and inventory
+
+- **Where a gun comes from**: the ground, the armory wall, a safe-house crate, the shop. Each goes
+  through its own code.
+- **A dropped gun** dropped straight lands a long gun on its edge; a pistol lies too small to offer
+  the use prompt.
+- **Special weapons** such as the Carl Gustaf cannot be made again from a stored record.
+- **Belt items**, Jackal tapes, syrettes and diamonds each have their own rows; a tape plays in the
+  Jackal tapes' slot.
+- **Item text** comes from the string tables, in every language.
+- **The shops over the campaign.** Missions unlock what the weapon shop sells and manuals add accuracy
+  and reliability, so a late save's armory and guns differ from a fresh one's (read from code). See
+  [Cheat flags and economy](../engine-internals/cheat-flags-and-economy.md).
+
+## Vehicles
+
+- **Who drives**: nobody, the player, or the AI. Steering, the speed limiter and the boost follow the
+  driver, and the AI's driving was tuned on stock physics. See
+  [Who is driving](../engine-internals/vehicle-physics.md#who-is-driving).
+- **NPC-driven cars** play their engine from road speed over pretend gears, not from a real engine.
+- **In the car is not at the wheel**: a passenger or turret seat runs the car with someone else, or
+  nobody, driving.
+- **Every model differs**: wheel radius, mass, redline and the order of the wheels in the model. A
+  number made on the Datsun fails on the Land Rover, the ZIL and the Unimog.
+- **The gearbox** shifts whenever the car is not reversing; a stand, reverse, a hill, top gear and the
+  redline each behave apart.
+- **At the limit**: hard braking on a slope in a curve.
+- **Distance models.** A car switches to simpler models with distance, and a placed car keeps a fixed
+  paint index.
+- **Saved parts.** A car's parts are saved by state, and the saved state is applied only when the part
+  count matches the model's.
+- **Archetype sounds** reach every car of that archetype.
+- **A new driver mid-drive**: a car is stolen, a buddy takes the wheel, or the player leaves an AI
+  car. The game resets the limiter, the steering mode and the boost when the driver changes, while a
+  value a mod read stays the first driver's (read from code).
+- **A car at rest**: Havok stops stepping a body that has come to rest, so a hook on the physics step
+  does not run for a parked car until something wakes it (read from code).
+- **A car destroyed, or a save loaded**: a new car can take the memory of an old one, so a mod's state
+  kept by address names the new car with the old one's values (read from code).
+- **A car spawned during play** by a script or a spawner is new to a mod that pairs cars as they
+  appear, and may already be moving or in the air when it is paired (read from code).
+
+## NPCs and AI
+
+- **Alert state at the stimulus**: idle, alert or fighting; a guard on the phone or talking; a sleeper,
+  whose vision is off. Every perception rule depends on it. See [AI](../engine-internals/ai.md).
+- **Concealment**: bushes, grass on curved ground, a barrier hiding all but head and shoulders, a crest,
+  shade, a lamp, fog, a sandstorm. Each is its own branch of the game's sight code.
+- **Soldiers in vehicles**: at the wheel, on a turret, as passengers.
+- **Launcher soldiers** choose their weapon when they draw.
+- **The AI on mounted guns and turrets** may fire with its target's distance never measured.
+- **Buddies** are NPCs: a change to soldiers reaches them.
+- **Patrols come back as new ones.** A ghost patrol that respawns spawns a new vehicle rather than
+  restoring the old one, so state a mod kept on the old one is gone (read from code). See
+  [Garrisons and patrols](../engine-internals/ai.md#garrisons-and-patrols).
+- **Random encounters and roadblocks.** The random-encounter graphs pick an encounter at random when a
+  proximity trigger fires and switch its mission layer on, so what spawns differs from run to run (read
+  from code).
+- **Reputation late in the game.** Each soldier compares the player's reputation with his own infamy,
+  so the same soldier acts differently as the reputation grows (read from code). See
+  [AI](../engine-internals/ai.md).
+
+## Wildlife
+
+- **An animal facing away**, a herd, a troop: path following avoids the player, and a troop flees as
+  one. See [Animals](../engine-internals/animals.md).
+- **Placed or spawned**: a placed animal starts its behaviour at load; one whose archetype a world's
+  library lacks hangs the game on a teleport.
+- **Each species dies its own way**: ragdoll, a clip then limp, or frozen.
+- **World 1 and world 2** have their own spawners and biomes.
+
+## Sky, light, weather and time
+
+- **A mission's scripted fog**: the escape from Pala, Hornet's Nest, sandstorms, the defoliant plane.
+  Missions set fog and light themselves, past the weather and time of day.
+- **The hour against the sun's height**: dawn, dusk, the hours around midnight, and full night, where
+  the engine's own night dome takes over. See [Time of day and lighting](../engine-internals/time-of-day-and-lighting.md).
+- **Indoors and caves.** A screen pass sees an interior the same as the open air.
+- **The world's edge**, where painted land fills the horizon.
+- **Zone weather**: the desert and the jungle blend weather apart.
+- **Graphics options below high**: cloud shadows need the depth pass at high.
+- **Zoom and the gun in frame.** A screen effect sized for the plain view is wrong through a scope,
+  and the first-person gun is nearer than anything else.
+- **A new game's first day** opens on a fixed sky.
+
+## Sound
+
+- **A weapon's layers**: first person, NPC, echo, crack and tail are each their own sound.
+- **Banks** in the old IMA-ADPCM layout are misread, and a bank plays nothing until something asks for
+  it to be loaded. See [Audio runtime](../engine-internals/audio-runtime.md).
+- **Openings feed two things**: a building's door and window ranges set both its muffling and how much
+  outdoor echo reaches inside.
+- **The player's own sounds** are world sounds, heard through the same occlusion indoors.
+- **Audio backends**: a replaced `dsound.dll`, headphones with HRTF, OpenAL Soft's limiter.
+
+## Drawing
+
+- **A shared engine buffer**, such as the depth buffer, read by another mod: a change of its format
+  breaks the other reader.
+- **A device reset** frees `D3DPOOL_DEFAULT` resources.
+- **Foliage in rays and camera booms**: leaves and swaying trunks come in and out of a ray's reach.
+
+## Menus and the map
+
+- **The pause menu's pages** fill their own fields; a page a mod changes shows pop-in or empty fields.
+- **The map in a vehicle**: the view tips with the car, and the vehicle banks hold no map clip.
+- **Quitting** crashes in the stock game, and the crash is logged on every quit without UFCP.
+
+## Mission scripts
+
+A mission acts and waits only through its script nodes, so a change reaches a mission through what a
+node does, waits for or leaves set: [What a mission script can do](../engine-internals/domino-capabilities.md)
+has each with the engine code behind it (RE-verified). A wait whose event no longer comes softlocks
+the mission. By the kind of change:
+
+- **Vehicle physics, engine and driving.** A convoy reports success or failure only through
+  `CConvoyMission`, and the taxi ride's car and the characters' paths finish only when the follower
+  reaches the path's end ([vehicles](../engine-internals/domino-capabilities.md#a-vehicle-convoy-or-path)).
+  `VehicleDamage` waits for a state change `CVehicleTypeEngine::SetEngineState` sends, and scripts set
+  cars unusable, indestructible or with a broken engine.
+- **Player weapons, aim and inventory.** Scripts strip, give, draw, holster and select weapons, put the
+  gun in safe mode, and wait for `CPickup::Pick` on mission items
+  ([weapons](../engine-internals/domino-capabilities.md#player-weapons-and-inventory)).
+- **Player camera, view and body.** Scripts switch to a cinematic camera, limit the turn, anchor the
+  player to an animation in 23 graphs and teleport them; `LookAtTrigger` waits for where the player
+  looks ([view](../engine-internals/domino-capabilities.md#player-view-controls-and-hud)).
+- **Controls.** Scripts push their own action maps, a tutorial box waits for a key, and
+  `InputListener` waits for movement input.
+- **Player health, damage and death.** `HealthEvents` waits for `Die`, counter events and threshold
+  crossings in 41 graphs; scripts set scripted death and invincible pawns, and wait for the player's
+  death and malaria blackouts ([health](../engine-internals/domino-capabilities.md#health-death-and-destruction)).
+- **AI movement, perception and combat.** Every order a script gives a character (move, animate, bark,
+  smart-terrain action, special combat, shoot, defend) and every check it asks for (radius, field of
+  view, under attack) comes back as an event the character's brain sends: `specialcharacter`,
+  `buddyworkspace`, `playerbrain` or `mercbrain`. A brain edit or a change to how characters move, see
+  or fight reaches them ([orders](../engine-internals/domino-capabilities.md#a-character-finishing-an-order),
+  [checks](../engine-internals/domino-capabilities.md#a-characters-check-of-the-player-or-the-fight)),
+  and scripts hold social regions, scripted AI mode and navmesh volumes. Which brain subtree answers each
+  order, and the task classes it runs, is in
+  [What the brains answer](../engine-internals/domino-capabilities.md#what-the-brains-answer).
+- **Wildlife.** The opening's animal follows a scripted path and reports its end like a vehicle.
+- **Sky, weather and time.** Scripts set the time of day and override fog, cloud, wind, lighting, bloom,
+  depth of field and storms; `Delay` counts the game clock in 123 graphs
+  ([held state](../engine-internals/domino-capabilities.md#state-a-script-leaves-set)).
+- **Sound.** 111 graphs wait for a mission's bark bank to load, `PlayBark` waits for the brain to
+  finish the line, and a phone call waits for its voice to end; scripts hold a sound mix and the
+  music's state ([other waits](../engine-internals/domino-capabilities.md#waits-that-are-not-engine-events)).
+- **HUD, map and menus.** Scripts switch the HUD to cinematic mode, push objectives, change map
+  markers, replace the map texture and wait for the player's answer to message boxes.
+- **Using things.** `ProximityTrigger` waits for `Enter`, `Leave` and `Use` from
+  `CProximityTriggerComponent` in 106 graphs, the most used wait; doors, usable objects and
+  `PawnInteraction` wait for their own use ([the player acting](../engine-internals/domino-capabilities.md#the-player-acting)).
+- **World objects and archetypes.** Missions name 1,856 placed objects by entity id: triggers, sounds,
+  doors, characters, convoys. A layer that moves, removes, renames or rebuilds one, or changes a named
+  character's archetype, leaves a node acting on nothing or waiting forever
+  ([world objects](../engine-internals/domino-capabilities.md#world-objects-a-mission-names)). 23 nodes
+  wait for an entity to spawn, and a destructible's state changes and destruction are events missions
+  count.

@@ -31,6 +31,8 @@ a fix: every row applies except the user's re-check of the BBCode and short mess
    - **simplify**: run `/simplify` over everything since the last tag (`git diff <tag>..HEAD --
      <mod dir>`), apply and commit what it finds, then record `- simplify: <sha> <date> - since <tag>`
      under `## Checks` in the mod's STATUS.md.
+   - **reach**: run `/reach` over the range the row names (the last tag, or the cutoff where that is
+     newer); it settles each situation and records itself.
    - **played**, **page text**: only the user can give these. Ask; record what they say at
      `git rev-parse --short HEAD`, never on their behalf.
    - **game tests** with pictures to approve: show the user each picture in the run's `index.html`.

@@ -33,6 +33,22 @@ A spots file is a save, and each spot's name, x, y, z and yaw. `python fc2drive.
 where the player stands. The game finds no ground for a teleport, so a z too low lands inside the
 terrain; 2 m above the ground drops safely.
 
+## The save bank
+
+`launch` and `start` take a name from `SAVES`, a name from the bank, or a `.sav` file. The bank holds
+the saves that put a test, or a line on a `/reach` test card, straight into a situation the test range
+cannot hold. Each is `tmp\saves\<name>\<file>.sav` in the main tree, copied into the game's
+`Saved Games` folder the first time it is launched, and listed in `tmp\saves\SOURCE.txt` with how it
+was made. A quicksave writes a new numbered file, so a bank save never replaces one of the user's.
+
+```
+python fc2drive.py bank armory world1 1234.5 2345.6 30.0 90
+```
+
+loads `world1`, teleports the player, quicksaves, and keeps the new file as the bank's `armory`. A save
+only mission progress reaches is asked from the user and copied into `tmp\saves\<name>\` by hand, with
+its line in `SOURCE.txt`.
+
 ## Writing one
 
 ```python

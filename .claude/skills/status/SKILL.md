@@ -74,15 +74,17 @@ Stage: active
 - **Features**: one line each, in one of the six states. A `#n` links its issue. Issues hold what is
   not planned; once one is picked for a version it becomes a feature line here that links to it.
 - **To validate**: what the user has still to try in game themselves, one line each: the thing to
-  try, then after ` - ` how far it was seen (fc2drive only, a log, nothing). A change they have not
-  tried goes here in the commit that makes it; the line goes once they say it works, and a feature
-  line takes their words. The board counts the lines, `/status <mod>` lists them.
+  try, then after ` - ` how far it was seen (fc2drive only, a log, nothing). A line `/reach` writes
+  starts with its setup: `save <name>: `, `range <what to spawn>: ` or `steps <how to get there>: `.
+  A change they have not tried goes here in the commit that makes it; the line goes once they say it
+  works, and a feature line takes their words. The board counts the lines, `/status <mod>` lists them.
 - **Approvals** are the user's, each at the commit it was given: `played` (played, and it's good) and
   `page text` (nexus-description.bbcode and nexus-summary.txt checked). Record one the moment the
   user says so in chat, at `git rev-parse --short HEAD`, with their words as the note, and tell them
   in one line. `played` goes stale when the mod's code or data changes after it, `page text` when
   either text file does - the board computes both.
-- **Checks** records `simplify`: `/simplify` ran over everything since the last tag, at that commit.
+- **Checks** records `simplify`: `/simplify` ran over everything since the last tag, at that commit;
+  and `reach`: `/reach` ran at that commit, its note `since <rev>` the start of the range it covered.
 - **Release order**: `after <tag>` is checked against the tags; any other line is shown as it is.
 - **Collisions**: a decision about a clash `scripts/collisions.py` finds, keyed by the other mod's
   folder or by the shared thing (a hooked function's `0x` address, a container such as `hud.mgb`, a
