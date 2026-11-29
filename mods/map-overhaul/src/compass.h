@@ -22,6 +22,9 @@ void Take(uint8_t* strategy, uint8_t* pawn, bool left);
 void Put(uint8_t* strategy);
 void Release(uint8_t* strategy, uint8_t* pawn);
 
+// As the world unloads: lets go of the compass's skeleton and of the hand it was put in, which go with the world.
+void Forget();
+
 // The needle's frame in the right hand while the plugin holds the compass there, unturned, 4x4 rows.
 void NeedleInHand(float* out);
 

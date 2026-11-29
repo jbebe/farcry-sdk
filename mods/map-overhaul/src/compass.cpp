@@ -179,6 +179,12 @@ void Take(uint8_t* strategy, uint8_t* pawn, bool left) {
     FCSE::Logf("compass: in the %s hand", left ? "left" : "right");
 }
 
+void Forget() {
+    g_skeleton = nullptr;
+    g_bound = false;
+    g_showing = false;
+}
+
 void NeedleInHand(float* out) {
     Frames::Then(kNeedleSeat, kRootInHand, out);
 }

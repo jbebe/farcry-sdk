@@ -38,6 +38,7 @@ Stage: active
 ## To validate
 
 - Anywhere on foot, the full sheet out (R once): hold left mouse to read close and look left and right as far as it lets you, then let go and look far down and far up - both hands stay on the sheet's edges, the right holding the right edge as the left holds the left, the sheet coming in toward you only as far as the arms need
+- In a game in progress, load a save from the pause menu: once on foot with the map put away, once on foot with the map out, once in a car with the map out - no crash, and in the loaded game the map comes out folded as before, on foot and in the car
 
 ## Approvals
 

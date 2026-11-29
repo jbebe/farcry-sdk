@@ -24,8 +24,10 @@ reason is known, the linked page has it.
   state after a plugin's own load work, so a value written during the load is overwritten. Try a save
   made in the mod's own state (third person, notebook out, leaning), loaded twice, and a save made
   before the mod and with its previous version. A value a save keeps cannot change once a mod is
-  released: a sound id written into a vehicle's slots stays in every save made with it. See
-  [Loading a save](../engine-internals/loading-a-save.md).
+  released: a sound id written into a vehicle's slots stays in every save made with it. A load over a
+  running game first unloads its world, `CXGame::UnloadWorld` (Steam `0x10658AF0`), which frees every
+  entity: a skeleton, pawn or entity pointer a plugin keeps across frames is dropped there, or a pose or
+  update hook reads freed memory. See [Loading a save](../engine-internals/loading-a-save.md).
 - **A new game.** Some lists are built once at launch (the buddy missions' property lists), so a
   change to them reaches only a new game; a new game's clock starts at a fixed hour.
 - **A setting changed mid-game.** The Mod Configuration Menu changes it while draws and sounds are in

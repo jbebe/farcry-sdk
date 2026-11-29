@@ -27,6 +27,7 @@ namespace {
     using CategoryFn = const uint32_t*(__fastcall*)(void* equipment, void* unused);
     using PoseFn = void(__fastcall*)(uint8_t* skeleton);
     using PoseJobFn = void(__cdecl*)(uint32_t** context);
+    using UnloadWorldFn = void(__fastcall*)(void* game, void* unused);
 
     // CGadgetMapStrategy's Update, every frame for each map-like gadget, found past its first two
     // instructions, which Inventory Overhaul's hook overwrites; and CEquipmentBase::GetWielder.
@@ -38,9 +39,12 @@ namespace {
     // declaration: four counts of buffers, then the buffers, the skeleton after the bones.
     FCSE::Relocation<PoseFn> g_poseSite{FCSE::Uplay(0x003322C0)};
     FCSE::Relocation<PoseJobFn> g_poseJobSite{FCSE::Uplay(0x0064EC50)};
+    // CXGame::UnloadWorld, which frees every entity of the world, a save loaded over it among them.
+    FCSE::Relocation<UnloadWorldFn> g_unloadWorldSite{FCSE::Uplay(0x00658AF0)};
     UpdateFn g_update = nullptr;
     PoseFn g_pose = nullptr;
     PoseJobFn g_poseJob = nullptr;
+    UnloadWorldFn g_unloadWorld = nullptr;
 
     // The strategy's equipment and the equipment's category, the map's being "map"; and its byte set while the
     // monocular is up, which hides the map.
@@ -221,6 +225,14 @@ namespace {
         Compass::Pose(skeleton);
     }
 
+    void __fastcall OnUnloadWorld(void* game, void* unused) {
+        g_skeleton = nullptr;
+        Fold::Forget();
+        Compass::Forget();
+        Read::Forget();
+        g_unloadWorld(game, unused);
+    }
+
     template <class Fn>
     bool Hook(uintptr_t site, Fn detour, Fn* original) {
         return site != 0 && FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(site), reinterpret_cast<void*>(detour),
@@ -231,9 +243,10 @@ namespace {
 bool Install() {
     const bool hooked = g_updateBody && g_getWielder &&
                         Hook(reinterpret_cast<uintptr_t>(g_updateBody.get() + kUpdateEntry), &OnUpdate, &g_update) &&
-                        Hook(g_poseSite.address(), &OnPose, &g_pose) && Hook(g_poseJobSite.address(), &OnPoseJob, &g_poseJob);
+                        Hook(g_poseSite.address(), &OnPose, &g_pose) && Hook(g_poseJobSite.address(), &OnPoseJob, &g_poseJob) &&
+                        Hook(g_unloadWorldSite.address(), &OnUnloadWorld, &g_unloadWorld);
     FCSE::Logf("level: %s", hooked ? "the sheet stays level as the view looks up and down"
-                                    : "off, the map's update or the posing was not found");
+                                    : "off, the map's update, the posing or the world's unloading was not found");
     return hooked;
 }
 

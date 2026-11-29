@@ -17,4 +17,7 @@ bool Install();
 // to be turned back by as much.
 float Update(uint8_t* pawn, bool monocular, float seconds);
 
+// As the world unloads: lets go of the zoomed pawn, which goes with the world, without zooming it out.
+void Forget();
+
 }

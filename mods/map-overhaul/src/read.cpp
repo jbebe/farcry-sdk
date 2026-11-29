@@ -155,4 +155,8 @@ float Update(uint8_t* pawn, bool monocular, float seconds) {
     return g_turn;
 }
 
+void Forget() {
+    g_zoomed = nullptr;
+}
+
 }

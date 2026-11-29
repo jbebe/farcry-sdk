@@ -281,6 +281,7 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
         g_out = false;
         g_mapOut = false;
         g_toggle = false;
+        Forget();
         Seat::Ride(nullptr, seconds);
         // The game gives the arms the map's set as it comes out: the one for the format it will come out in, so
         // its take-out plays from the start; folded but for R's change, and the map's own in a vehicle.
@@ -402,6 +403,11 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
     // right hand holds it; its needle turns with the player's heading, the seat's ahead axis from north.
     const float heading = seat != nullptr ? std::atan2(seat[4], seat[5]) : 0.0f;
     Compass::Update(strategy, vehicle ? g_compass.load() : g_stacked.load(), heading, seconds);
+}
+
+void Forget() {
+    g_skeleton = nullptr;
+    g_body = nullptr;
 }
 
 bool Toggle() {
