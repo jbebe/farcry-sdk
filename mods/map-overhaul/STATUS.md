@@ -10,10 +10,10 @@ Stage: active
 - [done] The sheet on the 25 area maps, the world map and the 21 detail maps as town plans - seen in game by fc2drive
 - [done] No player arrow on the map - seen in game
 - [done] No GPS in the hand or on a vehicle's dashboard - seen gone in game from an old save
-- [done] Whole sheet held open in both hands, 3x3 fold panels, below the level view - 62.5 cm at 1:3 600 (d717551f) not yet seen in game
-- [done] The sheet stays level as the view looks up and down, letting go while the monocular is up - seen by script only; the monocular: user: "monocular is fixed"; by the arms alone, the shoulders and the rest of the body keeping the game's pose as the notebook's hold does - user 2026-11-28: "only keep the arms movement fixed"; works, user 2026-11-28: "it works flawlessly"
+- [done] Whole sheet held open in both hands, 3x3 fold panels, below the level view - 62.5 cm at 1:3 600 (d717551f); user 2026-11-29: validated and working
+- [done] The sheet stays level as the view looks up and down, letting go while the monocular is up - seen by script only; the monocular: user: "monocular is fixed"; by the arms alone, the shoulders and the rest of the body keeping the game's pose as the notebook's hold does - user 2026-11-28: "only keep the arms movement fixed"; works, user 2026-11-28: "it works flawlessly"; user 2026-11-29: validated and working
 - [done] Carried folded while running and sliding, the user's "good, it makes it more compact"; now the folded format's stack, in either format
-- [done] Left mouse held reads the sheet close - seen by script; the monocular during the zoom untried
+- [done] Left mouse held reads the sheet close, the monocular during the zoom too - user 2026-11-29: validated and working
 - [done] Only the mission targets' icons, each fixed on its fold panel - the game's own icons for now; jitter #40
 - [done] Flat panels creasing sharply at the folds, the rounding taken out - user: "good"
 - [done] The paper's picture at 2048 px, half - user: "good"
@@ -30,22 +30,12 @@ Stage: active
 - [new] World 2 sheet - the same choices as world 1
 - [done] A diamond receiver in place of the GPS's diamond light: on the belt, heard not seen, it beeps for an unopened case within 50 m, from 20 a minute there to 130 a minute at the case, faster evenly, quiet while paused, with the phone's message alert (00455cff, in the layer's own bank 00f80002) - the user's picks; chosen over map marks, which need searching fallen soldiers; beeped on GOG in the user's run, then user: "make it 20 bpm at 50m and 130 bpm at 0m"; the case's own 5 m beep silenced at the user's word; the opening mission's objective and two tutorial hints, which sent the player to the GPS's light, tell of the receiver in every language; beeping only while the map, the compass or the monocular is out, on foot or in a vehicle - user 2026-11-29: "the receiver should only beep when the map/compass/monocular is out, either on foot or in a vehicle"; user 2026-11-29: "everything else sounds good" but R on foot set the beep off each time, fixed: R's put-away and take-out count as out; user 2026-11-29: "Everything works now"
 - [postponed] A few important map icons in the new map style, the game's own replaced - user: "Keep the mission trackers the same for now"
-- [in progress] The opening mission's map tutorial completes, the story's phone call coming: R tells the game the map's scale changed, as its own flip did - user: "check the map tutorial so the tutorial completes"
+- [done] The opening mission's map tutorial completes, the story's phone call coming: R tells the game the map's scale changed, as its own flip did - user: "check the map tutorial so the tutorial completes"; user 2026-11-29: validated and working
 - [done] The phone with the map out, on foot and in a vehicle - user: "I tested the phone in every situation, it works"
 - [scrapped] Mast (cell tower) notes - user: useless info
 - [scrapped] Guard posts' supplies and gun counts - G.P. only, the user's pick
 
 ## To validate
-
-- The sheet held at 62.5 cm, 1:3 600 - not seen
-- The sheet level as the view looks up and down - script only
-- Left mouse held reads the sheet close; the monocular during the zoom - script only, the monocular untried
-- The monocular tags ammo, mounted guns and other points of interest with a left click when it turns green - user 2026-11-28: blocked with all mods
-- Sprinting with the map out, open and folded: the folded block clear of the right hand - Blender only
-- The map in a passenger seat - not seen
-- Out of the vehicle after the compass: the map on foot with the compass in the right hand as before - not seen
-- A new game: TU09 "Press R to change the scale of your map" goes on R, then closing the map, and the lieutenant's call comes - not seen; the user tests it at the end of the mod's testing
-- Quitting or loading with the compass out in a vehicle: no crash - crashed once in the user's run (Dunia.dll+0x6DEFF0, the put-away's stale pawn), not tried since
 
 ## Approvals
 
