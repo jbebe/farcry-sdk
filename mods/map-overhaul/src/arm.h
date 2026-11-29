@@ -9,11 +9,14 @@
 namespace MapOverhaul::Arm {
 
 inline constexpr size_t kMostBones = 256;
+inline constexpr size_t kFingerJoints = 15;
 
 struct Bones {
     int upperArm = -1;
     int forearm = -1;
     int hand = -1;
+    // Each finger's joints, thumb to little finger, in the same order on either side.
+    std::array<int, kFingerJoints> fingers = {};
     // Each joint and every bone below it, which it carries along.
     std::array<bool, kMostBones> byUpperArm = {};
     std::array<bool, kMostBones> byForearm = {};

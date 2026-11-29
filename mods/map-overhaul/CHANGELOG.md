@@ -41,7 +41,8 @@ Notable changes to Map Overhaul, loosely following
 ### Fixed
 - **The body no longer bends over the map.** Holding it, the whole upper body turned about the eye, half
   crouching as you looked down at the folded map and swinging what hangs from the chest out with it. Only the
-  arms move now, holding the sheet where it was; the rest of the body keeps the game's pose.
+  arms move now, holding the sheet where it was as far as they reach, the full sheet coming in toward you as
+  you look far down at it; the rest of the body keeps the game's pose.
 - **The map in a boat.** It hung in the air above you on the swamp boat and could not be seen at the
   fishing boat's wheel. A boat now plays its own animations with the folded sheet between your thumb and
   index, and R puts it away and brings the compass up in the same hand, as in a car.

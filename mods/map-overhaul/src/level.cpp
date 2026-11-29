@@ -5,6 +5,7 @@
 #include "engine.h"
 #include "fcse_api.h"
 #include "fold.h"
+#include "frames.h"
 #include "read.h"
 #include "turns.h"
 
@@ -53,6 +54,9 @@ namespace {
     // level it holds the folded map up to read, on the game's own map hold, which has it at the eye's height.
     constexpr float kEase = 0.25f;
     constexpr float kReadingLower = 0.61f;
+    // How much of an arm's length a hand holding the open sheet may be from its shoulder, the elbow bent a little,
+    // as hold.py's REACH.
+    constexpr float kReach = 0.97f;
 
     std::atomic<uint8_t*> g_skeleton{nullptr};
     int g_camera = -1;
@@ -99,9 +103,56 @@ namespace {
         Fold::Update(static_cast<uint8_t*>(strategy), pawn, monocular, seconds);
     }
 
+    using Goals = std::array<std::array<float, 16>, 2>;
+
+    // Where a hand's goal is past kReach of its arm, both come in together toward the shoulders, as far as brings
+    // the further one back within it.
+    void BringIn(uint8_t* skeleton, Goals& goals) {
+        std::array<V3, 2> shoulders, places;
+        std::array<float, 2> reaches;
+        for (size_t side = 0; side < g_arms.size(); ++side) {
+            const Arm::Bones& arm = g_arms[side];
+            shoulders[side] = PlaceOf(Model(skeleton, arm.upperArm));
+            const V3 elbow = PlaceOf(Model(skeleton, arm.forearm));
+            const V3 wrist = PlaceOf(Model(skeleton, arm.hand));
+            reaches[side] = kReach * (Length(elbow - shoulders[side]) + Length(wrist - elbow));
+            places[side] = PlaceOf(goals[side].data());
+        }
+        const V3 toward = Unit((shoulders[0] + shoulders[1] - places[0] - places[1]) * 0.5f);
+        float by = 0.0f;
+        for (size_t side = 0; side < g_arms.size(); ++side) {
+            const V3 out = places[side] - shoulders[side];
+            const float along = Dot(out, toward);
+            const float room = along * along - Dot(out, out) + reaches[side] * reaches[side];
+            by = std::max(by, room >= 0.0f ? -along - std::sqrt(room) : -along);
+        }
+        for (auto& goal : goals) {
+            for (int k = 0; k < 3; ++k) {
+                goal[12 + k] += toward[k] * by;
+            }
+        }
+    }
+
+    // The right hand's fingers bent as the left hand's are, mirrored.
+    void MirrorFingers(uint8_t* skeleton) {
+        float back[16];
+        Frames::Inverse(Model(skeleton, g_arms[0].hand), back);
+        const float* hand = Model(skeleton, g_arms[1].hand);
+        for (size_t i = 0; i < Arm::kFingerJoints; ++i) {
+            float joint[16];
+            Frames::Then(Model(skeleton, g_arms[0].fingers[i]), back, joint);
+            // Into the right hand's frame, whose bones have the z axis turned back: every term pairing z with x or y.
+            for (int k : {2, 6, 8, 9, 14}) {
+                joint[k] = -joint[k];
+            }
+            Frames::Then(joint, hand, Model(skeleton, g_arms[1].fingers[i]));
+        }
+    }
+
     // The hands taken about the eye, back by the view's pitch as far as the hold has come on and about the body's up
     // axis by how far the look has turned while the sheet is read close, the arms bent to reach them; the shoulders
-    // and the rest of the body keep the game's pose.
+    // and the rest of the body keep the game's pose. The open sheet hangs from the left hand, and the right holds
+    // its right edge as the left holds the left one, mirrored, fingers and all.
     void Hold(uint8_t* skeleton) {
         const float weight = g_weight;
         if (skeleton != g_skeleton || weight <= 0.0f) {
@@ -112,22 +163,42 @@ namespace {
         const float angle = -pitch * weight - kReadingLower * g_lowering;
         const float yaw = -g_yaw.load();
         const V3 right = {eye[0], eye[1], eye[2]};
-        if (Length(right) < 1e-6f || (std::fabs(angle) < 1e-5f && std::fabs(yaw) < 1e-5f)) {
+        float across[16];
+        const bool open = Fold::Across(across);
+        if (Length(right) < 1e-6f || (!open && std::fabs(angle) < 1e-5f && std::fabs(yaw) < 1e-5f)) {
             return;
         }
         const M3 turn = Times(About({0.0f, 0.0f, 1.0f}, yaw), About(Unit(right), angle));
         const V3 pivot = PlaceOf(eye);
+        Goals goals;
+        std::array<bool, 2> posed;
         for (size_t side = 0; side < g_arms.size(); ++side) {
-            const Arm::Bones& arm = g_arms[side];
-            const float* hand = Model(skeleton, arm.hand);
-            if (std::equal(hand, hand + 16, g_written[side].begin())) {
-                continue;
+            const float* hand = Model(skeleton, g_arms[side].hand);
+            posed[side] = !std::equal(hand, hand + 16, g_written[side].begin());
+            std::copy_n(hand, 16, goals[side].begin());
+            TurnFrame(goals[side].data(), turn, pivot);
+        }
+        if (open) {
+            if (!posed[0]) {
+                return;
             }
-            float goal[16];
-            std::copy_n(hand, 16, goal);
-            TurnFrame(goal, turn, pivot);
-            Arm::Reach(skeleton, arm, goal, 1.0f);
-            std::copy_n(hand, 16, g_written[side].begin());
+            Frames::Then(across, goals[0].data(), goals[1].data());
+            BringIn(skeleton, goals);
+            posed[1] = true;
+        }
+        for (size_t side = 0; side < g_arms.size(); ++side) {
+            if (posed[side]) {
+                Arm::Reach(skeleton, g_arms[side], goals[side].data(), 1.0f);
+            }
+        }
+        if (open) {
+            MirrorFingers(skeleton);
+        }
+        for (size_t side = 0; side < g_arms.size(); ++side) {
+            if (posed[side]) {
+                const float* hand = Model(skeleton, g_arms[side].hand);
+                std::copy_n(hand, 16, g_written[side].begin());
+            }
         }
     }
 

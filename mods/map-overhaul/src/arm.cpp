@@ -45,6 +45,15 @@ bool Find(uint8_t* body, char side, Bones& arm) {
     if (Engine::BoneCount(body) > kMostBones || std::min({arm.upperArm, arm.forearm, arm.hand}) < 0) {
         return false;
     }
+    size_t joint = 0;
+    for (const char* finger : {"Thumb", "Index", "Middle", "Ring", "Pinky"}) {
+        for (const char* number : {"01", "02", "03"}) {
+            arm.fingers[joint] = FindNamed(body, side, (std::string(finger) + number).c_str());
+            if (arm.fingers[joint++] < 0) {
+                return false;
+            }
+        }
+    }
     Carried(body, arm.upperArm, arm.byUpperArm);
     Carried(body, arm.forearm, arm.byForearm);
     Carried(body, arm.hand, arm.byHand);

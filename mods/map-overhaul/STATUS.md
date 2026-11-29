@@ -10,7 +10,7 @@ Stage: active
 - [done] The sheet on the 25 area maps, the world map and the 21 detail maps as town plans - seen in game by fc2drive
 - [done] No player arrow on the map - seen in game
 - [done] No GPS in the hand or on a vehicle's dashboard - seen gone in game from an old save
-- [done] Whole sheet held open in both hands, 3x3 fold panels, below the level view - 62.5 cm at 1:3 600 (d717551f); user 2026-11-29: validated and working
+- [done] Whole sheet held open in both hands, 3x3 fold panels, below the level view - 62.5 cm at 1:3 600 (d717551f); user 2026-11-29: validated and working; then the right hand: user 2026-11-29: "the index finger is curled", the edge not in the valley of thumb and index, the sheet bobbing against the fingers, "mirror the left hand" - the right hand mirrored from the left on the sheet each pose, both brought in together where an arm cannot reach; user 2026-11-29: "works perfectly"
 - [done] The sheet stays level as the view looks up and down, letting go while the monocular is up - seen by script only; the monocular: user: "monocular is fixed"; by the arms alone, the shoulders and the rest of the body keeping the game's pose as the notebook's hold does - user 2026-11-28: "only keep the arms movement fixed"; works, user 2026-11-28: "it works flawlessly"; user 2026-11-29: validated and working
 - [done] Carried folded while running and sliding, the user's "good, it makes it more compact"; now the folded format's stack, in either format
 - [done] Left mouse held reads the sheet close, the monocular during the zoom too - user 2026-11-29: validated and working
@@ -37,11 +37,13 @@ Stage: active
 
 ## To validate
 
+- Anywhere on foot, the full sheet out (R once): hold left mouse to read close and look left and right as far as it lets you, then let go and look far down and far up - both hands stay on the sheet's edges, the right holding the right edge as the left holds the left, the sheet coming in toward you only as far as the arms need
+
 ## Approvals
 
 ## Checks
 
-- reach: 4372f666 2026-11-29 - since 7c799155
+- reach: 491847a0 2026-11-29 - since 87c59152
 
 ## Release order
 

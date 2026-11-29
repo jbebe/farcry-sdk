@@ -4,6 +4,7 @@
 #include "compass.h"
 #include "engine.h"
 #include "fcse_api.h"
+#include "frames.h"
 #include "seat.h"
 #include "sheet.h"
 #include "turns.h"
@@ -77,6 +78,9 @@ namespace {
     constexpr float kSeated = 0.001f;
     constexpr float kGap = 0.0025f;
     constexpr float kHidden = 1e-4f;
+    // The panels whose outer edges the hands hold open, the middle row's sides.
+    constexpr size_t kLeftEdge = 3;
+    constexpr size_t kRightEdge = 5;
     // Where a boat's stock banks pinch the game's map, as the sheet's shift from the root in the root's frame: its
     // plane through the thumb and index, its edge 2 cm past them. The fishing boat's right hand holds it at the
     // sheet's right edge, the swamp boat's left at its left; measured in each idle in Blender, the swamp boat's 5 mm
@@ -125,6 +129,10 @@ namespace {
     // place beside the thigh R's swap leaves what it holds, 0 to 1.
     std::atomic<bool> g_compass{false};
     std::atomic<float> g_swap{1.0f};
+    // The open sheet's right hand in the left's frame, and whether the last pose had the sheet open, set only once
+    // the frame is written.
+    std::array<std::atomic<float>, 16> g_across{};
+    std::atomic<bool> g_open{false};
     // The map's skeleton and its bones, and the body's, each set on the game thread once its bones are found.
     std::atomic<uint8_t*> g_skeleton{nullptr};
     int g_root = -1;
@@ -416,6 +424,16 @@ bool Reading() {
     return g_mapOut && g_folded && !g_vehicle && !g_lowered;
 }
 
+bool Across(float* out) {
+    if (!g_mapOut || g_vehicle || !g_open) {
+        return false;
+    }
+    for (int k = 0; k < 16; ++k) {
+        out[k] = g_across[k];
+    }
+    return true;
+}
+
 void Pose(uint8_t* skeleton) {
     uint8_t* body = g_body;
     if (skeleton == nullptr) {
@@ -456,8 +474,24 @@ void Pose(uint8_t* skeleton) {
                 model[k] = k < 12 ? root[k] * kHidden : root[k];
             }
         }
+        // The map hangs from the left hand, so its bones are in that hand's frame: the right hand is the left's
+        // frame taken into the left edge's panel, reflected across it onto the right edge's, its z axis turned
+        // back as the right side's bones have it.
+        float back[16], mirrored[16], across[16];
+        Frames::Inverse(Engine::Model(skeleton, g_panels[kLeftEdge]), back);
+        std::copy_n(Engine::Model(skeleton, g_panels[kRightEdge]), 16, mirrored);
+        for (int k = 0; k < 3; ++k) {
+            back[8 + k] = -back[8 + k];
+            mirrored[k] = -mirrored[k];
+        }
+        Frames::Then(back, mirrored, across);
+        for (int k = 0; k < 16; ++k) {
+            g_across[k] = across[k];
+        }
+        g_open = true;
         return;
     }
+    g_open = false;
     // In a car the sheet is held over the knee, wherever the bank had the map, and hidden until the body is known;
     // in a boat it is held where the bank's hand pinches the game's map, and hidden until the bank has posed the
     // root, which is left on the point the map hangs from, at the eye, the frame it comes out. Either way hidden while

@@ -32,6 +32,10 @@ bool InVehicle();
 // Whether the map is out folded on foot and held up to read, not carried lowered, as the last pose had it.
 bool Reading();
 
+// While the open sheet is out on foot: the right hand's frame in the left's, holding the right edge as the left
+// holds the left one, mirrored across the sheet as its columns lie in the last pose, 4x4 rows; false otherwise.
+bool Across(float* out);
+
 // Once a skeleton is posed, on any thread: stacks the map's panels while it is folded, and in a vehicle sets
 // the sheet over the knee and, while the map is out, the right hand on it.
 void Pose(uint8_t* skeleton);
