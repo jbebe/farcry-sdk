@@ -6,6 +6,8 @@ Notable changes to Third Person, loosely following
 ## [Unreleased]
 
 ### Fixed
+- **No legs in the way of a heal.** The legs under the first-person view go while you heal, with a
+  syringe or a critical heal, and come back after it.
 - **On foot and at the wheel each keep their own view.** The Third-person view key switched both at
   once. It now switches only the one you are in, and each is remembered for the session.
 - **A game saved in third person loads with the player able to move.** The save kept the player out

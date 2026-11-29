@@ -13,6 +13,10 @@ namespace {
     // The listener, in ESI there: its look accumulators.
     constexpr ptrdiff_t kListenerLook = 0x10;
 
+    // CGOStateMachineDriver::BelongsToGroup(&group), __thiscall, RET 4.
+    using BelongsFn = bool(__fastcall*)(uint8_t* driver, void* unused, const uint32_t* group);
+    FCSE::Relocation<BelongsFn> g_belongs{FCSE::Uplay(0x0029DBA0)};
+
     // CVehicle::GetCurrentVehicle: the vehicle a pawn sits in, or null.
     using GetCurrentVehicleFn = void*(__cdecl*)(uint8_t* pawn);
     FCSE::Relocation<GetCurrentVehicleFn> g_currentVehicle{FCSE::Uplay(0x000E7330)};
@@ -83,6 +87,14 @@ void ThirdPerson::Pawn::Lock(uint8_t* entity) {
     if (g_lock) {
         g_lock(entity);
     }
+}
+
+bool ThirdPerson::Pawn::InGroup(uint8_t* driver, uint32_t group) {
+    return g_belongs && driver != nullptr && g_belongs(driver, nullptr, &group);
+}
+
+bool ThirdPerson::Pawn::HasGroups() {
+    return static_cast<bool>(g_belongs);
 }
 
 uint8_t* ThirdPerson::Pawn::Vehicle(uint8_t* pawn) {

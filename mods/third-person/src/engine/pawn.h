@@ -77,6 +77,11 @@ inline uint8_t* StateDriver(uint8_t* pawn) {
     return Field<StateDriverFn*>(pawn, 0)[0x78 / sizeof(void*)](pawn);
 }
 
+// Whether a state `driver` is in belongs to `group`, the Crc32 of its full name; false without the
+// lookup, which HasGroups tells.
+bool InGroup(uint8_t* driver, uint32_t group);
+bool HasGroups();
+
 inline bool Jumping(uint8_t* pawn) {
     return Field<uint8_t>(Data(pawn), kJumping) != 0 && Field<uint8_t>(Data(pawn), kJumpEnded) == 0;
 }

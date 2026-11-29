@@ -71,10 +71,6 @@ namespace {
     // How long a sent interaction may take to leave idle before it counts as refused.
     constexpr DWORD kStartTimeout = 1000;
 
-    // CGOStateMachineDriver::BelongsToGroup(&group), __thiscall, RET 4: whether a state the machine
-    // is in belongs to the group, the Crc32 of its full name.
-    using BelongsFn = bool(__fastcall*)(uint8_t* driver, void* unused, const uint32_t* group);
-    FCSE::Relocation<BelongsFn> g_belongs{FCSE::Uplay(0x0029DBA0)};
     // The states an interaction starts from and returns to.
     constexpr uint32_t kIdleGroup = FCSE::Crc32("::Interactions/InteractionsIdleGroup");
 
@@ -361,7 +357,7 @@ namespace {
             return;
         }
         const DWORD since = GetTickCount() - g_interactionAt;
-        const bool idle = g_belongs(g_driver, nullptr, &kIdleGroup);
+        const bool idle = Pawn::InGroup(g_driver, kIdleGroup);
         if (g_interaction == Interaction::HeldBack) {
             if (since >= kSettle) {
                 g_originalSignal(g_driver, nullptr, g_heldBack);
@@ -391,7 +387,7 @@ bool ThirdPerson::Outside::Install() {
         !Hook(g_setup3rd.address(), &Setup3rdDetour, &g_originalSetup3rd)) {
         FCSE::ApiPointer()->Log("third person: the crosshair or the third-person shot was not found");
     }
-    if (!g_belongs || !Hook(g_signal.address(), &SignalDetour, &g_originalSignal)) {
+    if (!Pawn::HasGroups() || !Hook(g_signal.address(), &SignalDetour, &g_originalSignal)) {
         FCSE::ApiPointer()->Log("third person: a pickup or a door in third person may never finish");
     }
     if (!Hook(g_currentSpread.address(), &CurrentSpreadDetour, &g_originalCurrentSpread)) {

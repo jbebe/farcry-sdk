@@ -23,6 +23,8 @@ namespace {
     constexpr uint32_t kCamera = FCSE::Crc32("Camera");
     constexpr uint32_t kLeftThigh = FCSE::Crc32("L Thigh");
     constexpr uint32_t kRightThigh = FCSE::Crc32("R Thigh");
+    // The syringe and the critical heals, whose animations the legs get in the way of.
+    constexpr uint32_t kHealingGroup = FCSE::Crc32("::Healing/Healing/HealingGroup");
 
     constexpr size_t kMostBones = 256;
 
@@ -75,7 +77,8 @@ namespace {
 
     View Wanted(uint8_t* pawn, uint8_t* graphic, bool firstPerson) {
         if (!g_enabled || !firstPerson || graphic == nullptr ||
-            Graphic::Count(graphic) <= Graphic::kAvatar || !Pawn::OnFoot(pawn)) {
+            Graphic::Count(graphic) <= Graphic::kAvatar || !Pawn::OnFoot(pawn) ||
+            Pawn::InGroup(Pawn::StateDriver(pawn), kHealingGroup)) {
             return View::Engine;
         }
         return Outside(pawn, graphic) ? View::Whole : View::Legs;

@@ -5,7 +5,7 @@ Stage: active
 
 ## Features
 
-- [done] Legs and boots under the first-person view, a stride that follows the movement, two-bone IK - seen in scripted shots (e7c1ccd3)
+- [done] Legs and boots under the first-person view, a stride that follows the movement, two-bone IK - seen in scripted shots (e7c1ccd3); gone while healing, the syringe and the critical heals, the state group Aiming Overhaul stops the lean in - user 2026-11-29: "during a critical heal ... we also need to turn off the legs in 1st person"
 - [done] A crouch with the knees out, so the lowered eye sees past them - seen in scripted shots
 - [done] The whole body seen from a camera away from the eye, such as DevTools' free camera - seen in scripted shots
 - [done] Feet tucked up in the air - user 2026-11-17 checklist: works
@@ -27,6 +27,8 @@ Stage: active
 - [scrapped] A crouch-walk animation - the game has none; user: "keep the crouch as is. I dont care"
 
 ## To validate
+
+- A critical heal and a syringe in first person: the legs go for the heal and come back after it - not seen
 
 ## Approvals
 
