@@ -6,6 +6,8 @@ Notable changes to Third Person, loosely following
 ## [Unreleased]
 
 ### Fixed
+- **On foot and at the wheel each keep their own view.** The Third-person view key switched both at
+  once. It now switches only the one you are in, and each is remembered for the session.
 - **A game saved in third person loads with the player able to move.** The save kept the player out
   of first person, and the game only hands the player their controls back when they are in it.
   After a restart it loads in first person; press the Third-person view key to go back over the

@@ -142,9 +142,10 @@ const Inventory::Weapon* InHand(const void* inventory, const std::vector<Invento
 // matters when both guns are of one class. With nothing in hand a switch brings nothing up, so the
 // gun is drawn at once, as a pickup draws it.
 bool Draw(void* inventory, const Inventory::Weapon& gun) {
-    if (Inventory::HandEmpty(inventory)) {
-        Inventory::SelectAtOnce(inventory, gun);
-    } else if (!g_selectWeapon(inventory, nullptr, Inventory::Category(gun.weapon))) {
+    const bool drawn = Inventory::HandEmpty(inventory)
+                           ? Inventory::SelectAtOnce(inventory, gun)
+                           : g_selectWeapon(inventory, nullptr, Inventory::Category(gun.weapon));
+    if (!drawn) {
         return false;
     }
     Inventory::Equip(inventory, Inventory::Id(gun.item));
@@ -319,9 +320,6 @@ namespace {
     // The wheel steps `step`, 1 or -1, through the machete, gun 1 and gun 2, whatever their class, and
     // from nothing to the first or the last.
     bool Step(void* inventory, int step) {
-        if (Inventory::Locked(inventory)) {
-            return false;
-        }
         const std::vector<Inventory::Weapon> weapons = Inventory::Weapons(inventory);
         std::vector<const Inventory::Weapon*> order;
         for (const Inventory::Weapon& weapon : weapons) {

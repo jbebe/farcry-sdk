@@ -199,6 +199,11 @@ refills every gun. It neither makes room in the gun's class nor draws the gun. A
 | Spare | `CInventoryViewPawn::SetAmmo` (`0x10125f70`) | Sets the pool of that ammo type exactly, with no cap |
 | Draw | `ForceSelectWeapon` (`0x1012b9b0`) | Skipped while the inventory is locked (`+0x50`); does nothing if a gun of the class is already out |
 
+The inventory is locked where guns are put away: `CInventoryViewPawn::LockInventory` sets the byte as a
+door into a weapon-safe area opens, as the bedroll is used, under water and from Lua's `SetNoWeaponMode`.
+While it is set `SelectWeapon` (`0x1012d670`) refuses, so the number keys draw nothing, and a gun picked
+up goes into the inventory without being drawn **(RE-verified on the server and Steam)**.
+
 `DropWeapon` returns the new pickup's `CPickupWeapon`. The pickup comes from
 `SpawnPickupFromArchetype` (`0x1012c240`, server `0x08ffd310`): 1 m in front of the chest, upright at
 the pawn's yaw, thrown at 3.5 m/s the way the pawn looks, or dropped at the chest with no speed when

@@ -18,6 +18,8 @@ Notable changes to Aiming Overhaul, loosely following
   sprint.
 
 ### Fixed
+- **A heal straightens you up.** Leaning into a syringe or a critical heal left its animation off to
+  the side. The lean now eases back upright as a heal starts.
 - **Mounted guns keep your hands on them.** Looking around on a mounted gun close to sandbags or a
   vehicle's body, the gun near walls pulled your hands away from it. It leaves mounted guns alone.
 - **Hands stay on the wheel and the map stays in view.** At the wheel the gun near walls pulled your

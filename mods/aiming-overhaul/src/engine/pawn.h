@@ -43,6 +43,9 @@ float Shake(uint8_t* pawn);
 bool InVehicle(uint8_t* pawn);
 bool GadgetOut(uint8_t* pawn);
 
+// Whether the pawn is healing, with a syringe or a critical heal.
+bool Healing(uint8_t* pawn);
+
 // Where the pawn stands in the world, or false where it has no entity.
 bool Position(uint8_t* pawn, float out[3]);
 

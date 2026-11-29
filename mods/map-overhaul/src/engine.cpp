@@ -34,6 +34,7 @@ namespace {
     constexpr ptrdiff_t kEntityFlags = 0x70;
     constexpr ptrdiff_t kEntityBinding = 0x78;
     constexpr uint32_t kBound = 0x400;
+    constexpr uint32_t kVisible = 0x100;
     constexpr ptrdiff_t kBindingParent = 0x18;
     constexpr size_t kGraphicSkeletonSlot = 0x78 / sizeof(void*);
     // The pawn's data and its body's graphic component.
@@ -116,6 +117,11 @@ void Unbind(uint8_t* entity) {
 void SetVisible(uint8_t* entity, bool visible) {
     g_lock(entity, nullptr);
     g_setVisible(entity, nullptr, visible);
+}
+
+bool Visible(uint8_t* entity) {
+    g_lock(entity, nullptr);
+    return (Field<uint32_t>(entity, kEntityFlags) & kVisible) != 0;
 }
 
 bool Found() {

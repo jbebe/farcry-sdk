@@ -1,10 +1,12 @@
 #include "level.h"
 
+#include "arm.h"
 #include "compass.h"
 #include "engine.h"
 #include "fcse_api.h"
 #include "fold.h"
 #include "read.h"
+#include "turns.h"
 
 #include <algorithm>
 #include <array>
@@ -16,6 +18,7 @@
 namespace MapOverhaul::Level {
 
 namespace {
+    using namespace Turns;
     using Engine::Field;
     using Engine::Model;
     using UpdateFn = void(__fastcall*)(void* strategy, void* unused, float seconds);
@@ -44,9 +47,7 @@ namespace {
     constexpr ptrdiff_t kMonocularEquipped = 0x2D9;
     constexpr size_t kCategorySlot = 0x8C / sizeof(void*);
     constexpr uint32_t kMap = FCSE::Crc32("map");
-    constexpr uint32_t kSpine = FCSE::Crc32("Spine");
     constexpr uint32_t kCamera = FCSE::Crc32("Camera");
-    constexpr size_t kMostBones = 256;
 
     // Seconds the hold takes to come on as the map comes out and to go as it is put away; and how far lower than
     // level it holds the folded map up to read, on the game's own map hold, which has it at the eye's height.
@@ -55,36 +56,18 @@ namespace {
 
     std::atomic<uint8_t*> g_skeleton{nullptr};
     int g_camera = -1;
-    std::array<bool, kMostBones> g_turned = {};
+    std::array<Arm::Bones, 2> g_arms;
     std::atomic<float> g_weight{0.0f};
     // How far the hold has come on its lowering for the folded map, 0 to 1.
     std::atomic<float> g_lowering{0.0f};
     // How far the look has turned while the sheet is read close, which the sheet is turned back by.
     std::atomic<float> g_yaw{0.0f};
-    // What the last turn left in each bone: a bone still holding it was not posed again since.
-    std::array<std::array<float, 16>, kMostBones> g_written = {};
+    // What the last hold left in each hand: a hand still holding it was not posed again since.
+    std::array<std::array<float, 16>, 2> g_written = {};
 
-    // The view's bone, and the spine and every bone below it but the view's, bones coming after their parents.
     bool FindBones(uint8_t* skeleton) {
-        const uint32_t count = Engine::BoneCount(skeleton);
-        if (count > kMostBones) {
-            return false;
-        }
-        g_camera = -1;
-        g_turned.fill(false);
-        for (uint32_t i = 0; i < count; ++i) {
-            const uint32_t name = Engine::BoneName(skeleton, i);
-            const int parent = Engine::BoneParent(skeleton, i);
-            g_turned[i] = name == kSpine || (parent >= 0 && static_cast<uint32_t>(parent) < i && g_turned[parent]);
-            if (name == kCamera) {
-                g_camera = static_cast<int>(i);
-            }
-        }
-        if (g_camera < 0) {
-            return false;
-        }
-        g_turned[g_camera] = false;
-        return true;
+        g_camera = Engine::FindBone(skeleton, kCamera);
+        return g_camera >= 0 && Arm::Find(skeleton, 'L', g_arms[0]) && Arm::Find(skeleton, 'R', g_arms[1]);
     }
 
     void __fastcall OnUpdate(void* strategy, void* unused, float seconds) {
@@ -116,8 +99,9 @@ namespace {
         Fold::Update(static_cast<uint8_t*>(strategy), pawn, monocular, seconds);
     }
 
-    // Turns the upper body back about the eye by the view's pitch, as far as the hold has come on, and about
-    // the body's up axis by how far the look has turned while the sheet is read close.
+    // The hands taken about the eye, back by the view's pitch as far as the hold has come on and about the body's up
+    // axis by how far the look has turned while the sheet is read close, the arms bent to reach them; the shoulders
+    // and the rest of the body keep the game's pose.
     void Hold(uint8_t* skeleton) {
         const float weight = g_weight;
         if (skeleton != g_skeleton || weight <= 0.0f) {
@@ -127,50 +111,23 @@ namespace {
         const float pitch = std::asin(std::clamp(eye[6], -1.0f, 1.0f));
         const float angle = -pitch * weight - kReadingLower * g_lowering;
         const float yaw = -g_yaw.load();
-        const float u[3] = {eye[0], eye[1], eye[2]};
-        const float length = std::sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2]);
-        if (length < 1e-6f || (std::fabs(angle) < 1e-5f && std::fabs(yaw) < 1e-5f)) {
+        const V3 right = {eye[0], eye[1], eye[2]};
+        if (Length(right) < 1e-6f || (std::fabs(angle) < 1e-5f && std::fabs(yaw) < 1e-5f)) {
             return;
         }
-        // About the view's right axis, then the body's up axis, both through the eye.
-        const float x = u[0] / length, y = u[1] / length, z = u[2] / length;
-        const float c = std::cos(angle), s = std::sin(angle), t = 1.0f - c;
-        const float level[3][3] = {{t * x * x + c, t * x * y - s * z, t * x * z + s * y},
-                                   {t * x * y + s * z, t * y * y + c, t * y * z - s * x},
-                                   {t * x * z - s * y, t * y * z + s * x, t * z * z + c}};
-        const float cy = std::cos(yaw), sy = std::sin(yaw);
-        const float about[3][3] = {{cy, -sy, 0.0f}, {sy, cy, 0.0f}, {0.0f, 0.0f, 1.0f}};
-        float turn[3][3];
-        for (int k = 0; k < 3; ++k) {
-            for (int j = 0; j < 3; ++j) {
-                turn[k][j] = about[k][0] * level[0][j] + about[k][1] * level[1][j] + about[k][2] * level[2][j];
-            }
-        }
-        const float pivot[3] = {eye[12], eye[13], eye[14]};
-        auto rotate = [&](float* v) {
-            const float was[3] = {v[0], v[1], v[2]};
-            for (int k = 0; k < 3; ++k) {
-                v[k] = turn[k][0] * was[0] + turn[k][1] * was[1] + turn[k][2] * was[2];
-            }
-        };
-        const uint32_t count = Engine::BoneCount(skeleton);
-        for (uint32_t i = 0; i < count && i < kMostBones; ++i) {
-            float* model = Model(skeleton, i);
-            if (!g_turned[i] || std::equal(model, model + 16, g_written[i].begin())) {
+        const M3 turn = Times(About({0.0f, 0.0f, 1.0f}, yaw), About(Unit(right), angle));
+        const V3 pivot = PlaceOf(eye);
+        for (size_t side = 0; side < g_arms.size(); ++side) {
+            const Arm::Bones& arm = g_arms[side];
+            const float* hand = Model(skeleton, arm.hand);
+            if (std::equal(hand, hand + 16, g_written[side].begin())) {
                 continue;
             }
-            rotate(model);
-            rotate(model + 4);
-            rotate(model + 8);
-            float* place = model + 12;
-            for (int k = 0; k < 3; ++k) {
-                place[k] -= pivot[k];
-            }
-            rotate(place);
-            for (int k = 0; k < 3; ++k) {
-                place[k] += pivot[k];
-            }
-            std::copy_n(model, 16, g_written[i].begin());
+            float goal[16];
+            std::copy_n(hand, 16, goal);
+            TurnFrame(goal, turn, pivot);
+            Arm::Reach(skeleton, arm, goal, 1.0f);
+            std::copy_n(hand, 16, g_written[side].begin());
         }
     }
 

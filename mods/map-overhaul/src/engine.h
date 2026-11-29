@@ -71,8 +71,9 @@ uint8_t* ParentOf(uint8_t* entity);
 void Unbind(uint8_t* entity);
 // CEntity::SetMatrix: an entity's frame, 4x4 rows aligned to 16 bytes, on the bone it hangs on, else in the world.
 void SetFrame(uint8_t* entity, const float* frame);
-// CEntity::SetIsVisible.
+// CEntity::SetIsVisible, and the flag it sets.
 void SetVisible(uint8_t* entity, bool visible);
+bool Visible(uint8_t* entity);
 // Whether the engine's functions above were found.
 bool Found();
 

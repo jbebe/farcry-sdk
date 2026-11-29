@@ -13,6 +13,7 @@ endif()
 
 add_library(MapOverhaul SHARED
   "src/main.cpp"
+  "src/arm.cpp"
   "src/compass.cpp"
   "src/engine.cpp"
   "src/gps.cpp"

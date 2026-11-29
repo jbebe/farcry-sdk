@@ -1,10 +1,12 @@
 #include "fold.h"
 
+#include "arm.h"
 #include "compass.h"
 #include "engine.h"
 #include "fcse_api.h"
 #include "seat.h"
 #include "sheet.h"
+#include "turns.h"
 
 #include <algorithm>
 #include <array>
@@ -75,6 +77,15 @@ namespace {
     constexpr float kSeated = 0.001f;
     constexpr float kGap = 0.0025f;
     constexpr float kHidden = 1e-4f;
+    // Where a boat's stock banks pinch the game's map, as the sheet's shift from the root in the root's frame: its
+    // plane through the thumb and index, its edge 2 cm past them. The fishing boat's right hand holds it at the
+    // sheet's right edge, the swamp boat's left at its left; measured in each idle in Blender, the swamp boat's 5 mm
+    // further off its fingers at the user's word, where the index showed through.
+    // How near its rest frame, the map's hanging point, a root counts as not yet posed by a bank.
+    constexpr float kUnposed = 1e-3f;
+    constexpr float kRightPinch[3] = {0.0f, 0.0f, 0.055f};
+    constexpr float kLeftPinch[3] = {0.057f, 0.0f, 0.064f};
+    constexpr uint32_t kCamera = FCSE::Crc32("Camera");
     // How the sheets behind the top one lie, by their place behind it: shifted across and up, metres, and turned
     // about their middle, radians; a badly folded map, the same each time it is folded. preview_hold.py's MESS.
     struct Lie {
@@ -106,6 +117,8 @@ namespace {
     std::atomic<bool> g_stacked{false};
     std::atomic<bool> g_lowered{false};
     std::atomic<bool> g_vehicle{false};
+    std::atomic<bool> g_boat{false};
+    std::atomic<bool> g_leftHanded{false};
     std::atomic<bool> g_mapOut{false};
     std::atomic<float> g_taken{0.0f};
     // In a vehicle, whether the right hand holds the compass in place of the map, and how far out of the stowed
@@ -119,12 +132,18 @@ namespace {
     std::array<int, 9> g_panels = {};
     std::array<int, std::size(kBends)> g_bends = {};
     std::atomic<uint8_t*> g_body{nullptr};
+    // The body's view bone and arms, right then left, found with it; and what the last turn left in the hand, which
+    // a hand still holding was not posed again since.
+    int g_camera = -1;
+    std::array<Arm::Bones, 2> g_arms;
+    std::array<float, 16> g_turned = {};
     // On the game thread: whether the map was out last frame; while R puts it away to take it out in the other
-    // format, that format, the pawn, and how long the step under way has taken; and whether R's swap in a vehicle
-    // has the hand on its way down.
+    // format, that format, in a boat whether the compass comes out in its place, the pawn, and how long the step
+    // under way has taken; and whether R's swap in a car has the hand on its way down.
     bool g_out = false;
     bool g_switching = false;
     bool g_next = false;
+    bool g_nextCompass = false;
     uint8_t* g_pawn = nullptr;
     float g_waited = 0.0f;
     bool g_swapping = false;
@@ -159,6 +178,31 @@ namespace {
         return frame != nullptr ? Sheet::SpotOf(frame + 12).Panel() : g_shown.load();
     }
 
+    // A boat, and the swamp boat's tiller: the one boat part named as a car's wheel is, the fishing boat's wheel being
+    // STEERING_WHEEL.
+    constexpr uint32_t kFloating = FCSE::Crc32("CVehicleFloatingPhysComponent");
+    constexpr uint32_t kTiller = FCSE::Crc32("STEERINGWHEEL");
+
+    uint8_t* VehicleEntity(void* vehicle) {
+        return vehicle != nullptr ? static_cast<uint8_t*>(FCSE::ApiPointer()->EntityData->EntityOf(vehicle)) : nullptr;
+    }
+
+    // Whether the pawn sits in a car, whose seat the plugin holds the sheet over the knee for; a boat plays its own
+    // stock banks.
+    bool Seated(uint8_t* pawn) {
+        void* vehicle = g_currentVehicle(pawn);
+        uint8_t* entity = VehicleEntity(vehicle);
+        return vehicle != nullptr && (entity == nullptr || Engine::ComponentOf(entity, kFloating) == nullptr);
+    }
+
+    // Whether a boat's banks hold the map in the left hand: the swamp boat's.
+    bool LeftHanded(void* vehicle) {
+        uint8_t* entity = VehicleEntity(vehicle);
+        uint8_t* graphic = entity != nullptr ? Engine::ComponentOf(entity, kGraphicComponent) : nullptr;
+        uint8_t* skeleton = graphic != nullptr ? Engine::SkeletonOf(graphic) : nullptr;
+        return skeleton != nullptr && Engine::FindBone(skeleton, kTiller) >= 0;
+    }
+
     int32_t ArmSet(bool folded, bool vehicle) {
         return folded && !vehicle ? kFoldedSet : kOpenSet;
     }
@@ -172,6 +216,33 @@ namespace {
         for (uint32_t index : kArmSets) {
             g_setEnum(animation, nullptr, index, set);
         }
+    }
+
+    // The hand holding the compass and what it carries turned at the wrist as little as faces the compass's dial, the
+    // face the eye sees now, square to the eye; once each time the body is posed.
+    void FaceEye(uint8_t* body, const Arm::Bones& arm, bool left) {
+        float* hand = Engine::Model(body, arm.hand);
+        if (std::equal(hand, hand + 16, g_turned.begin())) {
+            return;
+        }
+        using namespace Turns;
+        const float* seat = Compass::RootInHand(left);
+        const M3 axes = AxesOf(hand);
+        const V3 wrist = PlaceOf(hand);
+        V3 dial = Unit(Apply(axes, {seat[8], seat[9], seat[10]}));
+        const V3 compass = wrist + Apply(axes, {seat[12], seat[13], seat[14]});
+        const V3 toEye = Unit(PlaceOf(Engine::Model(body, g_camera)) - compass);
+        if (Dot(dial, toEye) < 0.0f) {
+            dial = dial * -1.0f;
+        }
+        const M3 turn = FromTo(dial, toEye);
+        const uint32_t count = std::min<uint32_t>(Engine::BoneCount(body), Arm::kMostBones);
+        for (uint32_t i = 0; i < count; ++i) {
+            if (arm.byHand[i]) {
+                TurnFrame(Engine::Model(body, i), turn, wrist);
+            }
+        }
+        std::copy_n(hand, 16, g_turned.begin());
     }
 
     void Signal(uint8_t* pawn, uint32_t signal) {
@@ -193,7 +264,12 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
     g_waited += seconds;
     uint8_t* equipment = Field<uint8_t*>(strategy, kStrategyEquipment);
     int32_t& armSet = Field<int32_t>(equipment, kEquipmentArmSet);
+    uint8_t* map = Engine::EntityOf(Field<uint8_t*>(equipment, kEquipmentEntity));
     if (pawn == nullptr) {
+        // Away, the sheet hangs at the side as the game's map does, where its size reaches into the view.
+        if (map != nullptr && Engine::Visible(map)) {
+            Engine::SetVisible(map, false);
+        }
         g_out = false;
         g_mapOut = false;
         g_toggle = false;
@@ -233,17 +309,28 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
     uint8_t* body = Engine::BodySkeleton(pawn);
     if (body != g_body) {
         g_body = nullptr;
-        if (body != nullptr && Seat::Find(body)) {
+        g_camera = body != nullptr ? Engine::FindBone(body, kCamera) : -1;
+        if (body != nullptr && Seat::Find(body) && g_camera >= 0 && Arm::Find(body, 'R', g_arms[0]) &&
+            Arm::Find(body, 'L', g_arms[1])) {
             g_body = body;
         }
     }
-    const bool vehicle = g_currentVehicle(pawn) != nullptr;
+    void* ridden = g_currentVehicle(pawn);
+    const bool vehicle = ridden != nullptr;
+    g_boat = vehicle && !Seated(pawn);
+    g_leftHanded = g_boat && LeftHanded(ridden);
     if (!g_out) {
+        if (map != nullptr) {
+            Engine::SetVisible(map, true);
+        }
         g_out = true;
         g_mapOut = true;
         g_folded = !g_switching || g_next;
-        // In a vehicle the map comes out first.
-        g_compass = false;
+        // In a vehicle the map comes out first, but in a boat taken out again by R for the compass.
+        g_compass = g_boat && g_switching && g_nextCompass;
+        if (g_compass) {
+            Compass::Take(strategy, pawn, g_leftHanded);
+        }
         g_swap = 1.0f;
         g_swapping = false;
         g_switching = false;
@@ -254,7 +341,7 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
     }
     g_vehicle = vehicle;
     const float* seat = FrameOf(pawn);
-    Seat::Ride(vehicle ? seat : nullptr, seconds);
+    Seat::Ride(vehicle && !g_boat ? seat : nullptr, seconds);
     const bool toggled = g_toggle.exchange(false);
     // A vehicle has the folded sheet only.
     g_folded = g_folded || vehicle;
@@ -263,15 +350,16 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
         g_setMapType(strategy, nullptr, kWorldMap);
         g_setMapType(strategy, nullptr, kAreaMap);
     }
-    if (toggled && !monocular && vehicle) {
-        // R in a vehicle has the right hand take the compass in place of the map or back: down to the stowed place
+    if (toggled && !monocular && vehicle && !g_boat) {
+        // R in a car has the right hand take the compass in place of the map or back: down to the stowed place
         // beside the thigh and up again with the other, by the plugin alone, so it answers at once.
         g_swapping = true;
     } else if (toggled && !monocular && !g_switching) {
-        // R puts the map away and takes it out again, as the map key would twice, in the other format, folded
-        // again to where the player is.
+        // R puts the map away and takes it out again, as the map key would twice: on foot in the other format,
+        // folded again to where the player is; in a boat with the compass in its place, or the map again.
         g_switching = true;
         g_next = !g_folded;
+        g_nextCompass = g_boat && !g_compass;
         g_pawn = pawn;
         g_waited = 0.0f;
         Signal(pawn, kHolster);
@@ -286,7 +374,7 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
         g_compass = !g_compass;
         g_shown = PanelUnder(pawn);
         if (g_compass) {
-            Compass::Take(strategy, pawn);
+            Compass::Take(strategy, pawn, false);
         } else {
             Compass::Put(strategy);
         }
@@ -330,8 +418,11 @@ void Pose(uint8_t* skeleton) {
         return;
     }
     if (skeleton == body) {
-        if (g_vehicle) {
+        if (g_vehicle && !g_boat) {
             Seat::Hold(body, g_taken * g_swap, g_compass);
+        } else if (g_mapOut && g_boat && g_compass) {
+            const bool left = g_leftHanded;
+            FaceEye(body, g_arms[left], left);
         }
         return;
     }
@@ -349,7 +440,7 @@ void Pose(uint8_t* skeleton) {
     }
     g_taken = std::clamp(taken, 0.0f, 1.0f);
     // A vehicle's bank seats the sheet from its first frame, before the update has seen the pawn seated.
-    const bool seated = g_vehicle || seat > kSeated;
+    const bool seated = (g_vehicle && !g_boat) || seat > kSeated;
     const bool stacked = g_folded || seated || carried > kLowered;
     g_stacked = stacked;
     g_lowered = carried > kLowered;
@@ -363,17 +454,28 @@ void Pose(uint8_t* skeleton) {
         }
         return;
     }
-    // In a vehicle the sheet is held over the knee, wherever the bank had the map, and hidden until the body is
-    // known and while the right hand holds the compass in its place.
-    float inView[16];
+    // In a car the sheet is held over the knee, wherever the bank had the map, and hidden until the body is known;
+    // in a boat it is held where the bank's hand pinches the game's map, and hidden until the bank has posed the
+    // root, which is left on the point the map hangs from, at the eye, the frame it comes out. Either way hidden while
+    // the hand holds the compass in its place.
+    const bool boat = g_boat && !seated;
+    const bool unposed = std::fabs(root[12]) + std::fabs(root[13]) + std::fabs(root[14]) < kUnposed && root[0] > 1.0f - kUnposed;
+    float held[16];
     float scale = 1.0f;
     if (seated && body != nullptr) {
         float sheet[16];
         Seat::Sheet(body, g_taken * g_swap, sheet);
-        Seat::InView(body, sheet, inView);
-        root = inView;
+        Seat::InView(body, sheet, held);
+        root = held;
+    } else if (boat) {
+        const auto& pinch = g_leftHanded ? kLeftPinch : kRightPinch;
+        std::copy_n(root, 16, held);
+        for (int k = 0; k < 3; ++k) {
+            held[12 + k] += pinch[0] * root[k] + pinch[1] * root[4 + k] + pinch[2] * root[8 + k];
+        }
+        root = held;
     }
-    if (seated && (body == nullptr || g_compass)) {
+    if (((seated || boat) && g_compass) || (seated && body == nullptr) || (boat && unposed)) {
         scale = kHidden;
     }
     // Each panel's middle on the root's, the shown one squared at the front and the rest behind it in turn, each

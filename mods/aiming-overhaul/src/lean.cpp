@@ -106,7 +106,7 @@ void AimingOverhaul::Lean::Stop() {
 }
 
 float AimingOverhaul::Lean::Update(uint8_t* pawn, float seconds, bool free, bool posable) {
-    // Sprinting ends a tapped lean, rather than leaving it to come back after.
+    // Sprinting or healing ends a tapped lean, rather than leaving it to come back after.
     if (g_latched && !free) {
         g_side = 0;
         g_latched = false;

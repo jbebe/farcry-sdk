@@ -32,8 +32,18 @@ Notable changes to Map Overhaul, loosely following
   rising past it and dropping onto it; putting the full sheet away, the hands go down.
 - The monocular raised over the map sits at the eye; the hold that keeps the sheet level no longer turns
   it off the view as you look up or down.
+- Road signs stay plain white: no arm turns red, blue or yellow toward the job you are on.
 
 ### Fixed
+- **The body no longer bends over the map.** Holding it, the whole upper body turned about the eye, half
+  crouching as you looked down at the folded map and swinging what hangs from the chest out with it. Only the
+  arms move now, holding the sheet where it was; the rest of the body keeps the game's pose.
+- **The map in a boat.** It hung in the air above you on the swamp boat and could not be seen at the
+  fishing boat's wheel. A boat now plays its own animations with the folded sheet between your thumb and
+  index, and R puts it away and brings the compass up in the same hand, as in a car.
+- **No black rectangle at your side.** Put away, the map hangs at your side as the game's own does,
+  and the sheet is big enough to reach into the view, as when taking a malaria pill or a mission's
+  documents. It is hidden while put away.
 - **The monocular tags again.** With the monocular up, clicking on ammo, a mounted gun or another
   point of interest did nothing, as the click went to reading the map close.
 - **Installs alongside Inventory Overhaul.** The folded map's animations ship as their own copy of the

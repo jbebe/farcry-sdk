@@ -10,7 +10,7 @@ Stage: active
 - [done] Heart rate 70-170: beats jolt the aim, faint beat down magnifying scopes - fade "perfect" 2026-10-26, works 2026-11-16
 - [done] Stance: crouched and still halves the sway; moving, crouched sways as standing still and standing twice that, the wander up to twice as fast - user 2026-11-16: moving should be worse than standing, works 2026-11-17
 - [done] Hold breath with sprint down the Dart Rifle, M1903, Dragunov and AS50 scopes, heard drawn in and let out - works 2026-11-16
-- [done] Lean on Q/E: upper body slides 10 cm and bends 15°, hold or tap; a load, vehicle or mounted gun ends it - user: "perfect" 2026-10-24; the end on a load, user 2026-11-16, works 2026-11-17
+- [done] Lean on Q/E: upper body slides 10 cm and bends 15°, hold or tap; a load, vehicle or mounted gun ends it, and a syringe or critical heal eases it upright - user: "perfect" 2026-10-24; the end on a load, user 2026-11-16, works 2026-11-17; the heal, user 2026-11-28: "When you have a critical heal, the leaning should reset"; works, user 2026-11-28: "lean fixed"
 - [done] Shots leave from the leaned eye - confirmed 2026-10-29; muzzle flash and scope while leaning work 2026-11-16
 - [done] Default keys moved for the lean: interact to F, throw grenade to G, next throwable to T, leaving a vehicle or mounted gun and healing a downed buddy to F - user 2026-11-16: "If F is enter vehicle, F should be exit vehicle", buddy 2026-11-17; works 2026-11-17
 - [done] Gun near walls: swings down out of a wall and won't fire until back up; only a gun in the hands, never a mounted gun (#88), the wheel or the map - works 2026-11-16; the wheel and the map, user 2026-11-28: hands pulled off the wheel, map pushed out of view

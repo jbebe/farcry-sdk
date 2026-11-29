@@ -37,7 +37,14 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
 - **In a vehicle, the folded format only** (2026-11-26), in the right hand while the left stays on the
   wheel, so the view looks down to read it; R puts it away and takes it out folded again to where the
   player is, as on foot (2026-11-27). Left mouse keeps what
-  the game does with it in a vehicle. The same in every seat and in boats. Held up over the knee so the
+  the game does with it in a vehicle. The same in every car seat. A boat plays its own stock map banks (2026-11-29), the fishing
+  boat's `vehicles\boat\fishingboat\*vehicule*` and the swamp boat's `vehicles\boat\swampboat\mixge_fulb_*map*`,
+  untouched: only what the hand holds changes. Their thumb and index pinch the game's map about 6 cm off the
+  plane the plugin stacks the sheet in, so the plugin shifts the sheet into the pinch, its edge 2 cm past it,
+  measured in each boat's idle: the fishing boat holds it in the right hand at its right edge, the swamp boat in
+  the left at its left. R puts the map away with the boat's own put-away and takes the compass out with its own
+  take-out, in the hand that held the map, as R on foot changes the format; the swamp boat's left hand holds it
+  as the right does on foot, mirrored. Held up over the knee so the
   view looked down as far as a car lets it takes in the whole sheet (2026-11-27); resting on the thigh,
   two thirds of it lay below the screen.
 - **Paper, not a board** (2026-11-27): the full sheet is worn along its folds, not its edges, rubbed,

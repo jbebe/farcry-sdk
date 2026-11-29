@@ -133,9 +133,9 @@ namespace {
 
     // Set by a press of the control, spent on the pawn tick.
     std::atomic<bool> g_pressed{false};
-    // Game thread: the view chosen for the session, and whether it waits after the game took the
-    // camera.
-    bool g_wanted = false;
+    // Game thread: per view, whether it is chosen for the session, and whether the chosen view
+    // waits after the game took the camera.
+    bool g_wanted[3] = {};
     bool g_held = false;
     // Game thread: the view up, its camera out of first person, and the pawn it follows.
     View g_view = View::First;
@@ -415,7 +415,8 @@ void ThirdPerson::Outside::Update(uint8_t* pawn, float* look) {
     }
     g_driver = Pawn::StateDriver(pawn);
     UpdateInteraction();
-    if (!g_pressed && !g_wanted && !g_held && g_view == View::First) {
+    if (!g_pressed && !g_wanted[int(View::Shoulder)] && !g_wanted[int(View::Chase)] && !g_held &&
+        g_view == View::First) {
         return;
     }
     // A turret, a passenger seat, and getting in or out are seen in first person.
@@ -427,8 +428,8 @@ void ThirdPerson::Outside::Update(uint8_t* pawn, float* look) {
     }
     // Held, a press brings the chosen view back.
     if (g_pressed.exchange(false)) {
-        if (!g_held) {
-            g_wanted = !g_wanted;
+        if (!g_held && where != View::First) {
+            g_wanted[int(where)] = !g_wanted[int(where)];
         }
         g_held = false;
     }
@@ -440,7 +441,7 @@ void ThirdPerson::Outside::Update(uint8_t* pawn, float* look) {
         g_camera = nullptr;
         g_held = true;
     }
-    const View wanted = g_wanted && !g_held && g_interaction == Interaction::None ? where : View::First;
+    const View wanted = g_wanted[int(where)] && !g_held && g_interaction == Interaction::None ? where : View::First;
     if (wanted != g_view) {
         Switch(pawn, wanted);
     }

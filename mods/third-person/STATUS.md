@@ -11,7 +11,7 @@ Stage: active
 - [done] Feet tucked up in the air - user 2026-11-17 checklist: works
 - [done] A soft round shadow under the feet in first person - user: "it looks good" (4134a2e5)
 - [done] The shadow read from the engine's own view depth and drawn at the engine device's sky pass, with no Direct3D hooks, so it works under dgVoodoo and DLSS injectors and stays after a resize - matches the old build (fc2drive); user 2026-11-14: "they work alright" #63
-- [done] A Third-person view control on V, rebindable under Misc, on foot and at the wheel, kept for the session (db5067a)
+- [done] A Third-person view control on V, rebindable under Misc, on foot and at the wheel, each switched on its own and kept for the session (db5067a) - user 2026-11-28: "its not a this-or-that where you either get both or none"; works, user 2026-11-28: "third person fixed"
 - [done] A game saved over the shoulder loads in first person with the player free to move, saves made before the fix too - user 2026-11-26: "it works with saves" #87
 - [done] Third person on foot over the right shoulder: the game's own crosshair, shots landing on it, no iron sights (73a5efe9); the crosshair back after the machete, user 2026-11-17: "yes"
 - [done] The aim key brings the camera closer over the shoulder and the crosshair to its tightest - user 2026-11-17 checklist: works

@@ -91,7 +91,9 @@ target.", `A1AS01_01_SAT_01` "Terminate the target on the map."
 **One objective state is shown at a time.** `SetObjectiveState(state, showPopup)` (`0x10717420`) walks
 every marker that has a `StateId` and the same underground class as the call. Markers whose `StateId`
 equals `state` are enabled, and **every other one is disabled**. It then refreshes the road signs,
-shows the popup if asked, and updates the progress tracker.
+shows the popup if asked, and updates the progress tracker. A sign's `CRoadSign` tints its arm toward
+the objective by the objective's kind, from its `Colors`: `None` white, `Main` red, `Subvert` blue,
+`Underground` yellow, the same on all 31 sign archetypes of world 1 **(seen in data)**.
 
 ## Reputation from completed missions
 

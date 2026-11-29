@@ -93,8 +93,9 @@ bool Locked(const void* inventory);
 bool Drawn(const void* inventory);
 // Whether nothing is in hand, as after the gun in hand was dropped.
 bool HandEmpty(const void* inventory);
-// Draws `gun` at once, as a pickup does, rather than switching to it.
-void SelectAtOnce(void* inventory, const Weapon& gun);
+// Draws `gun` at once, as a pickup does, rather than switching to it; nothing, returning false, while
+// the inventory is locked.
+bool SelectAtOnce(void* inventory, const Weapon& gun);
 // Makes the gun whose item has `id` the one being drawn.
 void Equip(void* inventory, uint32_t id);
 // Drops a gun at the pawn's feet, or with Remove takes it away and leaves nothing behind.

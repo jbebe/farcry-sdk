@@ -198,7 +198,7 @@ namespace {
         g_pawn = pawn;
         g_seen = GetTickCount64();
         const bool sprinting = Pawn::Is(pawn, Pawn::kSprint);
-        const float roll = Lean::Update(pawn, seconds, !sprinting, Body::Found());
+        const float roll = Lean::Update(pawn, seconds, !sprinting && !Pawn::Healing(pawn), Body::Found());
         float forward[3];
         Aim::Forward(forward);
         const bool gunInHands = GunInHands(pawn);

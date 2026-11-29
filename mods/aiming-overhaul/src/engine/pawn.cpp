@@ -30,6 +30,15 @@ namespace {
     FCSE::Relocation<CurrentVehicleFn> g_currentVehicle{FCSE::Uplay(0x000E7330)};
     FCSE::Relocation<EquippedGadgetFn> g_equippedGadget{FCSE::Uplay(0x00129E20)};
 
+    // CPawn::GetStateDriver, the vtable's +0x78; and CGOStateMachineDriver::BelongsToGroup(&group),
+    // __thiscall, RET 4, the group the Crc32 of its full name.
+    constexpr size_t kStateDriverSlot = 0x78 / sizeof(void*);
+    using StateDriverFn = uint8_t*(__fastcall*)(uint8_t* pawn);
+    using BelongsFn = bool(__fastcall*)(uint8_t* driver, void* unused, const uint32_t* group);
+    FCSE::Relocation<BelongsFn> g_belongs{FCSE::Uplay(0x0029DBA0)};
+    // The syringe and the critical heals.
+    constexpr uint32_t kHealingGroup = FCSE::Crc32("::Healing/Healing/HealingGroup");
+
     // The pawn's entity, or null.
     uint8_t* Entity(uint8_t* pawn) {
         return AimingOverhaul::ProxyEntity(Field<uint8_t*>(pawn, kPawnProxy));
@@ -67,6 +76,11 @@ bool AimingOverhaul::Pawn::InVehicle(uint8_t* pawn) {
 
 bool AimingOverhaul::Pawn::GadgetOut(uint8_t* pawn) {
     return g_equippedGadget && g_equippedGadget(Data(pawn) + kInventory) != nullptr;
+}
+
+bool AimingOverhaul::Pawn::Healing(uint8_t* pawn) {
+    uint8_t* driver = Field<StateDriverFn*>(pawn, 0)[kStateDriverSlot](pawn);
+    return g_belongs && driver != nullptr && g_belongs(driver, nullptr, &kHealingGroup);
 }
 
 bool AimingOverhaul::Pawn::Position(uint8_t* pawn, float out[3]) {

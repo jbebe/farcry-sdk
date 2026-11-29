@@ -8,7 +8,7 @@ Stage: active
 - [done] Two guns of any class, A on key 3 and B on key 2; a gun picked up with two carried replaces the one in hand - user: "works perfectly"; #51 keys and an old save's primary in A verified 2026-11-12
 - [done] The mouse wheel through the machete, gun A and gun B, whatever their class - user 2026-11-19: machete, A, B and back work in game
 - [done] The HUD's swap icon shows the gun a pickup replaces, and again when the other gun is drawn - user 2026-11-19: it shows the gun in hand and changes when the other is drawn; with a slot empty, verified by the user 2026-11-19
-- [done] Picked-up gun comes to hand - user 2026-11-17: "it all works flawlessly"
+- [done] Picked-up gun comes to hand, but where the game puts guns away and locks the inventory (safe houses, headquarters) none is drawn, by a pickup, the keys or the wheel - user 2026-11-17: "it all works flawlessly"; the locked inventory, user 2026-11-28: "if you pick up a weapon somewhere where guns are disabled, don't show them in the player's hand"; works, user 2026-11-28: "gun picked up safezone fixed"
 - [done] Items: stowed guns keep their wear and loaded rounds, four guns in all with the slots; other items by id and count
 - [done] Notebook on Tab, given with the map, held in both hands, its right page bending with the hands - user: "it works in all situations"; first opens on gun A, verified 2026-11-12
 - [done] The page drawn onto the paper through the engine's texture binders and device, with no Direct3D hooks, so it works under dgVoodoo and DLSS injectors - pages and a resize match the old build (fc2drive); user 2026-11-14: "they work alright" #63
@@ -50,6 +50,7 @@ Stage: active
 - [scrapped] Notebook on DirectX 10 - the user does not care; never spend time on it
 
 ## To validate
+
 
 
 ## Approvals

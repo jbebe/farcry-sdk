@@ -1,7 +1,8 @@
 # Builds layer/ from the sheet and the game's own files: the sheet in place of world 1's map textures,
 # its named places drawn again as town plans, the sheet as the model held in the hand, open and folded, with
 # the folded hold's own arm set, and the archetype fragments that put that model on the map, take the GPS
-# out of the vehicles and the player's arrow off the map, and leave the map only the mission targets' icons.
+# out of the vehicles and the player's arrow off the map, leave the map only the mission targets' icons, and keep
+# the road signs plain.
 import argparse
 import json
 import re
@@ -73,6 +74,9 @@ OTHER_ICONS = ("archMedicKit", "archAmmoPile", "archExplosivePile", "archFuelPil
 # range: emptied on every objective naming them, so the compass shows none.
 COMPASS_ICONS = re.compile(r'(<value name="(?:archCompass|archCompassDir|archCompassVehicle|archCompassDirVehicle|'
                            r'archBlinkCompass|archBlinkCompassVehicle)" type="String">)([^<]*)(</value>)')
+# A road sign colours its arm toward the objective by the objective's kind; every kind takes the plain sign's colour.
+ROAD_SIGN = '<object type="CRoadSign">'
+SIGN_KINDS = re.compile(r'(<value name="(?:Main|Subvert|Underground)" type="Vector4">).*?(</value>)', re.S)
 # Lettering and lines on a town plan, against the sheet's; its ground is drawn 1024 px across.
 PLAN_SYMBOLS = 3
 TILE = 1024
@@ -396,6 +400,15 @@ def targets_only(text):
                   text[:start] + tables + text[end:])
 
 
+def plain_sign(text):
+    """A road sign's prototype with its arm toward any objective coloured as the plain sign."""
+    start = text.index('<object type="Colors">', text.index(ROAD_SIGN))
+    end = text.index("</object>", start)
+    colors = text[start:end]
+    plain = re.search(r'<value name="None" type="Vector4">(.*?)</value>', colors, re.S).group(1)
+    return text[:start] + SIGN_KINDS.sub(lambda kind: kind.group(1) + plain + kind.group(2), colors) + text[end:]
+
+
 def compass(gps, multi):
     """The GPS's prototype lines given the multiplayer compass's parts, its part name kept, its objectives
     silenced and its screen shrunk away."""
@@ -432,6 +445,8 @@ def fragments(source, cli, work, sheet):
                 text = text.replace(*VEHICLE_GPS)
             elif any(found.group(2) for found in COMPASS_ICONS.finditer(text)):
                 text = COMPASS_ICONS.sub(r"\1\3", text)
+            elif ROAD_SIGN in text:
+                text = plain_sign(text)
             else:
                 continue
             write(fragment_path(LAYER, library, name), text.split("\n"))

@@ -355,7 +355,10 @@ bool Drawn(const void* inventory) {
 
 bool HandEmpty(const void* inventory) { return EquippedEntity(inventory) == nullptr; }
 
-void SelectAtOnce(void* inventory, const Weapon& gun) {
+bool SelectAtOnce(void* inventory, const Weapon& gun) {
+    if (Locked(inventory)) {
+        return false;
+    }
     // The engine does nothing with a gun of the class in hand, as dropping one leaves the other there,
     // and draws the first gun of the class, so the hand is emptied and this one goes first for the call.
     g_putAwayAtOnce(inventory, nullptr);
@@ -365,6 +368,7 @@ void SelectAtOnce(void* inventory, const Weapon& gun) {
     std::swap(*items, *place);
     g_selectAtOnce(inventory, nullptr, Category(gun.weapon));
     std::swap(*items, *place);
+    return true;
 }
 
 void Equip(void* inventory, uint32_t id) {

@@ -6,6 +6,9 @@ Notable changes to Inventory Overhaul, loosely following
 ## [Unreleased]
 
 ### Fixed
+- **No guns in hand where the game puts them away.** In a safe house, a headquarters or another place
+  where guns are put away, a gun picked up or switched to came up in your hands and would not fire.
+  It now stays away, as the game keeps it.
 - **Installs alongside Map Overhaul.** The notebook's animations ship as their own copy of the map's,
   where they replaced 18 of the game's animation states whole, so the two mods would not build
   together. Needs a JackAll newer than 1.9.0, or a Vortex extension newer than 0.8.0.

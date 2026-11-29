@@ -32,7 +32,7 @@ namespace {
     constexpr ptrdiff_t kHandleCount = 0x08;
     constexpr ptrdiff_t kPawnEntity = 0x08;
     constexpr uint32_t kGraphicComponent = FCSE::Crc32("CGraphicComponent");
-    constexpr uint32_t kHand = FCSE::Crc32("R Hand");
+    constexpr uint32_t kHands[2] = {FCSE::Crc32("R Hand"), FCSE::Crc32("L Hand")};
     // The compass's bones: its root, its frame and its needle. The layer shrinks the multiplayer marks' parts.
     constexpr uint32_t kRoot = FCSE::Crc32("CompassMulti");
     constexpr uint32_t kFrame = FCSE::Crc32("CompassFrame");
@@ -52,6 +52,14 @@ namespace {
         0.60651f,  0.05556f,  0.79313f, 0.0f,
         -0.1753f,  0.98235f,  0.06524f, 0.0f,
         0.08994f,  0.03771f,  0.01755f, 1.0f,
+    };
+    // The same in the left hand: mirrored across the body, whose rest pose is symmetric, the compass's side axis, x,
+    // turned back so it is not mirrored itself.
+    constexpr float kRootInLeftHand[16] = {
+        0.77551f,  0.17861f, 0.60555f,  0.0f,
+        0.60651f,  0.05557f, -0.79313f, 0.0f,
+        -0.17531f, 0.98235f, -0.06524f, 0.0f,
+        0.08994f,  0.03771f, -0.01755f, 1.0f,
     };
     // The compass's frame on the hand it is bound to: the hand's own.
     alignas(16) constexpr float kOnHand[16] = {
@@ -74,6 +82,7 @@ namespace {
     int g_needle = -1;
     std::atomic<bool> g_shown{false};
     std::atomic<bool> g_bound{false};
+    std::atomic<bool> g_left{false};
     std::atomic<float> g_card{0.0f};
     // On the game thread: whether the plugin shows it in the hand, and the card's speed, radians a second.
     bool g_showing = false;
@@ -141,7 +150,7 @@ void Update(uint8_t* strategy, bool shown, float heading, float seconds) {
     }
 }
 
-void Take(uint8_t* strategy, uint8_t* pawn) {
+void Take(uint8_t* strategy, uint8_t* pawn, bool left) {
     uint8_t* handle = HandleOf(strategy);
     uint8_t* compass = Engine::EntityOf(handle);
     uint8_t* body = Engine::EntityOf(Field<uint8_t*>(pawn, kPawnEntity));
@@ -151,23 +160,31 @@ void Take(uint8_t* strategy, uint8_t* pawn) {
     }
     // Equipped once: the game's own put-away and take-out leave a little more behind each time.
     g_showing = true;
-    if (g_bound) {
+    if (g_bound && g_left == left) {
         Engine::SetVisible(compass, true);
         return;
     }
-    ++Field<int32_t>(handle, kHandleCount);
-    g_equip(strategy, nullptr, handle, pawn);
+    if (!g_bound) {
+        ++Field<int32_t>(handle, kHandleCount);
+        g_equip(strategy, nullptr, handle, pawn);
+    }
     // As the game hangs a part on a hand: let go of what holds it, since a bound entity cannot be bound again, then
     // bound, which keeps where it was as its offset from the hand, and set on the hand.
     Engine::Unbind(compass);
-    Engine::Bind(body, handle, kHand);
+    Engine::Bind(body, handle, kHands[left]);
     Engine::SetFrame(compass, kOnHand);
+    Engine::SetVisible(compass, true);
+    g_left = left;
     g_bound = true;
-    FCSE::Logf("compass: in the right hand");
+    FCSE::Logf("compass: in the %s hand", left ? "left" : "right");
 }
 
 void NeedleInHand(float* out) {
     Frames::Then(kNeedleSeat, kRootInHand, out);
+}
+
+const float* RootInHand(bool left) {
+    return left ? kRootInLeftHand : kRootInHand;
 }
 
 void Put(uint8_t* strategy) {
@@ -196,8 +213,9 @@ void Pose(uint8_t* skeleton) {
     // Bound to the hand by the plugin, the skeleton's space is the hand's, and the root is set where the map's idle
     // has it; hung there by the map's animation, the root carries the hand's hold.
     if (g_bound) {
-        std::copy_n(kRootInHand, 16, Engine::Local(skeleton, g_root));
-        std::copy_n(kRootInHand, 16, Engine::Model(skeleton, g_root));
+        const float* seat = RootInHand(g_left);
+        std::copy_n(seat, 16, Engine::Local(skeleton, g_root));
+        std::copy_n(seat, 16, Engine::Model(skeleton, g_root));
     }
     const float* base = Engine::Model(skeleton, g_root);
     const float scale = g_shown ? 1.0f : kHidden;
