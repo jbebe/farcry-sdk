@@ -198,7 +198,6 @@ namespace {
         g_equip(strategy, unused);
         if (IsNotebook(strategy)) {
             g_open = true;
-            FCSE::Logf("the notebook is out");
         }
     }
 

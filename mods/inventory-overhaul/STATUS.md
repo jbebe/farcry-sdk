@@ -8,7 +8,7 @@ Stage: active
 - [done] Two guns of any class, A on key 3 and B on key 2; a gun picked up with two carried replaces the one in hand - user: "works perfectly"; #51 keys and an old save's primary in A verified 2026-11-12
 - [done] The mouse wheel through the machete, gun A and gun B, whatever their class - user 2026-11-19: machete, A, B and back work in game
 - [done] The HUD's swap icon shows the gun a pickup replaces, and again when the other gun is drawn - user 2026-11-19: it shows the gun in hand and changes when the other is drawn; with a slot empty, verified by the user 2026-11-19
-- [done] Picked-up gun comes to hand, but where the game puts guns away and locks the inventory (safe houses, headquarters) none is drawn, by a pickup, the keys or the wheel - user 2026-11-17: "it all works flawlessly"; the locked inventory, user 2026-11-28: "if you pick up a weapon somewhere where guns are disabled, don't show them in the player's hand"; works, user 2026-11-28: "gun picked up safezone fixed"
+- [done] Picked-up gun comes to hand, but where the game puts guns away and locks the inventory (safe houses, headquarters) none is drawn, by a pickup, the keys or the wheel - user 2026-11-17: "it all works flawlessly"; the locked inventory, user 2026-11-28: "if you pick up a weapon somewhere where guns are disabled, don't show them in the player's hand"; works, user 2026-11-28: "gun picked up safezone fixed"; the keys and the wheel there too, and the notebook beside Map Overhaul's map, user 2026-11-30: "all works good for inventory mod"
 - [done] Items: stowed guns keep their wear and loaded rounds, four guns in all with the slots; other items by id and count
 - [done] Notebook on Tab, given with the map, held in both hands, its right page bending with the hands - user: "it works in all situations"; first opens on gun A, verified 2026-11-12
 - [done] The page drawn onto the paper through the engine's texture binders and device, with no Direct3D hooks, so it works under dgVoodoo and DLSS injectors - pages and a resize match the old build (fc2drive); user 2026-11-14: "they work alright" #63
@@ -52,23 +52,23 @@ Stage: active
 ## To validate
 
 
-
 ## Approvals
 
 - played: 33965adb 2026-11-19 - "IO is verified by all aspects"; "they are all ready by me, the tester"
 - played: 9c9a8ac3 2026-11-20 - "I verified it all" (#78-#81 and the head-hit punch), counted as played by the user
 - page text: 046e36c7 2026-11-17 - "I approve it"
+- page text: 6ab52a20 2026-11-30 - the requirement line for JackAll 1.10.0 or the Vortex extension 0.8.1: "yes"
 
 ## Checks
 
-- simplify: 77244489 2026-11-20 - since inventory-overhaul-1.1.0; the jammed-gun hooks reviewed, nothing to change
+- simplify: a6fcce3b 2026-11-30 - since inventory-overhaul-1.1.1; the lock checked once in Draw, which every draw passes, and in SelectAtOnce for a pickup; Step's lists built before the check left as they are
+- reach: a6fcce3b 2026-11-30 - since 82aa8fbb ; a locked inventory added to the catalog; the safe house's keys, wheel and pickup on the card
 
 ## Release order
 
 - after fcse-1.5.0
-- after jackall-1.7.0
-- after vortex-0.6.0
-- with JackAll's and the Vortex extension's next releases: the MOVE fragments are in their new form
+- after jackall-1.10.0
+- after vortex-0.8.1
 
 ## Collisions
 

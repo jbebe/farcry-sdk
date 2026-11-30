@@ -152,6 +152,10 @@ reason is known, the linked page has it.
 
 - **Where a gun comes from**: the ground, the armory wall, a safe-house crate, the shop. Each goes
   through its own code.
+- **A locked inventory.** Safe houses and headquarters keep the player's guns put away: the engine's
+  own switch refuses there, while a gun drawn at once, as a pickup draws it, comes up in the hands
+  and will not fire. A mod that draws a gun checks the lock on every path, with or without a gun in
+  hand.
 - **A dropped gun** dropped straight lands a long gun on its edge; a pistol lies too small to offer
   the use prompt.
 - **Special weapons** such as the Carl Gustaf cannot be made again from a stored record.

@@ -140,12 +140,14 @@ const Inventory::Weapon* InHand(const void* inventory, const std::vector<Invento
 
 // The engine draws the first gun of the class asked for, so `gun` then takes its place, which
 // matters when both guns are of one class. With nothing in hand a switch brings nothing up, so the
-// gun is drawn at once, as a pickup draws it.
+// gun is drawn at once, as a pickup draws it. Nothing is drawn while the inventory is locked.
 bool Draw(void* inventory, const Inventory::Weapon& gun) {
-    const bool drawn = Inventory::HandEmpty(inventory)
-                           ? Inventory::SelectAtOnce(inventory, gun)
-                           : g_selectWeapon(inventory, nullptr, Inventory::Category(gun.weapon));
-    if (!drawn) {
+    if (Inventory::Locked(inventory)) {
+        return false;
+    }
+    if (Inventory::HandEmpty(inventory)) {
+        Inventory::SelectAtOnce(inventory, gun);
+    } else if (!g_selectWeapon(inventory, nullptr, Inventory::Category(gun.weapon))) {
         return false;
     }
     Inventory::Equip(inventory, Inventory::Id(gun.item));

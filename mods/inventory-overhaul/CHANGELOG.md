@@ -3,7 +3,7 @@
 Notable changes to Inventory Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.1.2] - 2026-11-30
 
 ### Fixed
 - **No guns in hand where the game puts them away.** In a safe house, a headquarters or another place
@@ -11,7 +11,7 @@ Notable changes to Inventory Overhaul, loosely following
   It now stays away, as the game keeps it.
 - **Installs alongside Map Overhaul.** The notebook's animations ship as their own copy of the map's,
   where they replaced 18 of the game's animation states whole, so the two mods would not build
-  together. Needs a JackAll newer than 1.9.0, or a Vortex extension newer than 0.8.0.
+  together. Needs JackAll 1.10.0 or the Vortex extension 0.8.1, or later.
 
 ## [1.1.1] - 2026-11-21
 
