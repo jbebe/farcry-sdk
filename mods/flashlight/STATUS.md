@@ -26,7 +26,7 @@ Stage: maintenance
 
 ## Approvals
 
-- played: 235da1ab 2026-11-30 - "tested, done"
+- played: 4b06515a 2026-11-30 - "validation is done and all good" (the mounted gun, the HUD icon removed)
 - page text: ec69a311 2026-11-17 - "yes", BBCode and short message checked
 - page text: 4ede99ff 2026-11-19 - Difficulty Overhaul renamed to Combat Overhaul in it, counted as read, by the user
 
