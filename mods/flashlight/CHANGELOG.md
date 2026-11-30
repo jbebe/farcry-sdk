@@ -3,7 +3,7 @@
 Notable changes to Flashlight, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.3.1] - 2026-11-30
 
 ### Fixed
 - **L works on a mounted gun.** The light could not be switched there, as the gun's controls never

@@ -23,7 +23,6 @@ Stage: maintenance
 
 ## To validate
 
-- range, a mounted gun and a vehicle's turret, the light on: L switches it off and on again on the mounted gun; getting on the turret switches it off with one click - nothing
 
 ## Approvals
 
