@@ -76,8 +76,8 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: 936ee12e 2026-11-30 - since sky-overhaul-1.6.0, d7acf57e's pass and the sandstorm fix after it; a comment reflowed, the ScriptedFog name and the grade's copy-then-blend left as they are
-- reach: 936ee12e 2026-11-30 - since a2295baf; every mission fog preset but the sandstorm's blend has an amount of one, so only the sandstorm's look moves; the grade's reading is refreshed in the first world frame
+- simplify: 0ba8536a 2026-11-30 - since sky-overhaul-1.6.0, d7acf57e's pass and the sandstorm fix after it; a comment reflowed, the ScriptedFog name and the grade's copy-then-blend left as they are
+- reach: 0ba8536a 2026-11-30 - since a2295baf; every mission fog preset but the sandstorm's blend has an amount of one, so only the sandstorm's look moves; the grade's reading is refreshed in the first world frame
 
 ## Release order
 
