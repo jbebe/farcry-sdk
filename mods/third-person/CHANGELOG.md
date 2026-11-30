@@ -3,7 +3,7 @@
 Notable changes to Third Person, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.0.3] - 2026-11-30
 
 ### Fixed
 - **No legs in the way of a heal.** The legs under the first-person view go while you heal, with a
