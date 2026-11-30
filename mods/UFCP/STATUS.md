@@ -39,12 +39,12 @@ Stage: active
 - page text: 2859eedb 2026-11-21 - BBCode and short message checked: "I read it"
 - played: 75103652 2026-11-28 - "done" (the machete swing and Infamous healing)
 - page text: 75103652 2026-11-28 - BBCode and short message checked: "done"
-- played: 0d73fae8 2026-11-30 - "All tested and approved" (the ten lines of the reach test card)
+- played: b39b8d6f 2026-11-30 - "All tested and approved" (the ten lines of the reach test card, at 0d73fae8; moved past b39b8d6f, which changes only a test, user 2026-11-30)
 
 ## Checks
 
-- simplify: 56231024 2026-11-30 - since ufcp-1.5.0; the map-icon fix's freed-map check and its test clean, the test's car spawned through fc2drive
-- reach: 56231024 2026-11-30 - since 82aa8fbb
+- simplify: b39b8d6f 2026-11-30 - since ufcp-1.5.0; the map-icon fix's freed-map check and its test clean, the test's car spawned and its save made through fc2drive
+- reach: b39b8d6f 2026-11-30 - since 82aa8fbb
 
 ## Release order
 
