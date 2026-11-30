@@ -34,7 +34,7 @@ Stage: maintenance
 ## Checks
 
 - simplify: 7de94f6b 2026-11-30 - since flashlight-1.3.0; the HUD removal complete, the quickload test clean; the mounted-gun fragment counted as done by the user
-- reach: 7de94f6b 2026-11-30 - since 82aa8fbb; the mounted-gun fragment counted as done by the user
+- reach: 7de94f6b 2026-11-30 - since 82aa8fbb
 
 ## Release order
 
