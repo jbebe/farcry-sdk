@@ -64,7 +64,7 @@ public sealed class MoveRule
         Kind = kind;
         foreach (MoveObject candidate in chain.Reverse().Concat(above))
         {
-            if (MoveUnits.PinOf(candidate) is { } pin && MoveWeapons.IsWeaponChannel(pin.Channel))
+            if (MoveWeapons.WeaponPinOf(candidate) is { } pin)
             {
                 Pin = pin;
                 PinOwner = candidate;

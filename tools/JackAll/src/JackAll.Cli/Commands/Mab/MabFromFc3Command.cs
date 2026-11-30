@@ -22,9 +22,8 @@ public sealed class MabFromFc3Command : CliCommand<MabFromFc3Command.Settings>
     protected override int Run(Settings settings, CancellationToken cancellationToken)
     {
         byte[] bank = Fc3MabConverter.ToFc2Bank(CliIO.ReadInput(settings.Input));
-        string outPath = settings.Out
-            ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(settings.Input))!,
-                Path.GetFileNameWithoutExtension(settings.Input) + "_fc2.mab");
+        string outPath = CliIO.ResolveOutput(
+            settings.Out, settings.Input, Path.GetFileNameWithoutExtension(settings.Input) + "_fc2.mab");
         CliIO.WriteOutput(outPath, bank);
         CliIO.ReportWrote(outPath);
         return 0;
