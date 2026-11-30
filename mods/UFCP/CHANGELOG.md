@@ -2,6 +2,13 @@
 
 Notable changes to UFCP, loosely following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **Map icons after a load**: loading a save while the map was out, in the hand or on a car's
+  dashboard, could crash the game a few loads later. The fix that keeps the icons still on the paper
+  went on placing the map the load had freed.
+
 ## [1.5.1] - 2026-11-30
 
 ### Fixed

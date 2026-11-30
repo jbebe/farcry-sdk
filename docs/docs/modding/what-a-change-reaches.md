@@ -256,6 +256,8 @@ reason is known, the linked page has it.
 ## Menus and the map
 
 - **The pause menu's pages** fill their own fields; a page a mod changes shows pop-in or empty fields.
+  The menu adds a Predecessor Files button when bonus content is unlocked, so a mod that lays out its
+  buttons meets one more.
 - **The map in a vehicle**: the view tips with the car, and the vehicle banks hold no map clip.
 - **Quitting** crashes in the stock game, and the crash is logged on every quit without UFCP.
 
@@ -276,7 +278,9 @@ the mission. By the kind of change:
   ([weapons](../engine-internals/domino-capabilities.md#player-weapons-and-inventory)).
 - **Player camera, view and body.** Scripts switch to a cinematic camera, limit the turn, anchor the
   player to an animation in 23 graphs and teleport them; `LookAtTrigger` waits for where the player
-  looks ([view](../engine-internals/domino-capabilities.md#player-view-controls-and-hud)).
+  looks ([view](../engine-internals/domino-capabilities.md#player-view-controls-and-hud)). Placed
+  cameras carry a field of view of their own (`A3SM15_EndCineCam` 60, the benchmark camera 50), which
+  a change to the camera's field of view reaches too.
 - **Controls.** Scripts push their own action maps, a tutorial box waits for a key, and
   `InputListener` waits for movement input.
 - **Player health, damage and death.** `HealthEvents` waits for `Die`, counter events and threshold

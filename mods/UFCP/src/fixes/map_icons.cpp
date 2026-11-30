@@ -18,9 +18,10 @@
 // So a map's binding places its children through the engine's own precise path, made precise for
 // that one call only since PrecisePosition is a property the engine saves, and adds the map's own
 // fractions to each child's; and it does so again after the binding the map hangs from has moved
-// the map. An icon draws where the paper under it does. UpdateMarkers (0x106F39F0, Retail
-// 0x106E6360) only names the map. Nothing tells a graphic its fractions changed: its moved handler
-// (0x1051A760, Retail 0x1050C770) clears them.
+// the map, if that binding still holds it, as a freed map is forgotten. An icon draws where the
+// paper under it does. UpdateMarkers (0x106F39F0, Retail 0x106E6360) only names the map. Nothing
+// tells a graphic its fractions changed: its moved handler (0x1051A760, Retail 0x1050C770) clears
+// them.
 #include "fcse_api.h"
 
 #include <cstddef>
@@ -98,6 +99,17 @@ namespace {
         return g_getComponent(entity, nullptr, &kGraphicComponent);
     }
 
+    bool HoldsChild(uint8_t* binding, uint8_t* childBinding) {
+        uint8_t** children = Field<uint8_t**>(binding, kChildren);
+        const uint32_t count = Field<uint32_t>(binding, kChildCount);
+        for (uint32_t i = 0; i < count; ++i) {
+            if (BindingOfEntity(EntityOf(children[i])) == childBinding) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Places the map's children through the engine's precise path, then adds the map's own fractions.
     void PlacePrecisely(uint8_t* map, uint8_t* binding) {
         uint8_t& precise = Field<uint8_t>(binding, kPrecise);
@@ -149,9 +161,14 @@ namespace {
         }
         g_updateChildren(binding, unused, force);
         for (Map& map : g_maps) {
-            if (map.parent == binding && map.updates > 0) {
-                PlacePrecisely(OwnerOf(map.binding), map.binding);
+            if (map.parent != binding || map.updates == 0) {
+                continue;
             }
+            if (!HoldsChild(binding, map.binding)) {
+                map = Map{};
+                continue;
+            }
+            PlacePrecisely(OwnerOf(map.binding), map.binding);
         }
     }
 
