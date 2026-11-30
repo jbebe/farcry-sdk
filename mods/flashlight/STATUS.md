@@ -25,14 +25,14 @@ Stage: maintenance
 
 ## Approvals
 
-- played: e2b80204 2026-11-29 - "it all works nicely"
+- played: 235da1ab 2026-11-30 - "tested, done"
 - page text: ec69a311 2026-11-17 - "yes", BBCode and short message checked
 - page text: 4ede99ff 2026-11-19 - Difficulty Overhaul renamed to Combat Overhaul in it, counted as read, by the user
 
 ## Checks
 
 - simplify: 6d24fd7 2026-11-15 - since flashlight-1.2.1
-- reach: 286344cd 2026-11-30 - since de7ee513
+- reach: 235da1ab 2026-11-30 - since de7ee513
 
 ## Release order
 
