@@ -95,8 +95,6 @@ layer\plugins\third-person\   the built plugin, staged here by build.ps1
 ## Open
 
 - In a vehicle in first person, the avatar is drawn as in retail.
-- Not yet checked in game: cutscenes and other full-body first-person clips, whose legs the plugin
-  overrides; ladders; swimming; slopes, where the feet stand on the body's level ground.
 - Third person: on foot the camera is pulled in along one ray, so it can still clip a corner or a
   thin post beside that line, and other cars and people do not stop it. Behind the car it goes
   through walls, rocks and trees. Getting in or out of a car shows first
