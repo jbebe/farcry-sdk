@@ -39,8 +39,8 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: 6d24fd7 2026-11-15 - since flashlight-1.2.1
-- reach: 235da1ab 2026-11-30 - since de7ee513
+- simplify: 61ebaa72 2026-11-30 - since flashlight-1.3.0; the HUD removal complete, the quickload test clean
+- reach: 61ebaa72 2026-11-30 - since 82aa8fbb
 
 ## Release order
 
