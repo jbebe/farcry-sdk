@@ -92,4 +92,6 @@ Stage: maintenance
 - 0x00118AE0: stacks - the environment manager's wind push, which DevTools and Sky Overhaul hook; DevTools loads first in name order, so its forcing runs beneath Sky's weather and wins
 - 0x0011B480: stacks - the environment manager's rain update, which DevTools and Sky Overhaul hook; DevTools loads first in name order, so its forcing runs beneath Sky's weather and wins
 - ufcp: fixed by design: Sky never swaps the grass spot-light shaders and that pass writes no Z - grass shaders
+- managers.fcb: merged by JackAll, value by value - the legacy mods' preset edits (Realism Plus, Redux, Scubrah's patch: nights, rim light, morning fog, grade) stay beside Sky's five lighting presets; a value both change goes to the later install - user 2026-11-30
+- weather-timing: Sky's weather wins while its Weather setting is on - a mod that times storms or rain differently is overruled; Weather off in the Mod Configuration Menu hands the storm, rain, wind and fog back to the game and to it - user 2026-11-30
 - third-person: fixed by Third Person's depth lookup accepting the half-float linear depth - Sky stores the engine's linear depth in A16B16G16R16F, the same packing; Third Person accepted only A8R8G8B8, and ships the fix in its next release
