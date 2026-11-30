@@ -17,6 +17,9 @@ MAP_UP = 4.0
 SAVED = 5.0
 LOAD_STARTS = 15.0
 WARM_UP = 2.0
+# Seconds for a spawned car to settle on its wheels, and for the player to be in its seat.
+CAR_SETTLES = 2.0
+SEATED = 6.0
 LOADS_ON_FOOT = 4
 LOADS_IN_CAR = 2
 # The Datsun on the airstrip's flat, facing west, and the player at its driver's door, as in fc2drive's
@@ -50,10 +53,10 @@ with run.launch("world1") as game:
         map_out_then_load(game, f"on foot, load {load}")
 
     for load in range(1, LOADS_IN_CAR + 1):
-        game.lua(f'SpawnEntityFromArchetype("{CAR_ARCHETYPE}", {CAR[0]:.3f}, {CAR[1]:.3f}, {CAR[2] + 0.5:.3f}, 0, 0, 90)')
-        time.sleep(2.0)
+        game.spawn(CAR_ARCHETYPE, CAR[0], CAR[1], CAR[2] + 0.5, 90.0)
+        time.sleep(CAR_SETTLES)
         game.action("use", 1.0)
-        seated = eventually(lambda: game.state()["in_vehicle"], 6.0)
+        seated = eventually(lambda: game.state()["in_vehicle"], SEATED)
         run.expect(f"in the car, load {load}: seated", bool(seated))
         map_out_then_load(game, f"in the car, load {load}")
     time.sleep(WARM_UP)

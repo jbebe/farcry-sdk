@@ -779,7 +779,7 @@ void InstallFovHook() {
                      &PawnCameraHandler);
     }
 
-    FCSE::Logf("fov: hooked the camera at 0x%08zX", static_cast<size_t>(g_setter.address()));
+    api->Log("fov: hooked the camera");
 }
 
 void __cdecl OnFovChanged(const FCSE_SettingValue* value, void* /*userdata*/) {

@@ -72,7 +72,6 @@ namespace {
     };
     Map g_maps[2];
     size_t g_nextMap = 0;
-    bool g_reported = false;
 
     template <class T>
     T& Field(void* object, ptrdiff_t offset) {
@@ -121,11 +120,6 @@ namespace {
         uint8_t* graphic = GraphicOf(map);
         const bool hasFractions =
             graphic != nullptr && (Field<uint8_t>(graphic, kGraphicFlags) & kHasFractions) != 0;
-        if (!g_reported) {
-            g_reported = true;
-            FCSE::Logf("map icons: placed on a map drawn at its %s",
-                       hasFractions ? "precise position" : "float position");
-        }
         if (!hasFractions) {
             return;
         }
