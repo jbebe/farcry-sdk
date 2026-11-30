@@ -5,6 +5,10 @@ Notable changes to Flashlight, loosely following
 
 ## [Unreleased]
 
+### Fixed
+- **L works on a mounted gun.** The light could not be switched there, as the gun's controls never
+  had the key.
+
 ### Removed
 - **The HUD icon.** The mod no longer changes the HUD at all, so it never meets another HUD mod.
 
