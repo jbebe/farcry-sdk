@@ -54,7 +54,7 @@ Stage: active
 ## Checks
 
 - simplify: 08791c22 2026-11-28 - since ufcp-1.5.0; the machete swing fix tightened on 2026-11-27, the Infamous healing fragment and its doc lines clean
-- reach: b7d468e8 2026-11-30 - since 824bd4fb; b7d468e8 changes only the map-icon test's wait before its quit
+- reach: 59a449cb 2026-11-30 - since 824bd4fb; 59a449cb changes only the map-icon test's wait before its quit
 
 ## Release order
 
