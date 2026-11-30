@@ -31,7 +31,7 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: 934fab1c 2026-11-21 - since vortex-0.7.0; only JackAll.Core changed, reviewed in JackAll's pass
+- simplify: 25026afa 2026-11-30 - since vortex-0.8.0; only CHANGELOG.md changed, no code to review
 
 ## Release order
 
