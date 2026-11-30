@@ -6,7 +6,7 @@ Stage: maintenance
 ## Features
 
 - [done] Flashlight control on L, rebindable, named in every language the game ships
-- [done] A real spot light at the head: the headlights' warm white, 25 m, casting shadows
+- [done] A real spot light at the head: the headlights' warm white, 25 m, casting shadows; it follows a cutscene's or the free camera's view, its beam too, and stays on through a quickload: kept, user 2026-11-30
 - [done] Switch click, from an unused game sound, with the light coming up just after it
 - [done] Cone (small, medium, large) and Shadows settings in the Mod Configuration Menu
 - [done] The beam sent on FCSE's flashlight.beam channel every frame it is on, for other mods - read by Combat Overhaul, fc2drive-checked
@@ -22,6 +22,14 @@ Stage: maintenance
 
 ## To validate
 
+- range, a mounted gun and a turret spawned, the light on: on the mounted gun it follows the view, and getting on the turret switches it off with one click - nothing
+- range, Third Person in, the light on: the light and its beam start at the camera behind the player - nothing
+- range, Aiming Overhaul in, the light on: scoped, the light looks right in the picture-in-picture - nothing
+- range: L then Esc within a fifth of a second switches the light all the same; typing l in the DevTools console does not switch it - nothing
+- save world1, the light on: getting into a boat and onto the hang glider switches it off with one click - nothing
+- save world1, the light on: a ladder, a heal and a sleep keep it as it is, L doing nothing there - nothing
+- save world1, the light on at night: a cave, an interior and a sandstorm, how it looks and the frame rate - nothing
+- steps from world 1 to world 2 with the light on: it is off on arrival, and L works - nothing
 
 ## Approvals
 
