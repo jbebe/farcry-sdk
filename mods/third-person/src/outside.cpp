@@ -437,7 +437,8 @@ void ThirdPerson::Outside::Update(uint8_t* pawn, float* look) {
         g_camera = nullptr;
         g_held = true;
     }
-    const View wanted = g_wanted[int(where)] && !g_held && g_interaction == Interaction::None ? where : View::First;
+    const View wanted =
+        g_wanted[int(where)] && !g_held && g_interaction == Interaction::None ? where : View::First;
     if (wanted != g_view) {
         Switch(pawn, wanted);
     }
