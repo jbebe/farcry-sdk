@@ -20,8 +20,9 @@ Notable changes to Aiming Overhaul, loosely following
 ### Fixed
 - **A heal straightens you up.** Leaning into a syringe or a critical heal left its animation off to
   the side. The lean now eases back upright as a heal starts.
-- **Mounted guns keep your hands on them.** Looking around on a mounted gun close to sandbags or a
-  vehicle's body, the gun near walls pulled your hands away from it. It leaves mounted guns alone.
+- **Mounted guns keep your hands on them.** Turning on a mounted gun, your hands trailed the turn as
+  they do with a gun of your own, and close to sandbags or a vehicle's body the gun near walls pulled
+  them away from it. Both leave mounted guns alone now.
 - **Hands stay on the wheel and the map stays in view.** At the wheel the gun near walls pulled your
   hands off it, and with the map out it pushed the map down out of sight as you looked down at it.
   It now moves only a gun in your hands.

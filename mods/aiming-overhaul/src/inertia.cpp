@@ -56,11 +56,17 @@ namespace {
 
 bool AimingOverhaul::Inertia::Install() {
     g_owns = TurnSlide::Install();
-    TurnSlide::SetTaken(g_enabled);
     return g_owns;
 }
 
-void AimingOverhaul::Inertia::Update(float seconds, float aimed) {
+void AimingOverhaul::Inertia::Update(float seconds, float aimed, bool gunInHands) {
+    TurnSlide::SetTaken(g_enabled && gunInHands);
+    if (!gunInHands) {
+        g_right = 0.0f;
+        g_up = 0.0f;
+        g_twitch = 0.0f;
+        return;
+    }
     if (seconds <= 0.0f) {
         return;
     }
@@ -101,5 +107,4 @@ AimingOverhaul::Aim::Turning AimingOverhaul::Inertia::Lagged() {
 
 void AimingOverhaul::Inertia::SetEnabled(bool enabled) {
     g_enabled = enabled;
-    TurnSlide::SetTaken(enabled);
 }

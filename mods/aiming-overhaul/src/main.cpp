@@ -218,7 +218,7 @@ namespace {
         const float health = Pawn::Health(pawn);
         Health::Set(health);
         Stance::Update(pawn, seconds);
-        Inertia::Update(seconds, (std::max)(Aim::Settled(), Aim::Scoped()));
+        Inertia::Update(seconds, (std::max)(Aim::Settled(), Aim::Scoped()), gunInHands);
         Recoil::Update(seconds);
         const ShotShake::Turn shake = ShotShake::Update(seconds);
         const Hit::Punch punch = Hit::Update(seconds);
