@@ -3,24 +3,7 @@
 Notable changes to Sky Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
-
-### Changed
-- The heat haze costs less: it is no longer drawn over what lies too near for it to bend, about
-  0.1 ms a frame at 1080p on an RTX 4060 Ti, more when looking down.
-
-### Fixed
-- Turning Flatten, Grass, Leaves, Grade, Rain or Clouds off in the Mod Configuration Menu while
-  playing could crash the game.
-- **A new game opens on three dry, hot days**, where it could open overcast and turn to a storm by
-  mid-morning: a first day with a few cumulus, then clear skies, sometimes hazy with dust. The first
-  rain comes on the fourth day at the earliest.
-- **A mission's fog no longer lies under a clear blue sky.** Where a mission rolls in its own fog -
-  the escape from Pala after the first firefight, Hornet's Nest, the sandstorms, the defoliant
-  plane - the sky, clouds, sun and moon fade into it as far as it hides them, and shadows fade
-  with the sun. The weather comes back as the mission's fog lifts.
-
-## [1.7.0] - 2026-11-23
+## [1.7.0] - 2026-11-30
 
 ### Added
 - **Weather.** Clear skies with more or less cumulus and cirrus, hazy dry days, fog, overcast,
@@ -81,6 +64,8 @@ Notable changes to Sky Overhaul, loosely following
 - **No shadows drawn in the pitch dark.** On a night too dark for the moon to cast a shadow, before
   it rises or under overcast or a storm, the game draws no shadows at all: a stormy night runs about
   a third faster. Moonlit nights keep their shadows as far out as by day.
+- The heat haze costs less: it is no longer drawn over what lies too near for it to bend, about
+  0.1 ms a frame at 1080p on an RTX 4060 Ti, more when looking down.
 
 ### Removed
 - **The afterimage.** Staring at the sun and looking away no longer leaves a dark spot, a negative
@@ -102,6 +87,15 @@ Notable changes to Sky Overhaul, loosely following
 - **All grass left out of the ground's depth.** Grass drawn through some of the game's shaders, such
   as bent clumps, unshadowed patches or other graphics settings, counted as solid ground in the depth
   ambient occlusion reads. It is now told apart by how it turns to face you, in any setting.
+- Turning Flatten, Grass, Leaves, Grade, Rain or Clouds off in the Mod Configuration Menu while
+  playing could crash the game.
+- **A new game opens on three dry, hot days**, where it could open overcast and turn to a storm by
+  mid-morning: a first day with a few cumulus, then clear skies, sometimes hazy with dust. The first
+  rain comes on the fourth day at the earliest.
+- **A mission's fog no longer lies under a clear blue sky.** Where a mission rolls in its own fog -
+  the escape from Pala after the first firefight, Hornet's Nest, the sandstorms, the defoliant
+  plane - the sky, clouds, sun and moon fade into it as far as it hides them, and shadows fade
+  with the sun. The weather comes back as the mission's fog lifts.
 
 ## [1.6.0] - 2026-11-17
 
