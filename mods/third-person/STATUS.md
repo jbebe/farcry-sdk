@@ -31,7 +31,7 @@ Stage: active
 
 ## Approvals
 
-- played: e2b80204 2026-11-29 - "it all works nicely"
+- played: dc366c81 2026-11-30 - approved after the simplify wrap, on top of "it all works nicely"
 - page text: 150efa45 2026-11-17 - "played and text approved"
 
 ## Checks
