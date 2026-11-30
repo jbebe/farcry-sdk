@@ -25,12 +25,9 @@ Stage: maintenance
 - [done] Messaging between plugins, API v10: a message on a named channel reaches every plugin listening, and the send says whether anyone heard - DO to DevTools in game, GOG 2026-11-11
 - [scrapped] Hand-rolled Mods page on CGameMenu - crashed; the page intercepts .mgb loads instead
 
-## To validate
-
-- Start the game with your usual plugins: every one is listed as loaded in fcse.log, and a non-plugin DLL in plugins\ shows "has no FCSE_Load export, skipped" - a standalone test DLL only
-
 ## Approvals
 
+- played: 29574de1 2026-11-30 - the plugins\ DLL check since fcse-1.5.0
 - played: d1068d1 2026-11-15 - main menu, Mod Configuration Menu and exit with UFCP, GOG
 - page text: ad0dd90 2026-11-15 - BBCode and short message read
 

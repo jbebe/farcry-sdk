@@ -2,7 +2,7 @@
 
 Notable changes to FCSE, loosely following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.5.1] - 2026-11-30
 
 ### Fixed
 - **A DLL in `plugins\` that isn't an FCSE plugin no longer runs.** FCSE used to load every DLL
