@@ -11,10 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "fc2drive
 from fc2drive import Run, eventually
 
 # Seconds for the gun to go and the map to come up and have its markers placed, for a quicksave to be
-# written, and for a quickload to begin.
+# written, for a quickload to begin, and for the renderer warm-up after the last load to end, as a quit
+# during it faults in the stock game.
 MAP_UP = 4.0
 SAVED = 5.0
 LOAD_STARTS = 15.0
+WARM_UP = 2.0
 LOADS_ON_FOOT = 4
 LOADS_IN_CAR = 2
 # The Datsun on the airstrip's flat, facing west, and the player at its driver's door, as in fc2drive's
@@ -54,4 +56,5 @@ with run.launch("world1") as game:
         seated = eventually(lambda: game.state()["in_vehicle"], 6.0)
         run.expect(f"in the car, load {load}: seated", bool(seated))
         map_out_then_load(game, f"in the car, load {load}")
+    time.sleep(WARM_UP)
 run.finish()
