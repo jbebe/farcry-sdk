@@ -3,7 +3,7 @@
 Notable changes to the Vortex Far Cry 2 extension, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [0.8.1] - 2026-11-30
 
 ### Fixed
 - **Mods that copy a weapon's or animal's animations onto a new value install together,** such as
