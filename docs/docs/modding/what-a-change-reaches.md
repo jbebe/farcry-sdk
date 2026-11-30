@@ -221,8 +221,9 @@ reason is known, the linked page has it.
 
 ## Sky, light, weather and time
 
-- **A mission's scripted fog**: the escape from Pala, Hornet's Nest, sandstorms, the defoliant plane.
-  Missions set fog and light themselves, past the weather and time of day.
+- **A mission's scripted fog or storm**: the escape from Pala, Hornet's Nest, sandstorms, the defoliant
+  plane, and the final battle's storm factor. Missions set fog, light and storm themselves, past the
+  weather and time of day, and the engine blends a scripted storm only into its own light and fog.
 - **The hour against the sun's height**: dawn, dusk, the hours around midnight, and full night, where
   the engine's own night dome takes over. See [Time of day and lighting](../engine-internals/time-of-day-and-lighting.md).
 - **Indoors and caves.** A screen pass sees an interior the same as the open air.
@@ -244,7 +245,8 @@ reason is known, the linked page has it.
 - **Audio backends**: a replaced `dsound.dll`, headphones with HRTF, OpenAL Soft's limiter.
 - **Only the pause menu stops the game clock.** A sound a mod plays from a per-frame hook, timed on the
   game clock, plays on through a phone call, a scripted scene and the opening taxi ride (read from
-  code).
+  code). One timed on the wall clock runs on through the pause as well, and one still waiting at a
+  load or a sleep plays after it.
 
 ## Drawing
 

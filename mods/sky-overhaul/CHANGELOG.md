@@ -96,6 +96,12 @@ Notable changes to Sky Overhaul, loosely following
   the escape from Pala after the first firefight, Hornet's Nest, the sandstorms, the defoliant
   plane - the sky, clouds, sun and moon fade into it as far as it hides them, and shadows fade
   with the sun. The weather comes back as the mission's fog lifts.
+- **A mission's storm brings clouds and rain.** Where a mission darkens the light for a storm, as
+  the final battle does, the weather turns stormy with it, as far as the mission asks, where the
+  storm light could fall from a clear sky.
+- **Thunder waits through a pause.** Thunder still on its way when you pause comes when its time
+  comes after you play on, not the moment you do; after a load or a sleep, thunder from before is
+  never heard.
 
 ## [1.6.0] - 2026-11-17
 

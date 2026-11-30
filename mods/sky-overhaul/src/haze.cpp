@@ -164,8 +164,7 @@ void SkyOverhaul::Haze::OnScenePass(const Frame::Pass& pass) {
     }
     draw.Wrap(kTurbulenceSampler);
     // How much longer a look to the view's corner is than one straight ahead.
-    const float corner = std::sqrt(1.0f + 1.0f / (view.horizontalScale * view.horizontalScale) +
-                                   1.0f / (view.verticalScale * view.verticalScale));
+    const float corner = std::hypot(view.corners[0][0], view.corners[0][1], view.corners[0][2]);
     // Passes only where the world lies past the first sheet and the mirage's start, nearer than
     // which the shader gives the picture back as it is.
     device->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);

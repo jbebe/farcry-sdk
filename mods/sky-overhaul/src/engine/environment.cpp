@@ -156,9 +156,11 @@ namespace {
     // still blended over it when the manager reads it.
     void __fastcall UpdateWeatherDetour(uint8_t* self, void* unused, float delta) {
         g_originalUpdateWeather(self, unused, delta);
+        // A load or another world brings a manager of its own.
+        const bool newWorld = self != g_manager;
         g_manager = self;
         SkyOverhaul::Weather::Update(self);
-        SkyOverhaul::Lightning::OnGameFrame();
+        SkyOverhaul::Lightning::OnGameFrame(delta, newWorld);
         Reading reading;
         if (SkyOverhaul::Weather::ForEngine(reading)) {
             Float(self, kCurveStorm) = SkyOverhaul::SkyModel::StormFactor(reading.levers.storminess);

@@ -5,6 +5,7 @@
 #include "engine/seqlock.h"
 #include "engine/time_of_day.h"
 #include "sky_model.h"
+#include "weather/table.h"
 #include "weather/zones.h"
 
 #include <algorithm>
@@ -20,6 +21,9 @@ namespace {
     constexpr size_t kJungle = 0x244;
     constexpr size_t kDesert = 0x258;
     constexpr size_t kSunHeight = 0x270 + 0x44 + 8;
+    // A script's storm factor and its weight, which the manager blends over the curve's.
+    constexpr size_t kStormOverride = 0x1B8;
+    constexpr size_t kStormOverrideWeight = 0x1CC;
 
     // How dark the game's full storm makes the cloud base, with the weather off.
     constexpr float kStormBaseShade = 0.8f;
@@ -61,6 +65,24 @@ namespace {
 
     float Float(const uint8_t* manager, size_t offset) {
         return *reinterpret_cast<const float*>(manager + offset);
+    }
+
+    // `from` taken `t` of the way to `to`, the clock's own wind, cells and timing kept.
+    SkyOverhaul::Weather::Reading Toward(const SkyOverhaul::Weather::Reading& from,
+                                         const SkyOverhaul::Weather::Reading& to, float t) {
+        using SkyOverhaul::Mix;
+        SkyOverhaul::Weather::Reading out = from;
+        out.levers = SkyOverhaul::Weather::Lerp(from.levers, to.levers, t);
+        out.sky = SkyOverhaul::Weather::Lerp(from.sky, to.sky, t);
+        out.row = from.blend < 0.5f ? from.row : from.next;
+        out.next = to.row;
+        out.blend = t;
+        out.mist = Mix(from.mist, to.mist, t);
+        out.wet = Mix(from.wet, to.wet, t);
+        out.dust = Mix(from.dust, to.dust, t);
+        out.puddles = Mix(from.puddles, to.puddles, t);
+        out.bow = Mix(from.bow, to.bow, t);
+        return out;
     }
 
     // Takes a planting asked for since the last frame.
@@ -108,6 +130,13 @@ void SkyOverhaul::Weather::Update(const uint8_t* manager) {
                                g_world.World(), g_planted};
         const int forced = g_forced.load(std::memory_order_relaxed);
         g_engine.reading = forced >= 0 ? Hold(forced, moment) : Read(moment);
+        // A script's storm, as in the final battle, turns the weather toward a thunderstorm by as much.
+        const float scripted =
+            std::clamp(Float(manager, kStormOverride) * Float(manager, kStormOverrideWeight), 0.0f, 1.0f);
+        if (scripted > 0.0f) {
+            static const int thunderstorm = Find("S2");
+            g_engine.reading = Toward(g_engine.reading, Hold(thunderstorm, moment), scripted);
+        }
         Heading(seconds, g_map.heading);
         g_map.count = MapCells(moment, forced < 0, g_map.cells, kMapCells);
     }

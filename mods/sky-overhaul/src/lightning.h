@@ -22,8 +22,9 @@ void OnScenePass(const Frame::Pass& pass);
 // the scene's ambient light. Any thread.
 float WorldFlash();
 
-// Plays the thunder now due, on the game's thread, from the environment manager's frame.
-void OnGameFrame();
+// Plays the thunder now due, on the game's thread, from the environment manager's frame, `seconds`
+// of game time after the last. A new world, a load or a sleep drops the thunder still on its way.
+void OnGameFrame(float seconds, bool newWorld);
 
 // The brightest strikes now, for the clouds to glow round: xyz where, w how bright, nought for none.
 inline constexpr unsigned kFlashes = 2;

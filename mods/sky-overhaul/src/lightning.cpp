@@ -16,7 +16,6 @@
 
 #include <algorithm>
 #include <atomic>
-#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -160,16 +159,17 @@ namespace {
     std::mutex g_askedLock;
     Asked g_asked = {};
 
-    // Thunder on its way, on a clock both threads read.
+    // Thunder on its way, on the game's own clock, which a pause stops.
     std::mutex g_thunderLock;
     Thunder g_thunder[kMostThunder];
     int g_thunderCount = 0;
+    double g_thunderClock = 0.0;
     bool g_held = false;
 
-    double Seconds() {
-        return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch())
-            .count();
-    }
+    // The game's clock at the last frame. A load or a sleep moves it back, or on by more than this,
+    // which a frame never does.
+    double g_lastClock = 0.0;
+    constexpr double kClockJump = 3600.0;
 
     // The thunder of a strike `metres` off, `after` seconds from now plus the time its sound takes to
     // arrive.
@@ -180,7 +180,7 @@ namespace {
         const uint32_t id = metres < kNear ? kCloseThunder : metres < kFar ? kRollingThunder : kFarThunder;
         std::lock_guard<std::mutex> lock(g_thunderLock);
         if (g_thunderCount < kMostThunder) {
-            g_thunder[g_thunderCount++] = {Seconds() + after + metres / kSoundSpeed, id};
+            g_thunder[g_thunderCount++] = {g_thunderClock + after + metres / kSoundSpeed, id};
         }
     }
 
@@ -620,20 +620,28 @@ float SkyOverhaul::Lightning::WorldFlash() {
     return g_worldFlash.load(std::memory_order_relaxed);
 }
 
-void SkyOverhaul::Lightning::OnGameFrame() {
+void SkyOverhaul::Lightning::OnGameFrame(float seconds, bool newWorld) {
     if (!g_held) {
         g_held = true;
         for (uint32_t id : {kCloseThunder, kRollingThunder, kFarThunder}) {
             Sound::Hold(id);
         }
     }
+    double clock = 0.0;
+    if (Weather::Clock(clock)) {
+        newWorld = newWorld || clock < g_lastClock || clock > g_lastClock + kClockJump;
+        g_lastClock = clock;
+    }
     uint32_t due[kMostThunder];
     int count = 0;
     {
         std::lock_guard<std::mutex> lock(g_thunderLock);
-        const double now = Seconds();
+        if (newWorld) {
+            g_thunderCount = 0;
+        }
+        g_thunderClock += seconds;
         for (int i = 0; i < g_thunderCount;) {
-            if (g_thunder[i].due <= now) {
+            if (g_thunder[i].due <= g_thunderClock) {
                 due[count++] = g_thunder[i].id;
                 g_thunder[i] = g_thunder[--g_thunderCount];
             } else {
