@@ -56,15 +56,9 @@ Stage: active
 - [scrapped] Map tab Demo-mode speed-ups - user: a non-issue
 - [scrapped] SoundBench as a JackAll tab - SoundBench stays standalone
 
-## To validate
-
-- Add mod folder on a mod's layer\, make it active, save an archetype edit and see its file land in the folder; make the workspace active again; restart JackAll and both the list and the active one stay - UI Automation only (a mirrored file and its revert)
-- The VSS reload and a Wildlife hyena still play their own animations with the regenerated MOVE fragments - not seen in game
-
-
 ## Approvals
 
-- played: 2859eedb 2026-11-21 - "it works" (deploy twice with JackAll open, the 1809 fix)
+- played: 81869fa5 2026-11-30 - mod folders and the regenerated MOVE fragments (VSS reload, Wildlife hyena)
 - page text: 297912af 2026-11-16 - BBCode and short message checked: "page text is validated"
 
 ## Checks
