@@ -123,22 +123,17 @@ def save_file(save):
 
 def bank(name, base, x, y, z, yaw):
     """The quicksave made after a teleport from `base`, kept in the bank as `name`."""
-    folder = save_folder()
-    before = {p.name for p in folder.glob("*.sav")}
+    shelf = BANK / name
     with launch(base) as game:
         game.goto(x, y, z, yaw=yaw)
         time.sleep(SAVE_SETTLE)
-        game.action("quicksave", 1.0)
-        written = eventually(lambda: [p for p in folder.glob("*.sav") if p.name not in before], SAVE_TIMEOUT)
-    if not written:
-        raise GameError(f"no save was written within {SAVE_TIMEOUT:.0f} s of the quicksave")
-    shelf = BANK / name
-    shutil.rmtree(shelf, ignore_errors=True)
-    shelf.mkdir(parents=True)
-    shutil.copyfile(written[0], shelf / written[0].name)
+        written = game.quicksave()
+        shutil.rmtree(shelf, ignore_errors=True)
+        shelf.mkdir(parents=True)
+        shutil.copyfile(written, shelf / written.name)
     with (BANK / "SOURCE.txt").open("a", encoding="utf-8") as source:
-        source.write(f"{name}/{written[0].name}: python fc2drive.py bank {name} {base} {x} {y} {z} {yaw}\n")
-    return shelf / written[0].name
+        source.write(f"{name}/{written.name}: python fc2drive.py bank {name} {base} {x} {y} {z} {yaw}\n")
+    return shelf / written.name
 
 
 def __getattr__(name):
@@ -210,6 +205,7 @@ class Game:
         self.fault = None
         self._pipe = None
         self._closing = False
+        self._saves = []
         if process is not None:
             threading.Thread(target=self._watch, daemon=True).start()
 
@@ -302,6 +298,30 @@ class Game:
 
     def action(self, signal, *values):
         self.call(" ".join(["action", signal, *map(str, values)]))
+
+    def quicksave(self):
+        """Quicksaves and returns the file once it is whole; close() deletes it after the game quits,
+        as the save folder is shared with every game copy and the user's own game."""
+        folder = save_folder()
+        before = {p.name for p in folder.glob("*.sav")}
+        self.action("quicksave", 1.0)
+        written = eventually(lambda: [p for p in folder.glob("*.sav") if p.name not in before], SAVE_TIMEOUT)
+        if not written:
+            raise GameError(f"no save was written within {SAVE_TIMEOUT:.0f} s of the quicksave")
+        # Another copy or the user saving at the same moment: neither file can be told apart, so both stay.
+        if len(written) > 1:
+            raise GameError("saves other than this quicksave appeared with it: " + ", ".join(p.name for p in written))
+        save = written[0]
+        self._saves.append(save)
+
+        def whole():
+            size = save.stat().st_size
+            time.sleep(0.5)
+            return size > 0 and save.stat().st_size == size
+
+        if not eventually(whole, SAVE_TIMEOUT):
+            raise GameError(f"{save.name} was still being written {SAVE_TIMEOUT:.0f} s after the quicksave")
+        return save
 
     def fire(self, seconds):
         self.action("startshooting", 1.0)
@@ -400,7 +420,8 @@ class Game:
             time.sleep(0.1)
 
     def close(self):
-        """Asks the game to quit, then ends the process if it does not. True when it quit by itself."""
+        """Asks the game to quit, ends the process if it does not, and deletes the game's quicksaves. True
+        when it quit by itself."""
         self._closing = True
         if self._pipe is not None:
             try:
@@ -409,7 +430,10 @@ class Game:
                 pass
             self._pipe.close()
             self._pipe = None
-        return _end_game(self.process)
+        quit_by_itself = _end_game(self.process)
+        for save in self._saves:
+            save.unlink(missing_ok=True)
+        return quit_by_itself
 
 
 def _end_game(process):

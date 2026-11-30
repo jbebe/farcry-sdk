@@ -10,11 +10,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools" / "fc2drive"))
 from fc2drive import Run, eventually
 
-# Seconds for the gun to go and the map to come up and have its markers placed, for a quicksave to be
-# written, for a quickload to begin, and for the renderer warm-up after the last load to end, as a quit
-# during it faults in the stock game.
+# Seconds for the gun to go and the map to come up and have its markers placed, for a quickload to
+# begin, and for the renderer warm-up after the last load to end, as a quit during it faults in the
+# stock game.
 MAP_UP = 4.0
-SAVED = 5.0
 LOAD_STARTS = 15.0
 WARM_UP = 2.0
 # Seconds for a spawned car to settle on its wheels, and for the player to be in its seat.
@@ -46,8 +45,7 @@ with run.launch("world1") as game:
     game.fix_light(hour=12)
     game.goto(CAR[0], CAR[1] - CAR_DOOR, CAR[2] + 2.0, 0.0)
     game.wait_ready()
-    game.action("quicksave", 1.0)
-    time.sleep(SAVED)
+    game.quicksave()
 
     for load in range(1, LOADS_ON_FOOT + 1):
         map_out_then_load(game, f"on foot, load {load}")
