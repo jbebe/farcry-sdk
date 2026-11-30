@@ -38,12 +38,13 @@ Stage: active
 ## To validate
 
 - Anywhere on foot, the full sheet out (R once): hold left mouse to read close and look left and right as far as it lets you, then let go and look far down and far up - both hands stay on the sheet's edges, the right holding the right edge as the left holds the left, the sheet coming in toward you only as far as the arms need
+- steps any save, on foot and again in a car: press R and at once quickload - the loaded game starts with no map in hand and R works as before - nothing
 
 ## Approvals
 
 ## Checks
 
-- reach: d3af6a05 2026-11-29 - since 87c59152
+- reach: b4a6b714 2026-11-30 - since 87c59152 ; d3af6a05's pass, then the R dropped at a world unload (4b9384d2): the unload hook and the map's update both run in the game's frame, and the receiver stops beeping with the dropped R
 
 ## Release order
 
