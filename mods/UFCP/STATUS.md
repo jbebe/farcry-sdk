@@ -32,6 +32,17 @@ Stage: active
 
 ## To validate
 
+- range, Third Person in: a machete swing over the shoulder, and the Primitive and Homemade machetes (Options, Game) in first and third person - nothing
+- range, a car and a mounted gun spawned: a fast mouse flick in the car, on the gun and down a scope turns as far as a slow one - nothing
+- range, Field of view 65 then 140, Aiming Overhaul and Third Person in: the scope's and the monocular's zoom, a mounted gun, a turret and the glider, and Third Person's camera against the setting - nothing
+- range, Weapon field of view 45 then 140, Aiming Overhaul in: the scope's picture-in-picture against the gun drawn around it - nothing
+- range, Maximum frame rate off, Sky Overhaul and Aiming Overhaul in: the sun's glare and the scope's picture keep up with a fast turn - nothing
+- save world1: the map out, quickloaded three or four times, then out again: the icons still sit still on the paper - fc2drive (tests/map_icons_load.py): no crash over 4 loads on foot and 2 from a Datsun's seat, twice; the DLL before the fix crashed in the 4th; the run logs a non-fatal fault at quit, Dunia+0x4F0590, not yet placed
+- save world1, Map Overhaul in: reading the sheet with the mouse, which UFCP's monocular curve slows by the zoom - nothing
+- save world1, Map Overhaul in, Field of view 65, 110 then 140: the sheet's reach and its icons on foot, in a boat and in third person - nothing
+- save world1, Weapon field of view 45 then 140: a door's or a ladder's animation - nothing
+- steps Infamous, Combat Overhaul and Third Person in: the last bar bleeds out, a heal in first and third person, then a buddy rescue - nothing
+
 ## Approvals
 
 - played: 3056ed3 2026-11-18
@@ -43,6 +54,7 @@ Stage: active
 ## Checks
 
 - simplify: 08791c22 2026-11-28 - since ufcp-1.5.0; the machete swing fix tightened on 2026-11-27, the Infamous healing fragment and its doc lines clean
+- reach: e5c103c1 2026-11-30 - since 824bd4fb
 
 ## Release order
 
