@@ -125,7 +125,7 @@ Each project's `README.md` covers what it is and how to build it.
   layer also ships world environment data (C++/CMake)
 - `mods/sound-overhaul/` - toward realistic sound; an FCSE plugin that loads the DSOAL it bundles so
   the authored EAX reverb plays, unfinished (C++/CMake)
-- `mods/flashlight/` - a flashlight on a new rebindable control, with a click and a HUD icon; an
+- `mods/flashlight/` - a flashlight on a new rebindable control, with a click; an
   FCSE plugin plus a data layer for the control, sound and HUD (C++/CMake)
 - `mods/aiming-overhaul/` - how the player aims, from input to the shot leaving the gun; an FCSE
   plugin plus a data layer: sway, gun blur, a scope with lag, shadow, eyepiece and picture-in-picture

@@ -116,8 +116,8 @@ The notebook works on foot only for now: the driving controls are left as they a
 The pages are the mockup's spread built in Magma and added to the HUD (`hud.mgb`), and drawn onto
 the notebook's pages in the world rather than over the screen. `build-ui.ps1` makes it from each
 retail `hud.mgb`, in both aspects and every language, and writes the parts it changes as fragments
-under `layer/mods/ui/localized`, which merge with other mods' HUD fragments, such as the flashlight's
-icon, and its two marker textures under `layer/mods/ui/textures/io`:
+under `layer/mods/ui/localized`, which merge with other mods' HUD fragments, and its two marker
+textures under `layer/mods/ui/textures/io`:
 
 | Area | What it holds |
 |---|---|

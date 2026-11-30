@@ -32,7 +32,6 @@ Stage: active
 ## Collisions
 
 - aiming-overhaul: merged by JackAll, no shared field - both edit hud.mgb's area #F2CDBA4C; this mod adds its own element there, Aiming Overhaul only hides the red flash's placing, and JackAll pairs elements by name
-- flashlight: merged by JackAll, no shared field - both edit hud.mgb; each adds its own areas and exports, Dialog System its list of answers to the page #F2CDBA4C, and JackAll pairs elements by name (merge build in copy 3, 2026-11-24)
 - inventory-overhaul: merged by JackAll, no shared field - both edit hud.mgb; each adds its own areas and exports, Dialog System its list of answers to the page #F2CDBA4C, and JackAll pairs elements by name (merge build in copy 3, 2026-11-24)
 - tales-of-africa: merged by JackAll, no shared field - both edit hud.mgb; each adds its own areas and exports, Dialog System its list of answers to the page #F2CDBA4C, and JackAll pairs elements by name (merge build in copy 3, 2026-11-24)
 - 0x0065AEA0: stacks - CXGame::Update, which Flashlight and Dialog System hook for their per-frame work; FCSE stacks same-address hooks

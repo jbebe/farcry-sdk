@@ -1,13 +1,11 @@
 // The flashlight: a spot light at the player's head, switched by the Flashlight control, with a
-// click and a HUD icon.
+// click.
 //
-// A press plays the click at once, switches the light a moment later and eases it up to full, and
-// turns the HUD icon to the new state without showing it; the icon shows when R shows the HUD.
+// A press plays the click at once, switches the light a moment later and eases it up to full.
 #include "flashlight.h"
 
 #include "beam.h"
 #include "engine/frame.h"
-#include "engine/hud.h"
 #include "engine/input.h"
 #include "engine/light.h"
 #include "engine/player.h"
@@ -51,21 +49,9 @@ namespace {
     constexpr Cone kCones[] = {{30.0f, 12.0f}, {45.0f, 20.0f}, {60.0f, 30.0f}};
     static_assert(std::size(kCones) == std::size(Flashlight::kConeLabels));
 
-    // What this layer's hud.mgb exports: the flashlight's own group, and its icon per state.
-    constexpr uint32_t kHudGroup = FCSE::Crc32("HUD_FLASHLIGHT_FADE");
-    constexpr uint32_t kHudOn = FCSE::Crc32("HUD_FLASHLIGHT_ON");
-    constexpr uint32_t kHudOff = FCSE::Crc32("HUD_FLASHLIGHT_OFF");
-    // The group fades in from frame 1 and holds at 5, and fades out from 6.
-    constexpr int kHudShowFrame = 1;
-    constexpr int kHudHideFrame = 6;
-
-    constexpr float kNever = -1.0f;
-
     // Set on the dispatcher, spent on the frame. A press arrives once from each active action map
     // that binds the control, so a frame takes it once however many times it came.
     std::atomic<bool> g_pressed{false};
-    // Set on the HUD's event, spent on the frame: the seconds R keeps the HUD up.
-    std::atomic<float> g_hudShown{kNever};
 
     // Settings, set before the first frame by their registration and on every change after.
     std::atomic<size_t> g_cone{0};
@@ -76,24 +62,11 @@ namespace {
     void* g_owner = nullptr;
     bool g_on = false;
     bool g_wanted = false;
-    float g_switchIn = kNever;
+    // Seconds until a press switches the light; 0 when none is pending.
+    float g_switchIn = 0.0f;
     float g_litFor = 0.0f;
-    float g_hideIn = kNever;
 
     float Radians(float degrees) { return degrees * std::numbers::pi_v<float> / 180.0f; }
-
-    // Counts `timer` down by `seconds`; true on the frame it runs out, which also stops it.
-    bool Elapsed(float& timer, float seconds) {
-        if (timer == kNever) {
-            return false;
-        }
-        timer -= seconds;
-        if (timer > 0.0f) {
-            return false;
-        }
-        timer = kNever;
-        return true;
-    }
 
     Flashlight::Light::Spot CurrentSpot() {
         const Cone& cone = kCones[g_cone];
@@ -105,24 +78,7 @@ namespace {
         Flashlight::Beam::Off();
         g_on = false;
         g_wanted = false;
-        g_switchIn = kNever;
-        g_hideIn = kNever;
-    }
-
-    // Shows the icon for `lit` whenever the group is up, in the HUD loaded now.
-    void SyncIcon(bool lit) {
-        void* on = Flashlight::Hud::Find(kHudOn);
-        void* off = Flashlight::Hud::Find(kHudOff);
-        if (on != nullptr && off != nullptr) {
-            Flashlight::Hud::SetVisible(on, lit);
-            Flashlight::Hud::SetVisible(off, !lit);
-        }
-    }
-
-    void PlayGroup(int frame) {
-        if (void* group = Flashlight::Hud::Find(kHudGroup)) {
-            Flashlight::Hud::PlayFrom(group, frame);
-        }
+        g_switchIn = 0.0f;
     }
 
     void Tick(float seconds) {
@@ -133,7 +89,6 @@ namespace {
         }
         if (player == nullptr) {
             g_pressed = false;
-            g_hudShown = kNever;
             return;
         }
         Flashlight::Sound::Hold(kClick);
@@ -147,21 +102,10 @@ namespace {
             g_wanted = !g_wanted;
             Flashlight::Sound::Play(kClick, kFoleyPlayer);
             g_switchIn = kSwitchDelay;
-            SyncIcon(g_wanted);
-        }
-        // R syncs the icon too, for a HUD loaded since the last press; an R while it is up keeps it up.
-        if (const float shown = g_hudShown.exchange(kNever); shown != kNever) {
-            SyncIcon(g_wanted);
-            if (g_hideIn == kNever) {
-                PlayGroup(kHudShowFrame);
-            }
-            g_hideIn = shown;
-        }
-        if (Elapsed(g_hideIn, seconds)) {
-            PlayGroup(kHudHideFrame);
         }
 
-        if (Elapsed(g_switchIn, seconds) && g_wanted != g_on) {
+        const bool switchNow = g_switchIn > 0.0f && (g_switchIn -= seconds) <= 0.0f;
+        if (switchNow && g_wanted != g_on) {
             g_on = g_wanted;
             if (g_on) {
                 Flashlight::Light::Configure(CurrentSpot());
@@ -192,10 +136,6 @@ namespace {
             g_pressed = true;
         }
     }
-
-    void OnHudShown(float seconds) {
-        g_hudShown = seconds;
-    }
 }
 
 namespace Flashlight {
@@ -206,7 +146,6 @@ bool Install() {
     }
     // Frame placed the first hook: a refusal now would unload the plugin with it live, so these only log.
     Sound::Install();
-    Hud::Install(&OnHudShown);
     Vehicle::Install();
     Input::Install(&OnSignal);
     return true;

@@ -721,7 +721,7 @@ Two header fields are derived when a build applies fragments, so no fragment car
 built with exact counts has **not been loaded in game yet**; retail's own packages carry exact
 counts, and the one edited package that has loaded carried 64 more in every pool.
 
-The Flashlight's HUD icon is 4 fragments per variant, 35 KB of XML in place of a 191 KB binary, and
+An icon added to the HUD is 4 fragments per variant, 35 KB of XML in place of a 191 KB binary, and
 a build from them gives the same package as the whole binary, apart from the pool counts.
 
 ```

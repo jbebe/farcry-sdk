@@ -39,17 +39,12 @@ A mod's zip is laid out the same way. This is the Flashlight mod:
 mods\config\defaultusercontrols.xml\CATEGORY_MISC.xml          one category of the controls
 mods\config\inputactionmapcommon.xml\common_gameplay.xml      one action map
 mods\languages\english\oasisstrings.fragment.xml             its strings, one file per language
-mods\ui\localized\pc\eng\ui\hud.mgb\a_flashlight_object.1092050190.xml   one area of the HUD
-mods\ui\localized\pc\eng\ui\hud.mgb\_materials.xml           the HUD's list of textures
-mods\ui\localized\pc\eng\ui\_depload.xml\hud.mgb.desc.1430943848.xml   what the HUD preloads
-mods\ui\textures\hud\flashlight_hud_off.xbt                   a whole file
 mods\soundbinary\00fa0000.spk                                 a whole file
 plugins\flashlight\Flashlight.dll                             an FCSE plugin
 ```
 
-Every other HUD package the game ships, one per language and screen shape, gets the same `hud.mgb`
-and `_depload.xml` fragments. None of the controls files, text tables, HUD packages or dependency
-lists it changes is in it whole, so it works next to any other mod that changes other parts of them.
+None of the controls files or text tables it changes is in it whole, so it works next to any other
+mod that changes other parts of them.
 
 ## Which files are containers
 
@@ -58,12 +53,12 @@ lists it changes is in it whole, so it works next to any other mod that changes 
 | Entity libraries: `worlds\<world>\generated\entitylibrary.fcb`, `generated\entitylibrarypatchoverride.fcb` and the DLC's | One archetype | `mods\worlds\world1\generated\entitylibrary.fcb\WeaponProperties\Special\Dart_Rifle.xml` |
 | World sectors, `…\worldsectors\worldsector<N>.data.fcb`, and a world's `omnis`, `managers` and `mapsdata` | One object placed in the world | `mods\levels\w1_c_4\generated\worldsectors\worldsector3331.data.fcb\land.jeepliberty_0.2054243731923553576.xml` |
 | Dependency lists, `<world>_depload.dat` | One resource and everything it loads with it | `mods\worlds\world1\generated\world1_depload.dat\dragunov.3882209901.xml` |
-| UI dependency lists, `ui\localized\<aspect>\<lang>\ui\_depload.xml` | One UI package and everything the game preloads with it | `mods\ui\localized\pc\eng\ui\_depload.xml\hud.mgb.desc.1430943848.xml` |
+| UI dependency lists, `ui\localized\<aspect>\<lang>\ui\_depload.xml` | One UI package and everything the game preloads with it | `mods\ui\localized\pc\eng\ui\_depload.xml\fonts.mgb.desc.615711406.xml` |
 | The animation graphs, `graphics\move\movemgr.bin` and `dlc1.bin` | One situation, or one weapon's or animal species' rules in it | `mods\graphics\move\movemgr.bin\Pawn_Generic_Reload_ch17_v39.1940967431.xml` |
 | The text table, `languages\<language>\oasisstrings.rml` | One string | `mods\languages\english\oasisstrings.fragment.xml`; see [The text table](#the-text-table) |
 | World descriptors, `<world>.game.xml` | One mission, or one section such as the environment | `mods\worlds\world1\generated\world1.game.xml\_environment.xml` |
 | Controls, `config\inputactionmap*.xml` and `config\defaultusercontrols.xml` | One action map or category | `mods\config\inputactionmapcommon.xml\common_gameplay.xml` |
-| Menus and the HUD, `.mgb` | One area, plus the package's lists of materials, fonts, font families, strings and exports | `mods\ui\localized\pc\eng\ui\hud.mgb\a_flashlight_object.1092050190.xml` |
+| Menus and the HUD, `.mgb` | One area, plus the package's lists of materials, fonts, font families, strings and exports | `mods\ui\localized\pc\eng\ui\hud.mgb\a_io_notebook.2805972097.xml` |
 | AI brains, `scripts\game\newbrains\*.ai.rml` | One brain, plan, scanner or task. A plan lists the tasks it owns, so a mod adding a task also ships its plan | `mods\scripts\game\newbrains\mercbrain.ai.rml\LauncherInHand.3303724464.xml` |
 | The game modes config, `engine\gamemodes\gamemodesconfig.xml` | One block of game settings, such as the muzzle light or the hit locations, or one game mode | `mods\engine\gamemodes\gamemodesconfig.xml\DefaultMuzzleFlashManager.xml` |
 | The pawn state machines, `*.gosm.xml` | One group, state or track, by its `FullName`. A mod ships the whole group with its change; two mods adding to one group both land | `mods\scripts\engine\objects\pawn\statemachine\weapons.gosm.xml\__Pawn Weapons_Weapon Mechanics_States_AllowWeaponSwitch.xml` |

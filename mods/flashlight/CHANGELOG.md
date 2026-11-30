@@ -5,10 +5,8 @@ Notable changes to Flashlight, loosely following
 
 ## [Unreleased]
 
-### Changed
-- **The HUD icon shows with the rest of the HUD, when you press R.** Switching the light no longer
-  brings the icon up; it changes it to on or off, which R then shows. It stays up as long as the
-  rest of the HUD, also under a mod that changes how long that is.
+### Removed
+- **The HUD icon.** The mod no longer changes the HUD at all, so it never meets another HUD mod.
 
 ## [1.3.0] - 2026-11-17
 

@@ -326,8 +326,8 @@ FCSE reads the same flag to pick between two embedded variants.
 
 ## Adding an icon to the HUD
 
-The flashlight mod (`mods/flashlight`) adds an on/off icon beside the ammo group by editing the shipped
-`hud.mgb`. Its build script, `mods/flashlight/build/hud.ps1`, does the edits below to the decoded XML.
+An on/off icon beside the ammo group is added by editing the shipped `hud.mgb`: the edits below, made
+to the decoded XML.
 
 **Where the HUD's groups live.** The main HUD page is the `Page` whose `USERDATA` is `#F2CDBA4C`. Each
 group on it - ammo, health, pills, phone - is an `AreaInstance` element (slot `33`) placed by a
@@ -358,8 +358,8 @@ material's `REGION`, which is a UV rect read as **x, y, width, height**: a 91×6
 canvas is `REGION="0 0 0.7109375 0.515625"`, and draws uncropped and unstretched **(seen in game)**.
 Every stock HUD texture is listed as a child of the package's `.mgb.desc` in that variant's
 `ui\localized\<aspect>\<lang>\ui\_depload.xml`, as
-`<CTextureResource ID="ui\textures\hud\x.xbt" crc_ID="<CRC32 of the path>" />`; the flashlight's are
-listed the same way, as a fragment of the list. A texture missing from that list still loads: the
+`<CTextureResource ID="ui\textures\hud\x.xbt" crc_ID="<CRC32 of the path>" />`; a new icon's go in
+the same way, as a fragment of the list. A texture missing from that list still loads: the
 inventory overhaul's HUD materials on the shop's `textures\guns` pictures, which no list gives the
 HUD, draw in game **(seen in game)**. A font does not: see
 [UI dependency lists](../file-formats/depload.md#ui-dependency-lists).
@@ -374,8 +374,8 @@ makes them visible is not known. Author new images with `FFFFFFFF`.
 **Showing it on demand.** The icon rests at frame 0, transparent, with a `Stop` on the area there, so
 it is hidden while nothing plays it. Frames 1-5 fade `STATECOLOR` in, 5-75 hold, 75-90 fade out and
 stop again. Code shows the icon by jumping the area to frame 1 and playing it, the call pair
-[engine interop](./engine-interop.md#driving-an-areas-timeline-from-code) describes, and the
-flashlight does so when [R shows the HUD](./engine-interop.md#what-r-shows); the playhead
+[engine interop](./engine-interop.md#driving-an-areas-timeline-from-code) describes, for example
+when [R shows the HUD](./engine-interop.md#what-r-shows); the playhead
 then advances in real time **(measured)**, though the finished fade has not yet been seen in game.
 Export the
 area and each image in the `GENERICOBJECTTABLE` through the page's instance, as the stock exports do:

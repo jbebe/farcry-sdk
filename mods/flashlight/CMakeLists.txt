@@ -16,7 +16,6 @@ add_library(Flashlight SHARED
   "src/flashlight.cpp"
   "src/beam.cpp"
   "src/engine/frame.cpp"
-  "src/engine/hud.cpp"
   "src/engine/input.cpp"
   "src/engine/light.cpp"
   "src/engine/player.cpp"

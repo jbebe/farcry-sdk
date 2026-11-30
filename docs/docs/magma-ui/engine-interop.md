@@ -544,8 +544,8 @@ disappears on the next `Display()`.
 ## Driving an area's timeline from code
 
 :::info[Verified via reverse engineering]
-Traced in the Steam `Dunia.dll` and used live by `mods/flashlight` on the GOG build through the
-address library. Addresses are Steam.
+Traced in the Steam `Dunia.dll` and used live on the GOG build through the address library.
+Addresses are Steam.
 :::
 
 How the HUD shows its pills, and how a mod shows anything it authored the same way. `CFCXMainHudUI`
@@ -610,7 +610,7 @@ health bar and the ammo and grenade groups top their countdowns up to `fadeOutDe
 `+0x250` read from `CFCXMainHudUI`'s entry in `gamemodesconfig.xml`, and show until it runs out; the
 ammo group only for a weapon with an ammo counter **(RE-verified: both writes, the health bar and the
 syringes in the Steam build, the ammo and grenade groups and the reload state's event in the server
-build; `mods/flashlight` shows its icon from both writes)**.
+build; a mod's HUD icon shown from both writes, seen in game)**.
 
 ### Sounds a layout plays
 

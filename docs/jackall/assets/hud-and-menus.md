@@ -15,8 +15,8 @@ The example recolours a HUD text: the hint that says *"When your health is below
 critically wounded…"*, from grey to orange.
 
 :::info[Same files as a mod confirmed in game]
-Saving here writes the same per-area pieces of `hud.mgb` that Flashlight ships for its HUD icon,
-which was played. This colour change hasn't been played.
+Saving here writes the same per-area pieces of `hud.mgb` that Inventory Overhaul ships for its
+notebook, which was played. This colour change hasn't been played.
 :::
 
 ## 1. Open the package
@@ -86,7 +86,7 @@ Then **Deploy mods**.
 The game ships each UI package once per language and once per screen shape: `ui\localized\pc\<lang>\`
 and `ui\localized\pcwidescreen\<lang>\`. The usual install has five languages, `eng`, `fre`, `ger`,
 `ita` and `spa`, so ten copies. A player sees the copy for their language and screen, so a HUD change
-for everyone means the same edit in all of them. Flashlight's HUD icon ships that way.
+for everyone means the same edit in all of them. Inventory Overhaul's notebook ships that way.
 
 For the same change across ten packages, **Export XML…** and **Import XML…** are faster than the tree:
 edit the XML in a text editor, import it into each copy, and save. Everything about the format and

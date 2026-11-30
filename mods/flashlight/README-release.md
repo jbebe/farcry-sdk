@@ -10,8 +10,7 @@ at night it gives you away.
   60 m, and a guard you shine it on notices you even with his back turned. Without Difficulty
   Overhaul the guards ignore the light.
 - **A switch click**, with the light coming up just after it.
-- **A HUD icon** above the diamond counter, showing on or off. It shows with the rest of the HUD when
-  you press R and fades out with it; switching the light changes it without bringing it up.
+- **No HUD change.** Nothing on screen shows whether the light is on but the light itself.
 
 ## Settings
 
@@ -50,7 +49,4 @@ jackall-cli mod restore --game "C:\Games\Far Cry 2"
   the way this one does. One that ships `config\defaultusercontrols.xml` or
   `config\inputactionmapcommon.xml` whole still gets the Flashlight control, but loses its own changes
   to the Misc controls and the gameplay action map, and the installer says so.
-- **Mods that change the HUD** combine with it the same way when they ship only the parts of
-  `ui\localized\...\hud.mgb` they change. One that ships `hud.mgb` whole still gets the Flashlight
-  icon, but loses its own changes to the main HUD page, the HUD's materials and its exported objects,
-  and the installer says so.
+- **Mods that change the HUD** never meet it: it ships no HUD file.
