@@ -116,6 +116,10 @@ run.finish()
   DevTools or one of the test's mods. Another mod's failure is noted, not failed: a feature can rightly
   be missing in a world, as Inventory Overhaul's notebook is on the test range. It also switches
   DevTools' FPS counter off, since it changes every frame.
+- A test that saves deletes each save it wrote once its game has quit. `Saved Games` is one folder for
+  every game copy and the user's own game, and `/instance-clean` does not reach it. Delete the file the
+  test's own quicksave wrote, never every file newer than the launch: another copy, or the user, may be
+  saving into the same folder at the same time.
 - `run.expect(label, held, detail)` and `run.expect_between(label, value, low, high)` record one check.
 - `run.expect_picture(game, label, mask, tolerance)` takes a shot and compares it with the approved one
   of the same label. Both are shrunk to 480 pixels wide and softened, and the check fails when more than
