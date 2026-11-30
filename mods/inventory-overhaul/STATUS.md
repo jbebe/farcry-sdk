@@ -57,12 +57,13 @@ Stage: active
 - played: 33965adb 2026-11-19 - "IO is verified by all aspects"; "they are all ready by me, the tester"
 - played: 9c9a8ac3 2026-11-20 - "I verified it all" (#78-#81 and the head-hit punch), counted as played by the user
 - page text: 046e36c7 2026-11-17 - "I approve it"
-- page text: 6ab52a20 2026-11-30 - the requirement line for JackAll 1.10.0 or the Vortex extension 0.8.1: "yes"
+- page text: 567e6885 2026-11-30 - the requirement line for JackAll 1.10.0 or the Vortex extension 0.8.1: "yes"
+- played: 567e6885 2026-11-30 - the safe house's keys, wheel and pickup, and the notebook beside Map Overhaul's map: "all works good for inventory mod"
 
 ## Checks
 
-- simplify: a6fcce3b 2026-11-30 - since inventory-overhaul-1.1.1; the lock checked once in Draw, which every draw passes, and in SelectAtOnce for a pickup; Step's lists built before the check left as they are
-- reach: a6fcce3b 2026-11-30 - since 82aa8fbb ; a locked inventory added to the catalog; the safe house's keys, wheel and pickup on the card
+- simplify: 567e6885 2026-11-30 - since inventory-overhaul-1.1.1; the lock checked once in Draw, which every draw passes, and in SelectAtOnce for a pickup; Step's lists built before the check left as they are
+- reach: 567e6885 2026-11-30 - since 82aa8fbb ; a locked inventory added to the catalog; the safe house's keys, wheel and pickup on the card
 
 ## Release order
 
