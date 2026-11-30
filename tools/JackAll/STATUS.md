@@ -7,7 +7,7 @@ Stage: active
 
 - [done] Mods tab - ordered mod list, the active layer last; Deploy and Revert always rebuild from patch.dat.vanilla
 - [done] Mod folders in the mods list, and an active layer - the workspace or a mod folder takes every edit and is applied last; zips can't be active; only the workspace settles conflicts; remembered in config.ini - unreleased
-- [new] The Archetypes tab asks before dropping an unsaved edit when another archetype or mod row is picked; the Files tab asks on close, this one drops it silently - #86
+- [done] The Archetypes tab asks before dropping an unsaved edit when another archetype or mod row is picked; the Files tab asks on close - #86; tested by the user 2026-11-30, not reproducible, no change made
 - [done] A weapon or animal species copied onto a new value ships as standalone MOVE fragments, placed after the source's branches at build, no state fragment; addresses name a branch by its value, so adding one moves no reference; claimed values listed in the modding docs - unreleased; Inventory and Map Overhaul together, user: "it works correctly"
 - [done] Fragments and three-way tree merge across mods - .fcb, MOVE, depload, strings, world descriptors, controls, .mgb, brains, fonts
 - [done] _layout.xml moves entities between mission layers or deletes them - unchecked in game
@@ -25,7 +25,7 @@ Stage: active
 - [done] Map tab drawn with Direct3D 11 in a native child window, no OpenGL or GLWpfControl, so it runs on every Windows 10 PC #66 - unreleased; user: "map tab is validated"
 - [done] gamemodesconfig.xml merged block by block across layers, not last-one-wins; the AI tab saves the behaviour odds as their block - user 2026-11-12, unplayed
 - [done] Particle libraries merged system by system across layers - for Aiming Overhaul's flashes beside Combat Overhaul's blood, unplayed
-- [in progress] Far Cry 3 assets converted to Far Cry 2's, for Wildlife Overhaul's animals - animation banks, rigs, meshes and ragdolls done (mab/skeleton/xbg/hkx from-fc3), a new species' movement branches (move clone-channel); sound banks to do; Xbox 360 files too (big-endian, strips unrolled), each format's Xbox twin of a PC fixture converting alike, the prototype hyena seen in game
+- [done] Far Cry 3 assets converted to Far Cry 2's, for Wildlife Overhaul's animals - animation banks, rigs, meshes and ragdolls done (mab/skeleton/xbg/hkx from-fc3), a new species' movement branches (move clone-channel); sound banks left for a later release; Xbox 360 files too (big-endian, strips unrolled), each format's Xbox twin of a PC fixture converting alike, the prototype hyena seen in game
 - [done] Pawn state machines, *.gosm.xml, merged group by group and state by state across layers - for UFCP's weapon switch (#81); tests pass, deployed to a game copy with UFCP's fragment and seen in game by fc2drive
 - [done] New worlds - New map / world new and world pack - unseen in game
 - [done] Terrain plans for new worlds, ridges raised by world pack - unreleased
@@ -69,7 +69,7 @@ Stage: active
 
 ## Checks
 
-- simplify: 934fab1c 2026-11-21 - since jackall-1.8.0; the gosm, game-modes and input-config splitters moved onto one base, XmlElementSplitter
+- simplify: 8f83c9b4 2026-11-30 - since jackall-1.9.0; the Fc3 converters, MOVE branch units and mod folders reviewed on four angles, two small fixes applied
 
 ## Release order
 

@@ -2,7 +2,7 @@
 
 Notable changes to JackAll, loosely following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.10.0] - 2026-11-30
 
 ### Added
 - **Far Cry 3 animations, rigs, meshes and ragdolls convert to Far Cry 2's.** `jackall-cli mab
