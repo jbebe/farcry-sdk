@@ -7,7 +7,7 @@ Stage: active
 
 - [done] Jackal tapes advance in the southern map - user 2026-11-17: works; pattern missed with Legacy Plugin loaded first (unexplained)
 - [done] Bonus content back: the seven predecessor missions and the Primitive and Homemade machetes - same Legacy Plugin miss
-- [done] Exit crash: Exit Game closes instead of faulting - verified from the menu
+- [done] Exit crash: Exit Game closes instead of faulting - verified from the menu; a quit within about a second of a load ending still faults at Dunia+0x4F0590 (GOG) in the stock game, the load's renderer warm-up (CFCXPrepareRendererOperation) giving the camera back to a player already gone: left as it is, user 2026-11-30
 - [done] Mouse speed cap: a fast flick turns as far as a slow one
 - [done] Menu cursor follows a slow mouse - unreleased; user 2026-11-17: works
 - [done] Monocular turns with the mouse like a scope at its zoom, slowed by its field of view as down a gun's sights - unreleased; user 2026-11-17: works; the gamepad keeps the retail 0.1
@@ -32,17 +32,6 @@ Stage: active
 
 ## To validate
 
-- range, Third Person in: a machete swing over the shoulder, and the Primitive and Homemade machetes (Options, Game) in first and third person - nothing
-- range, a car and a mounted gun spawned: a fast mouse flick in the car, on the gun and down a scope turns as far as a slow one - nothing
-- range, Field of view 65 then 140, Aiming Overhaul and Third Person in: the scope's and the monocular's zoom, a mounted gun, a turret and the glider, and Third Person's camera against the setting - nothing
-- range, Weapon field of view 45 then 140, Aiming Overhaul in: the scope's picture-in-picture against the gun drawn around it - nothing
-- range, Maximum frame rate off, Sky Overhaul and Aiming Overhaul in: the sun's glare and the scope's picture keep up with a fast turn - nothing
-- save world1: the map out, quickloaded three or four times, then out again: the icons still sit still on the paper - fc2drive (tests/map_icons_load.py): no crash over 4 loads on foot and 2 from a Datsun's seat, twice; the DLL before the fix crashed in the 4th; a quit straight after a load ends in a stock fault at Dunia+0x4F0590 (GOG), the load's renderer warm-up (CFCXPrepareRendererOperation) giving the camera back to a player already gone, left as it is by the user 2026-11-30: the test waits 2 s before its quit (0.5 s faulted 1 in 3, 1 s clean twice); the main menu straight after a load is clean, and without UFCP the stock quit crash comes first
-- save world1, Map Overhaul in: reading the sheet with the mouse, which UFCP's monocular curve slows by the zoom - nothing
-- save world1, Map Overhaul in, Field of view 65, 110 then 140: the sheet's reach and its icons on foot, in a boat and in third person - nothing
-- save world1, Weapon field of view 45 then 140: a door's or a ladder's animation - nothing
-- steps Infamous, Combat Overhaul and Third Person in: the last bar bleeds out, a heal in first and third person, then a buddy rescue - nothing
-
 ## Approvals
 
 - played: 3056ed3 2026-11-18
@@ -50,6 +39,7 @@ Stage: active
 - page text: 2859eedb 2026-11-21 - BBCode and short message checked: "I read it"
 - played: 75103652 2026-11-28 - "done" (the machete swing and Infamous healing)
 - page text: 75103652 2026-11-28 - BBCode and short message checked: "done"
+- played: 0d73fae8 2026-11-30 - "All tested and approved" (the ten lines of the reach test card)
 
 ## Checks
 
