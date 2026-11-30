@@ -26,7 +26,7 @@ Stage: maintenance
 
 ## Approvals
 
-- played: d04a2176 2026-11-18 - "I read all texts and played all mods and validated all lines"
+- played: ead39b4b 2026-11-30 - Inventory Overhaul and Map Overhaul deployed together in Vortex
 - page text: 319572b 2026-11-15 - "ok"
 
 ## Checks
