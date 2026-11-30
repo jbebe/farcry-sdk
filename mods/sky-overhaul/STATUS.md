@@ -75,7 +75,8 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: 01de3b31 2026-11-23 - since sky-overhaul-1.6.0; the storm-cell map's once-a-second 21 ms stutter cut to 1.25 ms, small cleanups; the weather state shared across modules and the shared shader code for rings and normals left as they are
+- simplify: d7acf57e 2026-11-30 - since sky-overhaul-1.6.0, 01de3b31's pass and the commits after it; thunder's load check widened to the clock, the haze's corner from the view's corner ray; the opening-days guards, the kStill and kFull names and the haze clip's tie to the shader left as they are
+- reach: d7acf57e 2026-11-30 - since 82aa8fbb
 
 ## Release order
 
