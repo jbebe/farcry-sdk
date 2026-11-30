@@ -108,7 +108,7 @@ void SkyOverhaul::Shadows::OnScenePass(const Frame::Pass& pass) {
     if (!Camera::Read(pass.device, view) || !CloudLayer::Latest(lighting)) {
         return;
     }
-    // A script's fog hides the sun the shadows are cast by.
+    // A script's fog hides the clouds that cast them.
     const float sun =
         std::clamp((lighting.sunDirection[2] - kSunLow) / (kSunHigh - kSunLow), 0.0f, 1.0f) *
         (1.0f - Environment::ScriptedFog());

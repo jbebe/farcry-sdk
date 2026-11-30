@@ -94,8 +94,10 @@ Notable changes to Sky Overhaul, loosely following
   rain comes on the fourth day at the earliest.
 - **A mission's fog no longer lies under a clear blue sky.** Where a mission rolls in its own fog -
   the escape from Pala after the first firefight, Hornet's Nest, the sandstorms, the defoliant
-  plane - the sky, clouds, sun and moon fade into it as far as it hides them, and shadows fade
-  with the sun. The weather comes back as the mission's fog lifts.
+  plane - the sky, clouds, sun and moon vanish into it as far as it reaches, and the game's own
+  colour grade comes back with it, so a sandstorm is a sandy wall with no skyline to run toward.
+  The sun's light and shadows stay as the game has them. The weather comes back as the mission's
+  fog lifts.
 - **A mission's storm brings clouds and rain.** Where a mission darkens the light for a storm, as
   the final battle does, the weather turns stormy with it, as far as the mission asks, where the
   storm light could fall from a clear sky.

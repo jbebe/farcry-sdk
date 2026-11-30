@@ -1,6 +1,8 @@
 #include "grade.h"
 
+#include "blend.h"
 #include "engine/dome_draw.h"
+#include "engine/environment.h"
 #include "tuning.h"
 
 #include <algorithm>
@@ -27,12 +29,17 @@ namespace {
         out[2] = 1.0f - v.gradeContrast;
     }
 
+    // Ours, handed back to the game's as far as a script's fog hides the sky.
     void Override(const float engine[12], float out[12]) {
         const Values v = SkyOverhaul::Tuning::Current();
         std::copy_n(engine, 12, out);
         out[0] = v.gradeSaturation;
         Powers(v, out + 4);
         Contrast(v, out + 8);
+        const float fogged = SkyOverhaul::Environment::ScriptedFog();
+        for (int i = 0; i < 12; i++) {
+            out[i] = SkyOverhaul::Mix(out[i], engine[i], fogged);
+        }
     }
 }
 

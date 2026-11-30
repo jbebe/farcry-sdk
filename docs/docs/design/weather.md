@@ -39,10 +39,13 @@ agreed; every number is a first draft.
 - **A mission's fog is the game's, and the sky goes into it** (2026-11-28). Where a script
   overrides the fog (the Pala escape and Hornet's Nest with `Default.Storm.Fog`, the sandstorms,
   the defoliant plane), the land keeps the script's fog, and the sky, clouds, sun and moon fade into
-  it: fully under a fog ending within 60 m, not at all past 250 m, by the script's amount and how
-  far its blend has come. The sun's light goes into the ambient, half of it kept, so shadows fade,
-  and they are off once the sky is hidden. Outside such a moment the weather is untouched; user:
-  "small on/off moments that go away with the script and the sky-overhaul weather comes back".
+  it: fully under a fog ending within 60 m, not at all past 250 m, by how far its blend has come,
+  whatever the fog's amount, and the game's own colour grade comes back as far. The sun's light and
+  shadows stay the game's. Outside such a moment the weather is untouched; user: "small on/off
+  moments that go away with the script and the sky-overhaul weather comes back". The full hiding,
+  the grade and the shadows are the user's picks (2026-11-30) after Sky's sky showed a skyline
+  through the sandstorm: "the player would quickly see where he has to run instead of guessing
+  like in the original game".
 - **The draft rows, numbers and shares stand** (2026-11-19) and are changed in play where they feel
   wrong.
 - **The weather is worked out, not saved** (2026-11-19, keyed 2026-11-20). Every cell's
