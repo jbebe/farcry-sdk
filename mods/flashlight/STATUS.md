@@ -15,7 +15,7 @@ Stage: maintenance
 - [done] No crash when part of the game can't be hooked; what is left out is logged in fcse.log
 - [done] Combines with other mods' controls
 - [done] Own sound ids moved out of Sound Overhaul's 0x00FC block into 0x00FA, packed from 0x00FA0000: one prefix per mod - user: "changes in instance 3 are verified"
-- [new] In Third Person's view, the light at the player's forehead instead of at the camera behind them, which lights the player's back - user 2026-11-30
+- [scrapped] In Third Person's view, the light at the player's forehead instead of at the camera behind them, which lights the player's back - user 2026-11-30: "Scrap it. We don't care about third person view that much."
 - [scrapped] Guards see the light without Combat Overhaul: Flashlight's 1.2.1 sight rules whenever nobody hears flashlight.beam - user 2026-11-17: "too risky. let's keep the light notice in difficulty"
 - [scrapped] HUD icon above the diamond counter, on or off, shown with the rest of the HUD on R - user 2026-11-30: "Let's remove the HUD feature of the flashlight. No hud change."; user 2026-11-30: "tested, done"
 - [scrapped] Light as a noise, a plain 15 m radius - user chose the beam rule
