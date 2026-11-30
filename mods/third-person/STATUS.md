@@ -37,7 +37,7 @@ Stage: active
 ## Checks
 
 - simplify: 8a4fdabb 2026-11-30 - since third-person-1.0.1; one long line wrapped, the rest already minimal
-- reach: 51e419bc 2026-11-29 - since 4b9384d2
+- reach: 7c0425a8 2026-11-30 - since 82aa8fbb
 
 ## Release order
 
