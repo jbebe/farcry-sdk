@@ -53,8 +53,8 @@ Stage: active
 
 ## Checks
 
-- simplify: 08791c22 2026-11-28 - since ufcp-1.5.0; the machete swing fix tightened on 2026-11-27, the Infamous healing fragment and its doc lines clean
-- reach: 59a449cb 2026-11-30 - since 82aa8fbb
+- simplify: 56231024 2026-11-30 - since ufcp-1.5.0; the map-icon fix's freed-map check and its test clean, the test's car spawned through fc2drive
+- reach: 56231024 2026-11-30 - since 82aa8fbb
 
 ## Release order
 
