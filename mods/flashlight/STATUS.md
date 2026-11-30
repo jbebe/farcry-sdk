@@ -29,11 +29,12 @@ Stage: maintenance
 - played: 4b06515a 2026-11-30 - "validation is done and all good" (the mounted gun, the HUD icon removed)
 - page text: ec69a311 2026-11-17 - "yes", BBCode and short message checked
 - page text: 4ede99ff 2026-11-19 - Difficulty Overhaul renamed to Combat Overhaul in it, counted as read, by the user
+- page text: 7de94f6b 2026-11-30 - BBCode and short message read, the HUD left alone: approved
 
 ## Checks
 
-- simplify: 61ebaa72 2026-11-30 - since flashlight-1.3.0; the HUD removal complete, the quickload test clean
-- reach: 61ebaa72 2026-11-30 - since 82aa8fbb
+- simplify: 7de94f6b 2026-11-30 - since flashlight-1.3.0; the HUD removal complete, the quickload test clean; the mounted-gun fragment counted as done by the user
+- reach: 7de94f6b 2026-11-30 - since 82aa8fbb; the mounted-gun fragment counted as done by the user
 
 ## Release order
 
