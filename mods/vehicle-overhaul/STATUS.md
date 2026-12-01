@@ -58,7 +58,7 @@ Stage: active
 ## Approvals
 
 - played: df829cb4 2026-12-01 - the test card since 1.2.0: "1,2,3,4 all verified"
-- page text: d04a2176 2026-11-18 - "I read all texts and played all mods and validated all lines"
+- page text: e202aad6 2026-12-01 - the off-road physics bullet on every car: "yes, the text is approved"
 
 ## Checks
 
