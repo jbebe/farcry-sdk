@@ -51,7 +51,9 @@ Stage: active
 ## Release order
 
 - after fcse-1.5.0
-- with JackAll's and the Vortex extension's next releases: the MOVE fragments are in their new form
+- after jackall-1.10.0
+- after vortex-0.8.1
+- once released: Stage maintenance - the user's pick (2026-12-01)
 
 ## Collisions
 
