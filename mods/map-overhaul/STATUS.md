@@ -37,21 +37,15 @@ Stage: active
 
 ## To validate
 
-- Anywhere on foot, the full sheet out (R once): hold left mouse to read close and look left and right as far as it lets you, then let go and look far down and far up - both hands stay on the sheet's edges, the right holding the right edge as the left holds the left, the sheet coming in toward you only as far as the arms need
-- steps any save, on foot and again in a car: press R and at once quickload - the loaded game starts with no map in hand and R works as before - nothing
-- steps the bus to world 2 with the map out, then a mission restart with it out: the sheet eases into the hands as always, and the receiver beeps by a case in world 2 - nothing
-- steps the map out beside a diamond case: drive past it, and listen from the next room of its building - the beep follows the case and sounds from your belt - dying beside it seen by the user (2026-12-01): the beep stops
-- steps the map out, then a malaria pill, a mission handing you documents or a weapon, and a cutscene: the map goes away and comes back as the game's does - nothing
-- steps Third Person installed, the full sheet out in the view over the shoulder: both hands on the sheet's edges - nothing
-- steps a new game as another of the mercenaries, then the tutorial: the map held by both hands on its edges; the objective and hint tell you to take out the map, and with it out the receiver beeps by the tutorial's case - nothing
-
 ## Approvals
 
-- played: 966e155f 2026-12-01 - the world 2 sheet: "everything seems to be working"
+- played: 894424bd 2026-12-01 - "I checked the game", "from my end all is validated"
+- page text: 894424bd 2026-12-01 - "I read the page"
+
 ## Checks
 
-- reach: 4a365680 2026-12-01 - since 82aa8fbb ; the passes since 82aa8fbb and since 11f7cd10, the user: "reach is done"; the cleanup at 4a365680 changes no behaviour, its layer byte-identical
-- simplify: 4a365680 2026-12-01 - since never released; four reviews over the whole mod: engine helpers and constants into engine.h, the dependency index parsed once, the world's water and peaks cached, dead code and history comments out; the vehicle flags left as they are, being the user's tuned vehicle work, and the duplicates shared with other mods left
+- reach: 894424bd 2026-12-01 - since 82aa8fbb ; the passes since 82aa8fbb and since 11f7cd10, the user: "reach is done"; the cleanup before release changes no behaviour, its layer byte-identical
+- simplify: 894424bd 2026-12-01 - since never released; four reviews over the whole mod: engine helpers and constants into engine.h, the dependency index parsed once, the world's water and peaks cached, dead code and history comments out; the vehicle flags left as they are, being the user's tuned vehicle work, and the duplicates shared with other mods left
 
 ## Release order
 
