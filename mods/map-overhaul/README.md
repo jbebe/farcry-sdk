@@ -10,8 +10,7 @@ dashboard (seen in game, 2026-11-07, from a save made with both). The sheet stay
 down past it, and left mouse held reads it close in either format; it creases at its folds, takes the world's
 light, and shows only the mission targets' icons, each at its place on the paper. In a vehicle it is folded only
 and held behind the steering wheel in the right hand, read by looking down at it, and R has the right hand hold the
-compass there instead. The held sheet always shows its own picture, so the area maps and town plans in the layer
-show nothing new on it. In place of the GPS's diamond light, a receiver on the belt beeps near a diamond case still
+compass there instead. In place of the GPS's diamond light, a receiver on the belt beeps near a diamond case still
 to open while the map is out, faster as it nears.
 
 ## The sheet
@@ -23,7 +22,7 @@ entity with a bounding box, a detail-map rectangle or a `mapsdata` role, from th
 entity library. It takes a few minutes and runs once per world.
 
 `render_map.py --world <world>` draws `work/<world>-sheet.png` from that, 5120 px a side at 1 m per pixel,
-the world's own extent, so it slices back into the game's 25 area maps:
+the world's own extent:
 
 | Layer | Drawn from |
 |---|---|
@@ -68,9 +67,7 @@ skipping a little on the grain, so it reads as written on the sheet rather than 
 
 | Part | What it is |
 |---|---|
-| `levels\w*_*\mapcompass*.xbt` | each world's sheet cut into its 25 area maps, `w1_c_3`'s malaria-bubble pair included |
-| `worlds\world*\mapcompass*.xbt` | each world map: the sheet's playable square, 1024 to 4096 m, shrunk to 1024 px |
-| `levels\w*_*\majorlocation_*.xbt` | the detail maps, world 1's 21 and world 2's 24, drawn again as town plans, each its entity's square at 1024 px, lines and lettering 3 times the sheet's |
+| `worlds\world*\mapcompass*.xbt` | each world map, which the bus-stop, desk, wall and rolled maps show: the sheet's playable square, 1024 to 4096 m, shrunk to 1024 px. The game's area maps and town plans stay its own, since the held map shows only its paper |
 | `graphics\objects\mapcompass\sheet\` | the sheet in the hand (`sheet.py`): the paper at its printed size, centred on the map's root, open in 3×3 panels on hinge bones at the folds; the side columns rest 6° toward the eye and the rows flat. A `Format` bone with no paper carries the bank's word on how the sheet is held. Each panel is flat, 16 cells a side, so the paper creases sharply where the clips turn the side columns 30° in all; but the top-right panel's outer corner hangs back under its own weight, curled from a line across the corner 14 cm in to 4 cm behind the paper at its tip, which shows in the folded block too as a dog-ear (sheet.h's `Hang`, which also sets that panel's icons back with it). Four loops of paper on bones of their own, `BendB1`, `BendT1`, `BendB2` and `BendT2`, are the bends a folded map shows at its edges: each runs from a sheet's edge out 1 to 2.5 cm, unevenly along it, and round to the sheet 2.5 mm behind, puffed 6 to 8 mm forward, printed outside with the map going on from a fold line and plain inside. It is drawn with `world1.xbm`, a copy of the map's paper material that keeps its name MAPTOP, the material the game's map texture update puts its map on; the plugin has that update put the loaded world's paper there instead, `world1.xbt` or `world2.xbt`. `world2.xbm`, a second copy named WORLD2 that draws nothing, is carried so world 2's paper is loaded with the model. Each world's paper is its sheet at 2048 px, worn along its folds (`paper.folds`): the print rubbed toward bare paper in a 5 mm band, unevenly, twice as hard where folds cross, a broken crease line down each fold, and 30 to 45 short wrinkles across each, a third of them by the crossings, each a crease line between a shadowed band and a lit one facing the light from the top left. The copy drops the `Map` flag, under which the `Generic` shader lights a map with half the sky's light whichever way it faces and never shades it below a fifth of the sun, so the paper takes the world's light as the hands do; `PAPER`, its diffuse colour 0.35, keeps it from coming out overbright and from swinging the eye's adjustment to light as it comes and goes |
 | `graphics\objects\mapcompass\compassmulti.xbg`, `compasslens.xbm` | the compass's model: its lens on `compasslens.xbm`, a copy of the glass it shares with the watch at `GLASS`, half its colour, shine and reflection, so the dial reads through it; and the six multiplayer marks' parts shrunk to a point, since single player never fills them |
 | `graphics\characters\_common\animations\equipment\equipped_gadget\` | the map's 17 banks on foot, remade in place by `hold.py` for both hands with the sheet open, and again folded under their names with `eqmpcp` spelt `eqmpfold`, on the game's own motion; and its 4 banks in a vehicle, whose right hand's fingers grip the folded sheet's edge (below) |
@@ -85,7 +82,7 @@ skipping a little on the grain, so it reads as written on the sheet rather than 
 | `soundbinary\00f80002.spk` | the diamond receiver's beep: the phone's message alert (`00455cff.spk`), its audio, sample and event given this mod's ids `0x00F80000` to `0x00F80002`, the audio unchanged |
 | `languages\*\oasisstrings.fragment.xml` | copied from `strings\`: the opening mission's objective and the two tutorial hints that sent the player to the GPS's diamond light (`A1BU00_07_ABM_01`, `A1BU00_07_UBM_01`, `TU30_MESSAGE`, `TU43_MESSAGE`) tell of the receiver, in all 11 languages |
 
-Each texture keeps the game file's header and its levels, a `_mip0` the top level alone and the other
+Each world map keeps the game file's header and its levels, a `_mip0` the top level alone and the other
 the rest of the chain, compressed to DXT1 by `tools\third-party\FCBConverter\texconv.exe`. The layer
 `build_layer.py` writes is committed whole, so a release zips it as it is; what it is drawn from stays
 in `work/`, made again from the game's archives by `extract_world.py`. `python tools\fc2drive\scenarios\map.py`

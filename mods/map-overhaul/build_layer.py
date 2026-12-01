@@ -1,5 +1,5 @@
-# Builds layer/ from each world's sheet and the game's own files: the sheet in place of the world's map textures,
-# its named places drawn again as town plans, the sheet as the model held in the hand, open and folded, with
+# Builds layer/ from each world's sheet and the game's own files: the sheet in place of the world map the bus-stop,
+# desk, wall and rolled maps show, the sheet as the model held in the hand, open and folded, with
 # the folded hold's own arm set, and the archetype fragments that put that model on the map, take the GPS
 # out of the vehicles and the player's arrow off the map, leave the map only the mission targets' icons, and keep
 # the road signs plain; and the diamond receiver's beep, with the game's lines on the GPS's diamond light
@@ -80,9 +80,6 @@ COMPASS_ICONS = re.compile(r'(<value name="(?:archCompass|archCompassDir|archCom
 # A road sign colours its arm toward the objective by the objective's kind; every kind takes the plain sign's colour.
 ROAD_SIGN = '<object type="CRoadSign">'
 SIGN_KINDS = re.compile(r'(<value name="(?:Main|Subvert|Underground)" type="Vector4">).*?(</value>)', re.S)
-# Lettering and lines on a town plan, against the sheet's; its ground is drawn 1024 px across.
-PLAN_SYMBOLS = 3
-TILE = 1024
 # The sheet in the hand: its model and skeleton, a material and paper named after each world, the size the paper
 # is drawn at, and the map's paper material, MAPTOP, they copy. The game's map texture update puts its map on
 # the material named MAPTOP; the plugin has it put the loaded world's paper there instead. World 1's material
@@ -150,34 +147,14 @@ def texture(tools, original, image, work):
     run(cli, "xbt", "build", copy.with_suffix(".dds"), copy.with_suffix(".xml"), "-o", out)
 
 
-def textures(source, tools, work, name):
-    levels = source / "worlds/worlds/levels"
+def world_map(source, tools, work, name):
+    # The world's sheet drawn whole, which the paper is cut from, and its part inside the world map's margins in
+    # place of the world map.
     drawn = HERE / "work" / f"{name}-sheet.png"
     render_map.draw(name, (0, 0, render_map.WORLD, render_map.WORLD), 1, drawn, False)
-    sheet = Image.open(drawn).convert("RGB")
-
-    for r, row in enumerate("abcde"):
-        for c in range(5):
-            tile = sheet.crop((c * TILE, r * TILE, (c + 1) * TILE, (r + 1) * TILE))
-            for original in sorted((levels / f"w{name[-1]}_{row}_{c + 1}").glob("mapcompass*.xbt")):
-                texture(tools, original, tile, work)
-
-    world = sheet.crop((1024, 1024, 4096, 4096))
+    world = Image.open(drawn).convert("RGB").crop((1024, 1024, 4096, 4096))
     for original in sorted((source / "worlds/worlds/worlds" / name).glob("mapcompass*.xbt")):
         texture(tools, original, world, work)
-
-    _, features, _ = render_map.world(name)
-    planned = set()
-    for e in features["entities"]:
-        if not e.get("tex") or e["tex"] in planned:
-            continue
-        planned.add(e["tex"])
-        (x, y), half = e["pos"][:2], e["w"] / 2
-        png = work / Path(e["tex"]).with_suffix(".png").name
-        render_map.draw(name, (x - half, y - half, x + half, y + half), TILE / e["w"], png, False, PLAN_SYMBOLS)
-        plan = Image.open(png).convert("RGB")
-        for original in sorted(levels.glob(f"{Path(e['tex']).parent.name}/{Path(e['tex']).stem}*.xbt")):
-            texture(tools, original, plan, work)
 
 
 def vanilla_tree(source, work):
@@ -519,7 +496,7 @@ def main():
         shutil.rmtree(LAYER)
     with tempfile.TemporaryDirectory() as work:
         for name in render_map.WORLDS:
-            textures(source, tools, Path(work), name)
+            world_map(source, tools, Path(work), name)
         sheet = sheet_model(source, args.game, tools, args.blender, Path(work))
         folded_set(source, args.cli, Path(work))
         compass_model(source, args.cli, Path(work))
