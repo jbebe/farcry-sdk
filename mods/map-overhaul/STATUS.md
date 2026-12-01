@@ -39,13 +39,13 @@ Stage: active
 
 ## Approvals
 
-- played: 894424bd 2026-12-01 - "I checked the game", "from my end all is validated"
+- played: 0bac3d9d 2026-12-01 - "I checked the game", "from my end all is validated", given at 894424bd; 0bac3d9d commits the same layer byte for byte
 - page text: 894424bd 2026-12-01 - "I read the page"
 
 ## Checks
 
-- reach: 894424bd 2026-12-01 - since 82aa8fbb ; the passes since 82aa8fbb and since 11f7cd10, the user: "reach is done"; the cleanup before release changes no behaviour, its layer byte-identical
-- simplify: 894424bd 2026-12-01 - since never released; four reviews over the whole mod: engine helpers and constants into engine.h, the dependency index parsed once, the world's water and peaks cached, dead code and history comments out; the vehicle flags left as they are, being the user's tuned vehicle work, and the duplicates shared with other mods left
+- reach: 0bac3d9d 2026-12-01 - since 82aa8fbb ; the passes since 82aa8fbb and since 11f7cd10, the user: "reach is done"; the cleanup before release changes no behaviour, its layer byte-identical, and 0bac3d9d only commits that layer
+- simplify: 0bac3d9d 2026-12-01 - since never released; four reviews over the whole mod: engine helpers and constants into engine.h, the dependency index parsed once, the world's water and peaks cached, dead code and history comments out; the vehicle flags left as they are, being the user's tuned vehicle work, and the duplicates shared with other mods left
 
 ## Release order
 
