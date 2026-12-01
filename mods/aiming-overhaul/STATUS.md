@@ -74,15 +74,13 @@ Stage: active
 
 ## Approvals
 
-- played: 33965adb 2026-11-19 - "AO too. they are all ready by me, the tester."
-- played: 4ede99ff 2026-11-19 - the Combat Overhaul rename, a comment in cartridge.h, counted as played, by the user
-- played: 9c9a8ac3 2026-11-20 - "I verified it all" (#78-#81 and the head-hit punch), counted as played by the user
-- played: 77244489 2026-11-20 - the simplify pass, the iron-sight latch written as |= and a shorter comment, counted as played by the user
+- played: eb534de5 2026-12-01 - the test card since 1.4.0: "it works held low, i like it", and every other line "works"
 - page text: d04a2176 2026-11-18 - "I read all texts and played all mods and validated all lines"
 
 ## Checks
 
-- simplify: 77244489 2026-11-20 - since aiming-overhaul-1.3.0
+- simplify: eb534de5 2026-12-01 - since aiming-overhaul-1.4.0; one gate for a gun in the hands, each module its own Drop, fire and aim raising the gun from main; the depth ring, the render-state saves and the mounted-gun check per frame left, each a few microseconds
+- reach: eb534de5 2026-12-01 - since aiming-overhaul-1.4.0
 
 ## Release order
 
