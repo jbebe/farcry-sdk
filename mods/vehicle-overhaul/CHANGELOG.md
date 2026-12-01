@@ -3,7 +3,7 @@
 Notable changes to Vehicle Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-01
 
 ### Changed
 - **Every car has the off-road physics**, the AI drivers' and parked ones too, each tuned as the
