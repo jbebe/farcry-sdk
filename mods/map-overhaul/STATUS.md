@@ -47,6 +47,7 @@ Stage: active
 
 ## Approvals
 
+- played: 3aba2b7d 2026-12-01 - the map and compass in every car, both boats and the quad, R's swaps, and the reach fixes tried: "it finally works. all of it."
 ## Checks
 
 - reach: b4a6b714 2026-11-30 - since 87c59152 ; d3af6a05's pass, then the R dropped at a world unload (4b9384d2): the unload hook and the map's update both run in the game's frame, and the receiver stops beeping with the dropped R
