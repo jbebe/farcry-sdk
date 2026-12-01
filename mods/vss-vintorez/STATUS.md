@@ -24,16 +24,14 @@ Stage: maintenance
 
 ## To validate
 
-- range the VSS (the Dart Rifle) in hand: the reload, the draw, a jam and a slide each play the VSS's own animation, not the Dart Rifle's, with the regenerated MOVE fragments - byte comparison only
-
 ## Approvals
 
-- played: 32925996 2026-11-18 - the re-encoded shot: "vss shot is heard, everything is happy"
-- page text: 1687389e 2026-11-18 - with the load-below-AO-and-Sound-Overhaul line: "I also approve the vss page text"
+- played: 78fc39d7 2026-12-01 - "I played and approve", the card's reload line with it
+- page text: 78fc39d7 2026-12-01 - with the MAC-10 and JackAll 1.10.0 lines: "I re-read the page text"
 
 ## Checks
 
-- simplify: 7807a249 2026-11-18 - since mod-vss-1.1.0; after 20db6f0 only the re-encoded banks changed, data
+- simplify: 78fc39d7 2026-12-01 - since mod-vss-1.1.1; data and text only, the user: "simplify not needed"
 - reach: 9c0a21c6 2026-12-01 - since mod-vss-1.1.1
 
 ## Release order
