@@ -30,7 +30,7 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: 20db6f0 2026-11-15 - since legacy-plugin-1.0.0
+- simplify: e6683940 2026-12-01 - since legacy-plugin-1.0.1; nothing changed since the tag
 
 ## Release order
 
