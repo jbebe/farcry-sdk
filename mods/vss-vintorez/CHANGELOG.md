@@ -3,7 +3,7 @@
 Notable changes to the VSS Vintorez, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.1.2] - 2026-12-01
 
 ### Fixed
 - **A magazine sets off a red barrel, three shots an outpost's molotov or grenade supply.** The VSS
