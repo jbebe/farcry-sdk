@@ -1,5 +1,6 @@
 #include "read.h"
 
+#include "engine.h"
 #include "fcse_api.h"
 #include "fold.h"
 
@@ -8,10 +9,12 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numbers>
 
 namespace MapOverhaul::Read {
 
 namespace {
+    using Engine::Field;
     using SignalFn = bool(__fastcall*)(void* dispatcher, void* unused, const uint32_t* signal, void* context);
 
     // The pause service's listener, which sees every action map signal before the player's does, found past
@@ -53,7 +56,6 @@ namespace {
     // How far the look may turn off the sheet's middle before it brings the sheet along, radians: the
     // sheet's edge at the middle of the view.
     constexpr float kReach = 0.6f;
-    constexpr float kPi = 3.14159265f;
 
     // Whether the map is out with the monocular down, and left mouse held, as the map and the signals last
     // said.
@@ -66,11 +68,6 @@ namespace {
     float g_turn = 0.0f;
     float g_letGoTurn = 0.0f;
     float g_letGoAge = 0.0f;
-
-    template <class T>
-    T& Field(void* object, ptrdiff_t offset) {
-        return *reinterpret_cast<T*>(static_cast<uint8_t*>(object) + offset);
-    }
 
     bool __fastcall OnSignal(void* dispatcher, void* unused, const uint32_t* signal, void* context) {
         if (signal != nullptr) {
@@ -116,14 +113,13 @@ namespace {
     }
 
     float Wrap(float angle) {
-        return std::remainder(angle, 2.0f * kPi);
+        return std::remainder(angle, 2.0f * std::numbers::pi_v<float>);
     }
 }
 
 bool Install() {
-    const bool hooked = g_signalBody && FCSE::ApiPointer()->Hook(g_signalBody.get() + kSignalEntry,
-                                                                 reinterpret_cast<void*>(&OnSignal),
-                                                                 reinterpret_cast<void**>(&g_signal));
+    const bool hooked = g_signalBody && Engine::Hook(reinterpret_cast<uintptr_t>(g_signalBody.get() + kSignalEntry),
+                                                     &OnSignal, &g_signal);
     FCSE::Logf("read: %s", hooked ? "left mouse held reads the sheet close" : "off, the signals were not found");
     return hooked;
 }

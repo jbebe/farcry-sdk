@@ -13,7 +13,6 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-import zlib
 from pathlib import Path
 
 import numpy as np
@@ -25,7 +24,7 @@ import render_map
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
-from entity_fragments import crc, fragment_path, object_lines, prototypes, replace_hashed, write
+from entity_fragments import crc, fragment_path, object_lines, path_id, prototypes, replace_hashed, write
 from modstatus import MAIN_TREE
 
 LAYER = HERE / "layer" / "mods"
@@ -270,6 +269,19 @@ def sheet_model(source, game, tools, blender, work):
     return json.loads((work / "sheet.json").read_text())
 
 
+def depload_nodes(cli, depload, xml):
+    """A world's dependency index decoded into `xml`: each resource's CPathID to those of the resources it loads."""
+    run(cli, "depload", "decode", depload, "-o", xml)
+    nodes, owner = {}, None
+    for line in xml.read_text(encoding="utf-8").splitlines():
+        if line.startswith("\t<") and not line.startswith("\t</"):
+            owner = int(re.search(r'crc_ID="(\d+)"', line).group(1))
+            nodes[owner] = []
+        elif line.startswith("\t\t") and (found := re.search(r'crc_ID="(\d+)"', line)):
+            nodes[owner].append(int(found.group(1)))
+    return nodes
+
+
 def folded_set(source, cli, work):
     # MOVE's map branches cloned onto FOLDED_SET and pointed at the folded banks, as fragments; and each folded
     # bank loaded in each world wherever its open twin is, as depload fragments.
@@ -290,16 +302,13 @@ def folded_set(source, cli, work):
     for world, depload in DEPLOADS.items():
         scratch = work / depload.name
         shutil.copy(source / "worlds/worlds" / depload, scratch)
-        run(cli, "depload", "decode", scratch, "-o", scratch.with_suffix(".xml"))
-        owners, owner = {}, None
-        for line in scratch.with_suffix(".xml").read_text(encoding="utf-8").splitlines():
-            if line.startswith("\t<") and not line.startswith("\t</"):
-                owner = int(re.search(r'crc_ID="(\d+)"', line).group(1))
-            elif line.startswith("\t\t") and (found := re.search(r'crc_ID="(\d+)"', line)):
-                owners.setdefault(int(found.group(1)), []).append(owner)
+        owners = {}
+        for owner, children in depload_nodes(cli, scratch, scratch.with_suffix(".xml")).items():
+            for child in children:
+                owners.setdefault(child, []).append(owner)
         touched = {}
         for old, new in pairs:
-            for parent in owners.get(zlib.crc32(old.lower().encode()), []):
+            for parent in owners.get(path_id(old), []):
                 run(cli, "depload", "add", scratch, "--parent", f"{parent:08X}", "--child", new,
                     "--type", "CAnimationResource")
                 touched[parent] = new
@@ -356,25 +365,18 @@ def compass_model(source, cli, work):
     nodes = {str(COMPASS_MODEL).replace("/", "\\"): [("CMaterialResource", m) for m in materials]}
     nodes.update({m: [("CTextureResource", t) for t in ts] for m, ts in textures.items()})
 
-    def path_crc(path):
-        return zlib.crc32(path.lower().encode())
-
     for world, depload in DEPLOADS.items():
-        xml = work / f"{world}_compass.xml"
-        run(cli, "depload", "decode", source / "worlds/worlds" / depload, "-o", xml)
-        owned = {int(found.group(1)) for line in xml.read_text(encoding="utf-8").splitlines()
-                 if line.startswith("\t<") and not line.startswith("\t</")
-                 and (found := re.search(r'crc_ID="(\d+)"', line))}
+        owned = depload_nodes(cli, source / "worlds/worlds" / depload, work / f"{world}_compass.xml")
         out = LAYER / depload
         out.mkdir(parents=True, exist_ok=True)
         added = 0
         for parent, children in nodes.items():
-            if path_crc(parent) in owned:
+            if path_id(parent) in owned:
                 continue
-            body = "".join(f'\t<{kind} crc_ID="{path_crc(child)}" />\n' for kind, child in children)
+            body = "".join(f'\t<{kind} crc_ID="{path_id(child)}" />\n' for kind, child in children)
             name = parent.replace("\\", "/").rsplit("/", 1)[-1].lower()
-            (out / f"{name}.{path_crc(parent)}.xml").write_text(
-                f'<Resource crc_ID="{path_crc(parent)}">\n{body}</Resource>\n', encoding="utf-8")
+            (out / f"{name}.{path_id(parent)}.xml").write_text(
+                f'<Resource crc_ID="{path_id(parent)}">\n{body}</Resource>\n', encoding="utf-8")
             added += 1
         print(f"{world}: the compass's model and {added - 1} of its materials added to the dependency index")
 
@@ -385,14 +387,13 @@ def held_sheet(text, sheet):
     def floats(values):
         return ",".join("%g" % v for v in values)
 
-    model, skeleton = MODEL, SKELETON
     box = 'bboxMin="%s" bboxMax="%s"' % (floats(sheet["box"][:3]), floats(sheet["box"][3:]))
     panels = [name for name in sheet["nodes"] if name.startswith(("Panel", "Bend"))]
     objects = "".join(f'<object index="{i}" meshName="{n}" boneName="{n}" {box} />' for i, n in enumerate(panels))
     bones = "".join(f'<bone name="{n}" pos="{floats(p)}" rot="{floats(r)}" />'
                     for n, (p, r) in sheet["nodes"].items() if n != "Map")
     descriptor = (f'<hidDescriptor><component class="GraphicComponent" version="2" detail="0">{objects}'
-                  f'<resource fileName="{model}" {box} /><skeleton name="Map" pos="0,0,0" rot="1,-0,-0,-0">'
+                  f'<resource fileName="{MODEL}" {box} /><skeleton name="Map" pos="0,0,0" rot="1,-0,-0,-0">'
                   f'{bones}</skeleton></component></hidDescriptor>')
     text, count = re.subn(r"<hidDescriptor>.*?</hidDescriptor>", lambda m: descriptor, text, count=1, flags=re.S)
     assert count == 1
@@ -402,8 +403,8 @@ def held_sheet(text, sheet):
     replacement = "\n".join(
         "\n".join([f'{pad}<object type="object">',
                    f'{pad}  <value name="hidIndex" type="UInt32">{i}</value>',
-                   f'{pad}  <value name="text_objModel" type="String">{model}</value>',
-                   f'{pad}  <value name="objModel" type="Hash">{crc(str(model))}</value>',
+                   f'{pad}  <value name="text_objModel" type="String">{MODEL}</value>',
+                   f'{pad}  <value name="objModel" type="Hash">{crc(str(MODEL))}</value>',
                    f'{pad}  <value name="hidMeshName" type="String">{n}</value>',
                    f'{pad}  <value name="text_hidNodeName" type="String">{n}</value>',
                    f'{pad}  <value name="hidNodeName" type="Hash">{crc(n)}</value>',
@@ -414,7 +415,7 @@ def held_sheet(text, sheet):
         for i, n in enumerate(panels))
     text = text[:graphic.start()] + replacement + text[graphic.end():]
     text = replace_hashed(text, "fileName", r"graphics\objects\mapcompass\map.xml", str(SHEET / "sheet.xml"))
-    return replace_hashed(text, "fileSkeleton", r"graphics\objects\mapcompass\map_ref.skeleton", str(skeleton))
+    return replace_hashed(text, "fileSkeleton", r"graphics\objects\mapcompass\map_ref.skeleton", str(SKELETON))
 
 
 def targets_only(text):

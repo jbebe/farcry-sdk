@@ -11,6 +11,7 @@ namespace MapOverhaul::Receiver {
 
 namespace {
     using Engine::Field;
+    using Engine::kHandleCount;
 
     using UpdateFn = void(__fastcall*)(void* game, void* unused);
     using GetTerminalFn = uint8_t*(__cdecl*)();
@@ -40,7 +41,6 @@ namespace {
     constexpr ptrdiff_t kClockSeconds = 0x30;
     constexpr ptrdiff_t kTerminalPlayer = 0x04;
     constexpr ptrdiff_t kPlayerHandle = 0x08;
-    constexpr ptrdiff_t kHandleCount = 0x08;
     constexpr ptrdiff_t kEntityPosition = 0x60;
     // The manager's cases, each its place, then its entity's id at kCaseId.
     constexpr ptrdiff_t kManagerCases = 0xE0;
@@ -153,8 +153,7 @@ bool Install() {
                   g_locator && Engine::Found() && Sound::Install();
     if (hooked) {
         g_manager = *reinterpret_cast<uint8_t* const* const*>(g_locator.get() + kLocatorManager);
-        hooked = FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(g_update.address()), reinterpret_cast<void*>(&OnUpdate),
-                                          reinterpret_cast<void**>(&g_originalUpdate));
+        hooked = Engine::Hook(g_update.address(), &OnUpdate, &g_originalUpdate);
     }
     FCSE::Logf("receiver: %s", hooked ? "beeps for diamond cases within 50 m while the map is out"
                                       : "a site was not found in this build, no diamond receiver");

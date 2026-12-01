@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from _corpus import PACKAGE_ROOT  # noqa: F401
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix
 
 from addon import convert, import_mab, import_xbg
 from addon.import_mab import FIRST_FRAME

@@ -17,7 +17,6 @@ namespace {
                                         uint32_t* count);
     using PlaceFn = bool(__fastcall*)(uint8_t* strategy, void* unused, int sector, const float* from, const float* at,
                                       float* out, float* angle, bool* outside);
-    using CategoryFn = const uint32_t*(__fastcall*)(void* equipment, void* unused);
 
     // CGadgetMapStrategy's ProcessMarker, which places one marker's icons on the map every frame the map is
     // out, and the WorldSpaceToGadgetMapSpace it asks where, which unspawns a marker's icons when it says no.
@@ -26,20 +25,16 @@ namespace {
     ProcessFn g_process = nullptr;
     PlaceFn g_place = nullptr;
 
-    // The strategy's equipment and the equipment's category, the map's being "map"; the bone hash an icon
-    // is hung on as it is spawned, the map's lower-left corner; and its markers' records, each the marker's
-    // handle and then, at +8 and +0xC, the handles of its icon and of a second one some markers have.
-    constexpr ptrdiff_t kStrategyEquipment = 0x38;
-    constexpr size_t kCategorySlot = 0x8C / sizeof(void*);
-    constexpr uint32_t kMap = FCSE::Crc32("map");
+    // The bone hash an icon is hung on as it is spawned, the map's lower-left corner; and the strategy's markers'
+    // records, each the marker's handle and then, at +8 and +0xC, the handles of its icon and of a second one some
+    // markers have.
     constexpr ptrdiff_t kSpawnBone = 0xC0;
     constexpr ptrdiff_t kRecords = 0x14C;
     constexpr ptrdiff_t kRecordCount = 0x150;
     constexpr ptrdiff_t kRecordSize = 0x1C;
     constexpr ptrdiff_t kRecordIcons[] = {0x08, 0x0C};
-    // A handle's entity; the equipment's handle of its own entity.
+    // A handle's entity.
     constexpr ptrdiff_t kHandleEntity = 0x0C;
-    constexpr ptrdiff_t kEquipmentEntity = 0x08;
 
     // How far the icons stand in front of the paper.
     constexpr float kLift = 0.002f;
@@ -49,11 +44,6 @@ namespace {
     uint8_t* g_strategy = nullptr;
     uint32_t g_panel = 0;
     std::unordered_map<uint8_t*, uint32_t> g_hung;
-
-    bool IsMap(uint8_t* strategy) {
-        void* equipment = Field<void*>(strategy, kStrategyEquipment);
-        return equipment != nullptr && *Field<CategoryFn*>(equipment, 0)[kCategorySlot](equipment, nullptr) == kMap;
-    }
 
     // The record of a marker, matched as the game matches it.
     uint8_t* RecordOf(uint8_t* strategy, const uint8_t* marker) {
@@ -95,7 +85,7 @@ namespace {
     // Hangs an icon already spawned on another panel on its marker's; the strategy places it there next frame.
     void Rehang(uint8_t* strategy, uint8_t* record, ptrdiff_t slot, uint32_t panel) {
         uint8_t* handle = Field<uint8_t*>(record, slot);
-        uint8_t* map = Engine::EntityOf(Field<uint8_t*>(Field<uint8_t*>(strategy, kStrategyEquipment), kEquipmentEntity));
+        uint8_t* map = Engine::GadgetEntity(strategy);
         if (map == nullptr) {
             return;
         }
@@ -119,7 +109,7 @@ namespace {
 
     void __fastcall OnProcess(uint8_t* strategy, void* unused, uint8_t* marker, void* pawn, int sector,
                               uint32_t* count) {
-        if (!IsMap(strategy)) {
+        if (!Engine::IsMap(strategy)) {
             return g_process(strategy, unused, marker, pawn, sector, count);
         }
         uint8_t* before = RecordOf(strategy, marker);
@@ -148,17 +138,11 @@ namespace {
             }
         }
     }
-
-    template <class Fn>
-    bool Hook(uintptr_t site, Fn detour, Fn* original) {
-        return site != 0 && FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(site), reinterpret_cast<void*>(detour),
-                                                     reinterpret_cast<void**>(original));
-    }
 }
 
 bool Install() {
-    const bool hooked = Engine::Found() && Hook(g_placeSite.address(), &OnPlace, &g_place) &&
-                        Hook(g_processSite.address(), &OnProcess, &g_process);
+    const bool hooked = Engine::Found() && Engine::Hook(g_placeSite.address(), &OnPlace, &g_place) &&
+                        Engine::Hook(g_processSite.address(), &OnProcess, &g_process);
     FCSE::Logf("markers: %s", hooked ? "the map's icons at their places on the whole sheet, hung on its panels"
                                      : "off, the map's marker placing was not found");
     return hooked;

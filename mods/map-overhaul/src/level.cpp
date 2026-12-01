@@ -24,7 +24,6 @@ namespace {
     using Engine::Model;
     using UpdateFn = void(__fastcall*)(void* strategy, void* unused, float seconds);
     using GetWielderFn = uint8_t*(__fastcall*)(void* equipment, void* unused);
-    using CategoryFn = const uint32_t*(__fastcall*)(void* equipment, void* unused);
     using PoseFn = void(__fastcall*)(uint8_t* skeleton);
     using PoseJobFn = void(__cdecl*)(uint32_t** context);
     using UnloadWorldFn = void(__fastcall*)(void* game, void* unused);
@@ -46,13 +45,8 @@ namespace {
     PoseJobFn g_poseJob = nullptr;
     UnloadWorldFn g_unloadWorld = nullptr;
 
-    // The strategy's equipment and the equipment's category, the map's being "map"; and its byte set while the
-    // monocular is up, which hides the map.
-    constexpr ptrdiff_t kStrategyEquipment = 0x38;
+    // The strategy's byte set while the monocular is up, which hides the map.
     constexpr ptrdiff_t kMonocularEquipped = 0x2D9;
-    constexpr size_t kCategorySlot = 0x8C / sizeof(void*);
-    constexpr uint32_t kMap = FCSE::Crc32("map");
-    constexpr uint32_t kCamera = FCSE::Crc32("Camera");
 
     // Seconds the hold takes to come on as the map comes out and to go as it is put away; and how far lower than
     // level it holds the folded map up to read, on the game's own map hold, which has it at the eye's height.
@@ -74,16 +68,16 @@ namespace {
     std::array<std::array<float, 16>, 2> g_written = {};
 
     bool FindBones(uint8_t* skeleton) {
-        g_camera = Engine::FindBone(skeleton, kCamera);
+        g_camera = Engine::FindBone(skeleton, Engine::kCamera);
         return g_camera >= 0 && Arm::Find(skeleton, 'L', g_arms[0]) && Arm::Find(skeleton, 'R', g_arms[1]);
     }
 
     void __fastcall OnUpdate(void* strategy, void* unused, float seconds) {
         g_update(strategy, unused, seconds);
-        void* equipment = Field<void*>(strategy, kStrategyEquipment);
-        if (equipment == nullptr || *Field<CategoryFn*>(equipment, 0)[kCategorySlot](equipment, nullptr) != kMap) {
+        if (!Engine::IsMap(strategy)) {
             return;
         }
+        void* equipment = Field<void*>(strategy, Engine::kStrategyEquipment);
         uint8_t* pawn = g_getWielder(equipment, nullptr);
         uint8_t* skeleton = pawn != nullptr ? Engine::BodySkeleton(pawn) : nullptr;
         if (skeleton != nullptr && skeleton != g_skeleton) {
@@ -206,23 +200,25 @@ namespace {
         }
     }
 
+    // Each part's pose over a skeleton the game has just posed.
+    void Posed(uint8_t* skeleton) {
+        Hold(skeleton);
+        Fold::Pose(skeleton);
+        Compass::Pose(skeleton);
+    }
+
     void __fastcall OnPose(uint8_t* skeleton) {
         const bool dirty = (Field<uint32_t>(skeleton, Engine::kSkeletonFlags) & Engine::kSkeletonDirty) != 0;
         g_pose(skeleton);
         if (dirty) {
-            Hold(skeleton);
-            Fold::Pose(skeleton);
-            Compass::Pose(skeleton);
+            Posed(skeleton);
         }
     }
 
     void __cdecl OnPoseJob(uint32_t** context) {
         g_poseJob(context);
         const uint32_t* job = *context;
-        uint8_t* skeleton = reinterpret_cast<uint8_t*>(job[5 + job[0] + job[1] + job[2]]);
-        Hold(skeleton);
-        Fold::Pose(skeleton);
-        Compass::Pose(skeleton);
+        Posed(reinterpret_cast<uint8_t*>(job[5 + job[0] + job[1] + job[2]]));
     }
 
     void __fastcall OnUnloadWorld(void* game, void* unused) {
@@ -235,15 +231,10 @@ namespace {
         Read::Forget();
         g_unloadWorld(game, unused);
     }
-
-    template <class Fn>
-    bool Hook(uintptr_t site, Fn detour, Fn* original) {
-        return site != 0 && FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(site), reinterpret_cast<void*>(detour),
-                                                     reinterpret_cast<void**>(original));
-    }
 }
 
 bool Install() {
+    using Engine::Hook;
     const bool hooked = g_updateBody && g_getWielder &&
                         Hook(reinterpret_cast<uintptr_t>(g_updateBody.get() + kUpdateEntry), &OnUpdate, &g_update) &&
                         Hook(g_poseSite.address(), &OnPose, &g_pose) && Hook(g_poseJobSite.address(), &OnPoseJob, &g_poseJob) &&

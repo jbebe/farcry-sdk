@@ -189,7 +189,9 @@ def track(e):
     return placed(e, [[x0, 0], [x1, 0]])
 
 
-def water_depth(terrain):
+@functools.cache
+def water_depth(name):
+    terrain = world(name)[0]
     flagged = (terrain["still"] > 0) | (terrain["river"] > 0)
     level = np.where(flagged, terrain["level"], -1e3)
     level = np.repeat(np.repeat(level, 64, 0), 64, 1)
@@ -197,10 +199,17 @@ def water_depth(terrain):
     return level - terrain["heights"]
 
 
-def spot_heights(heights, region):
+@functools.cache
+def peaks(name):
+    heights = world(name)[2]
+    found = (heights == ndimage.maximum_filter(heights, size=161)) & (heights > ndimage.uniform_filter(heights, 161) + 12)
+    return np.nonzero(found)
+
+
+def spot_heights(name, region):
     x0, y0, x1, y1 = region
-    peaks = (heights == ndimage.maximum_filter(heights, size=161)) & (heights > ndimage.uniform_filter(heights, 161) + 12)
-    ys, xs = np.nonzero(peaks)
+    heights = world(name)[2]
+    ys, xs = peaks(name)
     keep = (xs > x0) & (xs < x1) & (ys > y0) & (ys < y1)
     return [(x, y, heights[y, x]) for x, y in zip(xs[keep], ys[keep])]
 
@@ -288,12 +297,12 @@ def world(name):
 @functools.cache
 def landmark_spot(name):
     """Where the world's landmark lies on the sheet: its summit's top, or the middle of its biggest water."""
-    terrain, _, heights = world(name)
+    heights = world(name)[2]
     inside = (slice(NEAT[0], NEAT[1]), slice(NEAT[0], NEAT[1]))
     if WORLDS[name].summit:
         sy, sx = np.unravel_index(np.argmax(heights[inside]), heights[inside].shape)
     else:
-        lakes, _ = ndimage.label(water_depth(terrain)[inside] > 0)
+        lakes, _ = ndimage.label(water_depth(name)[inside] > 0)
         biggest = np.argmax(np.bincount(lakes.ravel())[1:]) + 1
         sy, sx = ndimage.center_of_mass(lakes == biggest)
     return sx + NEAT[0], sy + NEAT[0]
@@ -314,7 +323,7 @@ def draw(name, region, scale, out, clean, symbols=None):
     symbols = symbols or scale
     m = symbols / scale
     sheet = WORLDS[name]
-    terrain, features, heights = world(name)
+    _, features, heights = world(name)
     x0, y0, x1, y1 = region
 
     fig = plt.figure(figsize=((x1 - x0) * scale / DPI, (y1 - y0) * scale / DPI), dpi=DPI, facecolor=PAPER)
@@ -345,8 +354,7 @@ def draw(name, region, scale, out, clean, symbols=None):
         label.set_fontsize(px(13))
         label.set_clip_path(neat)
 
-    water = water_depth(terrain)
-    depth = water[sy0:sy1 + 1, sx0:sx1 + 1]
+    depth = water_depth(name)[sy0:sy1 + 1, sx0:sx1 + 1]
     lake = ax.contourf(xs, ys, depth, levels=[0, 1e4], colors=[WATER], zorder=4)
     shore = ax.contour(xs, ys, depth, levels=[0], colors=BLUE, linewidths=px(0.9), zorder=5)
     lake.set_clip_path(neat)
@@ -377,7 +385,7 @@ def draw(name, region, scale, out, clean, symbols=None):
         ax.add_collection(c)
         c.set_clip_path(neat)
 
-    for x, y, z in spot_heights(heights, region):
+    for x, y, z in spot_heights(name, region):
         if NEAT[0] < x < NEAT[1] and NEAT[0] < y < NEAT[1]:
             ax.plot(x, y, "o", color=INK, markersize=px(3), zorder=12)
             text(ax, x + 6 * m, y - 6 * m, f"{z:.0f}", 14 * symbols, "italic", ha="left", va="top")
@@ -398,9 +406,9 @@ def draw(name, region, scale, out, clean, symbols=None):
                 label = text(ax, x, y, label_name, size * symbols, style)
                 if not clean:
                     half = label.get_window_extent(fig.canvas.get_renderer()).width / scale / 2 + 14 * m
-                    notes.remark(ax, name, place, [(x + half, "left"), (x - half, "right")], y, scale, symbols)
+                    notes.remark(ax, name, place, [(x + half, "left"), (x - half, "right")], y, symbols)
             elif not clean:
-                notes.remark(ax, name, place, [(x, "center")], y, scale, symbols)
+                notes.remark(ax, name, place, [(x, "center")], y, symbols)
 
     for axis, origin in enumerate(sheet.grid):
         for g in range(NEAT[0] + (-(origin + NEAT[0])) % 1000, NEAT[1], 1000):

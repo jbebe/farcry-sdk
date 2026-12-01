@@ -36,10 +36,7 @@ namespace {
 }
 
 bool Install() {
-    const bool dashboard = Engine::Found() && g_attachSite &&
-                           FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(g_attachSite.address()),
-                                                    reinterpret_cast<void*>(&OnAttachToSeat),
-                                                    reinterpret_cast<void**>(&g_attach));
+    const bool dashboard = Engine::Found() && Engine::Hook(g_attachSite.address(), &OnAttachToSeat, &g_attach);
     FCSE::Logf("GPS: %s on the dashboard", dashboard ? "none" : "still");
     return dashboard;
 }

@@ -12,22 +12,23 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <numbers>
 
 namespace MapOverhaul::Seat {
 
 namespace {
     using namespace Turns;
+    using Engine::kCamera;
     using Frames::Inverse;
     using Frames::Then;
 
-    constexpr uint32_t kCamera = FCSE::Crc32("Camera");
     constexpr uint32_t kThigh = FCSE::Crc32("R Thigh");
     constexpr uint32_t kCalf = FCSE::Crc32("R Calf");
-    constexpr float kPi = 3.14159265f;
+    constexpr float kPi = std::numbers::pi_v<float>;
     // Where the sheet's middle is held, in the body's frame: from the car's steering wheel, behind it toward the
-    // chest, right of its middle and a little above, where the user tuned it in the Jeep Liberty, so every car's
-    // wheel leaves it the same room; and in a car without one, from the thigh, over the knee and lifted off its
-    // line, as that put it in the Liberty. Its far edge is tipped up toward the eye.
+    // chest, right of its middle and a little above, as it lies in the Jeep Liberty, so every car's wheel leaves it
+    // the same room; and in a car without one, from the thigh, over the knee and lifted off its line, as that put it
+    // in the Liberty. Its far edge is tipped up toward the eye.
     constexpr V3 kFromWheel = {0.074f, -0.142f, 0.08f};
     constexpr float kAlong = 0.38f;
     constexpr V3 kOffThigh = {-0.07f, -0.05f, 0.41f};

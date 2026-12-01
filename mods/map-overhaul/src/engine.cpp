@@ -17,6 +17,7 @@ namespace {
     using SetVisibleFn = void(__fastcall*)(uint8_t* entity, void* unused, bool visible);
     using DescriptorFn = uint8_t*(__cdecl*)();
     using WorldNameFn = const char*(__fastcall*)(uint8_t* descriptor);
+    using CategoryFn = const uint32_t*(__fastcall*)(void* equipment, void* unused);
 
     FCSE::Relocation<LockFn> g_lock{FCSE::Uplay(0x004DD4F0)};
     FCSE::Relocation<GetComponentFn> g_getComponent{FCSE::Uplay(0x004E2CC0)};
@@ -32,8 +33,10 @@ namespace {
     FCSE::Relocation<DescriptorFn> g_descriptor{FCSE::Uplay(0x002A1480)};
     FCSE::Relocation<WorldNameFn> g_worldName{FCSE::Uplay(0x002A28C0)};
 
-    constexpr ptrdiff_t kHandleCount = 0x08;
     constexpr ptrdiff_t kHandleEntity = 0x0C;
+    // The equipment's category, the map's being "map".
+    constexpr size_t kCategorySlot = 0x8C / sizeof(void*);
+    constexpr uint32_t kMap = FCSE::Crc32("map");
     // An entity's id, its flags and its binding component; the flag it is bound by; and the binding's parent.
     constexpr ptrdiff_t kEntityId = 0x08;
     constexpr ptrdiff_t kEntityFlags = 0x70;
@@ -73,6 +76,11 @@ uint8_t* SkeletonOf(uint8_t* graphic) {
     return Field<GraphicSkeletonFn*>(graphic, 0)[kGraphicSkeletonSlot](graphic);
 }
 
+uint8_t* SkeletonOfEntity(uint8_t* entity) {
+    uint8_t* graphic = entity != nullptr ? ComponentOf(entity, kGraphicComponent) : nullptr;
+    return graphic != nullptr ? SkeletonOf(graphic) : nullptr;
+}
+
 uint8_t* BodySkeleton(uint8_t* pawn) {
     uint8_t* graphic = Field<uint8_t*>(Field<uint8_t*>(pawn, kPawnData), kDataBodyGraphic);
     return graphic != nullptr ? SkeletonOf(graphic) : nullptr;
@@ -82,13 +90,18 @@ uint8_t* EntityOf(const void* handle) {
     return handle != nullptr ? Field<uint8_t*>(handle, kHandleEntity) : nullptr;
 }
 
-void Lock(uint8_t* entity) {
-    g_lock(entity, nullptr);
-}
-
 uint8_t* ComponentOf(uint8_t* entity, uint32_t classId) {
     g_lock(entity, nullptr);
     return g_getComponent(entity, nullptr, &classId);
+}
+
+uint8_t* GadgetEntity(const void* strategy) {
+    return EntityOf(Field<uint8_t*>(Field<uint8_t*>(strategy, kStrategyEquipment), kEquipmentEntity));
+}
+
+bool IsMap(const void* strategy) {
+    void* equipment = Field<void*>(strategy, kStrategyEquipment);
+    return equipment != nullptr && *Field<CategoryFn*>(equipment, 0)[kCategorySlot](equipment, nullptr) == kMap;
 }
 
 void Bind(uint8_t* parent, uint8_t* handle, uint32_t bone) {

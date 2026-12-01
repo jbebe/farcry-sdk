@@ -22,6 +22,10 @@ namespace MapOverhaul::Fold {
 
 namespace {
     using Engine::Field;
+    using Engine::kCamera;
+    using Engine::kEquipmentEntity;
+    using Engine::kPawnEntity;
+    using Engine::kStrategyEquipment;
     using SetEnumFn = void(__fastcall*)(uint8_t* animation, void* unused, uint32_t index, int32_t value);
     using CurrentVehicleFn = void*(__cdecl*)(uint8_t* pawn);
     using SignalFn = void(__fastcall*)(uint8_t* driver, void* unused, uint32_t signal);
@@ -49,7 +53,7 @@ namespace {
     constexpr float kGiveUp = 3.0f;
     // How far R's swap takes the right hand out of view, in the body's frame: on the quad down beside the tank, and
     // at the fishing boat's wheel back toward the body and down, where its own put-away takes it, clear of the wheel
-    // under the hand (fold.cpp's log, the user's drive).
+    // under the hand.
     constexpr float kQuadDown[3] = {0.0f, -0.1f, -0.4f};
     constexpr float kFishingBoatDown[3] = {0.11f, -0.42f, -0.21f};
     // Seconds R's swap in a vehicle takes each way, down to the thigh and up again.
@@ -61,17 +65,12 @@ namespace {
     constexpr int32_t kFoldedSet = 45;
     constexpr uint32_t kArmSets[] = {0x11, 0x12};
     constexpr uint32_t kAnimationComponent = FCSE::Crc32("CAnimationComponent");
-    constexpr uint32_t kGraphicComponent = FCSE::Crc32("CGraphicComponent");
-    // The strategy's equipment; the equipment's handles of its entity and of the pawn carrying it, and the arm
-    // set CInventoryViewPawn::UpdateEquipAnim gives the arms as it comes out and HolsterMonocular gives them
-    // back, iAnimationValue; the pawn's handle of its own; and an entity's frame in the world, 4x4 rows ending
-    // in its place.
-    constexpr ptrdiff_t kStrategyEquipment = 0x38;
-    constexpr ptrdiff_t kEquipmentEntity = 0x08;
+    // The equipment's handle of the pawn carrying it, and the arm set CInventoryViewPawn::UpdateEquipAnim gives the
+    // arms as it comes out and HolsterMonocular gives them back, iAnimationValue; and an entity's frame in the
+    // world, 4x4 rows ending in its place.
     constexpr ptrdiff_t kEquipmentOwner = 0x14;
     constexpr ptrdiff_t kEquipmentArmSet = 0x20;
     constexpr uint32_t kPawn = FCSE::Crc32("CPawn");
-    constexpr ptrdiff_t kPawnEntity = 0x08;
     constexpr ptrdiff_t kEntityFrame = 0x30;
     // The sheet's root and Format bones: a bank keys Format's offset along the root's x past kLowered to carry
     // the sheet lowered, along its y how far a vehicle's has it out of its stowed place beside the thigh, and
@@ -86,15 +85,14 @@ namespace {
     // The panels whose outer edges the hands hold open, the middle row's sides.
     constexpr size_t kLeftEdge = 3;
     constexpr size_t kRightEdge = 5;
-    // Where a boat's stock banks pinch the game's map, as the sheet's shift from the root in the root's frame: its
-    // plane through the thumb and index, its edge 2 cm past them. The fishing boat's right hand holds it at the
-    // sheet's right edge, as the quad's does, the swamp boat's left at its left; measured in each idle in Blender,
-    // the swamp boat's 5 mm further off its fingers at the user's word, where the index showed through.
     // How near its rest frame, the map's hanging point, a root counts as not yet posed by a bank.
     constexpr float kUnposed = 1e-3f;
+    // Where a boat's stock banks pinch the game's map, as the sheet's shift from the root in the root's frame: its
+    // plane through the thumb and index, its edge 2 cm past them. The fishing boat's right hand holds it at the
+    // sheet's right edge, as the quad's does, the swamp boat's left at its left, 5 mm further off its fingers,
+    // where the index showed through.
     constexpr float kRightPinch[3] = {0.0f, 0.0f, 0.055f};
     constexpr float kLeftPinch[3] = {0.057f, 0.0f, 0.064f};
-    constexpr uint32_t kCamera = FCSE::Crc32("Camera");
     // How the sheets behind the top one lie, by their place behind it: shifted across and up, metres, and turned
     // about their middle, radians; a badly folded map, the same each time it is folded. preview_hold.py's MESS.
     struct Lie {
@@ -176,12 +174,6 @@ namespace {
         g_body = nullptr;
     }
 
-    uint8_t* MapSkeleton(uint8_t* strategy) {
-        uint8_t* map = Engine::EntityOf(Field<uint8_t*>(Field<uint8_t*>(strategy, kStrategyEquipment), kEquipmentEntity));
-        uint8_t* graphic = map != nullptr ? Engine::ComponentOf(map, kGraphicComponent) : nullptr;
-        return graphic != nullptr ? Engine::SkeletonOf(graphic) : nullptr;
-    }
-
     bool FindBones(uint8_t* skeleton) {
         g_root = Engine::FindBone(skeleton, kRoot);
         g_format = Engine::FindBone(skeleton, kFormat);
@@ -215,13 +207,16 @@ namespace {
         return vehicle != nullptr ? static_cast<uint8_t*>(FCSE::ApiPointer()->EntityData->EntityOf(vehicle)) : nullptr;
     }
 
+    bool HasBone(uint8_t* entity, uint32_t bone) {
+        uint8_t* skeleton = Engine::SkeletonOfEntity(entity);
+        return skeleton != nullptr && Engine::FindBone(skeleton, bone) >= 0;
+    }
+
     // The DLC's quad, the one model with mudguards, which plays its own map banks with the map in the right hand.
     constexpr uint32_t kMudGuard = FCSE::Crc32("MudGuard_Back_State");
 
     bool IsQuad(uint8_t* entity) {
-        uint8_t* graphic = entity != nullptr ? Engine::ComponentOf(entity, kGraphicComponent) : nullptr;
-        uint8_t* skeleton = graphic != nullptr ? Engine::SkeletonOf(graphic) : nullptr;
-        return skeleton != nullptr && Engine::FindBone(skeleton, kMudGuard) >= 0;
+        return HasBone(entity, kMudGuard);
     }
 
     // Whether the pawn sits in a car, whose seat the plugin holds the sheet over the knee for; a boat and the quad
@@ -235,10 +230,7 @@ namespace {
 
     // Whether a boat's banks hold the map in the left hand: the swamp boat's.
     bool LeftHanded(void* vehicle) {
-        uint8_t* entity = VehicleEntity(vehicle);
-        uint8_t* graphic = entity != nullptr ? Engine::ComponentOf(entity, kGraphicComponent) : nullptr;
-        uint8_t* skeleton = graphic != nullptr ? Engine::SkeletonOf(graphic) : nullptr;
-        return skeleton != nullptr && Engine::FindBone(skeleton, kTiller) >= 0;
+        return HasBone(VehicleEntity(vehicle), kTiller);
     }
 
     // A car's steering wheel, which every car model but the mission Rover's has, the quad's handlebars too: its
@@ -247,8 +239,7 @@ namespace {
 
     bool WheelFrame(void* vehicle, float* out) {
         uint8_t* entity = VehicleEntity(vehicle);
-        uint8_t* graphic = entity != nullptr ? Engine::ComponentOf(entity, kGraphicComponent) : nullptr;
-        uint8_t* skeleton = graphic != nullptr ? Engine::SkeletonOf(graphic) : nullptr;
+        uint8_t* skeleton = Engine::SkeletonOfEntity(entity);
         const int bone = skeleton != nullptr ? Engine::FindBone(skeleton, kSteeringWheel) : -1;
         if (bone < 0) {
             return false;
@@ -387,7 +378,7 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
         g_vehicle = g_vehicle && g_switching;
         return;
     }
-    uint8_t* skeleton = MapSkeleton(strategy);
+    uint8_t* skeleton = Engine::SkeletonOfEntity(map);
     if (skeleton != g_skeleton) {
         g_skeleton = nullptr;
         if (skeleton != nullptr && FindBones(skeleton)) {

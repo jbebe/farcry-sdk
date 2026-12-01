@@ -77,7 +77,7 @@ def hand(ax, x, y, s, size, key, ha="left", va="center", gid="ink"):
                    rotation=tilt, rotation_mode="anchor", linespacing=1.0, zorder=30, gid=gid)
 
 
-def remark(ax, world, place, anchors, y, scale, symbols):
+def remark(ax, world, place, anchors, y, symbols):
     # Anchors are where the remark may start, best first: an x and the alignment that goes with it.
     said = REMARKS[world].get(place)
     if said:

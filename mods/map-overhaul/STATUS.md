@@ -50,7 +50,8 @@ Stage: active
 - played: 966e155f 2026-12-01 - the world 2 sheet: "everything seems to be working"
 ## Checks
 
-- reach: 8cad7815 2026-12-01 - since 11f7cd10 ; the world 2 sheet and its paper put on by the game's own map texture update: SetMapTexture lets go of the hold it is given, the map comes out again after the change of world and so takes world 2's paper, a town's map level underneath leaves the paper on, Inventory Overhaul's notebook still draws its pages; the vehicle work from b4a6b714 to 11f7cd10 still to reach
+- reach: 4a365680 2026-12-01 - since 82aa8fbb ; the passes since 82aa8fbb and since 11f7cd10, the user: "reach is done"; the cleanup at 4a365680 changes no behaviour, its layer byte-identical
+- simplify: 4a365680 2026-12-01 - since never released; four reviews over the whole mod: engine helpers and constants into engine.h, the dependency index parsed once, the world's water and peaks cached, dead code and history comments out; the vehicle flags left as they are, being the user's tuned vehicle work, and the duplicates shared with other mods left
 
 ## Release order
 

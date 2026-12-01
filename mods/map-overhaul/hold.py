@@ -93,6 +93,8 @@ COLUMNS = {"PanelL": (1, 0.0), "PanelTL": (1, 0.0), "PanelBL": (1, 0.0),
            "PanelR": (-1, 0.35), "PanelTR": (-1, 0.35), "PanelBR": (-1, 0.35)}
 # The middle column's panels, which keep their rest but are written too.
 STILL = ("PanelC", "PanelT", "PanelB")
+# The sheet's bones a bank writes, after its root.
+WRITTEN_SHEET = [*STILL, *COLUMNS, FORMAT]
 # The body's rest pose is symmetric across world x, and so is the sheet across its own middle.
 SIDES = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))
 
@@ -223,8 +225,8 @@ def remake_vehicle(pack, bank, folded_grip):
     swap = swaps(body)
 
     def out(frame):
-        eased = 0.5 - 0.5 * math.cos(math.pi * min(frame / (QUICK * rate), 1.0))
-        return eased if VEHICLE_DRAW in bank else 1.0 - eased if VEHICLE_HOLSTER in bank else 1.0
+        ease = 0.5 - 0.5 * math.cos(math.pi * min(frame / (QUICK * rate), 1.0))
+        return ease if VEHICLE_DRAW in bank else 1.0 - ease if VEHICLE_HOLSTER in bank else 1.0
 
     key_format(model, HELD_FORMAT, last, out, SEATED)
     sheet_target = target("sheet")
@@ -250,7 +252,7 @@ def remake_vehicle(pack, bank, folded_grip):
         worst = max(worst, (node(body, "R Hand").translation - goals[frame]).length)
     grip = node(body, "R Hand").inverted() @ node(model, root.name)
     export_mab.write(pack, bank, body, bones=["R " + name for name in FINGERS], lossless=True)
-    export_mab.write(pack, bank, model, bones=[root.name] + list(STILL) + list(COLUMNS) + [FORMAT], lossless=True)
+    export_mab.write(pack, bank, model, bones=[root.name, *WRITTEN_SHEET], lossless=True)
     print("%-55s %-7s %-6s %3d frames, the hand's grip off by at most %.1f mm; %s %s"
           % (bank.split("/")[-1], "vehicle", "folded", last + 1, worst * 1000.0, GRIP_LINE,
              [[round(grip[r][c], 5) for r in range(3)] for c in range(4)]))
@@ -313,10 +315,10 @@ def remake(pack, bank, resting, open_grip, folded_grip, half, arm):
         edge_l, edge_r = (sheet, sheet) if lowered else (node(model, "PanelL"), node(model, "PanelR"))
         lefts = ({name: f["left"][name] for name in HELD} if lowered
                  else {name: edge_l @ held[name] for name in HELD})
-        across = sheet @ SIDES @ sheet.inverted()
-        settle = edge_r @ (across @ edge_l @ SIDES).inverted()
         goal = {name: f["across_chest"] @ f["left"][name] @ swap[name] for name in chested}
         if not lowered:
+            across = sheet @ SIDES @ sheet.inverted()
+            settle = edge_r @ (across @ edge_l @ SIDES).inverted()
             goal.update({name: settle @ across @ lefts[name] @ swap[name] for name in HELD})
         move = Vector()
         if not lowered:
@@ -357,7 +359,7 @@ def remake(pack, bank, resting, open_grip, folded_grip, half, arm):
             clear = min(clear, clearance(node(model, root.name), half, swinging_skin(skins)))
     export_mab.write(pack, bank, body, bones=[b for b in WRITTEN if not (own_right and b.startswith("R "))],
                      lossless=True)
-    export_mab.write(pack, bank, model, bones=[root.name] + list(STILL) + list(COLUMNS) + [FORMAT], lossless=True)
+    export_mab.write(pack, bank, model, bones=[root.name, *WRITTEN_SHEET], lossless=True)
     reached = ("hands out to %3.0f%% of the arm before the sheet is brought in %.1f cm" % (out * 100, brought * 100)
                if not lowered else "hung from the left hand")
     if own_right:
@@ -392,7 +394,7 @@ def carry(pack, bank, half):
         bpy.context.scene.frame_set(frame + FIRST_FRAME)
         worst = max(worst, (node(body, "L Hand").translation - goals[frame]).length)
     export_mab.write(pack, bank, body, bones=["L " + name for name in ARM + ["Hand"]], lossless=True)
-    export_mab.write(pack, bank, model, bones=[root.name] + list(STILL) + list(COLUMNS) + [FORMAT], lossless=True)
+    export_mab.write(pack, bank, model, bones=[root.name, *WRITTEN_SHEET], lossless=True)
     print("%-55s %-7s %-6s %3d frames, the left hand %.1f cm out, off target by at most %.1f mm"
           % (bank.split("/")[-1], "carried", "folded", last + 1, (half + MAP_EDGE.x) * 100, worst * 1000.0))
 

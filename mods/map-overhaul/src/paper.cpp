@@ -81,9 +81,7 @@ namespace {
 
 bool Install() {
     const bool found = g_updateSite && g_setMapTexture && g_pathId && g_getTexture && g_managerRead;
-    const bool hooked = found && FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(g_updateSite.address()),
-                                                          reinterpret_cast<void*>(&OnUpdateMapTexture),
-                                                          reinterpret_cast<void**>(&g_update));
+    const bool hooked = found && Engine::Hook(g_updateSite.address(), &OnUpdateMapTexture, &g_update);
     FCSE::Logf("paper: %s", !hooked                     ? "off, the map's texture update was not found"
                             : Engine::WorldNameFound() ? "the map shows the loaded world's sheet"
                                                        : "world 1's sheet in every world, the world's name was not found");

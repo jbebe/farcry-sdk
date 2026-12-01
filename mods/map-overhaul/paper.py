@@ -31,7 +31,7 @@ def noise(rng, shape, scale):
     # Smooth noise with features about `scale` pixels across, unit variance.
     h, w = shape
     small = rng.standard_normal((h // scale + 4, w // scale + 4)).astype(np.float32)
-    big = ndimage.zoom(ndimage.gaussian_filter(small, 1), scale, order=3)[:h, :w] if scale > 1 else small[:h, :w]
+    big = ndimage.zoom(ndimage.gaussian_filter(small, 1), scale, order=3)[:h, :w]
     return (big - big.mean()) / big.std()
 
 

@@ -6,15 +6,18 @@
 
 #include <algorithm>
 #include <atomic>
-#include <utility>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numbers>
+#include <utility>
 
 namespace MapOverhaul::Compass {
 
 namespace {
     using Engine::Field;
+    using Engine::kHandleCount;
+    using Engine::kPawnEntity;
     using GadgetItemFn = void(__fastcall*)(uint8_t* strategy, void* unused, uint8_t* item, uint8_t* pawn);
 
     // CGadgetMapStrategy's EquipGadgetItem and UnequipGadgetItem(TEntityHandle, CPawn*): the map's compass put in
@@ -27,11 +30,8 @@ namespace {
         "55 8B EC 83 E4 F0 83 EC 14 53 56 8B 75 08 57 8B 7E 0C 8B CF E8 ?? ?? ?? ?? 83 3D ?? ?? ?? ?? 00 75 "
         "07 33 C9 E8 ?? ?? ?? ?? 68 ?? ?? ?? ?? 8B CF E8 ?? ?? ?? ?? 8B 5D 0C 53 8B C8 E8")};
 
-    // The map strategy's CompassEntity handle, a handle's count of holders, and the pawn's handle of its own.
+    // The map strategy's CompassEntity handle, and the hands' bones, right then left.
     constexpr ptrdiff_t kStrategyCompass = 0x108;
-    constexpr ptrdiff_t kHandleCount = 0x08;
-    constexpr ptrdiff_t kPawnEntity = 0x08;
-    constexpr uint32_t kGraphicComponent = FCSE::Crc32("CGraphicComponent");
     constexpr uint32_t kHands[2] = {FCSE::Crc32("R Hand"), FCSE::Crc32("L Hand")};
     // The compass's bones: its root, its frame and its needle. The layer shrinks the multiplayer marks' parts.
     constexpr uint32_t kRoot = FCSE::Crc32("CompassMulti");
@@ -72,7 +72,7 @@ namespace {
     constexpr float kSwing = 2.0f;
     constexpr float kDamping = 0.5f;
     constexpr float kLongestStep = 0.1f;
-    constexpr float kTurn = 6.2831853f;
+    constexpr float kTurn = 2.0f * std::numbers::pi_v<float>;
 
     // The compass's skeleton and its bones, set on the game thread once its bones are found; whether it is to
     // show, whether the plugin equipped it and bound it to the hand, and the card's turn from north.
@@ -118,9 +118,7 @@ bool Install() {
 }
 
 void Update(uint8_t* strategy, bool shown, float heading, float seconds) {
-    uint8_t* compass = Engine::EntityOf(HandleOf(strategy));
-    uint8_t* graphic = compass != nullptr ? Engine::ComponentOf(compass, kGraphicComponent) : nullptr;
-    uint8_t* skeleton = graphic != nullptr ? Engine::SkeletonOf(graphic) : nullptr;
+    uint8_t* skeleton = Engine::SkeletonOfEntity(Engine::EntityOf(HandleOf(strategy)));
     if (skeleton != g_skeleton) {
         g_skeleton = nullptr;
         if (skeleton != nullptr && FindBones(skeleton)) {
