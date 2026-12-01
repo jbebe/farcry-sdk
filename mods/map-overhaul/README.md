@@ -86,10 +86,10 @@ skipping a little on the grain, so it reads as written on the sheet rather than 
 | `languages\*\oasisstrings.fragment.xml` | copied from `strings\`: the opening mission's objective and the two tutorial hints that sent the player to the GPS's diamond light (`A1BU00_07_ABM_01`, `A1BU00_07_UBM_01`, `TU30_MESSAGE`, `TU43_MESSAGE`) tell of the receiver, in all 11 languages |
 
 Each texture keeps the game file's header and its levels, a `_mip0` the top level alone and the other
-the rest of the chain, compressed to DXT1 by `tools\third-party\FCBConverter\texconv.exe`. The textures
-are drawn from the game's data and stay local; the fragments, from world 1's and world 2's entity
-libraries, are committed. `python tools\fc2drive\scenarios\map.py` takes pictures of the map in the
-hand on a hill, in Pala and from a Datsun's seat.
+the rest of the chain, compressed to DXT1 by `tools\third-party\FCBConverter\texconv.exe`. The layer
+`build_layer.py` writes is committed whole, so a release zips it as it is; what it is drawn from stays
+in `work/`, made again from the game's archives by `extract_world.py`. `python tools\fc2drive\scenarios\map.py`
+takes pictures of the map in the hand on a hill, in Pala and from a Datsun's seat.
 
 ### The hold
 

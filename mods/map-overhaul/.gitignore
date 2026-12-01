@@ -1,13 +1,10 @@
 # The world data extract_world.py reads out of the game, the sheet render_map.py draws from it, and the
-# map stitch_map.py joins from the game's own pictures.
+# map stitch_map.py joins from the game's own pictures; build_layer.py makes them again from the archives.
 work/
-# The map textures build_layer.py draws from them, and the sheet's model and banks; the archetype, MOVE and
-# depload fragments beside them are kept.
-layer/mods/levels/
-layer/mods/worlds/*/mapcompass*.xbt
-layer/mods/graphics/characters/
-layer/mods/graphics/objects/
 # The plugin's build tree, and the DLL the layer only carries.
 out/
 layer/plugins/map-overhaul/MapOverhaul.dll
 __pycache__/
+# The release workflow's staging folder and archive, so running those steps by hand leaves the tree clean.
+stage/
+*.zip
