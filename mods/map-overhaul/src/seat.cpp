@@ -24,10 +24,13 @@ namespace {
     constexpr uint32_t kThigh = FCSE::Crc32("R Thigh");
     constexpr uint32_t kCalf = FCSE::Crc32("R Calf");
     constexpr float kPi = 3.14159265f;
-    // Where the sheet is held: over the knee, lifted off the thigh's line so the view looked down as far as a
-    // vehicle lets it sees the whole sheet, its far edge tipped up toward the eye.
+    // Where the sheet's middle is held, in the body's frame: from the car's steering wheel, behind it toward the
+    // chest, right of its middle and a little above, where the user tuned it in the Jeep Liberty, so every car's
+    // wheel leaves it the same room; and in a car without one, from the thigh, over the knee and lifted off its
+    // line, as that put it in the Liberty. Its far edge is tipped up toward the eye.
+    constexpr V3 kFromWheel = {0.074f, -0.142f, 0.08f};
     constexpr float kAlong = 0.38f;
-    constexpr float kAbove = 0.28f;
+    constexpr V3 kOffThigh = {-0.07f, -0.05f, 0.41f};
     constexpr float kTip = 0.8726646f;
     // Where it is stowed: beside the thigh at the seat, along it from the hip and off it to the right; standing on
     // its right edge in the hand, its face out to the right, its axes as columns. On its way up it turns with the
@@ -66,9 +69,12 @@ namespace {
     int g_thigh = -1;
     int g_calf = -1;
     Arm::Bones g_arm;
-    // Seconds the drift has run, and how far the sheet lags the seat along the body's axes.
+    // Seconds the drift has run, how far the sheet lags the seat along the body's axes, and the steering wheel's
+    // place in the body's frame, while the car has one.
     std::atomic<float> g_clock{0.0f};
     std::array<std::atomic<float>, 3> g_lag{};
+    std::array<std::atomic<float>, 3> g_wheel{};
+    std::atomic<bool> g_hasWheel{false};
     // On the game thread: how many frames the seat has been followed for, up to the two that give its speed, its
     // last place and smoothed speed, and the lag's speed.
     int g_ridden = 0;
@@ -85,8 +91,17 @@ bool Find(uint8_t* body) {
     return std::min({g_camera, g_thigh, g_calf}) >= 0 && Arm::Find(body, 'R', g_arm);
 }
 
-void Ride(const float* seat, float seconds) {
+void Ride(const float* seat, const float* wheel, float seconds) {
     g_clock = g_clock + seconds;
+    if (seat != nullptr && wheel != nullptr) {
+        float fromSeat[16], inBody[16];
+        Inverse(seat, fromSeat);
+        Then(wheel, fromSeat, inBody);
+        for (int k = 0; k < 3; ++k) {
+            g_wheel[k] = inBody[12 + k];
+        }
+    }
+    g_hasWheel = seat != nullptr && wheel != nullptr;
     if (seat == nullptr || seconds <= 0.0f) {
         g_ridden = 0;
         g_lagSpeed = {};
@@ -122,7 +137,7 @@ void Sheet(uint8_t* body, float out, float* sheet) {
     const V3 along = Unit(PlaceOf(Engine::Model(body, g_calf)) - hip);
     const float c = std::cos(kTip), s = std::sin(kTip);
     const M3 held = {V3{1.0f, 0.0f, 0.0f}, V3{0.0f, c, -s}, V3{0.0f, s, c}};
-    const V3 heldPlace = hip + along * kAlong + V3{0.0f, 0.0f, kAbove};
+    const V3 heldPlace = g_hasWheel ? V3{g_wheel[0], g_wheel[1], g_wheel[2]} + kFromWheel : hip + along * kAlong + kOffThigh;
     const V3 aside = hip + along * kAsideAlong + kAside;
     M3 axes = Times(Partly(Times(held, Transposed(kAsideAxes)), out), kAsideAxes);
     V3 place = aside + (heldPlace - aside) * out + V3{kBow * std::sin(kPi * out), 0.0f, 0.0f};
@@ -151,16 +166,16 @@ void InView(uint8_t* body, const float* sheet, float* root) {
     Then(sheet, view, root);
 }
 
-void Hold(uint8_t* body, float out, bool compass) {
+void Hold(uint8_t* body, float taken, float swap, bool compass) {
     float sheet[16], needle[16], fromGrip[16], held[16];
-    Sheet(body, out, sheet);
+    Sheet(body, taken * swap, sheet);
     if (compass) {
         Compass::NeedleInHand(needle);
     }
     // The hand where what it grips, its frame in the hand's, is at the sheet.
     Inverse(compass ? needle : kGrip, fromGrip);
     Then(fromGrip, sheet, held);
-    Arm::Reach(body, g_arm, held, std::min(1.0f, out / kTaken));
+    Arm::Reach(body, g_arm, held, std::min(1.0f, taken / kTaken));
 }
 
 }

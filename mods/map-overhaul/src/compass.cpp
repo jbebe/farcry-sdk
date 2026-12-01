@@ -212,6 +212,18 @@ void Release(uint8_t* strategy, uint8_t* pawn) {
     }
 }
 
+void GiveBackStray(uint8_t* strategy, uint8_t* pawn) {
+    uint8_t* handle = HandleOf(strategy);
+    uint8_t* compass = Engine::EntityOf(handle);
+    if (g_bound || pawn == nullptr || compass == nullptr || !Engine::Visible(compass)) {
+        return;
+    }
+    ++Field<int32_t>(handle, kHandleCount);
+    g_unequip(strategy, nullptr, handle, pawn);
+    Engine::SetVisible(compass, false);
+    FCSE::Logf("compass: one left in the hand by a save given back to the game");
+}
+
 void Pose(uint8_t* skeleton) {
     if (skeleton == nullptr || skeleton != g_skeleton) {
         return;

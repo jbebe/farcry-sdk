@@ -27,7 +27,10 @@ reason is known, the linked page has it.
   released: a sound id written into a vehicle's slots stays in every save made with it. A load over a
   running game first unloads its world, `CXGame::UnloadWorld` (Steam `0x10658AF0`), which frees every
   entity: a skeleton, pawn or entity pointer a plugin keeps across frames is dropped there, or a pose or
-  update hook reads freed memory. See [Loading a save](../engine-internals/loading-a-save.md).
+  update hook reads freed memory. A flag or eased value the plugin keeps about the old world (a gadget
+  out, a key press under way) is reset there too, or it acts in the loaded game's first frames. The
+  bus to the other world and a mission restart unload the same way. See
+  [Loading a save](../engine-internals/loading-a-save.md).
 - **A new game.** Some lists are built once at launch (the buddy missions' property lists), so a
   change to them reaches only a new game; a new game's clock starts at a fixed hour.
 - **A setting changed mid-game.** The Mod Configuration Menu changes it while draws and sounds are in
@@ -242,7 +245,9 @@ reason is known, the linked page has it.
 
 - **A weapon's layers**: first person, NPC, echo, crack and tail are each their own sound.
 - **Banks** in the old IMA-ADPCM layout are misread, and a bank plays nothing until something asks for
-  it to be loaded. See [Audio runtime](../engine-internals/audio-runtime.md).
+  it to be loaded. A plugin that asks once, holding the bank by its own reference, plays it in the
+  other world and after a load only if that reference keeps it loaded there. See
+  [Audio runtime](../engine-internals/audio-runtime.md).
 - **Openings feed two things**: a building's door and window ranges set both its muffling and how much
   outdoor echo reaches inside.
 - **The player's own sounds** are world sounds, heard through the same occlusion indoors.

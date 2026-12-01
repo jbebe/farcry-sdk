@@ -227,6 +227,9 @@ namespace {
 
     void __fastcall OnUnloadWorld(void* game, void* unused) {
         g_skeleton = nullptr;
+        g_weight = 0.0f;
+        g_lowering = 0.0f;
+        g_yaw = 0.0f;
         Fold::Forget();
         Compass::Forget();
         Read::Forget();

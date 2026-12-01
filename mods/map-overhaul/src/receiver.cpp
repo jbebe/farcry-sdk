@@ -81,7 +81,7 @@ namespace {
             uint8_t* pickup = Engine::ComponentOf(entity, kPickupDiamond);
             counts = pickup == nullptr || Field<IsPickableFn*>(pickup, 0)[kIsPickableSlot](pickup, nullptr);
         }
-        if (--Field<int32_t>(handle, kHandleCount) == 0) {
+        if (handle != nullptr && --Field<int32_t>(handle, kHandleCount) == 0) {
             g_destroyHandle(handle, nullptr);
             g_free(handle);
         }

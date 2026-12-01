@@ -22,6 +22,10 @@ void Take(uint8_t* strategy, uint8_t* pawn, bool left);
 void Put(uint8_t* strategy);
 void Release(uint8_t* strategy, uint8_t* pawn);
 
+// In a vehicle, where the compass shows only in the hand the plugin put it in: one showing that the plugin did not
+// put there, as a save made with it out leaves it equipped, given back to the game.
+void GiveBackStray(uint8_t* strategy, uint8_t* pawn);
+
 // As the world unloads: lets go of the compass's skeleton and of the hand it was put in, which go with the world.
 void Forget();
 

@@ -1,10 +1,10 @@
 <oasisstrings>
   <section name="Objectives">
-    <string enum="A1BU00_07_ABM_01" value="Najdi diamanty podle pípání přijímače na mém opasku." />
-    <string enum="A1BU00_07_UBM_01" value="Najdi diamanty podle pípání přijímače na mém opasku." />
+    <string enum="A1BU00_07_ABM_01" value="Vytáhni mapu a najdi diamanty podle pípání přijímače na mém opasku." />
+    <string enum="A1BU00_07_UBM_01" value="Vytáhni mapu a najdi diamanty podle pípání přijímače na mém opasku." />
   </section>
   <section name="Tutorial">
-    <string enum="TU30_MESSAGE" value="Pípání na tvém opasku je přijímač diamantů: poblíž je kufřík s diamanty. Čím blíž k němu budeš, tím rychleji bude pípat." />
+    <string enum="TU30_MESSAGE" value="S otevřenou mapou pípá přijímač diamantů na tvém opasku, když je poblíž kufřík s diamanty. Čím blíž k němu budeš, tím rychleji bude pípat." />
     <string enum="TU43_MESSAGE" value="Občas, když budeš mít otevřenou mapu, uslyšíš pípat přijímač diamantů na svém opasku. Znamená to, že se ve tvé blízkosti nachází kufřík s diamanty. Čím budeš kufříku blíže, tím rychleji bude pípat." />
   </section>
 </oasisstrings>

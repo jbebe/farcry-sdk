@@ -1,10 +1,10 @@
 <oasisstrings>
   <section name="Objectives">
-    <string enum="A1BU00_07_ABM_01" value="Znajdź aktówkę z diamentami, kierując się piszczeniem odbiornika przy pasku." />
-    <string enum="A1BU00_07_UBM_01" value="Znajdź aktówkę z diamentami, kierując się piszczeniem odbiornika przy pasku." />
+    <string enum="A1BU00_07_ABM_01" value="Wyjmij mapę i znajdź aktówkę z diamentami, kierując się piszczeniem odbiornika przy pasku." />
+    <string enum="A1BU00_07_UBM_01" value="Wyjmij mapę i znajdź aktówkę z diamentami, kierując się piszczeniem odbiornika przy pasku." />
   </section>
   <section name="Tutorial">
-    <string enum="TU30_MESSAGE" value="Piszczenie przy twoim pasku to odbiornik diamentów: w pobliżu jest walizka z diamentami. Piszczy szybciej, kiedy się do niej zbliżasz." />
+    <string enum="TU30_MESSAGE" value="Gdy masz otwartą mapę, odbiornik diamentów przy twoim pasku piszczy, jeśli w pobliżu jest walizka z diamentami. Piszczy szybciej, kiedy się do niej zbliżasz." />
     <string enum="TU43_MESSAGE" value="Gdy masz otwartą mapę, czasem usłyszysz, jak piszczy odbiornik diamentów przy twoim pasku. Oznacza to, że w pobliżu znajduje się walizka z diamentami. Im bardziej się do niej zbliżasz, tym szybciej piszczy." />
   </section>
 </oasisstrings>

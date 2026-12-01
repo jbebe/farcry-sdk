@@ -23,14 +23,14 @@ Notable changes to Map Overhaul, loosely following
   comes and goes.
 - A diamond receiver on your belt in place of the GPS's diamond light: while your map, compass or monocular is out,
   on foot or in a vehicle, within 50 m of a diamond case you have not opened it beeps 20 times a minute, quickening to 130 a minute as you reach the case, and keeps quiet while the
-  game is paused. The case no longer beeps itself. The opening mission and the tutorial's hints point you to the
-  receiver, not the GPS's light, in every language.
+  game is paused. The case no longer beeps itself. The opening mission and the tutorial's hints tell you to take
+  out the map and listen for the receiver, not the GPS's light, in every language.
 - The map comes out folded down to the fold panel you are in, held at its edges in both hands. R puts it
   away and takes out the whole sheet, and again the folded one, to where you are then. Left mouse held
   reads either close.
 - Sprinting with the map out, the sheet is carried folded, clear of the right hand's swing.
-- In a vehicle the map is folded and held up over your right knee in your right hand; look down to read it
-  whole. It swings up from beside your thigh turning with your hand, in 0.4 s, and the hand holding it
+- In a vehicle the map is folded and held behind the steering wheel in your right hand, with the same room
+  in every car; look down to read it whole. It swings up from beside your thigh turning with your hand, in 0.4 s, and the hand holding it
   drifts and gives with the car's jolts. Put away, the right hand goes back to the wheel.
 - Taking the folded map out, with the map key or R, the left hand comes up into its grip rather than
   rising past it and dropping onto it; putting the full sheet away, the hands go down.
@@ -43,9 +43,11 @@ Notable changes to Map Overhaul, loosely following
   crouching as you looked down at the folded map and swinging what hangs from the chest out with it. Only the
   arms move now, holding the sheet where it was as far as they reach, the full sheet coming in toward you as
   you look far down at it; the rest of the body keeps the game's pose.
-- **The map in a boat.** It hung in the air above you on the swamp boat and could not be seen at the
-  fishing boat's wheel. A boat now plays its own animations with the folded sheet between your thumb and
-  index, and R puts it away and brings the compass up in the same hand, as in a car.
+- **The map in a boat and on the quad.** It hung in the air above you on the swamp boat and could not be seen
+  at the fishing boat's wheel or on the quad. They now play their own animations with the folded sheet between
+  your thumb and index. In the swamp boat R puts it away and takes the compass out in its place, in the same
+  hand; at the fishing boat's wheel and on the quad R takes your hand out of view and brings the compass up in
+  it, as in a car.
 - **No black rectangle at your side.** Put away, the map hangs at your side as the game's own does,
   and the sheet is big enough to reach into the view, as when taking a malaria pill or a mission's
   documents. It is hidden while put away.

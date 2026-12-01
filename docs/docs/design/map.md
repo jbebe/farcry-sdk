@@ -44,7 +44,10 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
   measured in each boat's idle: the fishing boat holds it in the right hand at its right edge, the swamp boat in
   the left at its left. R puts the map away with the boat's own put-away and takes the compass out with its own
   take-out, in the hand that held the map, as R on foot changes the format; the swamp boat's left hand holds it
-  as the right does on foot, mirrored. Held up over the knee so the
+  as the right does on foot, mirrored. A car's swap by the plugin, the hand down out of view and up, was tried in
+  the boats and dropped (2026-12-01): the swamp boat's sheet went toward the eye instead of down with the hand,
+  and the fishing boat's hand hit the wheel; user: "use the equip/unequip anim of the map for the cycling to the
+  compass and back. those anims work right". Held up over the knee so the
   view looked down as far as a car lets it takes in the whole sheet (2026-11-27); resting on the thigh,
   two thirds of it lay below the screen.
 - **Paper, not a board** (2026-11-27): the full sheet is worn along its folds, not its edges, rubbed,
@@ -218,7 +221,35 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
   posed thigh and bends the right arm onto it each frame. A car's view tips only about 30° down: resting on
   the thigh, the sheet showed only its top third, so it is held 28 cm above the thigh's line over the knee,
   tipped 50° toward the eye, and looked down that far the view takes it all in (seen in game, by script,
-  2026-11-27). Put away, the right hand was left reaching for it; it now goes back to the wheel (seen in
+  2026-11-27). It is drawn in 5 cm toward the chest, 7 cm left and 13 cm higher still (2026-12-01), the user's
+  numbers, so a wheel close in front, the jeep's, leaves room, the buggy's bars stay clear of it, user: "move the
+  map around 7cm left that way it doesnt collide with bars in the buggy", and the sheet's bottom edge stays in
+  view; 6 cm higher
+  was not enough, user: "the map needs to be higher by ~7cm", and 10 cm in was too far, user: "the map can be
+  closer to the wheel by about 5cm". Hung instead from the game's own right hand on the banks' grip, the arm
+  left as the game poses it, with R as in a boat, it was tried and taken back (2026-12-01), user: "what you did
+  is way worse than what we have before. revert it". Each car seats the body its own way, so one place set from
+  the thigh lay differently against each car's wheel: buried at the belt on the quad, in the buggy's bars, far
+  from the Rover's wheel. The sheet is held from the steering wheel instead (2026-12-01), the user's pick:
+  "the steering wheel is what needs to limit the position of the map/compass": 14 cm behind its middle toward
+  the chest, 7 cm right of it and 8 cm above, where it lay in the Jeep Liberty, user: "the jeep liberty is good
+  now". Every car model has the bone, `SteeringWheel`, but the mission Rover's, which keeps the place set from
+  the thigh; user: "all cars work perfectly now". The DLC's quad is not held as a car: it has map banks of its
+  own, `vehicles\dlc\quad\*quad*eqmpcp`, the map in the right hand, the left on the handlebars, so it goes as the
+  fishing boat does, the sheet in that hand's pinch, R through its own put-away and take-out with the compass in
+  its place (seen in game, by script); held as a car it had no sheet and no swap, user: "the persisting missing
+  map and compass anim for the atv". The plugin knows it by `MudGuard_Back_State`, a bone no other model has.
+  On the quad R swaps them as in a car, the plugin taking the right hand down out of view beside the tank,
+  the sheet with it, and up again with the other (seen in game, by script, pictures back to back): its own
+  put-away ends with the hand back on the handlebar, and only then does the game count the map away, so a
+  take-out at once played twice, user: "it equips the compass momentarily and then it pulls back and equips
+  for real a second time", and one after the hand settled showed the grab, user: "we only want to unequip
+  and then the equip, no handlebar grabbing inbetween"; the user's pick of the car's swap there.
+  The fishing boat's wheel had the same grab, user: "the large boat does the reach to the wheel during a R
+  cycling", and swaps the same way, the right hand taken 42 cm back toward the body, 21 cm down and 11 cm
+  right, where its own put-away takes it, behind the eye and clear of the wheel 25 cm under the held map, its
+  sheet hanging from the view as the quad's does (measured on the user's drive). The swamp boat keeps its own
+  put-away and take-out. Put away, the right hand was left reaching for it; it now goes back to the wheel (seen in
   game, by script). At the user's word (2026-11-27) the sheet is no longer a card sliding in: it swings up
   in 0.4 s from beside the thigh, standing on its edge in the hand, turning with the hand toward the eye,
   and held it drifts as a hand does and gives with the car's jolts. The vehicle banks keep only the

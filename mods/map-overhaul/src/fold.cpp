@@ -47,6 +47,11 @@ namespace {
     // the toggle would take the gun out; and how long R waits on each step before it gives up.
     constexpr uint32_t kHolster = FCSE::Crc32("holsterweapon_now");
     constexpr float kGiveUp = 3.0f;
+    // How far R's swap takes the right hand out of view, in the body's frame: on the quad down beside the tank, and
+    // at the fishing boat's wheel back toward the body and down, where its own put-away takes it, clear of the wheel
+    // under the hand (fold.cpp's log, the user's drive).
+    constexpr float kQuadDown[3] = {0.0f, -0.1f, -0.4f};
+    constexpr float kFishingBoatDown[3] = {0.11f, -0.42f, -0.21f};
     // Seconds R's swap in a vehicle takes each way, down to the thigh and up again.
     constexpr float kSwap = 0.3f;
 
@@ -83,8 +88,8 @@ namespace {
     constexpr size_t kRightEdge = 5;
     // Where a boat's stock banks pinch the game's map, as the sheet's shift from the root in the root's frame: its
     // plane through the thumb and index, its edge 2 cm past them. The fishing boat's right hand holds it at the
-    // sheet's right edge, the swamp boat's left at its left; measured in each idle in Blender, the swamp boat's 5 mm
-    // further off its fingers at the user's word, where the index showed through.
+    // sheet's right edge, as the quad's does, the swamp boat's left at its left; measured in each idle in Blender,
+    // the swamp boat's 5 mm further off its fingers at the user's word, where the index showed through.
     // How near its rest frame, the map's hanging point, a root counts as not yet posed by a bank.
     constexpr float kUnposed = 1e-3f;
     constexpr float kRightPinch[3] = {0.0f, 0.0f, 0.055f};
@@ -154,10 +159,19 @@ namespace {
     bool g_nextCompass = false;
     uint8_t* g_pawn = nullptr;
     float g_waited = 0.0f;
+    // Whether the player rides the quad, whether R swaps the map and compass by the right hand alone as on it and at
+    // the fishing boat's wheel, and how far R's swap takes the sheet down, in the sheet's own frame, the view bone's.
+    std::atomic<bool> g_onQuad{false};
+    std::atomic<bool> g_handSwap{false};
+    std::array<std::atomic<float>, 3> g_sheetDown{};
     bool g_swapping = false;
 
-    // Lets go of the map's skeleton and the body's, which the update finds again as the map comes out.
-    void LetGo() {
+    // The map away: not out, no R waiting, and the map's skeleton and the body's let go, which the update finds
+    // again as the map comes out.
+    void Away() {
+        g_out = false;
+        g_mapOut = false;
+        g_toggle = false;
         g_skeleton = nullptr;
         g_body = nullptr;
     }
@@ -201,12 +215,22 @@ namespace {
         return vehicle != nullptr ? static_cast<uint8_t*>(FCSE::ApiPointer()->EntityData->EntityOf(vehicle)) : nullptr;
     }
 
-    // Whether the pawn sits in a car, whose seat the plugin holds the sheet over the knee for; a boat plays its own
-    // stock banks.
+    // The DLC's quad, the one model with mudguards, which plays its own map banks with the map in the right hand.
+    constexpr uint32_t kMudGuard = FCSE::Crc32("MudGuard_Back_State");
+
+    bool IsQuad(uint8_t* entity) {
+        uint8_t* graphic = entity != nullptr ? Engine::ComponentOf(entity, kGraphicComponent) : nullptr;
+        uint8_t* skeleton = graphic != nullptr ? Engine::SkeletonOf(graphic) : nullptr;
+        return skeleton != nullptr && Engine::FindBone(skeleton, kMudGuard) >= 0;
+    }
+
+    // Whether the pawn sits in a car, whose seat the plugin holds the sheet over the knee for; a boat and the quad
+    // play their own stock banks.
     bool Seated(uint8_t* pawn) {
         void* vehicle = g_currentVehicle(pawn);
         uint8_t* entity = VehicleEntity(vehicle);
-        return vehicle != nullptr && (entity == nullptr || Engine::ComponentOf(entity, kFloating) == nullptr);
+        return vehicle != nullptr &&
+               (entity == nullptr || (Engine::ComponentOf(entity, kFloating) == nullptr && !IsQuad(entity)));
     }
 
     // Whether a boat's banks hold the map in the left hand: the swamp boat's.
@@ -215,6 +239,22 @@ namespace {
         uint8_t* graphic = entity != nullptr ? Engine::ComponentOf(entity, kGraphicComponent) : nullptr;
         uint8_t* skeleton = graphic != nullptr ? Engine::SkeletonOf(graphic) : nullptr;
         return skeleton != nullptr && Engine::FindBone(skeleton, kTiller) >= 0;
+    }
+
+    // A car's steering wheel, which every car model but the mission Rover's has, the quad's handlebars too: its
+    // frame in the world, false where the car has none.
+    constexpr uint32_t kSteeringWheel = FCSE::Crc32("SteeringWheel");
+
+    bool WheelFrame(void* vehicle, float* out) {
+        uint8_t* entity = VehicleEntity(vehicle);
+        uint8_t* graphic = entity != nullptr ? Engine::ComponentOf(entity, kGraphicComponent) : nullptr;
+        uint8_t* skeleton = graphic != nullptr ? Engine::SkeletonOf(graphic) : nullptr;
+        const int bone = skeleton != nullptr ? Engine::FindBone(skeleton, kSteeringWheel) : -1;
+        if (bone < 0) {
+            return false;
+        }
+        Frames::Then(Engine::Model(skeleton, bone), &Field<float>(entity, kEntityFrame), out);
+        return true;
     }
 
     int32_t ArmSet(bool folded, bool vehicle) {
@@ -259,6 +299,40 @@ namespace {
         std::copy_n(hand, 16, g_turned.begin());
     }
 
+    // On the quad and at the fishing boat's wheel, the right hand holding the map, or the compass in its place, taken
+    // out of view as far as R's swap has it, the sheet with it, and the compass facing the eye; once each time the
+    // body is posed.
+    void HandSwap(uint8_t* body, bool compass) {
+        const Arm::Bones& arm = g_arms[0];
+        float* hand = Engine::Model(body, arm.hand);
+        if (std::equal(hand, hand + 16, g_turned.begin())) {
+            return;
+        }
+        const float* out = g_onQuad ? kQuadDown : kFishingBoatDown;
+        const float away = 1.0f - g_swap;
+        const float down = away * away * (3.0f - 2.0f * away);
+        const float* view = Engine::Model(body, g_camera);
+        for (int k = 0; k < 3; ++k) {
+            g_sheetDown[k] = down * (out[0] * view[4 * k] + out[1] * view[4 * k + 1] + out[2] * view[4 * k + 2]);
+        }
+        if (down > 0.0f) {
+            float goal[16];
+            std::copy_n(hand, 16, goal);
+            for (int k = 0; k < 3; ++k) {
+                goal[12 + k] += down * out[k];
+            }
+            Arm::Reach(body, arm, goal, 1.0f);
+        }
+        if (compass) {
+            FaceEye(body, arm, false);
+        }
+        // Kept only once the hand is moved, since the game's idle poses it alike frame after frame.
+        if (down > 0.0f || compass) {
+            std::copy_n(hand, 16, g_turned.begin());
+        } else {
+            g_turned.fill(0.0f);
+        }
+    }
     void Signal(uint8_t* pawn, uint32_t signal) {
         uint8_t* driver = Field<StateDriverFn*>(pawn, 0)[kStateDriverSlot](pawn);
         if (driver != nullptr) {
@@ -284,11 +358,8 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
         if (map != nullptr && Engine::Visible(map)) {
             Engine::SetVisible(map, false);
         }
-        g_out = false;
-        g_mapOut = false;
-        g_toggle = false;
-        LetGo();
-        Seat::Ride(nullptr, seconds);
+        Away();
+        Seat::Ride(nullptr, nullptr, seconds);
         // The game gives the arms the map's set as it comes out: the one for the format it will come out in, so
         // its take-out plays from the start; folded but for R's change, and the map's own in a vehicle.
         uint8_t* entity = Engine::EntityOf(Field<uint8_t*>(equipment, kEquipmentOwner));
@@ -302,6 +373,8 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
         Compass::Put(strategy);
         if (!seated) {
             Compass::Release(strategy, owner);
+        } else {
+            Compass::GiveBackStray(strategy, owner);
         }
         Compass::Update(strategy, false, 0.0f, seconds);
         // Put away for R: taken out again at once, as the map key takes it out.
@@ -334,6 +407,8 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
     const bool vehicle = ridden != nullptr;
     g_boat = vehicle && !Seated(pawn);
     g_leftHanded = g_boat && LeftHanded(ridden);
+    g_onQuad = g_boat && IsQuad(VehicleEntity(ridden));
+    g_handSwap = g_onQuad || (g_boat && !g_leftHanded);
     if (!g_out) {
         if (map != nullptr) {
             Engine::SetVisible(map, true);
@@ -353,10 +428,14 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
     }
     if (!vehicle) {
         Compass::Release(strategy, pawn);
+    } else {
+        Compass::GiveBackStray(strategy, pawn);
     }
     g_vehicle = vehicle;
     const float* seat = FrameOf(pawn);
-    Seat::Ride(vehicle && !g_boat ? seat : nullptr, seconds);
+    float wheel[16];
+    const bool car = vehicle && !g_boat;
+    Seat::Ride(car ? seat : nullptr, car && WheelFrame(ridden, wheel) ? wheel : nullptr, seconds);
     const bool toggled = g_toggle.exchange(false);
     // A vehicle has the folded sheet only.
     g_folded = g_folded || vehicle;
@@ -365,9 +444,10 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
         g_setMapType(strategy, nullptr, kWorldMap);
         g_setMapType(strategy, nullptr, kAreaMap);
     }
-    if (toggled && !monocular && vehicle && !g_boat) {
-        // R in a car has the right hand take the compass in place of the map or back: down to the stowed place
-        // beside the thigh and up again with the other, by the plugin alone, so it answers at once.
+    if (toggled && !monocular && vehicle && (!g_boat || g_handSwap)) {
+        // R in a car, on the quad or at the fishing boat's wheel has the right hand take the compass in place of the
+        // map or back: down to the stowed place beside the thigh in a car, out of view on the quad and the boat, and
+        // up again with the other, by the plugin alone, so it answers at once.
         g_swapping = true;
     } else if (toggled && !monocular && !g_switching) {
         // R puts the map away and takes it out again, as the map key would twice: on foot in the other format,
@@ -412,7 +492,7 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
 }
 
 void Forget() {
-    LetGo();
+    Away();
     g_switching = false;
     g_pawn = nullptr;
 }
@@ -454,7 +534,9 @@ void Pose(uint8_t* skeleton) {
     }
     if (skeleton == body) {
         if (g_vehicle && !g_boat) {
-            Seat::Hold(body, g_taken * g_swap, g_compass);
+            Seat::Hold(body, g_taken, g_swap, g_compass);
+        } else if (g_mapOut && g_handSwap) {
+            HandSwap(body, g_compass);
         } else if (g_mapOut && g_boat && g_compass) {
             const bool left = g_leftHanded;
             FaceEye(body, g_arms[left], left);
@@ -522,7 +604,8 @@ void Pose(uint8_t* skeleton) {
         const auto& pinch = g_leftHanded ? kLeftPinch : kRightPinch;
         std::copy_n(root, 16, held);
         for (int k = 0; k < 3; ++k) {
-            held[12 + k] += pinch[0] * root[k] + pinch[1] * root[4 + k] + pinch[2] * root[8 + k];
+            held[12 + k] += pinch[0] * root[k] + pinch[1] * root[4 + k] + pinch[2] * root[8 + k] +
+                            (g_handSwap ? g_sheetDown[k].load() : 0.0f);
         }
         root = held;
     }

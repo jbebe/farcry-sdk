@@ -1,10 +1,10 @@
 <oasisstrings>
   <section name="Objectives">
-    <string enum="A1BU00_07_ABM_01" value="Die Diamanten mit dem Piepen des Empfängers an meinem Gürtel orten." />
-    <string enum="A1BU00_07_UBM_01" value="Die Diamanten mit dem Piepen des Empfängers an meinem Gürtel orten." />
+    <string enum="A1BU00_07_ABM_01" value="Die Karte herausnehmen und die Diamanten mit dem Piepen des Empfängers an meinem Gürtel orten." />
+    <string enum="A1BU00_07_UBM_01" value="Die Karte herausnehmen und die Diamanten mit dem Piepen des Empfängers an meinem Gürtel orten." />
   </section>
   <section name="Tutorial">
-    <string enum="TU30_MESSAGE" value="Das Piepen an Ihrem Gürtel kommt vom Diamantenempfänger: Ein Diamantenkoffer ist in der Nähe. Je näher Sie kommen, desto schneller piept er." />
+    <string enum="TU30_MESSAGE" value="Bei geöffneter Karte piept der Diamantenempfänger an Ihrem Gürtel, wenn ein Diamantenkoffer in der Nähe ist. Je näher Sie kommen, desto schneller piept er." />
     <string enum="TU43_MESSAGE" value="Bei geöffneter Karte hören Sie manchmal den Diamantenempfänger an Ihrem Gürtel piepen. Er zeigt an, dass sich in Ihrer Nähe ein Diamantenkoffer befindet. Je näher Sie dem Koffer kommen, desto schneller piept er." />
   </section>
 </oasisstrings>

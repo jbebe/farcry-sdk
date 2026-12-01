@@ -1,10 +1,10 @@
 <oasisstrings>
   <section name="Objectives">
-    <string enum="A1BU00_07_ABM_01" value="Keresd meg a gyémántot az öveden lévő vevő csipogása segítségével." />
-    <string enum="A1BU00_07_UBM_01" value="Keresd meg a gyémántot az öveden lévő vevő csipogása segítségével." />
+    <string enum="A1BU00_07_ABM_01" value="Vedd elő a térképet, és keresd meg a gyémántot az öveden lévő vevő csipogása segítségével." />
+    <string enum="A1BU00_07_UBM_01" value="Vedd elő a térképet, és keresd meg a gyémántot az öveden lévő vevő csipogása segítségével." />
   </section>
   <section name="Tutorial">
-    <string enum="TU30_MESSAGE" value="Az öveden csipogó készülék a gyémántvevő: gyémántdoboz van a közelben. Minél közelebb jutsz, annál gyorsabban csipog." />
+    <string enum="TU30_MESSAGE" value="Nyitott térképnél az öveden lévő gyémántvevő csipog, ha gyémántdoboz van a közelben. Minél közelebb jutsz, annál gyorsabban csipog." />
     <string enum="TU43_MESSAGE" value="Ha térképed meg van nyitva, néha hallani fogod, ahogy az öveden lévő gyémántvevő csipog. Ez azt jelzi, hogy gyémántdoboz van a közeledben. Ahogy közelebb jutsz, úgy gyorsul a csipogás." />
   </section>
 </oasisstrings>
