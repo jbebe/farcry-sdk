@@ -12,6 +12,7 @@
 #include "tuning.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 #include <limits>
 
@@ -31,6 +32,7 @@ namespace {
     // gearing and the speed limiter are not kept: the game holds its own and resets them with the driver.
     struct Retail {
         Car car;
+        // The Havok vehicle its suspension forces are named by.
         const void* vehicle;
         // The real vehicle it depicts, or null.
         const RealVehicle::Spec* real;
@@ -65,17 +67,16 @@ namespace {
         float solverTravel = 1.0f;
         // The share of its rolling resistance its tuning keeps, for the rolling resistance after the step.
         float rolling;
-        // The car step it was last stepped in.
-        uint32_t seen;
     };
 
     // Every car being changed; a slot with no car is free. Physics thread only.
     Retail g_cars[VehicleOverhaul::Wheeled::kMaxCars]{};
-    // Car steps taken, all cars counted: the clock `seen` is read on.
-    uint32_t g_carSteps = 0;
-    // A slot unstepped for this many car steps belongs to a car the game has destroyed, a few seconds at
-    // the most cars the game runs at once.
-    constexpr uint32_t kGone = 10000;
+
+    // Cars the game has destroyed, from whichever thread destroyed them, until the next step frees their
+    // slots; and whether any wait.
+    constexpr size_t kMaxDying = 256;
+    std::atomic<Car> g_dying[kMaxDying]{};
+    std::atomic<bool> g_anyDying{false};
 
     Retail* Find(Car car) {
         for (Retail& retail : g_cars) {
@@ -86,20 +87,29 @@ namespace {
         return nullptr;
     }
 
-    // A free slot or a destroyed car's, or null with every slot a live car's: a car taken over while
-    // still changed would be captured with the overhaul's values as its retail ones.
-    Retail* Claim() {
-        for (Retail& retail : g_cars) {
-            if (retail.car == nullptr) {
-                return &retail;
-            }
-            if (g_carSteps - retail.seen > kGone) {
-                constexpr float kStraight[VehicleOverhaul::Wheeled::kAxles] = {};
-                VehicleOverhaul::Wheeled::LeanWheels(retail.car, kStraight);
-                return &retail;
+    void Gone(Car car) {
+        RealVehicle::Forget(car);
+        for (std::atomic<Car>& slot : g_dying) {
+            Car empty = nullptr;
+            if (slot.compare_exchange_strong(empty, car)) {
+                g_anyDying = true;
+                return;
             }
         }
-        return nullptr;
+    }
+
+    // Frees the slots of the cars the game has destroyed, before a later car can take one's address.
+    void FreeDying() {
+        if (!g_anyDying.exchange(false)) {
+            return;
+        }
+        for (std::atomic<Car>& slot : g_dying) {
+            if (Car car = slot.exchange(nullptr); car != nullptr) {
+                if (Retail* tuned = Find(car)) {
+                    *tuned = {};
+                }
+            }
+        }
     }
 
     // Kept by the physics step, shown by the window.
@@ -129,10 +139,10 @@ namespace {
     // At the redline the engine gives no drive, as a rev limiter cuts it, so no gear runs the car on past it.
     void Write(const Retail& original, const Parts& parts, const VehicleOverhaul::Tuning::Values& t, bool redline) {
         const float drive = redline ? 0.0f : 1.0f;
+        // From the game's own power and gearing, leaving out a chasing AI car's catch-up boost.
         *parts.enginePower = parts.retailEnginePower * t.enginePower * drive;
         *parts.climbPower = original.climbPower * t.climbAssist * drive;
         *parts.primaryRatio = parts.retailPrimaryRatio / t.topSpeed;
-        *parts.speedLimiter = 0;
         *parts.downforce = original.downforce * t.downforce;
         *parts.spinDamping = original.spinDamping * t.spinDamping;
         *parts.lockTime = t.lockTime;
@@ -181,7 +191,7 @@ namespace {
         *parts.enginePower = parts.retailEnginePower;
         *parts.climbPower = original.climbPower;
         *parts.primaryRatio = parts.retailPrimaryRatio;
-        // As SetDriver leaves it for a human; any other change of driver has set it already.
+        // As SetDriver leaves it for a human, the only driver the overhaul takes it from.
         if (driving) {
             *parts.speedLimiter = 1;
         }
@@ -227,7 +237,7 @@ namespace {
     }
 
     void Step(Car car, float seconds) {
-        ++g_carSteps;
+        FreeDying();
         const bool driven = car == VehicleOverhaul::Wheeled::Player();
         const RealVehicle::Spec* real = nullptr;
         // A car not yet paired with the vehicle it depicts keeps the game's values for the step or two that takes.
@@ -252,13 +262,9 @@ namespace {
         VehicleOverhaul::Axles::Lean(car, beams);
 
         const Parts parts = VehicleOverhaul::Wheeled::PartsOf(car);
-        // A new car at the address of one destroyed while tuned: none of its values are ours.
-        if (tuned != nullptr && parts.vehicle != tuned->vehicle) {
-            *tuned = {};
-            tuned = nullptr;
-        }
         if (tuned == nullptr) {
-            tuned = wanted ? Claim() : nullptr;
+            // A free slot; with every slot a live car's, the car keeps the game's values.
+            tuned = wanted ? Find(nullptr) : nullptr;
             if (tuned == nullptr) {
                 return;
             }
@@ -266,10 +272,13 @@ namespace {
         }
         tuned->real = real;
         tuned->rolling = tuning.rollingResistance;
-        tuned->seen = g_carSteps;
 
         if (wanted) {
             Write(*tuned, parts, tuning, VehicleOverhaul::Drivetrain::AtRedline(readout));
+            // The player's car loses the game's 60 km/h ceiling; the AI has none, and a car no one drives keeps it.
+            if (driven) {
+                *parts.speedLimiter = 0;
+            }
             const VehicleOverhaul::Gearbox::Shifts shifts{
                 tuned->upshift,
                 real != nullptr && real->downshift > 0.0f ? VehicleOverhaul::Drivetrain::HavokRpm(real, real->downshift)
@@ -321,7 +330,7 @@ namespace {
 
 namespace VehicleOverhaul::Physics {
 
-bool Install() { return Wheeled::Install(&Step, &Rolling, &Suspend); }
+bool Install() { return Wheeled::Install(&Step, &Rolling, &Suspend, &Gone); }
 
 bool Latest(Status& status) {
     if (Wheeled::Player() == nullptr) {

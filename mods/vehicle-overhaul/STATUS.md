@@ -45,7 +45,7 @@ Stage: active
 - [scrapped] Third-person view and chase camera - moved to Third Person (db5067a); user: "vehicle overhaul should not have a third person view"
 - [scrapped] The driver's full body at the wheel and the quad's centred steering - moved to Third Person with the view
 - [scrapped] Headlights lighting the grass - moved to UFCP as a bug fix (82a964ad)
-- [done] Off-road physics on every car, parked and AI-driven ones too, all of it: each car's own tuning, the real gearbox, the rev limiter, centre of mass and solid axles; the player's car alone keeps the engine revs model, the sounds and the window's readout - user 2026-11-28: "all vehicles should have custom physics", the full set picked over the car's build alone (1b), knowing the AI may slide, miss turns and roll over; retail kept before, their driving logic tuned for it
+- [done] Off-road physics on every car, parked and AI-driven ones too, all of it: each car's own tuning, the real gearbox, the rev limiter, centre of mass and solid axles; the player's car alone keeps the engine revs model, the sounds and the window's readout - user 2026-11-28: "all vehicles should have custom physics", the full set picked over the car's build alone (1b), knowing the AI may slide, miss turns and roll over; retail kept before, their driving logic tuned for it; the chase's catch-up boost dropped, chasers on their real power alone - the user's pick (2026-12-01); convoys, patrols, a chase, cars nearing from far, the opening taxi to its end, a technical's gun after driving and a car dropped from 5 m, user 2026-12-01: "all verified"
 - [scrapped] Far Cry 3's engine sound layout - A/B'd worse; user: "keep everything as before FC3"
 - [scrapped] Engine braking sound from a down-sweep - user: "get rid of the decelerate idea"
 - [scrapped] Undone-upshift memory against hill hunting - discarded by the user
@@ -54,9 +54,6 @@ Stage: active
 - [scrapped] Formant-preserved in-between engine takes - the user heard no difference
 
 ## To validate
-
-- AI drivers' cars on the off-road physics: convoys and patrols driving, sliding, leaning and rolling on their springs, the Land Rover's and big trucks' wheels leaning with their axles - fc2drive only: a parked Rover and the player's Datsun tuned, the Datsun driven into the Rover
-- The opening taxi ride: the taxi plays the game's own engine and tyres; then a car you drive plays the overhaul's engine
 
 ## Approvals
 

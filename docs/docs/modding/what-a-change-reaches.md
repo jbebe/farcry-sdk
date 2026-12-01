@@ -185,8 +185,11 @@ reason is known, the linked page has it.
 ## Vehicles
 
 - **Who drives**: nobody, the player, or the AI. Steering, the speed limiter and the boost follow the
-  driver, and the AI's driving was tuned on stock physics. See
+  driver, and the AI's driving was tuned on stock physics. A chasing AI car's catch-up boost multiplies
+  the engine power and gearing in place, so a mod writing either each step takes it away. See
   [Who is driving](../engine-internals/vehicle-physics.md#who-is-driving).
+- **Near the player only.** The game updates a car's sound and parts only near the player, so a change
+  keyed off those updates reaches a far car only as it nears, in view.
 - **NPC-driven cars** play their engine from road speed over pretend gears, not from a real engine.
 - **In the car is not at the wheel**: a passenger or turret seat runs the car with someone else, or
   nobody, driving.
@@ -206,7 +209,10 @@ reason is known, the linked page has it.
 - **A car at rest**: Havok stops stepping a body that has come to rest, so a hook on the physics step
   does not run for a parked car until something wakes it (read from code).
 - **A car destroyed, or a save loaded**: a new car can take the memory of an old one, so a mod's state
-  kept by address names the new car with the old one's values (read from code).
+  kept by address names the new car with the old one's values (read from code). A record a mod drops
+  while its car lives, a parked car Havok has stopped stepping, takes the mod's own values for the
+  game's when the car is next seen; the car's destructor says when it is truly gone. See
+  [A car's end](../engine-internals/vehicle-physics.md#a-cars-end).
 - **A car spawned during play** by a script or a spawner is new to a mod that pairs cars as they
   appear, and may already be moving or in the air when it is paired (read from code).
 

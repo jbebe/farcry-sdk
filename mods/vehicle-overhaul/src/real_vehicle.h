@@ -53,6 +53,9 @@ bool Install();
 // not know. Any thread.
 bool Named(Wheeled::Car car, const Spec*& real);
 
+// Forgets `car` as the game destroys it, so a later car at its address is paired afresh. Any thread.
+void Forget(Wheeled::Car car);
+
 // Every vehicle the overhaul knows.
 std::span<const Spec> All();
 

@@ -126,7 +126,7 @@ namespace {
         Car car;
         const Spec* spec;
     };
-    constexpr size_t kMaxSeen = 64;
+    constexpr size_t kMaxSeen = VehicleOverhaul::Wheeled::kMaxCars;
     Seen g_seen[kMaxSeen]{};
     std::atomic<Paired> g_paired[kMaxSeen]{};
     uint32_t g_frame = 0;
@@ -204,6 +204,15 @@ bool Named(Wheeled::Car car, const Spec*& real) {
         }
     }
     return false;
+}
+
+void Forget(Wheeled::Car car) {
+    for (std::atomic<Paired>& entry : g_paired) {
+        const Paired paired = entry;
+        if (paired.car == car) {
+            entry = Paired{};
+        }
+    }
 }
 
 std::span<const Spec> All() { return kVehicles; }

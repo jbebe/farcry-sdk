@@ -8,7 +8,9 @@ Notable changes to Vehicle Overhaul, loosely following
 ### Changed
 - **Every car has the off-road physics**, the AI drivers' and parked ones too, each tuned as the
   real vehicle it depicts, solid axles and gearbox included. Engine sounds stay as they were: the
-  overhaul's only on the car you drive.
+  overhaul's only on the car you drive. An AI car chasing you drives with its real vehicle's power
+  alone: the game's catch-up boost, up to six times the power and twice the top speed, is gone, so a
+  faster car outruns it.
 
 ### Fixed
 - **A car you ride in as a passenger plays the game's own engine and tyres**, as in the opening taxi

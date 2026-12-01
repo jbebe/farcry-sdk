@@ -126,6 +126,7 @@ namespace {
     using CalcSuspensionFn = void(__fastcall*)(uint8_t* suspension, void* unused, float seconds, uint8_t* vehicle,
                                                const uint8_t* collided, float* forces);
     using WheelRotationFn = float*(__fastcall*)(Car car, void* unused, float* rotation, uint32_t wheel, float steering);
+    using DestroyFn = void(__fastcall*)(Car car);
 
     // CPhysWheeledVehicleEntityImpl::SetDriver, which is not a function start the address library
     // knows. Its first instructions are wildcards because Third Person hooks it too.
@@ -140,16 +141,21 @@ namespace {
     FCSE::Relocation<CalcSuspensionFn> g_calcSuspension{FCSE::Uplay(0x00BFA510)};
     // CPhysWheeledVehicleEntityImpl::GetWheelLocalOrientation, a wheel's rotation as it is drawn.
     FCSE::Relocation<WheelRotationFn> g_wheelRotation{FCSE::Uplay(0x004AB1E0)};
+    // CPhysWheeledVehicleEntityImpl's destructor, its own vtable's address left out.
+    FCSE::Relocation<DestroyFn> g_destroy{
+        FCSE::Pattern("83 EC 14 56 8B F1 8B 86 84 01 00 00 C7 06 ?? ?? ?? ?? 8B 48 3C 8B 41 10 83 78 08 00")};
 
     SetDriverFn g_originalSetDriver = nullptr;
     ActionFn g_originalAction = nullptr;
     ActionFn g_originalRollingResistance = nullptr;
     CalcSuspensionFn g_originalCalcSuspension = nullptr;
     WheelRotationFn g_originalWheelRotation = nullptr;
+    DestroyFn g_originalDestroy = nullptr;
 
     VehicleOverhaul::Wheeled::StepFn g_step = nullptr;
     VehicleOverhaul::Wheeled::RollingFn g_rolling = nullptr;
     VehicleOverhaul::Wheeled::SuspensionFn g_suspension = nullptr;
+    VehicleOverhaul::Wheeled::GoneFn g_gone = nullptr;
 
     // Set on the game thread, read on the physics thread.
     std::atomic<Car> g_player{nullptr};
@@ -203,6 +209,16 @@ namespace {
             Car player = car;
             g_player.compare_exchange_strong(player, nullptr);
         }
+    }
+
+    void __fastcall DestroyDetour(Car car) {
+        Car player = car;
+        g_player.compare_exchange_strong(player, nullptr);
+        if (Leaning* leaning = LeaningOf(car)) {
+            leaning->car = nullptr;
+        }
+        g_gone(car);
+        g_originalDestroy(car);
     }
 
     void __fastcall ActionDetour(Car car, void* unused, void* stepInfo) {
@@ -265,16 +281,20 @@ namespace {
 
 namespace VehicleOverhaul::Wheeled {
 
-bool Install(StepFn step, RollingFn rolling, SuspensionFn suspension) {
+bool Install(StepFn step, RollingFn rolling, SuspensionFn suspension, GoneFn gone) {
     const FCSE_PluginAPI* api = FCSE::ApiPointer();
-    if (!g_setDriver || !g_action || !g_rollingResistance || !g_initData || !g_calcSuspension || !g_wheelRotation) {
+    if (!g_setDriver || !g_action || !g_rollingResistance || !g_initData || !g_calcSuspension || !g_wheelRotation ||
+        !g_destroy) {
         api->Log("wheeled: the vehicle physics entry points were not found in this build");
         return false;
     }
     g_step = step;
     g_rolling = rolling;
     g_suspension = suspension;
-    return api->Hook(reinterpret_cast<void*>(g_setDriver.address()), reinterpret_cast<void*>(&SetDriverDetour),
+    g_gone = gone;
+    return api->Hook(reinterpret_cast<void*>(g_destroy.address()), reinterpret_cast<void*>(&DestroyDetour),
+                     reinterpret_cast<void**>(&g_originalDestroy)) &&
+           api->Hook(reinterpret_cast<void*>(g_setDriver.address()), reinterpret_cast<void*>(&SetDriverDetour),
                      reinterpret_cast<void**>(&g_originalSetDriver)) &&
            api->Hook(reinterpret_cast<void*>(g_action.address()), reinterpret_cast<void*>(&ActionDetour),
                      reinterpret_cast<void**>(&g_originalAction)) &&

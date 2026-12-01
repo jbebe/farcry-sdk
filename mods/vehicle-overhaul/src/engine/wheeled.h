@@ -37,8 +37,11 @@ struct Suspension {
 // may rewrite. `vehicle` is the car's Havok vehicle, as Parts::vehicle has it; `mass` is the chassis's.
 using SuspensionFn = void (*)(const void* vehicle, float mass, const Suspension* wheels, float* forces);
 
+// Called as the game destroys a car, on whichever thread destroys it, before its memory is freed.
+using GoneFn = void (*)(Car car);
+
 // False, and logged, when this build lacks anything the steps need.
-bool Install(StepFn step, RollingFn rolling, SuspensionFn suspension);
+bool Install(StepFn step, RollingFn rolling, SuspensionFn suspension, GoneFn gone);
 
 // The car the player is driving, or null. Any thread.
 Car Player();
@@ -111,7 +114,7 @@ struct Parts {
     float* steeringAtSpeed;
     int wheels;
     Wheel wheel[kMaxWheels];
-    // Which Havok vehicle these belong to, to tell a car from a later one at the same address.
+    // The Havok vehicle these belong to.
     const void* vehicle;
 };
 

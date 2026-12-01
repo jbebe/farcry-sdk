@@ -351,6 +351,31 @@ pattern) is told 0 for no driver, 1 for a human and 2 for AI. It sets the speed 
 mode, and resets the AI's boost multipliers, `SetSpecialEnginePowerMultiplier` (`0x104AACF0`,
 `+0x1C4 = +0x1E0 × m`) and `SetSpecialPrimaryRatioMultiplier` (`0x104AAD10`).
 
+**The AI's boost** is a chase's catch-up. The vehicle brain's chase plan runs `CTaskVehicleBoostFactor`
+(`BoostVehicle`) beside its movement while it follows a `TargetVehicle`, the player's car. Each run it
+measures the distance to that car and reads two factors off it, each `Min + (distance − Range) × Rate`
+held between `Min` and `Max`. `CWheeledVehicleController::SetBoostFactor(accel, speed)` turns them into
+an engine power multiplier of `accel × speed` and a primary ratio multiplier of `1 / speed`, more top
+speed, which reach the car through the two setters above. The retail brain's values:
+
+| Factor | Min | Max | Rate | Range | Through distance |
+|---|---|---|---|---|---|
+| `AccelFactor` | 1.3 | 3 | 0.5 a metre | 16 m | 1.3 up to 16 m, 3 from 19.4 m |
+| `SpeedFactor` | 1.25 | 2 | 0.1 a metre | 25 m | 1.25 up to 25 m, 2 from 32.5 m |
+
+So a chaser right behind the player drives with 1.6 times its power and a quarter more top speed, and one
+33 m back or more with 6 times its power and twice its top speed. The task's stop puts both back to 1
+**(RE-verified in the server build; values from `vehiclebrain.ai.rml`)**. Which XML factor fills which
+argument is read from the order the task holds them *(inferred)*. No other brain runs it.
+
+## A car's end
+
+`CPhysWheeledVehicleEntityImpl`'s destructor (Steam `0x104AC2B0`, no stack arguments) puts back the
+class's own vtable (`0x10E67390`, where `SetDriver` is slot 52) and frees the car's parts. It runs
+whenever the game destroys a car: a spawned car removed, its entity unloaded, every car at a load
+**(RE-verified; seen in game by fc2drive, GOG v1.03)**. A car memory freed there can be given to the
+next car the game makes.
+
 ## Breakable parts
 
 `CVehiclePhysComponent` holds a vehicle's parts: doors, hood, bumpers, cargo boxes. Each part is a
