@@ -20,6 +20,7 @@ add_library(MapOverhaul SHARED
   "src/fold.cpp"
   "src/level.cpp"
   "src/markers.cpp"
+  "src/paper.cpp"
   "src/read.cpp"
   "src/receiver.cpp"
   "src/seat.cpp"

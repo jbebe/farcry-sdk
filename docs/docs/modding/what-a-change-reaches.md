@@ -76,7 +76,9 @@ reason is known, the linked page has it.
   in every language.
 - **A new act.** Act 2 is world 2, reached through the ordinary world change with the player's state
   kept; world 2 loads its own library and sectors, so state a mod keeps per entity or per world starts
-  over (read from code). See [World loading](../engine-internals/world-loading.md).
+  over (read from code). What the player carries arrives as it was: a gadget whose archetype differs
+  per world keeps world 1's until a save is loaded (seen in game). See
+  [World loading](../engine-internals/world-loading.md#what-the-player-takes-along).
 
 ## Player states
 

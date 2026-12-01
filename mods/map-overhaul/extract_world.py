@@ -1,4 +1,4 @@
-# Reads world 1 out of an extracted worlds.fat into work/world1: the ground's heights and water, the
+# Reads a campaign world out of an extracted worlds.fat into work/<world>: the ground's heights and water, the
 # road, river and path splines, and every placed entity with a model, a map rectangle or a marker role.
 import argparse
 import json
@@ -61,10 +61,10 @@ def model_and_box(el):
     return model, [round(float(x), 3) for x in (*lo, *hi)]
 
 
-def terrain(levels):
+def terrain(levels, prefix):
     heights = np.zeros((SECTORS * QUADS + 1,) * 2, np.float32)
     water = np.zeros((3, SECTORS, SECTORS), np.float32)
-    for f in levels.glob("w1_*/generated/sdat/sd*.sdat"):
+    for f in levels.glob(f"{prefix}*/generated/sdat/sd*.sdat"):
         data = f.read_bytes()
         row, col = divmod(int(f.stem[2:]), SECTORS)
         cells = np.frombuffer(data, "<u2", 65 * 65 * 2, 0x250)[0::2].reshape(65, 65)
@@ -120,21 +120,23 @@ def main():
     parser.add_argument("--source", default=str(MAIN_TREE / "tmp/gamefiles/worlds/worlds"),
                         help="an extracted worlds.fat")
     parser.add_argument("--cli", default=str(REPO / "tools/JackAll/src/JackAll.Cli/bin/Release/net10.0/jackall-cli.exe"))
+    parser.add_argument("--world", choices=("world1", "world2"), default="world1")
     args = parser.parse_args()
     source = Path(args.source)
-    out = HERE / "work" / "world1"
+    prefix = f"w{args.world[-1]}_"
+    out = HERE / "work" / args.world
     out.mkdir(parents=True, exist_ok=True)
 
-    heights, water = terrain(source / "levels")
+    heights, water = terrain(source / "levels", prefix)
     np.savez_compressed(out / "terrain.npz", heights=heights, still=water[0], river=water[1], level=water[2])
     print(f"Terrain: {heights.min():.1f} to {heights.max():.1f} m")
 
-    generated = source / "worlds/world1/generated"
-    sectors = sorted((source / "levels").glob("w1_*/generated/worldsectors/*.data.fcb"))
+    generated = source / f"worlds/{args.world}/generated"
+    sectors = sorted((source / "levels").glob(f"{prefix}*/generated/worldsectors/*.data.fcb"))
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
         archetypes = library(decode(args.cli, generated / "entitylibrary.fcb", work))
-        mapsdata = decode(args.cli, generated / "world1.mapsdata.fcb", work)
+        mapsdata = decode(args.cli, generated / f"{args.world}.mapsdata.fcb", work)
         features = splines(mapsdata)
         features["entities"] = entities(mapsdata, archetypes, "mapsdata")
 

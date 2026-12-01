@@ -181,6 +181,32 @@ Row `a` is the band with the highest Y, and columns run from low X to high X. Th
 descriptor. A detail map is centred on its entity (`0x106D7D80`). Whether +Y is north on screen
 depends on the map gadget's quad, which was not read.
 
+The world map texture is not the held map's alone: each world's load list has it under the bus-stop
+map (`busmapw02.xbg`) and the desk, wall and rolled maps (`deskmapworld2.xbg`, `wallmapworld02.xbg`,
+`rollmapworld02.xbg`) **(seen in data)**.
+
+**How the held map picks one.** `CGadgetMapStrategy::UpdateMapTexture` (server `0x08917c10`, Steam
+`0x106F0040`) runs only from `OnEquip`, as the map comes out, and from `UpdateMapType`, when it changes
+type. By the map type (Steam `+0x138`) it builds `<world dir>\mapcompass.png` for the world map (0),
+`<cell dir>\mapcompass.png` for the area map (1), or takes the key location entity's own texture for
+the detail map (2). For the first two it asks `FindMapOverride` first, then loads the path with
+`CPathID` and `CResourceManager::GetResource<CTextureResource>`. A texture that differs from the
+current one and is loaded is added to the map entity's dynamic load list, and `SetMapTexture` puts it
+on the entity's own copy (`CCustomMaterialComponent`) of the material named `MAPTOP`, its diffuse
+texture parameter **(RE-verified)**.
+
+`OnEquip` sets the area map, or the detail map inside a key location. While held, `UpdateMapArea` and
+`UpdateMapWorld` turn the map by themselves, through `FlipSide`, to the detail map on entering a key
+location (`CheckInsideKeyLocation`) and, on the area map, to the next area map on crossing into
+another area **(RE-verified)**.
+
+**Overrides.** Lua's `OverrideMapTexture(pattern, texture)`, the domino `Override Map` node, calls
+`AddMapOverride`, which loads the texture into the map's dynamic load list and appends the pair to the
+strategy's list. `FindMapOverride` returns the first entry whose pattern is found anywhere in the path,
+case-sensitively. The list is saved with the game: `PostStateLoad` loads each entry's texture again
+**(RE-verified)**. The tutorial is its only retail user, giving the cells around the start their
+malaria-bubble pictures (`W1_C_3`, `W1_D_4`, …) **(seen in data)**.
+
 `CGameConfig`'s `UseCompassMiniMap` and `UseRoadSignHilight` are registered but read by no code
 found, so they do nothing.
 
@@ -272,6 +298,25 @@ one of these:
 - otherwise (0, 0, 0)
 
 A loaded save's spawn position overrides all three.
+
+## What the player takes along
+
+`CWorldTravel::Start` (`0x09264410`) keeps the player's hierarchy loaded (`CLoadKeeper::KeepEntityRes`)
+and, with the keep-player-state flag `GameChangeWorld` always sets, saves it into the travel database:
+`CTravelDB::SaveEntity` (`0x09262530`) calls `CPersistenceDB::AddHierarchy` on the player's root in its
+mode 3, which saves the whole hierarchy in full **(RE-verified)**. The player arrives in the new world
+with the entities they carried as they were, the gadgets in the inventory included: an archetype
+that differs between the two worlds' entity libraries keeps the old world's model on the carried
+entity. A save stores less, and loading one builds the gadgets again from the loaded world's library.
+A map gadget whose model differs per world showed world 1's model in world 2 after a world change
+and world 2's after a load **(seen in game, GOG v1.03)**.
+
+## Which world is loaded
+
+`CWorldDescriptor`'s instance describes the loaded world, and `CWorldDescriptorImpl::GetName` gives its
+name, `world1` or `world2`: `CBarkSystem::ValidateBarkState` (`0x0851d0a0`) tells the two campaign
+worlds apart by its hash. In Steam's `Dunia.dll` the instance's getter, which makes it on first use,
+is `0x102A1480` and `GetName` `0x102A28C0`, the name a `std::string` at `+0xC8` **(RE-verified)**.
 
 ## `tmpla` is a flat, empty world
 

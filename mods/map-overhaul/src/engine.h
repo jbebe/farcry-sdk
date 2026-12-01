@@ -76,5 +76,9 @@ void SetVisible(uint8_t* entity, bool visible);
 bool Visible(uint8_t* entity);
 // Whether the engine's functions above were found.
 bool Found();
+// The world loaded now, as its descriptor names it ("world1"), or null where its functions were not found; and
+// whether they were, without making the descriptor as asking for the name does.
+const char* WorldName();
+bool WorldNameFound();
 
 }

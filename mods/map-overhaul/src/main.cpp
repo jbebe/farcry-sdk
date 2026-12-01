@@ -5,6 +5,7 @@
 #include "gps.h"
 #include "level.h"
 #include "markers.h"
+#include "paper.h"
 #include "read.h"
 #include "receiver.h"
 
@@ -15,6 +16,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     const bool gps = MapOverhaul::Gps::Install();
     const bool level = MapOverhaul::Level::Install();
     const bool markers = MapOverhaul::Markers::Install();
+    const bool paper = MapOverhaul::Paper::Install();
     // Reading close turns the sheet through the hold, folding and the compass run on its hooks, and the receiver
     // beeps only while folding has the map out, so they wait on it.
     if (level) {
@@ -23,5 +25,5 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
         MapOverhaul::Read::Install();
         MapOverhaul::Receiver::Install();
     }
-    return gps || level || markers;
+    return gps || level || markers || paper;
 }

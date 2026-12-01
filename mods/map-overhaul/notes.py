@@ -15,9 +15,9 @@ BALLPOINT = "#1d3b8f"
 # Arms dealers are found by their shop building: the one by Mike's Bar has no WeaponShop marker.
 SHOP = "weaponshopbld_01.xbg"
 
-# What the game's own text says of each named place, by its detail map's texture
+# What the game's own text says of each named place, by world and by its detail map's texture
 # (docs/docs/lore/places.md).
-REMARKS = {
+REMARKS = {"world1": {
     "town": "both factions keep offices here\none hotel still open",
     "mikesplace": "Mike's Bar - expat bar,\ncontractors",
     "slaughterhouse": "Slaughter House - UFLL camp",
@@ -37,7 +37,23 @@ REMARKS = {
     "w1d3_chem_depot": "Claes Products - old chem dump",
     "w1d3_airstrip": "Airfield - crop duster",
     "w1d4_shantytown": "shanty town",
-}
+}, "world2": {
+    "capital": "Port Selao - cease-fire\nboth warlords' HQs",
+    "crossroads": "split between the factions",
+    "dogonvillage": "APR - artemisia kilns",
+    "dogonring": "Tambossa's base",
+    "outpost": "APR outpost",
+    "borderpost": "old border crossing",
+    "crashsite": "Hind wreck - 500 lb bomb",
+    "polytechnique": "APR bomb-making",
+    "airport": "relief drops land here",
+    "diamondmine": "TaeMoCo - a sham",
+    "dusttown": "dried up -\nLiberation Radio",
+    "pipeline": "M-S Pipeline -\nlake water sold abroad",
+    "brewery": "Seko Brewery - Mbantuwe",
+    "mikesplace2": "Marina bar",
+    "lz": "LZ - chopper",
+}}
 
 
 def handwriting():
@@ -61,12 +77,13 @@ def hand(ax, x, y, s, size, key, ha="left", va="center", gid="ink"):
                    rotation=tilt, rotation_mode="anchor", linespacing=1.0, zorder=30, gid=gid)
 
 
-def remark(ax, place, anchors, y, scale, symbols):
+def remark(ax, world, place, anchors, y, scale, symbols):
     # Anchors are where the remark may start, best first: an x and the alignment that goes with it.
-    if place in REMARKS:
+    said = REMARKS[world].get(place)
+    if said:
         x, ha = anchors[0]
-        text = hand(ax, x, y, REMARKS[place], 34 * symbols, place, ha=ha,
-                    va="top" if "\n" in REMARKS[place] else "center", gid="ink-remark")
+        text = hand(ax, x, y, said, 34 * symbols, place, ha=ha, va="top" if "\n" in said else "center",
+                    gid="ink-remark")
         text.anchors = anchors
 
 

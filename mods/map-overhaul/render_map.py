@@ -1,9 +1,10 @@
-# Draws world 1 as a military topographic sheet from what extract_world.py read out of the game:
+# Draws a campaign world as a military topographic sheet from what extract_world.py read out of the game:
 # height-band tints, contours, water, roads, tracks, buildings, spot heights, names and a 1 km grid.
 import argparse
 import functools
 import json
 from pathlib import Path
+from typing import NamedTuple
 
 import matplotlib
 
@@ -23,16 +24,14 @@ import paper
 
 HERE = Path(__file__).resolve().parent
 WORLD = 5120
-# The neat line: the playable square the game's own world map covers, and a sector either side; the
-# paper's edge, a margin of 300 m outside it; and the scale the sheet is printed at, which sheet.py makes
-# the paper's size from, 1.06 m, and Map Overhaul's plugin its icons' places with: hold.py holds it where that
-# size fills the view, out on all but straight arms.
+# The neat line: the playable square the game's own world map covers, the same in both worlds, and a sector
+# either side; the paper's edge, a margin of 300 m outside it; and the scale the sheet is printed at, which
+# sheet.py makes the paper's size from, 1.06 m, and Map Overhaul's plugin its icons' places with: hold.py holds
+# it where that size fills the view, out on all but straight arms.
 NEAT = (960, 4160)
 MARGIN = 300
 EDGE = (NEAT[0] - MARGIN, NEAT[1] + MARGIN)
 SCALE = 3600
-# World X and Y to grid eastings and northings, in metres.
-GRID_ORIGIN = (612000, 1404000)
 DPI = 100
 
 PAPER = "#f4f0e2"
@@ -50,7 +49,7 @@ FONT = {style: FontProperties(fname=f"C:/Windows/Fonts/{name}")
                             ("italic", "ARIALNI.TTF"), ("bolditalic", "ARIALNBI.TTF"))}
 
 # Each named place, by its detail map's texture, as a survey sheet would print it.
-PLACES = {
+LEBOA_SAKO = {
     "town": ("PALA", "town"),
     "fishing_village": ("SHWASANA", "village"),
     "w1d4_shantytown": ("MOKUBA", "village"),
@@ -70,6 +69,48 @@ PLACES = {
     "slaughterhouse": ("Abattoir", "works"),
     "fishingcamp": ("Fish Camp", "works"),
     "lumberyard": ("Sawmill", "works"),
+}
+BOWA_SEKO = {
+    "capital": ("MOSATE SELAO", "town"),
+    "crossroads": ("SEFAPANE", "village"),
+    "dogonvillage": ("DOGON VILLAGE", "village"),
+    "dusttown": ("WEELEGOL", "village"),
+    "dogonring": ("Sediko", "feature"),
+    "outpost": ("Outpost", "works"),
+    "borderpost": ("Border Post", "works"),
+    "postoffice": ("Post Office", "works"),
+    "touristresort": ("Tourist Lodge", "works"),
+    "airport": ("Airfield", "works"),
+    "armsbazaar": ("Bazaar", "works"),
+    "polytechnique": ("Polytechnic", "works"),
+    "diamondmine": ("Diamond Mine", "works"),
+    "brewery": ("Brewery", "works"),
+    "pipeline": ("Pumping Station", "works"),
+    "pumphouse": ("Pump House", "works"),
+    "prison": ("Prison", "works"),
+    "mikesplace2": ("Marina", "works"),
+    "swamp": ("Swamp", "feature"),
+}
+
+
+# Each campaign world's sheet: the next of one series, the title and edition over it; its grid, world 2's running
+# on from world 1's, whose bottom row of level cells shows the same ground as world 2's top row; its places; and
+# what it names as its landmark: world 1 its summit, the mountain dialogue puts "one mile northeast of Pala",
+# world 2 its biggest water, Lake Segolo.
+class Sheet(NamedTuple):
+    sheet: str
+    title: str
+    edition: str
+    grid: tuple
+    places: dict
+    landmark: str
+    summit: bool
+
+
+WORLDS = {
+    "world1": Sheet("SHEET 3", "LEBOA-SAKO", "EDITION 2-LSD", (612000, 1404000), LEBOA_SAKO, "MT THABAMOLAETSA", True),
+    "world2": Sheet("SHEET 4", "BOWA-SEKO", "EDITION 1-BSK", (612000, 1404000 - 4 * 1024), BOWA_SEKO, "LAKE SEGOLO",
+                    False),
 }
 # Models that are drawn as buildings: by folder, then a footprint no smaller than this, in square metres.
 BUILDING_FOLDERS = ("graphics\\buildings\\",)
@@ -170,19 +211,19 @@ def text(ax, x, y, s, size, style="regular", color=INK, halo=PAPER, ha="center",
                    path_effects=[effects.withStroke(linewidth=pt(size * 0.18), foreground=halo)] if halo else None)
 
 
-def margins(ax, px, scale):
+def margins(ax, px, scale, sheet):
     mid = (NEAT[0] + NEAT[1]) / 2
     top, bottom = NEAT[1], NEAT[0]
     t = lambda x, y, s, size, style="regular", **kw: text(ax, x, y, s, size * scale, style, halo=None, **kw)
 
     # Above the map: series and sheet, the title and its scale, the edition, and the classification.
-    t(NEAT[0], top + 110, "SERIES M712   SHEET 3", 26, "bold", ha="left")
-    t(mid, top + 115, "LEBOA-SAKO", 72, "bold")
+    t(NEAT[0], top + 110, f"SERIES M712   {sheet.sheet}", 26, "bold", ha="left")
+    t(mid, top + 115, sheet.title, 72, "bold")
     t(mid, top + 185, f"Scale 1:{SCALE:,}".replace(",", " "), 28)
-    t(NEAT[1], top + 110, "EDITION 2-LSD", 26, ha="right")
+    t(NEAT[1], top + 110, sheet.edition, 26, ha="right")
     t(mid, top + 255, "RESTRICTED", 30, "bold")
-    first = NEAT[0] + (-(GRID_ORIGIN[0] + NEAT[0])) % 1000
-    t(first, top + 62, f"{GRID_ORIGIN[0] + first}m E.", 18)
+    first = NEAT[0] + (-(sheet.grid[0] + NEAT[0])) % 1000
+    t(first, top + 62, f"{sheet.grid[0] + first}m E.", 18)
 
     # Below it: the legend in a row, the scale bar, the notes and the classification again.
     x, y = NEAT[0] + 10, bottom - 90
@@ -238,18 +279,42 @@ def margins(ax, px, scale):
 
 
 @functools.cache
-def world():
-    terrain = dict(np.load(HERE / "work/world1/terrain.npz"))
-    features = json.loads((HERE / "work/world1/features.json").read_text())
+def world(name):
+    terrain = dict(np.load(HERE / "work" / name / "terrain.npz"))
+    features = json.loads((HERE / "work" / name / "features.json").read_text())
     return terrain, features, ndimage.gaussian_filter(terrain["heights"], 1.5)
 
 
-def draw(region, scale, out, clean, symbols=None):
+@functools.cache
+def landmark_spot(name):
+    """Where the world's landmark lies on the sheet: its summit's top, or the middle of its biggest water."""
+    terrain, _, heights = world(name)
+    inside = (slice(NEAT[0], NEAT[1]), slice(NEAT[0], NEAT[1]))
+    if WORLDS[name].summit:
+        sy, sx = np.unravel_index(np.argmax(heights[inside]), heights[inside].shape)
+    else:
+        lakes, _ = ndimage.label(water_depth(terrain)[inside] > 0)
+        biggest = np.argmax(np.bincount(lakes.ravel())[1:]) + 1
+        sy, sx = ndimage.center_of_mass(lakes == biggest)
+    return sx + NEAT[0], sy + NEAT[0]
+
+
+def landmark(ax, name, m, symbols):
+    sheet = WORLDS[name]
+    x, y = landmark_spot(name)
+    if sheet.summit:
+        text(ax, x, y + 60 * m, sheet.landmark, 26 * symbols, "bolditalic")
+    else:
+        text(ax, x, y, sheet.landmark, 26 * symbols, "bolditalic", color=BLUE)
+
+
+def draw(name, region, scale, out, clean, symbols=None):
     # Symbols, lines and lettering are sized in pixels of the sheet at 1 m a pixel; `symbols` scales them
     # apart from the ground, so a town plan can draw its streets large and its lettering as the sheet's.
     symbols = symbols or scale
     m = symbols / scale
-    terrain, features, heights = world()
+    sheet = WORLDS[name]
+    terrain, features, heights = world(name)
     x0, y0, x1, y1 = region
 
     fig = plt.figure(figsize=((x1 - x0) * scale / DPI, (y1 - y0) * scale / DPI), dpi=DPI, facecolor=PAPER)
@@ -280,7 +345,8 @@ def draw(region, scale, out, clean, symbols=None):
         label.set_fontsize(px(13))
         label.set_clip_path(neat)
 
-    depth = water_depth(terrain)[sy0:sy1 + 1, sx0:sx1 + 1]
+    water = water_depth(terrain)
+    depth = water[sy0:sy1 + 1, sx0:sx1 + 1]
     lake = ax.contourf(xs, ys, depth, levels=[0, 1e4], colors=[WATER], zorder=4)
     shore = ax.contour(xs, ys, depth, levels=[0], colors=BLUE, linewidths=px(0.9), zorder=5)
     lake.set_clip_path(neat)
@@ -316,10 +382,7 @@ def draw(region, scale, out, clean, symbols=None):
             ax.plot(x, y, "o", color=INK, markersize=px(3), zorder=12)
             text(ax, x + 6 * m, y - 6 * m, f"{z:.0f}", 14 * symbols, "italic", ha="left", va="top")
 
-    # The world's summit is the mountain dialogue names "one mile northeast of Pala".
-    inside = heights[NEAT[0]:NEAT[1], NEAT[0]:NEAT[1]]
-    sy, sx = np.unravel_index(np.argmax(inside), inside.shape)
-    text(ax, sx + NEAT[0], sy + NEAT[0] + 60 * m, "MT THABAMOLAETSA", 26 * symbols, "bolditalic")
+    landmark(ax, name, m, symbols)
 
     # A place can have more than one detail-map entity on the same texture; it is named once.
     named = set()
@@ -327,19 +390,19 @@ def draw(region, scale, out, clean, symbols=None):
         if e.get("tex") and e["tex"] not in named:
             named.add(e["tex"])
             place = Path(e["tex"]).stem.removeprefix("majorlocation_")
-            name, kind = PLACES.get(place, (None, "works"))
+            label_name, kind = sheet.places.get(place, (None, "works"))
             size, style = {"town": (40, "bold"), "village": (28, "bold"),
                            "works": (18, "regular"), "feature": (20, "italic")}[kind]
             x, y = e["pos"][0], e["pos"][1] + e["h"] / 2 + size * 0.8 * m
-            if name:
-                label = text(ax, x, y, name, size * symbols, style)
+            if label_name:
+                label = text(ax, x, y, label_name, size * symbols, style)
                 if not clean:
                     half = label.get_window_extent(fig.canvas.get_renderer()).width / scale / 2 + 14 * m
-                    notes.remark(ax, place, [(x + half, "left"), (x - half, "right")], y, scale, symbols)
+                    notes.remark(ax, name, place, [(x + half, "left"), (x - half, "right")], y, scale, symbols)
             elif not clean:
-                notes.remark(ax, place, [(x, "center")], y, scale, symbols)
+                notes.remark(ax, name, place, [(x, "center")], y, scale, symbols)
 
-    for axis, origin in enumerate(GRID_ORIGIN):
+    for axis, origin in enumerate(sheet.grid):
         for g in range(NEAT[0] + (-(origin + NEAT[0])) % 1000, NEAT[1], 1000):
             vertical = axis == 0
             ax.plot([g, g] if vertical else NEAT, NEAT if vertical else [g, g], color=INK,
@@ -350,7 +413,7 @@ def draw(region, scale, out, clean, symbols=None):
                      halo=None)
     ax.add_patch(Rectangle((NEAT[0], NEAT[0]), NEAT[1] - NEAT[0], NEAT[1] - NEAT[0], fill=False,
                            edgecolor=INK, linewidth=px(2.5), zorder=16))
-    margins(ax, px, symbols)
+    margins(ax, px, symbols, sheet)
     if not clean:
         notes.draw(ax, entities, scale, symbols, px)
 
@@ -378,12 +441,14 @@ def main():
     parser.add_argument("--region", type=float, nargs=4, default=(0, 0, WORLD, WORLD),
                         metavar=("X0", "Y0", "X1", "Y1"), help="world metres to draw")
     parser.add_argument("--scale", type=float, default=1.0, help="pixels per metre")
-    parser.add_argument("--out", default=str(HERE / "work/world1-sheet.png"))
+    parser.add_argument("--world", choices=tuple(WORLDS), default="world1")
+    parser.add_argument("--out", help="the picture to write (default: work/<world>-sheet.png)")
     parser.add_argument("--symbols", type=float, help="how large lines and lettering are drawn, the sheet's being 1"
                                                          " (default: the scale)")
     parser.add_argument("--clean", action="store_true", help="the sheet as printed, without the owner's notes")
     args = parser.parse_args()
-    draw(args.region, args.scale, args.out, args.clean, args.symbols)
+    draw(args.world, args.region, args.scale, args.out or HERE / "work" / f"{args.world}-sheet.png", args.clean,
+         args.symbols)
 
 
 if __name__ == "__main__":

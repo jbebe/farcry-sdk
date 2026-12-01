@@ -5,6 +5,11 @@ Notable changes to Map Overhaul, loosely following
 
 ## [Unreleased]
 
+### Added
+- World 2 has its own sheet: Bowa-Seko, sheet 4 of the series, its grid going on from world 1's to the
+  north, with the previous owner's notes on its places. It is the map you hold in world 2, from the
+  moment act 2 takes you there, and it is on world 2's area maps, world map and town plans.
+
 ### Changed
 - **Needs FCSE 1.5.0.** Built for its plugin API 10; an older FCSE leaves this mod unloaded and says
   so in `fcse.log`.

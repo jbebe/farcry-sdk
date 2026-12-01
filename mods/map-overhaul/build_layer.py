@@ -1,4 +1,4 @@
-# Builds layer/ from the sheet and the game's own files: the sheet in place of world 1's map textures,
+# Builds layer/ from each world's sheet and the game's own files: the sheet in place of the world's map textures,
 # its named places drawn again as town plans, the sheet as the model held in the hand, open and folded, with
 # the folded hold's own arm set, and the archetype fragments that put that model on the map, take the GPS
 # out of the vehicles and the player's arrow off the map, leave the map only the mission targets' icons, and keep
@@ -84,13 +84,16 @@ SIGN_KINDS = re.compile(r'(<value name="(?:Main|Subvert|Underground)" type="Vect
 # Lettering and lines on a town plan, against the sheet's; its ground is drawn 1024 px across.
 PLAN_SYMBOLS = 3
 TILE = 1024
-# The sheet in the hand: its files, the size its texture is drawn at, and the map's paper material it
-# copies. The game puts the area map on the material named MAPTOP, so a copy under another name keeps its
-# own texture. The copy loses MAPTOP's Map flag, which lights a map with half the sky's light whichever way
-# it faces and never lets its shade fall below a fifth of the sun, so the sheet takes the world's light as
-# the hands do; PAPER tones the paper down instead, which without the flag came out overbright.
+# The sheet in the hand: its model and skeleton, a material and paper named after each world, the size the paper
+# is drawn at, and the map's paper material, MAPTOP, they copy. The game's map texture update puts its map on
+# the material named MAPTOP; the plugin has it put the loaded world's paper there instead. World 1's material
+# keeps that name and draws the sheet; world 2's draws nothing, carried so its paper is loaded too. The copies
+# lose MAPTOP's Map flag, which lights a map with half the sky's light whichever way it faces and never lets its
+# shade fall below a fifth of the sun, so the sheet takes the world's light as the hands do; PAPER tones the
+# paper down instead, which without the flag came out overbright.
 SHEET = Path(r"graphics\objects\mapcompass\sheet")
-SHEET_FILES = ("sheet.xbg", "sheet_ref.skeleton", "sheet.xbm")
+MODEL = SHEET / "sheet.xbg"
+SKELETON = SHEET / "sheet_ref.skeleton"
 SHEET_TEXTURE = 2048
 MAPTOP = r"GRAPHICS\_MATERIALS\JFCARRIER2-M-1708200746783136.xbm"
 PAPER = 0.35
@@ -112,7 +115,7 @@ MAP_SET, FOLDED_SET = 9, 45
 FOLDED_TAG = "eqmpfold"
 MOVE = Path("common/graphics/move/movemgr.bin")
 # Each world's depload, by its path in the game; the extracted worlds archive holds it under worlds/worlds.
-DEPLOADS = {world: Path(f"worlds/{world}/generated/{world}_depload.dat") for world in ("world1", "world2")}
+DEPLOADS = {world: Path(f"worlds/{world}/generated/{world}_depload.dat") for world in render_map.WORLDS}
 # The map's model, its materials, the banks and the body the export carries, by their paths in the worlds archive.
 VANILLA_FOLDERS = (Path("graphics/objects/mapcompass"), BANK_FOLDER, Path("graphics/actors/principal_yabeck"))
 VANILLA_FILES = (Path("graphics/characters/_common/pelvis_ref.skeleton"),
@@ -148,22 +151,23 @@ def texture(tools, original, image, work):
     run(cli, "xbt", "build", copy.with_suffix(".dds"), copy.with_suffix(".xml"), "-o", out)
 
 
-def textures(source, tools, work):
+def textures(source, tools, work, name):
     levels = source / "worlds/worlds/levels"
-    render_map.draw((0, 0, render_map.WORLD, render_map.WORLD), 1, HERE / "work/world1-sheet.png", False)
-    sheet = Image.open(HERE / "work/world1-sheet.png").convert("RGB")
+    drawn = HERE / "work" / f"{name}-sheet.png"
+    render_map.draw(name, (0, 0, render_map.WORLD, render_map.WORLD), 1, drawn, False)
+    sheet = Image.open(drawn).convert("RGB")
 
     for r, row in enumerate("abcde"):
         for c in range(5):
             tile = sheet.crop((c * TILE, r * TILE, (c + 1) * TILE, (r + 1) * TILE))
-            for original in sorted((levels / f"w1_{row}_{c + 1}").glob("mapcompass*.xbt")):
+            for original in sorted((levels / f"w{name[-1]}_{row}_{c + 1}").glob("mapcompass*.xbt")):
                 texture(tools, original, tile, work)
 
     world = sheet.crop((1024, 1024, 4096, 4096))
-    for original in sorted((source / "worlds/worlds/worlds/world1").glob("mapcompass*.xbt")):
+    for original in sorted((source / "worlds/worlds/worlds" / name).glob("mapcompass*.xbt")):
         texture(tools, original, world, work)
 
-    _, features, _ = render_map.world()
+    _, features, _ = render_map.world(name)
     planned = set()
     for e in features["entities"]:
         if not e.get("tex") or e["tex"] in planned:
@@ -171,7 +175,7 @@ def textures(source, tools, work):
         planned.add(e["tex"])
         (x, y), half = e["pos"][:2], e["w"] / 2
         png = work / Path(e["tex"]).with_suffix(".png").name
-        render_map.draw((x - half, y - half, x + half, y + half), TILE / e["w"], png, False, PLAN_SYMBOLS)
+        render_map.draw(name, (x - half, y - half, x + half, y + half), TILE / e["w"], png, False, PLAN_SYMBOLS)
         plan = Image.open(png).convert("RGB")
         for original in sorted(levels.glob(f"{Path(e['tex']).parent.name}/{Path(e['tex']).stem}*.xbt")):
             texture(tools, original, plan, work)
@@ -207,25 +211,37 @@ def folded_name(name):
     return name.replace("eqmpcp", FOLDED_TAG)
 
 
+def read_pack(pack):
+    with zipfile.ZipFile(pack) as archive:
+        return {name: archive.read(name) for name in archive.namelist()}
+
+
+def write_pack(pack, files):
+    with zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in files.items():
+            archive.writestr(name, data)
+
+
 def sheet_model(source, game, tools, blender, work):
-    # sheet.py's panels, drawn with a copy of the map's paper material that shows the whole sheet, and the
-    # map's banks remade by hold.py for both hands, open and, under their folded names, folded.
+    # sheet.py's panels, drawn with world 1's copy of the map's paper material, world 2's carried beside it, and
+    # the map's banks remade by hold.py for both hands, open and, under their folded names, folded.
     cli, texconv = tools
     clips = [a for bank in BANKS + VEHICLE_BANKS
              for a in ("--clip", (BANK_FOLDER / f"1stge_uppb_{bank}.mab").as_posix())]
     model = vanilla_tree(source, work) / "graphics/objects/mapcompass/map.xbg"
     run(cli, "fc2model", "export", model, *clips, "-o", work / "map.fc2model")
     run(sys.executable, HERE / "sheet.py", work / "map.fc2model", work / "sheet.fc2model", work / "sheet.json")
-    run(cli, "fc2model", "add-material", work / "sheet.fc2model", SHEET / "sheet.xbm", "--from", MAPTOP, "--name", "SHEET")
+    materials = [SHEET / f"{world}.xbm" for world in render_map.WORLDS]
+    # World 1's keeps the name MAPTOP and draws the sheet; the others draw nothing.
+    run(cli, "fc2model", "add-material", work / "sheet.fc2model", materials[0], "--from", MAPTOP)
+    for material in materials[1:]:
+        run(cli, "fc2model", "add-material", work / "sheet.fc2model", material, "--from", MAPTOP,
+            "--name", material.stem.upper())
     for held_as in ("open", "folded"):
         run(cli, "fc2model", "extract", hold(blender, work, held_as), "-o", work / held_as, "--all")
     # The packs preview_hold.py draws.
     shutil.copy(work / "open.fc2model", HERE / "work" / "held.fc2model")
     shutil.copy(work / "folded.fc2model", HERE / "work" / "folded.fc2model")
-    out = LAYER / SHEET
-    out.mkdir(parents=True, exist_ok=True)
-    for name in SHEET_FILES:
-        shutil.copy(work / "open" / "mods" / SHEET / name, out / name)
     (LAYER / BANK_FOLDER).mkdir(parents=True, exist_ok=True)
     for bank in BANKS:
         name = f"1stge_uppb_{bank}.mab"
@@ -234,18 +250,23 @@ def sheet_model(source, game, tools, blender, work):
     for bank in VEHICLE_BANKS:
         name = f"1stge_uppb_{bank}.mab"
         shutil.copy(work / "open" / "mods" / BANK_FOLDER / name, LAYER / BANK_FOLDER / name)
-    run(cli, "xbm", "set", out / "sheet.xbm", f"DiffuseTexture1={SHEET / 'sheet.xbt'}", f"DiffuseColor1={PAPER}",
-        "--remove", "Map", "-g", game)
 
-    # The paper to its trimmed edge, which lies symmetric about the world's middle, worn along its folds.
-    png = work / "sheet.png"
+    (LAYER / SHEET).mkdir(parents=True, exist_ok=True)
+    for path in (MODEL, SKELETON, *materials):
+        shutil.copy(work / "open" / "mods" / path, LAYER / path)
     low, high = render_map.EDGE[0], render_map.WORLD - render_map.EDGE[0]
-    sheet = Image.open(HERE / "work/world1-sheet.png").convert("RGB").crop((low, low, high, high))
-    sheet = np.asarray(sheet.resize((SHEET_TEXTURE,) * 2, Image.LANCZOS))
-    Image.fromarray(paper.folds(sheet, SHEET_TEXTURE / ((high - low) / render_map.SCALE * 1000))).save(png)
-    shutil.copy(png, HERE / "work" / "sheet.png")
-    run(texconv, "-nologo", "-f", "BC1_UNORM", "-m", 0, "-dx9", "-y", "-o", work, png)
-    run(cli, "xbt", "build", work / "sheet.dds", "-o", out / "sheet.xbt")
+    for name in render_map.WORLDS:
+        run(cli, "xbm", "set", LAYER / SHEET / f"{name}.xbm", f"DiffuseTexture1={SHEET / f'{name}.xbt'}",
+            f"DiffuseColor1={PAPER}", "--remove", "Map", "-g", game)
+
+        # The paper to its trimmed edge, which lies symmetric about the world's middle, worn along its folds.
+        png = work / f"{name}-paper.png"
+        sheet = Image.open(HERE / "work" / f"{name}-sheet.png").convert("RGB").crop((low, low, high, high))
+        sheet = np.asarray(sheet.resize((SHEET_TEXTURE,) * 2, Image.LANCZOS))
+        Image.fromarray(paper.folds(sheet, SHEET_TEXTURE / ((high - low) / render_map.SCALE * 1000))).save(png)
+        shutil.copy(png, HERE / "work" / png.name)
+        run(texconv, "-nologo", "-f", "BC1_UNORM", "-m", 0, "-dx9", "-y", "-o", work, png)
+        run(cli, "xbt", "build", png.with_suffix(".dds"), "-o", LAYER / SHEET / f"{name}.xbt")
     return json.loads((work / "sheet.json").read_text())
 
 
@@ -305,8 +326,8 @@ def compass_model(source, cli, work):
     run(cli, "fc2model", "add-material", pack, LENS, "--from", WATCH_GLASS, "--name", "COMPASSLENS")
     run(cli, "fc2model", "assign-material", pack, "--from", WATCH_GLASS, "--to", LENS)
 
-    with zipfile.ZipFile(pack) as archive:
-        files = {name: archive.read(name) for name in archive.namelist()}
+    files = read_pack(pack)
+
     def file_of(path):
         return next(e["file"] for e in json.loads(files["manifest.json"])["entries"]
                     if e["path"].lower().replace("/", "\\") == path.lower())
@@ -323,9 +344,7 @@ def compass_model(source, cli, work):
             if piece["part"] in marks:
                 piece["positions"] = [0.0] * len(piece["positions"])
     files["model/mesh.json"] = json.dumps(mesh).encode()
-    with zipfile.ZipFile(pack, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name, data in files.items():
-            archive.writestr(name, data)
+    write_pack(pack, files)
     run(cli, "fc2model", "extract", pack, "-o", work / "compass", "--all")
     for game in (COMPASS_MODEL, Path(LENS)):
         out = LAYER / game
@@ -366,7 +385,7 @@ def held_sheet(text, sheet):
     def floats(values):
         return ",".join("%g" % v for v in values)
 
-    model, skeleton = SHEET / "sheet.xbg", SHEET / "sheet_ref.skeleton"
+    model, skeleton = MODEL, SKELETON
     box = 'bboxMin="%s" bboxMax="%s"' % (floats(sheet["box"][:3]), floats(sheet["box"][3:]))
     panels = [name for name in sheet["nodes"] if name.startswith(("Panel", "Bend"))]
     objects = "".join(f'<object index="{i}" meshName="{n}" boneName="{n}" {box} />' for i, n in enumerate(panels))
@@ -491,14 +510,15 @@ def main():
     parser.add_argument("--source", default=str(MAIN_TREE / "tmp/gamefiles"), help="the game's archives, extracted")
     parser.add_argument("--game", default=r"C:\Games\Far Cry 2", help="the install the map's model is read from")
     parser.add_argument("--cli", default=str(REPO / "tools/JackAll/src/JackAll.Cli/bin/Release/net10.0/jackall-cli.exe"))
-    parser.add_argument("--texconv", default=str(REPO / "tools/third-party/FCBConverter/texconv.exe"))
+    parser.add_argument("--texconv", default=str(MAIN_TREE / "tools/third-party/FCBConverter/texconv.exe"))
     parser.add_argument("--blender", default=r"C:\Programs\Blender 5.2\blender.exe")
     args = parser.parse_args()
     source, tools = Path(args.source), (args.cli, args.texconv)
     if LAYER.exists():
         shutil.rmtree(LAYER)
     with tempfile.TemporaryDirectory() as work:
-        textures(source, tools, Path(work))
+        for name in render_map.WORLDS:
+            textures(source, tools, Path(work), name)
         sheet = sheet_model(source, args.game, tools, args.blender, Path(work))
         folded_set(source, args.cli, Path(work))
         compass_model(source, args.cli, Path(work))

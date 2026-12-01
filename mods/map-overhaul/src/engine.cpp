@@ -15,6 +15,8 @@ namespace {
     using SetMatrixFn = void(__fastcall*)(uint8_t* entity, void* unused, const float* frame, void* component);
     using UnbindFn = void(__fastcall*)(uint8_t* parent, void* unused, uint32_t childLow, uint32_t childHigh);
     using SetVisibleFn = void(__fastcall*)(uint8_t* entity, void* unused, bool visible);
+    using DescriptorFn = uint8_t*(__cdecl*)();
+    using WorldNameFn = const char*(__fastcall*)(uint8_t* descriptor);
 
     FCSE::Relocation<LockFn> g_lock{FCSE::Uplay(0x004DD4F0)};
     FCSE::Relocation<GetComponentFn> g_getComponent{FCSE::Uplay(0x004E2CC0)};
@@ -26,6 +28,9 @@ namespace {
     // CEntity::SetIsVisible(bool).
     FCSE::Relocation<SetVisibleFn> g_setVisible{FCSE::Pattern(
         "53 8B 5C 24 08 33 C0 8A E3 56 8B F1 57 33 FF 33 46 70 25 00 01 00 00 31 46 70")};
+    // CWorldDescriptor's instance, made on first use, and CWorldDescriptorImpl::GetName, the world it describes.
+    FCSE::Relocation<DescriptorFn> g_descriptor{FCSE::Uplay(0x002A1480)};
+    FCSE::Relocation<WorldNameFn> g_worldName{FCSE::Uplay(0x002A28C0)};
 
     constexpr ptrdiff_t kHandleCount = 0x08;
     constexpr ptrdiff_t kHandleEntity = 0x0C;
@@ -126,6 +131,14 @@ bool Visible(uint8_t* entity) {
 
 bool Found() {
     return g_lock && g_getComponent && g_bind && g_unbind && g_setMatrix && g_setVisible;
+}
+
+const char* WorldName() {
+    return WorldNameFound() ? g_worldName(g_descriptor()) : nullptr;
+}
+
+bool WorldNameFound() {
+    return g_descriptor && g_worldName;
 }
 
 }
