@@ -38,7 +38,7 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: cb1edc64 2026-11-18 - since sound-overhaul-1.0.3; after 20db6f0 only the re-encoded banks changed, data
+- simplify: 2cb21bcb 2026-12-01 - since sound-overhaul-1.1.0; nothing it ships changed since the tag
 
 ## Release order
 
