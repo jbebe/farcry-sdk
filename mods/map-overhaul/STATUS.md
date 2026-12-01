@@ -38,17 +38,15 @@ Stage: active
 
 ## To validate
 
-- steps any save in world 1, then one in world 2: the map folded and open, on foot and in a car, shows the sheet, never the game's own drawn area map or town plan, which the layer no longer replaces - seen by fc2drive in world 1 on a hill, in Pala where its town plan showed and from a Datsun's seat
-
 ## Approvals
 
-- played: 0bac3d9d 2026-12-01 - "I checked the game", "from my end all is validated", given at 894424bd; 0bac3d9d commits the same layer byte for byte
+- played: 9bc58bad 2026-12-01 - "yes its hold", over the dead area maps and town plans dropped, the held map seen by fc2drive showing the sheet in world 1; "from my end all is validated" at 894424bd
 - page text: 894424bd 2026-12-01 - "I read the page"
 
 ## Checks
 
-- reach: 0bac3d9d 2026-12-01 - since 82aa8fbb ; the passes since 82aa8fbb and since 11f7cd10, the user: "reach is done"; the cleanup before release changes no behaviour, its layer byte-identical, and 0bac3d9d only commits that layer
-- simplify: 0bac3d9d 2026-12-01 - since never released; four reviews over the whole mod: engine helpers and constants into engine.h, the dependency index parsed once, the world's water and peaks cached, dead code and history comments out; the vehicle flags left as they are, being the user's tuned vehicle work, and the duplicates shared with other mods left
+- reach: 9bc58bad 2026-12-01 - since 82aa8fbb ; the passes since 82aa8fbb and since 11f7cd10, the user: "reach is done"; the cleanup before release changes no behaviour, its layer byte-identical; 9bc58bad drops textures only UpdateMapTexture shows, which the paper hook never calls
+- simplify: 9bc58bad 2026-12-01 - since never released; 9bc58bad only removes code; four reviews over the whole mod: engine helpers and constants into engine.h, the dependency index parsed once, the world's water and peaks cached, dead code and history comments out; the vehicle flags left as they are, being the user's tuned vehicle work, and the duplicates shared with other mods left
 
 ## Release order
 
