@@ -3,7 +3,7 @@
 Notable changes to Aiming Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.5.0] - 2026-12-01
 
 ### Changed
 - **The scope costs little more than the game's own.** With the scope surroundings on, the game
