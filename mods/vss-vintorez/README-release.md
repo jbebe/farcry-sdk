@@ -5,8 +5,13 @@ skeleton and animation set, semi-automatic, a ten-round magazine off the sniper 
 Dragunov's jam and break behaviour in place of a weapon that never failed.
 
 The mesh, the textures, the icons, the name in all eleven languages, the shot sound and the reload
-all ship with it. Damage stays the Dart Rifle's — that is what keeps it a stealth weapon rather than
-a battle rifle.
+all ship with it. It hits as hard as the MAC-10, light for a rifle, and any body hit still downs a
+soldier — a stealth weapon rather than a battle rifle.
+
+## Requirements
+
+- **JackAll 1.10.0 or the Vortex extension 0.8.1, or later**, to install it. Older versions can't
+  merge the reload's animations.
 
 ## Installing
 

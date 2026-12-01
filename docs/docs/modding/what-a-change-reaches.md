@@ -52,6 +52,10 @@ reason is known, the linked page has it.
   brain, a MOVE graph. JackAll merges fragments of these; it does not merge `.gosm` files.
 - **Shared namespaces.** Sound ids, `.spk` names and MOVE values are one space across all mods: see
   [Claimed MOVE values](./claimed-move-values.md).
+- **An older installer.** A layer written in a format JackAll changed, such as MOVE fragments in their
+  new form, needs that JackAll or the matching Vortex extension, and nothing in the archive says which:
+  an older one may install it without an error and play the wrong animation. The release readme and
+  the page text name the minimum.
 - **Community mods alongside.** A mod that ships a whole `patch.dat` (Realism Plus Redux) replaces our
   layer unless it goes in through the installer. Redux, Realism Plus and Scubrah's patch each ship
   their own `weapons.gosm.xml`.
@@ -143,6 +147,10 @@ reason is known, the linked page has it.
 - **Sharing a rig.** A gun given another gun's animation set takes clips from the donor.
 - **World objects react to impact level**, not to bullets: red and yellow barrels, the outposts'
   molotov and grenade stations, ammo boxes. See [Stims and damage](../engine-internals/stims-and-damage.md).
+- **Impact level is also penetration.** A bullet loses each material's `iPiercingResistance` and goes
+  on while 1 is left, so a higher level carries a shot through a body, a bush or thin cover into what
+  stands behind, with its weapon's hit severities. See
+  [Stims and damage](../engine-internals/stims-and-damage.md#range-and-penetration).
 - **Muzzle flash and light** belong to the gun, so they reach every shooter, soldiers included. See
   [Muzzle flash](../engine-internals/muzzle-flash.md).
 - **Two guns of one class.** The stock game selects guns by class.

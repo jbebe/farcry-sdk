@@ -12,8 +12,8 @@ Notable changes to the VSS Vintorez, loosely following
   AK-47's 6th, as befits a subsonic round. A soldier still goes down from any hit.
 
 ### Changed
-- **Needs a JackAll newer than 1.9.0, or a Vortex extension newer than 0.8.0.** The reload's
-  animation fragments are written in their new form.
+- **Needs JackAll 1.10.0 or the Vortex extension 0.8.1, or later.** The reload's animation
+  fragments are written in their new form.
 
 ## [1.1.1] - 2026-11-18
 

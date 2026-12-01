@@ -24,7 +24,7 @@ Stage: maintenance
 
 ## To validate
 
-- The reload plays its own animation with the regenerated MOVE fragments - byte comparison only
+- range the VSS (the Dart Rifle) in hand: the reload, the draw, a jam and a slide each play the VSS's own animation, not the Dart Rifle's, with the regenerated MOVE fragments - byte comparison only
 
 ## Approvals
 
@@ -39,7 +39,8 @@ Stage: maintenance
 
 - after fcse-1.4.0
 - after aiming-overhaul-1.1.0
-- with JackAll's and the Vortex extension's next releases: the MOVE fragments are in their new form
+- after jackall-1.10.0
+- after vortex-0.8.1
 
 ## Collisions
 

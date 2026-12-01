@@ -222,9 +222,11 @@ The donor works in game, so any difference between the two images in the same vi
 
 ## Deliberate, not missing
 
-- **Damage is the Dart Rifle's.** `Stim_ImpactDamage.nLevel` is 5 against the Dragunov's 25 and
+- **Damage is light.** `Stim_ImpactDamage.nLevel` is 7, the MAC-10's, against the Dragunov's 25, and
   `fPhysImpulse` 10 against 60, so it kills a soft target but does little to a tough one — which is
-  what makes it a stealth weapon rather than a battle rifle. It does **not** tranquilize: both
+  what makes it a stealth weapon rather than a battle rifle; a red barrel takes 10 hits. The level is
+  also what the bullet pierces with: 7 goes through one body or thin cover with 1 left, and the
+  `Kill` severities would make that hit kill too (inferred, not tried). It does **not** tranquilize: both
   hit-location severities are `Kill`, it fires `Bullet` rather than `Projectile`, and no dart is
   spawned. `MuzzleStims.fRadius` is 2.5 m against the Dragunov's 150, and that — not `bIsSilent` —
   is what carries the suppression.
