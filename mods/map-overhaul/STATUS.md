@@ -42,11 +42,12 @@ Stage: active
 - steps the bus to world 2 with the map out, then a mission restart with it out: the sheet eases into the hands as always, and the receiver beeps by a case in world 2 - nothing
 - steps the map out beside a diamond case: drive past it, and listen from the next room of its building - the beep follows the case and sounds from your belt - dying beside it seen by the user (2026-12-01): the beep stops
 - steps the map out, then a malaria pill, a mission handing you documents or a weapon, and a cutscene: the map goes away and comes back as the game's does - nothing
-- steps Third Person installed, the full sheet out in the view over the shoulder: both hands on the sheet's edges - nothing- steps a new game as another of the mercenaries, then the tutorial: the map held by both hands on its edges; the objective and hint tell you to take out the map, and with it out the receiver beeps by the tutorial's case - nothing
+- steps Third Person installed, the full sheet out in the view over the shoulder: both hands on the sheet's edges - nothing
+- steps a new game as another of the mercenaries, then the tutorial: the map held by both hands on its edges; the objective and hint tell you to take out the map, and with it out the receiver beeps by the tutorial's case - nothing
 
 ## Approvals
 
-- played: 3aba2b7d 2026-12-01 - the map and compass in every car, both boats and the quad, R's swaps, and the reach fixes tried: "it finally works. all of it."
+- played: 966e155f 2026-12-01 - the world 2 sheet: "everything seems to be working"
 ## Checks
 
 - reach: 8cad7815 2026-12-01 - since 11f7cd10 ; the world 2 sheet and its paper put on by the game's own map texture update: SetMapTexture lets go of the hold it is given, the map comes out again after the change of world and so takes world 2's paper, a town's map level underneath leaves the paper on, Inventory Overhaul's notebook still draws its pages; the vehicle work from b4a6b714 to 11f7cd10 still to reach
