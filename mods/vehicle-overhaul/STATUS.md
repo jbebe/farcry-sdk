@@ -57,12 +57,13 @@ Stage: active
 
 ## Approvals
 
-- played: d04a2176 2026-11-18 - "I read all texts and played all mods and validated all lines"
+- played: df829cb4 2026-12-01 - the test card since 1.2.0: "1,2,3,4 all verified"
 - page text: d04a2176 2026-11-18 - "I read all texts and played all mods and validated all lines"
 
 ## Checks
 
-- simplify: 0089810 2026-11-15 - since vehicle-overhaul-1.1.0
+- simplify: df829cb4 2026-12-01 - since vehicle-overhaul-1.2.0; the pairing table sized by the cars the overhaul changes, the free slot found where it is taken; the subscriber lists kept as the frame tick's, one record per car and the per-step scans left
+- reach: df829cb4 2026-12-01 - since vehicle-overhaul-1.2.0
 
 ## Release order
 
