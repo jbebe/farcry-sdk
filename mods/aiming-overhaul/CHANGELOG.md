@@ -14,8 +14,8 @@ Notable changes to Aiming Overhaul, loosely following
 - **The gun stays low after a sprint.** It no longer comes up by itself when the sprint ends: it
   stays low until you fire or aim. Right as the sprint ends it still takes a moment before it fires
   or aims, longer the heavier it is; after that, fire or aim works at once and the gun comes up as it
-  does. A gun you switch to comes up as the game draws it. The switch is now called Gun low after
-  sprint.
+  does. A gun you switch to comes up as the game draws it, and so does the gun after a heal or a
+  load. The switch is now called Gun low after sprint.
 
 ### Fixed
 - **A heal straightens you up.** Leaning into a syringe or a critical heal left its animation off to

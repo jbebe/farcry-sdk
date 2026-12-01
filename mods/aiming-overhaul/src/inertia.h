@@ -14,9 +14,12 @@ namespace AimingOverhaul::Inertia {
 bool Install();
 
 // Once a frame on the game thread, after the look's turn is measured, with how far the player has
-// settled into the sights or a scope, from nought to one. Without a gun of the player's own in the
-// hands, as on a mounted gun, the arms are left to the game and its own slide.
-void Update(float seconds, float aimed, bool gunInHands);
+// settled into the sights or a scope, from nought to one.
+void Update(float seconds, float aimed);
+
+// The arms left to the game and its own slide at once, as with no gun of the player's own in the
+// hands.
+void Drop();
 
 // How far the arms slide this frame; none while switched off.
 Body::Offset Posed();

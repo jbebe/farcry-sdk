@@ -39,9 +39,7 @@ namespace {
 
 void AimingOverhaul::Wall::Update(float seconds, const float eye[3], const float forward[3]) {
     if (eye == nullptr) {
-        g_swing = 0.0f;
-        g_clear = 0.0f;
-        g_blocked = false;
+        Drop();
         return;
     }
     float target = 0.0f;
@@ -65,6 +63,12 @@ void AimingOverhaul::Wall::Update(float seconds, const float eye[3], const float
     } else if (g_swing < kFreeBelow) {
         g_blocked = false;
     }
+}
+
+void AimingOverhaul::Wall::Drop() {
+    g_swing = 0.0f;
+    g_clear = 0.0f;
+    g_blocked = false;
 }
 
 AimingOverhaul::Body::Offset AimingOverhaul::Wall::Posed() {

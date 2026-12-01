@@ -108,6 +108,9 @@ reason is known, the linked page has it.
   crouch-walk.
 - **Other states that take the input or the view**: a malaria attack, a buddy rescue, the player's
   death, sleeping.
+- **The weapon's safe mode** (the tutorial and two missions, and a door): the game lowers the gun and
+  refuses fire and aim, so an offset of a mod's own adds to its lowering, and one that waits for fire
+  or aim waits through it.
 - **Death and what follows.** Running out of health ends one of three ways: a buddy rescue (the fall,
   the buddy's arrival, the heal), a scripted death, or no rescue, with its own variants in water and
   from a vehicle; each takes the player's pose, view and HUD its own way (read from code). See
@@ -270,7 +273,8 @@ reason is known, the linked page has it.
 ## Drawing
 
 - **A shared engine buffer**, such as the depth buffer, read by another mod: a change of its format
-  breaks the other reader.
+  breaks the other reader, and what one mod writes into it, every later pass reads: another mod's, the
+  engine's own and an injector's shaders.
 - **A device reset** frees `D3DPOOL_DEFAULT` resources.
 - **Foliage in rays and camera booms**: leaves and swaying trunks come in and out of a ray's reach.
 

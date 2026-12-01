@@ -24,7 +24,7 @@ namespace {
     constexpr ptrdiff_t kEntityAxes = 0x30;
     constexpr ptrdiff_t kEntityPlace = 0x60;
 
-    // CVehicle::GetCurrentVehicle(pawn) and CInventoryViewPawn::GetEquippedGadget, __thiscall.
+    // CVehicle::GetCurrentVehicle(pawn), and CInventoryViewPawn::GetEquippedGadget on the inventory.
     using CurrentVehicleFn = void*(__cdecl*)(uint8_t* pawn);
     using EquippedGadgetFn = void*(__fastcall*)(uint8_t* inventory);
     FCSE::Relocation<CurrentVehicleFn> g_currentVehicle{FCSE::Uplay(0x000E7330)};

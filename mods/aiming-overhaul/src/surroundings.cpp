@@ -45,7 +45,7 @@ namespace {
 
     // The shader, where the surroundings are laid down this frame: switched on or `covering` what
     // was hidden for them, with the second view drawn.
-    IDirect3DPixelShader9* Ready(IDirect3DDevice9* device, bool covering) {
+    IDirect3DPixelShader9* Shader(IDirect3DDevice9* device, bool covering) {
         return (g_enabled || covering) && AimingOverhaul::SecondView::Latest() != nullptr
                    ? g_shader.Get(device)
                    : nullptr;
@@ -96,7 +96,7 @@ namespace {
 
 void AimingOverhaul::Surroundings::OnGunDepth(IDirect3DDevice9* device) {
     const uint32_t frame = Frame::Number();
-    if (g_hiddenFrame == frame || Ready(device, false) == nullptr) {
+    if (g_hiddenFrame == frame || Shader(device, false) == nullptr) {
         return;
     }
     if (const std::optional<Eyepiece::Opening> opening = Eyepiece::Open()) {
@@ -124,7 +124,7 @@ void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
     }
     // What the depth pass hid this frame is covered even if the switch has gone off since.
     IDirect3DPixelShader9* shader =
-        opening ? Ready(device, g_hiddenFrame == Frame::Number()) : nullptr;
+        opening ? Shader(device, g_hiddenFrame == Frame::Number()) : nullptr;
     if (shader == nullptr) {
         return;
     }

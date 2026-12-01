@@ -6,9 +6,11 @@
 
 namespace AimingOverhaul::Wall {
 
-// Once a frame, from the eye and the view's direction. A null eye, not known yet or with no gun of
-// the player's own in the hands, frees the gun at once.
+// Once a frame, from the eye, null while it is not known yet, and the view's direction.
 void Update(float seconds, const float eye[3], const float forward[3]);
+
+// The gun free at once, as with no gun of the player's own in the hands.
+void Drop();
 
 // How far the arms hold the gun swung down this frame.
 Body::Offset Posed();

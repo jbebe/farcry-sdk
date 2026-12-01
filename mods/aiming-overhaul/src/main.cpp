@@ -162,8 +162,9 @@ namespace {
                !Pawn::InVehicle(pawn) && !Pawn::GadgetOut(pawn);
     }
 
-    // Whether the aim key is held, and whether the gun near walls or low after a sprint let go of the
-    // sights it asked for.
+    // Fire pressed; whether the aim key is held; and whether the gun near walls or low after a sprint
+    // let go of the sights it asked for.
+    constexpr uint32_t kFire = FCSE::Crc32("startshooting");
     constexpr uint32_t kAim = FCSE::Crc32("startironsight");
     constexpr uint32_t kAimReleased = FCSE::Crc32("stopironsight");
     bool g_aimHeld = false;
@@ -178,7 +179,9 @@ namespace {
     void OnSignal(uint32_t signal) {
         AimingOverhaul::Breath::OnSignal(signal);
         AimingOverhaul::Lean::OnSignal(signal);
-        AimingOverhaul::Ready::OnSignal(signal);
+        if (signal == kFire || signal == kAim) {
+            AimingOverhaul::Ready::Raise();
+        }
         if (signal == kAim) {
             g_aimHeld = true;
         } else if (signal == kAimReleased) {
@@ -191,19 +194,28 @@ namespace {
     // eye's drift.
     AimingOverhaul::Aim::Adjust OnAimFrame(uint8_t* pawn, float seconds) {
         using namespace AimingOverhaul;
-        // Back on foot from a load, a vehicle or a mounted gun, the player stands upright.
+        // Back on foot from a load, a vehicle or a mounted gun, the player stands upright, the gun up.
         if (!OnFoot(pawn)) {
             Lean::Stop();
+            Ready::Drop();
         }
         g_pawn = pawn;
         g_seen = GetTickCount64();
         const bool sprinting = Pawn::Is(pawn, Pawn::kSprint);
-        const float roll = Lean::Update(pawn, seconds, !sprinting && !Pawn::Healing(pawn), Body::Found());
-        float forward[3];
-        Aim::Forward(forward);
-        const bool gunInHands = GunInHands(pawn);
-        Wall::Update(seconds, gunInHands ? Aim::Eye() : nullptr, forward);
-        Ready::Update(seconds, sprinting, Weight::Kilograms(), gunInHands);
+        const bool healing = Pawn::Healing(pawn);
+        const float roll = Lean::Update(pawn, seconds, !sprinting && !healing, Body::Found());
+        // Without a gun of the player's own in the hands, or in a heal, the arms are the game's.
+        if (!healing && GunInHands(pawn)) {
+            float forward[3];
+            Aim::Forward(forward);
+            Wall::Update(seconds, Aim::Eye(), forward);
+            Ready::Update(seconds, sprinting, Weight::Kilograms());
+            Inertia::Update(seconds, (std::max)(Aim::Settled(), Aim::Scoped()));
+        } else {
+            Wall::Drop();
+            Ready::Drop();
+            Inertia::Drop();
+        }
         // Sights let go of come back once the gun is free, if the aim key is still held.
         if (GunDown()) {
             Pawn::DropSights(pawn);
@@ -218,7 +230,6 @@ namespace {
         const float health = Pawn::Health(pawn);
         Health::Set(health);
         Stance::Update(pawn, seconds);
-        Inertia::Update(seconds, (std::max)(Aim::Settled(), Aim::Scoped()), gunInHands);
         Recoil::Update(seconds);
         const ShotShake::Turn shake = ShotShake::Update(seconds);
         const Hit::Punch punch = Hit::Update(seconds);

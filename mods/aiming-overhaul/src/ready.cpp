@@ -2,15 +2,11 @@
 #include "ready.h"
 
 #include "ease.h"
-#include "fcse_api.h"
 
 #include <algorithm>
 #include <atomic>
 
 namespace {
-    constexpr uint32_t kFire = FCSE::Crc32("startshooting");
-    constexpr uint32_t kAim = FCSE::Crc32("startironsight");
-
     // Seconds the gun takes to come up, and the end of a sprint holds it, the first and the second
     // more for each kilogram it weighs; and seconds for it to go low as a sprint starts.
     constexpr float kRaise = 0.25f;
@@ -29,8 +25,8 @@ namespace {
     float g_held = 0.0f;
 }
 
-void AimingOverhaul::Ready::Update(float seconds, bool sprinting, float kilograms, bool gunInHands) {
-    if (!g_enabled || !gunInHands) {
+void AimingOverhaul::Ready::Update(float seconds, bool sprinting, float kilograms) {
+    if (!g_enabled) {
         Drop();
         return;
     }
@@ -50,10 +46,8 @@ void AimingOverhaul::Ready::Update(float seconds, bool sprinting, float kilogram
     }
 }
 
-void AimingOverhaul::Ready::OnSignal(uint32_t signal) {
-    if (signal == kFire || signal == kAim) {
-        g_raise = true;
-    }
+void AimingOverhaul::Ready::Raise() {
+    g_raise = true;
 }
 
 void AimingOverhaul::Ready::Drop() {

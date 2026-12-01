@@ -59,14 +59,8 @@ bool AimingOverhaul::Inertia::Install() {
     return g_owns;
 }
 
-void AimingOverhaul::Inertia::Update(float seconds, float aimed, bool gunInHands) {
-    TurnSlide::SetTaken(g_enabled && gunInHands);
-    if (!gunInHands) {
-        g_right = 0.0f;
-        g_up = 0.0f;
-        g_twitch = 0.0f;
-        return;
-    }
+void AimingOverhaul::Inertia::Update(float seconds, float aimed) {
+    TurnSlide::SetTaken(g_enabled);
     if (seconds <= 0.0f) {
         return;
     }
@@ -84,6 +78,13 @@ void AimingOverhaul::Inertia::Update(float seconds, float aimed, bool gunInHands
     g_right = settle(g_right, right);
     g_up = settle(g_up, up);
     g_free = 1.0f - aimed;
+}
+
+void AimingOverhaul::Inertia::Drop() {
+    TurnSlide::SetTaken(false);
+    g_right = 0.0f;
+    g_up = 0.0f;
+    g_twitch = 0.0f;
 }
 
 AimingOverhaul::Body::Offset AimingOverhaul::Inertia::Posed() {
