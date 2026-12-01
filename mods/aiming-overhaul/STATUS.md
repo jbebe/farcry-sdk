@@ -75,7 +75,7 @@ Stage: active
 ## Approvals
 
 - played: eb534de5 2026-12-01 - the test card since 1.4.0: "it works held low, i like it", and every other line "works"
-- page text: d04a2176 2026-11-18 - "I read all texts and played all mods and validated all lines"
+- page text: 5080746c 2026-12-01 - the gun-low bullet, the switch's name and the whole-patch.dat line: "I read it its fine."
 
 ## Checks
 
