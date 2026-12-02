@@ -82,13 +82,13 @@ Stage: active
 - played: ad7a904f 2026-11-14 - world 1 on GOG, with UFCP, Aiming, Flashlight, Sky, Sound, Vehicle and VSS: "I really enjoyed this round."
 - played: 90229be9 2026-11-14 - grenades and the flank, world 1 on GOG with the same mods: "Okay this is starting to be really good. I cant stay at one place because I'm smoked out with grenades. They dont aggro on me because they are happy behind their covers and its me who need to make the move. This is perfect."
 - played: 4ede99ff 2026-11-19 - the rename from Difficulty Overhaul counted as played, by the user
-- played: 0e0fc843 2026-12-02 - world 1 on GOG, a drive past a rifleman, then squads and snipers: "yes", it played well
+- played: 3fd16839 2026-12-02 - world 1 on GOG, a drive past a rifleman, then squads and snipers: "yes", it played well (given at the worktree's 0e0fc843, the same code)
 - page text: 3fd16839 2026-12-02 - BBCode and short message: "both are read"
 
 ## Checks
 
-- simplify: 797f944f 2026-12-02 - the whole plugin, never released
-- reach: 797f944f 2026-12-02 - since 82aa8fbb
+- simplify: 3fd16839 2026-12-02 - the whole plugin, never released
+- reach: 3fd16839 2026-12-02 - since 82aa8fbb
 
 ## Release order
 
