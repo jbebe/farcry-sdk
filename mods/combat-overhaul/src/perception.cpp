@@ -28,7 +28,6 @@ namespace {
     using CheckFn = float(__fastcall*)(void* check, void* unused, bool* applies);
     using TargetDistanceFn = float(__fastcall*)(const void* context);
     using TimeOfDayFn = float(__fastcall*)(void* senses);
-    using GetCurrentVehicleFn = void*(__cdecl*)(void* pawn);
     using HierarchyFn = const uint8_t*(__fastcall*)(const void* object);
     // __thiscall with four stack arguments; `invert` reads the bonus negated.
     using BonusFn = float(__fastcall*)(void* bonuses, void* unused, const uint32_t* category,
@@ -75,7 +74,6 @@ namespace {
     // vehicle a pawn sits in.
     FCSE::Relocation<TargetDistanceFn> g_targetDistance{FCSE::Uplay(0x00614F50)};
     FCSE::Relocation<TimeOfDayFn> g_timeOfDay{FCSE::Uplay(0x00A01200)};
-    FCSE::Relocation<GetCurrentVehicleFn> g_currentVehicle{FCSE::Uplay(0x000E7330)};
     // A pawn's bonus of one name from its bonus plans, the camo suit's `stealth` among them, and the
     // category the grass check asks it under.
     FCSE::Relocation<BonusFn> g_bonus{FCSE::Uplay(0x0007E280)};
@@ -365,7 +363,7 @@ namespace {
     // Seconds a sighting of the player in the open holds.
     constexpr double kOpenHold = 1.0;
     // Every check of the player as a line, at most this often per soldier, when the game is launched
-    // with the switch; fc2drive's perception scenario reads it to see where the soldier looks.
+    // with the switch: where the soldier looks.
     constexpr char kTraceSwitch[] = "-perceptiontrace";
     constexpr double kTraceSeconds = 0.25;
     bool g_trace = false;
@@ -416,7 +414,7 @@ namespace {
         // Animals and the player in a vehicle keep the game's own sight.
         const uint32_t pawnAgent = soldier != nullptr ? SixthClass(soldier) : 0;
         if (entity == nullptr || pawnAgent == 0 || pawnAgent != SixthClass(player) ||
-            g_currentVehicle(pawn) != nullptr) {
+            Game::VehicleOf(pawn) != nullptr) {
             return;
         }
         const auto* context = reinterpret_cast<const uint8_t*>(ctx->esi);
@@ -442,7 +440,7 @@ namespace {
         look.close = movingUpright && distance <= kArmsLength;
         look.flashlight = Flashlight::Seen(eye);
         void* soldierPawn = Shooting::Pawn(soldier);
-        void* vehicle = g_currentVehicle(soldierPawn);
+        void* vehicle = Game::VehicleOf(soldierPawn);
         look.driving = vehicle != nullptr && Drives(vehicle, Game::EntityOf(soldierPawn));
         if (look.driving) {
             Game::Forward(Game::EntityOf(vehicle), look.ahead);
@@ -569,7 +567,7 @@ namespace {
     // Whether grass hides the player from soldier `id`: as his check found now, or within kGrassHold.
     bool HeldInGrass(uint32_t id, bool grass, double now) {
         std::lock_guard<std::mutex> lock(g_seenLock);
-        Seen& seen = g_seen[id];
+        Seen& seen = Remember(g_seen, id);
         if (grass) {
             seen.grass = now;
         }
@@ -618,7 +616,7 @@ namespace {
     bool HeldBehindGrass(uint32_t id, const uint8_t* context, double now) {
         {
             std::lock_guard<std::mutex> lock(g_seenLock);
-            const Seen& seen = g_seen[id];
+            const Seen& seen = Remember(g_seen, id);
             if (now - seen.walked < kWalkHold) {
                 return seen.behindGrass;
             }
@@ -634,7 +632,7 @@ namespace {
         }
 
         std::lock_guard<std::mutex> lock(g_seenLock);
-        Seen& seen = g_seen[id];
+        Seen& seen = Remember(g_seen, id);
         seen.walked = now;
         seen.behindGrass = behind;
         if (g_trace) {
@@ -659,7 +657,7 @@ namespace {
     // Of a gap between his looks, at most kLookGap counts as in sight.
     bool HeldBack(uint32_t id, double now, bool inSight, float delay) {
         std::lock_guard<std::mutex> lock(g_seenLock);
-        Seen& seen = g_seen[id];
+        Seen& seen = Remember(g_seen, id);
         const double gap = seen.looked < 0.0 ? 0.0 : now - seen.looked;
         seen.looked = now;
         const double held = inSight ? std::min(gap, kLookGap) : 0.0;
@@ -677,7 +675,7 @@ namespace {
     // Whether soldier `id` heard the player fire lately enough for the shot to give him away.
     bool HeardShot(uint32_t id, double now) {
         std::lock_guard<std::mutex> lock(g_seenLock);
-        const double heard = g_seen[id].heard;
+        const double heard = Remember(g_seen, id).heard;
         return heard >= 0.0 && now - heard <= kGivenAwaySeconds;
     }
 
@@ -686,10 +684,10 @@ namespace {
             // A soldier the shot itself alerts only learns where it came from.
             void* agent = Shooting::ProcessorSoldier(processor);
             if (agent != nullptr && Shooting::Alert(agent)) {
-                const uint32_t id = Shooting::ShooterId(Shooting::OfAgent(agent));
+                const uint32_t id = Shooting::Id(agent);
                 const double now = Game::Now();
                 std::lock_guard<std::mutex> lock(g_seenLock);
-                g_seen[id].heard = now;
+                Remember(g_seen, id).heard = now;
             }
         }
         g_originalProcessStim(processor, unused, stim);
@@ -875,6 +873,8 @@ namespace {
         return hidden;
     }
 
+    // Holds the shot that gave the player away and a sighting of him in the open, and logs what the
+    // soldier makes of him as it rises.
     void Report(const Look& look, uint32_t id, double now, const float* eye, float visibility, float distance,
                 const char* moving, Zone zone, const Hiding& hiding, const char* state, float notice,
                 float recognise) {
@@ -882,10 +882,7 @@ namespace {
                           : visibility >= Shooting::FuzzyLine(look.soldier) ? 1
                                                                             : 0;
         std::lock_guard<std::mutex> lock(g_seenLock);
-        if (g_seen.size() > 512) {
-            g_seen.clear();
-        }
-        Seen& seen = g_seen[id];
+        Seen& seen = Remember(g_seen, id);
         // The shot that gave the player away holds while the soldier keeps him in view.
         if (hiding.givenAway) {
             seen.heard = now;
@@ -1033,7 +1030,7 @@ namespace {
 
 void InstallPerception() {
     g_trace = std::strstr(GetCommandLineA(), kTraceSwitch) != nullptr;
-    if (!g_conesSet || !g_targetDistance || !g_timeOfDay || !g_currentVehicle || !g_distance ||
+    if (!g_conesSet || !g_targetDistance || !g_timeOfDay || !Game::VehicleFound() || !g_distance ||
         !g_fov || !g_stance || !g_speed || !g_grass || !g_sampling ||
         !Hook(g_evaluate, &EvaluateDetour, &g_originalEvaluate) ||
         !FCSE::ApiPointer()->MidHook(g_conesSet.get(), &OnConesSet)) {

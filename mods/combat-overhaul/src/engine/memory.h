@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
 #include <unordered_map>
 
 namespace CombatOverhaul {
@@ -25,14 +26,17 @@ inline const float* Vec3(const void* object, ptrdiff_t offset) {
     return reinterpret_cast<const float*>(static_cast<const uint8_t*>(object) + offset);
 }
 
-// An engine object's entry in a feature's map; past 512 objects it forgets them all, since dead
-// ones are never erased.
-template <typename T>
-T& Remember(std::unordered_map<const void*, T>& objects, const void* object) {
-    if (objects.size() > 512) {
+// The most objects a feature's map holds before it forgets them all, since dead ones are erased only
+// as the world unloads (ForgetOnUnload).
+inline constexpr size_t kMostRemembered = 512;
+
+// An engine object's entry in a feature's map, keyed by its address or its id.
+template <typename Key, typename T>
+T& Remember(std::unordered_map<Key, T>& objects, const std::type_identity_t<Key>& key) {
+    if (objects.size() > kMostRemembered) {
         objects.clear();
     }
-    return objects[object];
+    return objects[key];
 }
 
 // Hooks the engine function `site`, keeping what it called in `original`. False when the function
@@ -42,6 +46,24 @@ bool Hook(const FCSE::Relocation<Fn>& site, Fn detour, Fn* original) {
     return site && FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(site.address()),
                                             reinterpret_cast<void*>(detour),
                                             reinterpret_cast<void**>(original));
+}
+
+// CXGame::UnloadWorld, which frees every entity of the world, a save loaded over it among them.
+using UnloadWorldFn = void(__fastcall*)(void* game, void* unused);
+inline FCSE::Relocation<UnloadWorldFn> UnloadWorld{FCSE::Uplay(0x00658AF0)};
+
+// Hooks the world's unload to clear `maps`, a feature's engine objects kept by address, before the game
+// frees them, so a later object at one's address starts afresh. False as Hook is.
+template <auto&... maps>
+bool ForgetOnUnload() {
+    static UnloadWorldFn original = nullptr;
+    struct Detour {
+        static void __fastcall Run(void* game, void* unused) {
+            (maps.clear(), ...);
+            original(game, unused);
+        }
+    };
+    return Hook(UnloadWorld, &Detour::Run, &original);
 }
 
 // The engine's free, for memory it handed out.

@@ -35,7 +35,6 @@ namespace {
     static_assert(sizeof(Collision) == 0x40);
     constexpr uint32_t kNone = 0xFFFFFFFF;
 
-    bool g_installed = false;
     // Whether the decal being spawned now is one of ours, which an object shows only where it reaches.
     thread_local bool t_spawning = false;
 
@@ -48,17 +47,17 @@ namespace CombatOverhaul::Impacts {
 
 bool Install() {
     static const bool installed = [] {
-        g_installed = g_getRecord && g_executeSecondary && Ray::Install() &&
-                      Hook(g_placeable, &PlaceableDetour, &g_originalPlaceable);
-        if (!g_installed) {
+        const bool hooked = g_getRecord && g_executeSecondary && Ray::Install() &&
+                            Hook(g_placeable, &PlaceableDetour, &g_originalPlaceable);
+        if (!hooked) {
             FCSE::Logf("impacts: the impact records or their decals were not found in this build");
         }
-        return g_installed;
+        return hooked;
     }();
     return installed;
 }
 
-const void* Record(uint32_t name) { return g_installed ? g_getRecord(name) : nullptr; }
+const void* Record(uint32_t name) { return Install() ? g_getRecord(name) : nullptr; }
 
 void SpawnDecal(const void* record, const Ray::Hit& hit) {
     if (record == nullptr) {

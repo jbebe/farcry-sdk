@@ -36,4 +36,8 @@ float Distance(const float a[3], const float b[3]);
 bool ClockFound();
 double Now();
 
+// Whether this build's CVehicle::GetCurrentVehicle was found, and the vehicle a pawn sits in, or null.
+bool VehicleFound();
+void* VehicleOf(void* pawn);
+
 }

@@ -48,8 +48,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
-from entity_fragments import (add_entity_data, block, crc, find_value, fragment_path, has_object, object_lines,
-                              prototypes, replace_hashed, write)
+from entity_fragments import (add_entity_data, block, crc, find_value, fragment_path, has_object, lookup,
+                              object_lines, prototypes, replace_hashed, write)
 
 LAYER = os.path.join(HERE, "..", "layer", "mods")
 LIBRARIES = (
@@ -149,12 +149,6 @@ AI_CURVES = ("archDamageMultiplierVisibleCurve", "archDamageMultiplierNotVisible
 # The single-player hit locations' multipliers, from the game's head 6, torso 1, arms 1, the rest 0.5: a head
 # hit kills, four AK-47 hits to the body or six to an arm do, and two to a leg down him.
 HIT_LOCATIONS = {"Head": "100.0", "Torso": "0.165", "Arms": "0.105", "Legs": "0.3", "Hands": "0.105", "Feet": "0.3"}
-
-
-def gun(relative):
-    """The gun's round and muzzle velocity, or None."""
-    return next((value for name, value in GUNS.items()
-                 if relative == name or relative.startswith(name + ".")), None)
 
 
 def projectile_energy(round_name, velocity):
@@ -306,7 +300,7 @@ def main(paths, game_modes, material_impacts, decal_types):
             root, _, relative = name.partition(".")
             if root not in ROOTS or ".Multi" in name:
                 continue
-            found = gun(relative)
+            found = lookup(relative, GUNS)
             if found is None:
                 continue
             block = lines[start:end]

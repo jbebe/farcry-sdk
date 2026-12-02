@@ -4,8 +4,8 @@ Realistic damage and enemy shooting for Far Cry 2. A bullet that connects is ser
 a mercenary, and whether it connects depends on range, movement, how well the shooter sees you,
 recoil and the time he needs to settle his aim. Hard, but every death has a reason you can read.
 
-- **Real rounds.** Every gun hits as hard as its real cartridge, whoever fires it: one torso hit from
-  a rifle drops a soldier, two from a pistol, a head hit from anything kills. A soldier's gun hurts
+- **Real rounds.** Every gun hits as hard as its real cartridge, whoever fires it: four AK-47 hits to
+  the body kill a soldier, or six to an arm, two to a leg put him down, and a head hit from anything kills. A soldier's gun hurts
   you as much as yours hurts him, and no gun gains damage up close.
 - **Blood as the round would show it.** On you as on a soldier, a pistol or SMG round throws no
   blood, a rifle round, a shotgun pellet or a Desert Eagle round only on a head hit, and only the
@@ -16,13 +16,15 @@ recoil and the time he needs to settle his aim. Hard, but every death has a reas
   a puddle of blood where he dies.
 - **Difficulty is how much you can take.** On Easy and Normal you take as many AK-47 hits as in the
   game, 37 and 28 from full; on Hardcore the third kills you and on Infamous the first, wherever it
-  lands. The soldiers aim and hit the same on every setting. On Easy and Normal your last bar still softens hits,
-  as in the game, and on Hardcore and Infamous no longer does.
+  lands. Your health is the game's on every setting and only a gun hit is scaled, so falls, fire,
+  explosions and the missions' own blows hurt as in the game. The soldiers aim the same on every
+  setting. On Easy and Normal your last bar still softens hits, as in the game, and on Hardcore and
+  Infamous it does not.
 - **Healing as in the game, but on Infamous.** The bar you are in refills, and a lost bar needs a
   syringe; on Infamous nothing refills. On your last bar you still bleed and need the surgery.
-- **Limb hits wound.** A hit to an arm or a leg that would kill a soldier puts him down wounded
-  instead: he calls for help, crawls for cover and may shoot back from the ground. A torso hit never
-  does: it wounds or kills.
+- **Leg hits wound.** A hit to a leg or a foot that would kill a soldier puts him down wounded
+  instead: he calls for help, crawls for cover and may shoot back from the ground. A torso or arm hit
+  never does: it wounds or kills.
 - **Aim is earned.** A soldier fires the moment he recognises you. One you surprise, your own shot
   included, sends his first shots wide while his aim settles, longer the farther you are; one who has
   been hunting you settles in a third of a second and can hit with his first. Every shot is a real
@@ -105,4 +107,5 @@ jackall-cli mod restore --game "C:\Games\Far Cry 2"
 - **Mods that change bullet impacts, blood, decals or particle effects** replace this mod's whole
   `materialimpacts.xml`, `decal.xml` or world particle libraries, or it replaces theirs: whichever is
   installed last wins. Legacy mods that make decals last longer change `decal.xml`.
-- **Flashlight:** its guards noticing your light does not work while this mod is installed.
+- **Flashlight 1.3.1 or later:** soldiers see your light as Flashlight's own rules have them, from up
+  to 60 m in the dark and all around inside the beam. An older Flashlight's light goes unseen.

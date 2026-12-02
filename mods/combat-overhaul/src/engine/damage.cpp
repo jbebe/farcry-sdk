@@ -13,7 +13,9 @@ namespace {
     // CEntityEventStims.
     constexpr ptrdiff_t kStimSender = 0x3C;
     constexpr ptrdiff_t kStimInstigator = 0x40;
+    constexpr ptrdiff_t kStimDetail = 0x44;
     constexpr ptrdiff_t kStimType = 0x48;
+    constexpr uint32_t kBulletImpact = FCSE::Crc32("BulletImpact");
     constexpr ptrdiff_t kStimBodyParts = 0x5C;
 
     // CFCXCountersComponent and its health CCounter.
@@ -43,6 +45,8 @@ BodyPart Part(const uint8_t* stim) {
     }
     return kNoBodyPart;
 }
+
+bool FromGun(const uint8_t* stim) { return Read<uint32_t>(stim, kStimDetail) == kBulletImpact; }
 
 bool ByPlayer(const uint8_t* stim) {
     return Game::IsPlayerEntity(Game::ProxyEntity(Read<const void*>(stim, kStimInstigator)));

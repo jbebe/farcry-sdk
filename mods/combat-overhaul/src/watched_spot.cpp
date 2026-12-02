@@ -73,7 +73,7 @@ namespace {
 }
 
 void InstallWatchedSpot() {
-    if (!Shooting::Found() || !Game::ClockFound() ||
+    if (!Shooting::Found() || !Game::ClockFound() || !ForgetOnUnload<g_sightings>() ||
         !Hook(Shooting::CanShoot, &CanShootDetour, &g_originalCanShoot)) {
         FCSE::Logf("watched spot: the soldiers' shoot task was not found in this build");
     }

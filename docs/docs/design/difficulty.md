@@ -45,7 +45,11 @@ Combat that is realistic and fair:
   the game's own refill of the bar; Infamous still never heals but by syrette. The pools follow the
   AK alone, so against the game's counts there a G3 kills in 0.75 times the hits, a FAL or PKM in
   0.95, an M16 or MP5 in about 1.15, pistols in 1.25 to 1.8, and a Dragunov, an M1903 or a shotgun
-  in 3 to 4.
+  in 3 to 4. On 2026-12-02 the pools went back to the game's and the gun hits on the player carry
+  the difficulty instead, because missions hurt the player by set amounts: "keep the health pools the
+  original and the damage difficulty curve different, so that less part of the mod conflicts with the
+  base game logic". The hit counts are unchanged; falls, fire, explosions and scripted blows cost
+  what they cost in the game on every setting.
 - **Fire discipline and cover define the mod.** A soldier holds his fire until he can make the player
   out. Seen in game: "The bush, the tall grass actually makes them stop shooting. the sniper has no
   LoS and waits for me to peek."
@@ -269,6 +273,7 @@ reach, the wall between left him unlit. Not played.
 | 22 | Harder to kill (2026-11-14): torso 0.165, arms and hands 0.105, legs and feet 0.3, so four AK-47 hits to the body, six to an arm; only a leg or foot hit downs a soldier, and the plugin sets the limb share a downed soldier takes to 0.11 where the game has 0.2, so six AK-47 hits to a leg kill, the second leaving him 40 health as he goes down; in the open a soldier runs to cover up to 20 m off where he ran 10 m, the assaulter's long paths split there too; the suppressors' cover search and the fallback reach 30 m where they reached 20 m | range, row 36 |
 | 23 | The player's flashlight (2026-11-14): Flashlight's beam read from FCSE's `flashlight.beam` channel; while it is lit night no longer shortens a soldier's sight; one whose head is inside the beam has the player in his focus and his cones widened to a full turn, as when he hears him; in the dark one not facing away within 60 m of the lamp times the darkness sees it; seeing it, he recognises from at least four times his distance before cover, grass and shade | `tools\fc2drive\scenarios\flashlight_sight.py` at 01:00, twice: off at 40 m he recognised from 25 m and never saw the player; on at 40 m every look facing the player saw the flashlight, recognising from 159-242 m; at 20 m with his back turned the beam on him put the player in his focus on every look and he fought; with the beam turned away he saw nothing until he turned toward the lamp (GOG) |
 | 24 | Flank behind cover and grenades (2026-11-14): with the player behind cover and no cover in a 30 m run, the assaulter's no-cover plan: the flank 20/15 m to a random side at long and medium range, then the game's rush from there; every enemy soldier keeps one grenade of the game's three, its unlimited uses switched off so a throw spends it; a soldier fighting the player is asked, on agent flag 35, once the player has kept out of the open 3 s and the spot he last saw him is 8-30 m off, 10 s between asks; the combat throw lobbed at that spot, 45° down, else 65° and then 30° where the arc is blocked, at most 3.5 s in the air; the dead drop grenades by the game's own roll, a spent grenade still in the inventory | `tools\fc2drive\scenarios\grenades.py`, invincibility on, the player behind the low wall: two of three riflemen 38-40 m off flanked and came in to 8-13 m, the third kept flanking at 40 m; with every other soldier carrying, one of three carried a grenade; one asked at 20 m threw within 0.3 s, it spent his grenade and the others ran from it; at 25° down the throw failed its clearance over the wall, and at 45° once in five. `grenades.py wall`, recorded: the player behind the 18 m wall north of the long wall, four riflemen south of it; a carrier at the long wall threw from 30 m 5.6 s after the player hid, and it burst on the player's wall (GOG) |
+| 25 | The game's health back (2026-12-02): the scaled pools of step 12 removed; a gun hit on the player, a stim whose detail is `BulletImpact`, takes 0.2 of its damage on Easy and Normal and 2.5 times it on Infamous, so the hit counts stay and a mission's scripted blows kill as in the game | not yet |
 
 The mod's README lists each feature's values.
 
@@ -346,7 +351,7 @@ the damage, the soldiers' shooting and the health system.
 | D | **Tuning candidates** from the review of step 4: hold fire at each soldier's own "clear" value rather than a fixed 0.4; sighting and the speed evaluator both count the player's movement; range falloff from each weapon's own effective range; grass in combat (0.8) hides more than when alerted (0.765) | closed, the user's call: the game's own combat "clear" is 0.4, the fire line already |
 | E | **Damage falloff with range** for the player's hits on soldiers | not needed, the user's call: a rifle round barely slows within the 150 m soldiers live at |
 | F | **A vest** | scrapped, the user's call on 2026-11-06: "Scrap it. We don't need it." |
-| G | **The difficulty spread.** Ease Casual and Experienced and harden Infamous, from the Hardcore values | every lever [listed below](#open-the-difficulty-spread) gets an answer before the mod is finished; after A to C |
+| G | **The difficulty spread.** Ease Casual and Experienced and harden Infamous, from the Hardcore values | decided 2026-12-02, every lever [listed below](#the-difficulty-spread): the enemy the same on every setting, the spread from the damage the player takes, the cushion and the game's own levers |
 | I | **Periphery sees movement.** Outside his focus a still player is barely noticed, a moving one is | built: a still or crouch-moving player counts 0.2 of one moving upright in the periphery, full from 2 m/s (crouch-moving split off at the user's request: it is as fast as a walk); works in game, user 2026-10-26 |
 | J | **Close-range awareness.** Within about 2 m a soldier senses the player at any angle, but a crouching player can always approach without alerting him; walking or running alerts him | built: moving upright at 0.5 m/s or more, both cones go all round within 20 m and behind his eyes he counts 0.5 (noticed); within 2 m he counts in full. The 20 m is the user's; walking, running and jumping count, crouching never; works in game, user 2026-10-26 |
 | K | **Vertical sight limit.** About 45° above and 60° below his eye line | skipped, the user's call: the cone test is already a round 3D cone, 90° from his head direction, and a narrower band would only matter at steep angles |
@@ -458,16 +463,17 @@ The game scales with progression in three places, which any answer has to deal w
 follow the mission count, weapon condition follows the act, and how often soldiers go down follows the
 player's reputation.
 
-## Open: the difficulty spread
+## The difficulty spread
 
-Item G. Each lever below is to be scaled, flattened or left as it is, by an explicit decision, before the
-mod counts as finished. Listed on 2026-10-28; nothing decided yet.
+Item G. Each lever below is scaled, flattened or left as it is, by an explicit decision. Listed on
+2026-10-28, every lever decided by 2026-12-02: the enemy is the same on every setting, and the spread is
+the damage the player takes, the last-bar cushion and the game's own forgiveness levers.
 
 **The game's own levers** ([where difficulty acts](../engine-internals/ai.md#where-difficulty-acts)):
 
 | Lever | Where | Casual → Infamous | With the mod |
 |---|---|---|---|
-| Player maximum health | data: `HealthMax_*` and `HealthBarSize_*` curves | 1,800 / 1,400 / 1,075 / 825 at the curves' start | scaled to AK-47 hits from full: 8,427 / 6,568 / 1,025 / 320 at the campaign's start, the 37th / 28th / 3rd / 1st kills, Easy and Normal the game's own counts |
+| Player maximum health | data: `HealthMax_*` and `HealthBarSize_*` curves | 1,800 / 1,400 / 1,075 / 825 at the curves' start | untouched; the hits from full come from the damage the player takes |
 | Last-bar cushion | code | quarters damage while the player is on his last bar | kept on Casual and Experienced, removed on Hardcore and Infamous |
 | Syrette cap | code | 6 / 5 / 4 / 3 | untouched |
 | Bleeding out on the last bar | data: `HealthDegenerationLevels` in `gamemodesconfig.xml` | a bar every 15 s on every setting; Infamous names a curve that does not exist | untouched |
@@ -483,29 +489,19 @@ mod counts as finished. Listed on 2026-10-28; nothing decided yet.
 | Malaria drain | code | per setting | untouched |
 | Gamepad aim assist | code | per setting | untouched; gamepad only |
 
-**The mod's own constants that could follow the setting.** Damage taken, aim settle, recoil recovery and
-squad coordination are the forgiveness levers agreed on 2026-10-21:
+**The mod's own constants.** Damage taken, aim settle, recoil recovery and squad coordination were agreed
+as forgiveness levers on 2026-10-21. On 2026-12-02 the user kept every one but the damage taken the same
+on every setting: "no, same for all difficulties".
 
-| Constant | Hardcore now | Eased by |
+| Constant | Hardcore | Across the settings |
 |---|---|---|
-| Damage the player takes | each gun's real-round damage, whole wherever it lands: 350 from an AK-47 | a share of it; the player's health system is to be reworked |
+| Damage the player takes | each gun's real-round damage, whole wherever it lands: 350 from an AK-47 | a gun hit's share: 0.2 on Easy and Normal, the game's AK-47 hit over the real round's, so 37 and 28 hits from full; 2.5 on Infamous, the 1st killing; anything but a gun's bullet as in the game |
 | Regeneration | the game's own refill of the bar, 5 s after the last hit | removed 2026-11-06, the pools carry Easy and Normal; Infamous never refills |
-| Aim settle | 0.6 s + 0.02 s per metre | longer before his shots land |
-| Recoil | a follow-up loses up to 60 %, recovering in 0.25 s | more lost, or slower recovery |
-| Suppression pin | 1 s | longer pins |
-| Head aim | 15 %, none in his first 3 s | a lower share, a longer grace |
-| Squad memory | hunted within 15 m of the last sighting | a smaller radius |
+| Aim settle | 0.6 s + 0.02 s per metre | the same |
+| Recoil | a follow-up loses up to 60 %, recovering in 0.25 s | the same |
+| Suppression pin | 1 s | the same |
+| Head aim | 15 %, none in his first 3 s | the same |
+| Squad memory | hunted within 15 m of the last sighting | the same |
 
-**Proposed, not agreed:**
-
-- The enemy is the same on every setting. The spread comes from the game's forgiveness levers that
-  already differ (health, syrettes, ammo, grenade drops, jams), plus two of the mod's constants: damage
-  taken and aim settle.
-- The hit cap of 0.85, eyesight, fire discipline and grass stay the same on every setting: they are what
-  the enemy is.
-
-**Questions for the user:**
-
-- The point-blank bonus for the player's bullets on the easier settings: flatten it, or keep it as
-  forgiveness?
-- Whether G goes ahead before C, which is on hold.
+The hit cap of 0.85, eyesight, fire discipline and grass are the same on every setting too: they are what
+the enemy is.

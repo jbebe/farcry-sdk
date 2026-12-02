@@ -40,7 +40,8 @@ namespace {
 }
 
 void InstallFireDiscipline() {
-    if (!Shooting::Found() || !Hook(Shooting::IsAligned, &IsAlignedDetour, &g_originalIsAligned)) {
+    if (!Shooting::Found() || !ForgetOnUnload<g_stances>() ||
+        !Hook(Shooting::IsAligned, &IsAlignedDetour, &g_originalIsAligned)) {
         FCSE::Logf("fire discipline: the soldiers' shoot task was not found in this build");
     }
 }

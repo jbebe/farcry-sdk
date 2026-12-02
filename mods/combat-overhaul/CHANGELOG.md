@@ -28,6 +28,11 @@ Notable changes to Combat Overhaul, loosely following
 - **The hit locations and the blood merge with other mods.** The mod ships only its block of
   `gamemodesconfig.xml` and its blood particle effect, where it shipped those files whole, so a mod
   changing other game settings or other particle effects works beside it. Needs the next JackAll.
+- **Your health is the game's on every setting.** Only a gun hit on you is scaled, to a fifth on Easy
+  and Normal and two and a half times on Infamous, so you take as many AK-47 hits as before, while
+  falls, fire, explosions and the missions' own blows hurt as in the game: Defence Reversal's shots
+  still kill you when you leave the church, and a save from before this mod loads with its health
+  whole.
 
 ## [0.1.0] - 2026-10-28
 
@@ -44,7 +49,7 @@ Notable changes to Combat Overhaul, loosely following
   a puddle of blood where he dies.
 - **Difficulty is how much you can take.** On Easy and Normal you take as many AK-47 hits as in the
   game, 37 and 28 from full; on Hardcore the third kills you and on Infamous the first, wherever it
-  lands. The soldiers aim and hit the same on every setting. On Easy and Normal your last bar still softens hits,
+  lands. The soldiers aim the same on every setting. On Easy and Normal your last bar still softens hits,
   as in the game, and on Hardcore and Infamous no longer does.
 - **Healing as in the game, but on Infamous.** The bar you are in refills, and a lost bar needs a
   syringe; on Infamous nothing refills. On your last bar you still bleed and need the surgery.

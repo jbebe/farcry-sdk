@@ -108,7 +108,7 @@ namespace {
 }
 
 void InstallSquadMemory() {
-    if (!Hook(g_updateTargetList, &UpdateTargetListDetour, &g_originalUpdateTargetList)) {
+    if (!ForgetOnUnload<g_passes>() || !Hook(g_updateTargetList, &UpdateTargetListDetour, &g_originalUpdateTargetList)) {
         FCSE::Logf("squad memory: the squads' target list was not found in this build");
     }
 }

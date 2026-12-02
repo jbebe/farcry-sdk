@@ -48,7 +48,8 @@ namespace {
 }
 
 void InstallBloodPuddle() {
-    if (!Impacts::Install() || !Hook(Damage::SoldierDamage, &SoldierDamageDetour, &g_originalSoldierDamage)) {
+    if (!Impacts::Install() || !Hook(Damage::SoldierDamage, &SoldierDamageDetour, &g_originalSoldierDamage) ||
+        !ForgetOnUnload<g_wounds>()) {
         FCSE::Logf("blood puddle: the soldiers' damage handling was not found in this build, so the dead leave no "
                    "puddle");
     }

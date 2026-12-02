@@ -13,6 +13,7 @@ namespace {
     using GetTerminalFn = void*(__cdecl*)();
     using GetOwnerFn = void*(__fastcall*)(uint8_t* owner, void* unused, uint8_t** proxy);
     using DestroyProxyFn = void(__fastcall*)(uint8_t* proxy, void* unused);
+    using GetCurrentVehicleFn = void*(__cdecl*)(void* pawn);
 
     // CGameModeManager's instance and GetGameModeService, then CFCXGameplayManager's service id
     // and the count that stays 0 until that id is built.
@@ -27,6 +28,7 @@ namespace {
     // destructor.
     FCSE::Relocation<GetOwnerFn> g_getOwner{FCSE::Uplay(0x0048ED40)};
     FCSE::Relocation<DestroyProxyFn> g_destroyProxy{FCSE::Uplay(0x0029B7F0)};
+    FCSE::Relocation<GetCurrentVehicleFn> g_currentVehicle{FCSE::Uplay(0x000E7330)};
 
     constexpr ptrdiff_t kClockSeconds = 0x30;
     constexpr ptrdiff_t kGameplayManagerDifficulty = 0x40;
@@ -114,5 +116,9 @@ float Distance(const float a[3], const float b[3]) {
 bool ClockFound() { return static_cast<bool>(g_clock); }
 
 double Now() { return Read<double>(*g_clock.get(), kClockSeconds); }
+
+bool VehicleFound() { return static_cast<bool>(g_currentVehicle); }
+
+void* VehicleOf(void* pawn) { return g_currentVehicle(pawn); }
 
 }

@@ -7,18 +7,18 @@ Stage: active
 
 - [done] Real rounds: each gun's damage from its real cartridge, no AI damage curves, no close-range bonus - range-checked
 - [done] Cartridge entity data (bullet mass, muzzle velocity, energy) for other mods - read by Aiming Overhaul's shot shake
-- [done] Hit locations on soldiers: a head hit kills, torso 0.165, arms and hands 0.105, legs and feet 0.3, four AK-47 hits to the body as if under a soft vest; the player takes hits whole - range-checked, unplayed
+- [done] Hit locations on soldiers: a head hit kills, torso 0.165, arms and hands 0.105, legs and feet 0.3, four AK-47 hits to the body as if under a soft vest; the player takes hits whole - range-checked; card passed, user 2026-12-02: "let's assume the cards are tested and the mod works"
 - [done] Blood by muzzle energy, only where the round goes in, a dark red mist with droplets - played: "it works flawlessly"
 - [done] Blood spatter behind a body hit and a puddle under the dead - ground spatter "consistent"; on objects unseen
-- [done] Health by difficulty in AK-47 hits from full: Easy 37, Normal 28, Hardcore 3, Infamous 1 - only Hardcore range-checked
-- [done] Last-bar cushion on Easy and Normal only - range-checked on Hardcore
+- [done] Health by difficulty in AK-47 hits from full: Easy 37, Normal 28, Hardcore 3, Infamous 1, from the game's own health and a gun hit on the player scaled, a fifth on Easy and Normal, 2.5 times on Infamous; falls, fire, explosions and a mission's scripted blows as in the game - Hardcore range-checked; Easy fc2drive-checked 2026-12-02, an AK-47 hit took 70 and a script's level-15 pierce the game's 82; Normal and Infamous by the same code, dropped from the card by the user; user 2026-12-02: "keep the health pools the original and the damage difficulty curve different, so that less part of the mod conflicts with the base game logic"
+- [done] Last-bar cushion on Easy and Normal only - range-checked on Hardcore; on Easy an AK-47 hit on the last bar took 17-18, fc2drive 2026-12-02
 - [done] Healing: the game's own bar refill, none on Infamous - range-checked on Hardcore
-- [done] Going down: a leg or foot hit that would kill a soldier downs him instead, then limb hits on him do 0.11 - range: "good like this" with arms downing too; legs only range-checked, unplayed
+- [done] Going down: a leg or foot hit that would kill a soldier downs him instead, then limb hits on him do 0.11; the machete like any other hit, the game's knockdown on it dropped - range: "good like this" with arms downing too; legs only range-checked, unplayed; the machete the user's pick (2026-12-01)
 - [done] Hit model: aim settles with range, real chance capped at 0.85, recoil, crossing, 15 % head aim - "good like this"
 - [done] Hunting soldiers settle in 0.3 s and can hit with the first shot, only if alert 2 s before sighting - range-checked
-- [done] No headshot on first contact: no head aim in a soldier's first 3 s on the player - range row not run
+- [done] No headshot on first contact: no head aim in a soldier's first 3 s on the player - fc2drive's combat logs 2026-12-01: 115 shots in a soldier's first 3 s, none at the head; 12 of 66 after
 - [done] Fire discipline: hold fire until he recognises the player, at a glimpse in a fight - "It works! I never felt like this in a game"
-- [done] Range falloff: pistols and SMGs lose accuracy with range, a shotgun deadly to 20 m - pistols and SMGs not run, accepted
+- [done] Range falloff: pistols and SMGs lose accuracy with range, a shotgun deadly to 20 m - card passed, user 2026-12-02
 - [done] Intuition 1 s in place of 6 s - range: "they lost my real position"
 - [done] Suppression: a near miss shakes his aim for 1 s, a hit panics him into firing back - range passes
 - [done] Squad memory: hunted while within 15 m of the last sighting - holding never shown on the range, accepted
@@ -28,31 +28,34 @@ Stage: active
 - [done] Grass: crouched in grass halves the distances; tall grass on a crest hides - "I dont see them but they dont see me either"
 - [done] Bushes hide the player wherever their leaves are - fc2drive-checked
 - [done] Shade by day halves recognition; a lamp at night extends it 1.25 times - fc2drive-checked
-- [done] The player's flashlight, Flashlight's rules read from its beam channel: lit lifts night, in the beam all around, 60 m in the dark - fc2drive-checked at night, unplayed
+- [done] The player's flashlight, Flashlight's rules read from its beam channel: lit lifts night, in the beam all around, 60 m in the dark - fc2drive-checked at night; card passed, user 2026-12-02
 - [done] Fog limits sight, a sandstorm's to 40 m - range-checked
-- [done] A soldier at the wheel sees only through a 50 degree windscreen - no soldier seen driving
+- [done] A soldier at the wheel sees only through a 50 degree windscreen - card passed, user 2026-12-02
 - [done] Camo suit hides a still player in grass beyond 3 m from a soldier not fighting him - fc2drive-checked
-- [done] Notice delay only at his side, at most 2 s; in his focus at once - side delay not run
+- [done] Notice delay only at his side, at most 2 s; in his focus at once - card passed, user 2026-12-02
 - [done] Shots give the player away to soldiers already alert, within the gun's report - range-checked
-- [done] Launchers fired at the player only in a vehicle; on foot he draws his other gun - switching as he gets in and out unseen
-- [done] Squad roles: half assault, half suppress - range-checked
+- [done] Launchers fired at the player only in a vehicle; on foot he draws his other gun - card passed, user 2026-12-02
+- [done] Squad roles: half assault, half suppress, every squad, one fighting only a buddy too - range-checked; every squad the user's pick (2026-12-01)
 - [done] Assaulters fire from cover; flanks 20/15 m wide; the game's height attack and relocating switched on - range-checked
-- [done] Cover by where the player is: crouch and fire at him in the open beyond a 20 m run to cover, cover first when he is behind cover, searches 30 m, else the flank below - range-checked at 10 m and 20 m; 20 m and 30 m unplayed
-- [done] Stand-down: an alert ends after 90 s, the soldier walks back to where he was - range row not run
-- [done] Short exposures from cover: up 1.5 s at a time, the pop-up twice in 9 s, then another spot preferred - unplayed
-- [done] Duck at the crack: a round past a soldier at cover in a fight with the player drops him 1.5-2.5 s, then he moves on - unplayed
-- [done] Flank a player behind cover: a soldier with no cover in reach runs out 20/15 m to his side, a random side, then comes in by the game's rush, standing, in place of the straight rush - range-checked: two of three came in from 38-40 m to 8-13 m, the third kept flanking at 40 m; unplayed
+- [done] Cover by where the player is: crouch and fire at him in the open beyond a 20 m run to cover, cover first when he is behind cover, searches 30 m, else the flank below - range-checked at 10 m and 20 m; card passed, user 2026-12-02
+- [done] Stand-down: an alert ends after 90 s, the soldier walks back to where he was - card passed, user 2026-12-02
+- [done] Short exposures from cover: up 1.5 s at a time, the pop-up twice in 9 s, then another spot preferred - card passed, user 2026-12-02
+- [done] Duck at the crack: a round past a soldier at cover in a fight with the player drops him 1.5-2.5 s, then he moves on - card passed, user 2026-12-02
+- [done] Flank a player behind cover: a soldier with no cover in reach runs out 20/15 m to his side, a random side, then comes in by the game's rush, standing, in place of the straight rush - range-checked: two of three came in from 38-40 m to 8-13 m, the third kept flanking at 40 m; card passed, user 2026-12-02
 - [done] Grenades in a fight: every soldier carries one grenade, none more, spent by any throw; one throws at where he last saw a player kept behind cover 3 s, 8-30 m off, lobbed at 45°, else 65° or 30° where blocked, 10 s between throws - the game's own fight throw, never triggered as shipped - range-checked: throws at 20-30 m spent the grenade, the others ran from it; recorded at the long wall, the grenade over the player's wall; played: "I cant stay at one place because I'm smoked out with grenades ... This is perfect."
 - [scrapped] Dead soldiers drop a grenade only if they still carry it, no roll - "dropped grenades should work like the base game, the thrown grenades do not affect it"
-- [new] Alerted by a kill: onlookers crouch before drawing - the game already sends them to cover or away 0.2 s after an unseen kill, standing 0.35 s to draw (fc2drive)
+- [scrapped] A soldier at the wheel seeing you through his side window up close - user 2026-12-02: "let's scrap it and keep it as is"
+- [postponed] Alerted by a kill: onlookers crouch before drawing - the game already sends them to cover or away 0.2 s after an unseen kill, standing 0.35 s to draw (fc2drive); after 0.1.0, user 2026-12-02
 - [scrapped] Combat log per session in bin\combat-overhaul-logs, and its hit lines - moved to DevTools
 - [done] Perception and brain traces for testing (-perceptiontrace, -braintrace)
 - [done] Combat lines sent on FCSE's combat channel for DevTools' combat log, to fcse.log when nobody hears - both seen in game, GOG 2026-11-11
-- [new] Traces removed once tests read soldiers' sight and brain tasks through DevTools' remote control - plugins hold no test logic
-- [in progress] Difficulty spread (item G): a decision for every lever - health pools and cushion done, the rest undecided
+- [postponed] Traces removed once tests read soldiers' sight and brain tasks through DevTools' remote control - plugins hold no test logic; after 0.1.0, user 2026-12-02
+- [done] Difficulty spread (item G): the damage the player takes and the cushion follow the setting, the mod's own rules are the same on every setting - user 2026-12-02: "no, same for all difficulties"
 - [on hold] How enemies differ (item C): skill by role, guard posts below patrols below bodyguards - "don't implement, just discuss"
 - [on hold] Blood drips from a wounded player - paused by the user
 - [postponed] Talking guards' sight (perception phase 2) - user: don't touch social posts
+- [scrapped] Shots through thin cover: huts, doors, fences and awnings re-tagged thin - user 2026-12-02: "the drop and the wallbang is scrapped"
+- [scrapped] Bullet drop on the player's shots - user 2026-12-02: "the drop and the wallbang is scrapped"
 - [scrapped] A vest - "Scrap it. We don't need it."
 - [scrapped] Regeneration - "regen totally renders useless the syringes"
 - [scrapped] Three healing states (surgery, syrette, slow climb to full) - "not well thought out", the game's health restored
@@ -72,19 +75,6 @@ Stage: active
 
 ## To validate
 
-- Health on Easy, Normal and Infamous, in AK-47 hits from full - only Hardcore checked
-- No head aim in a soldier's first 3 s on the player - range row not run
-- Pistols and SMGs losing accuracy with range - not run
-- A soldier at the wheel sees only through his windscreen - no driver seen
-- The notice delay at a soldier's side, at most 2 s - not run
-- Soldiers switching from launchers as the player gets in and out of a vehicle - unseen
-- Stand-down: an alert ends after 90 s and the soldier walks back - range row not run
-- Soldiers take four AK-47 hits to the body and six to an arm, two to a leg put them down; a head hit still kills
-- Caught in the open, a soldier runs to cover up to 20 m off before he crouches and fires where he stands
-- Firing from cover: a soldier shows himself about 1.5 s at a time and comes up somewhere else after two pops
-- A near miss on a soldier at cover makes him duck for 1.5-2.5 s before he moves on
-- With Flashlight at night: a soldier looking your way sees the light from afar, one in the beam sees you all around, at its edge too (full or half cone angle unverified); with it off the night hides you
-- Behind a rock with soldiers coming over open ground: they spread out to your sides and come in from there, not in a line
 
 ## Approvals
 
@@ -92,8 +82,12 @@ Stage: active
 - played: ad7a904f 2026-11-14 - world 1 on GOG, with UFCP, Aiming, Flashlight, Sky, Sound, Vehicle and VSS: "I really enjoyed this round."
 - played: 90229be9 2026-11-14 - grenades and the flank, world 1 on GOG with the same mods: "Okay this is starting to be really good. I cant stay at one place because I'm smoked out with grenades. They dont aggro on me because they are happy behind their covers and its me who need to make the move. This is perfect."
 - played: 4ede99ff 2026-11-19 - the rename from Difficulty Overhaul counted as played, by the user
+- played: 0e0fc843 2026-12-02 - world 1 on GOG, a drive past a rifleman, then squads and snipers: "yes", it played well
 
 ## Checks
+
+- simplify: 797f944f 2026-12-02 - the whole plugin, never released
+- reach: 797f944f 2026-12-02 - since 82aa8fbb
 
 ## Release order
 
@@ -101,7 +95,6 @@ Stage: active
 - after jackall-1.8.0
 - after vortex-0.7.0
 - with or after the next Flashlight release, the first that sends its beam
-- the difficulty spread (item G) decided lever by lever
 - heavy testing (#8)
 - a revision of damage, AI shooting and the health system (user, 2026-11-04)
 

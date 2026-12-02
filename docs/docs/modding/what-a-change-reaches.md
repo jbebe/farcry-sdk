@@ -36,7 +36,9 @@ reason is known, the linked page has it.
 - **A setting changed mid-game.** The Mod Configuration Menu changes it while draws and sounds are in
   flight: a draw can read a hook pointer as it is cleared, and a sound already started must still be
   allowed to stop. A pause page the menu keeps is not rebuilt by itself.
-- **Difficulty.** Easy, Normal, Hardcore and Infamous change health, the last bar and healing. On
+- **Difficulty.** Easy, Normal, Hardcore and Infamous change health, the last bar and healing. A save
+  keeps the player's health as a number, so a mod that rescales the maximum it is measured against
+  loads an older save at another share of the bars. On
   Infamous the stock game never plays the critical healing animations, because its counters name a
   bleed-out curve no library holds; UFCP restores them.
 - **Every world and library.** World 1, world 2, the DLC and the test range each have their own entity
@@ -150,6 +152,13 @@ reason is known, the linked page has it.
 - **Sharing a rig.** A gun given another gun's animation set takes clips from the donor.
 - **World objects react to impact level**, not to bullets: red and yellow barrels, the outposts'
   molotov and grenade stations, ammo boxes. See [Stims and damage](../engine-internals/stims-and-damage.md).
+- **One machete death for every machete kill.** The player's sneak attack, the E finish on a downed
+  soldier, a buddy's mercy kill and a soldier's machete on the player all end in the victim's
+  `HMRKilledByMachete`, so an edit meant for one reaches the others. The sneak attack's sinks sit in
+  `AllowAttackInstant`, every pawn's weapon mechanics.
+- **A finishing move started where the game never started it.** The two-handed machete finish sets
+  forced displacement, a cinematic camera and its action map, which the game only ran from a deliberate
+  press over a downed man; started from a sneak attack it can be cut short in ways the game never met.
 - **Impact level is also penetration.** A bullet loses each material's `iPiercingResistance` and goes
   on while 1 is left, so a higher level carries a shot through a body, a bush or thin cover into what
   stands behind, with its weapon's hit severities. See
@@ -193,6 +202,8 @@ reason is known, the linked page has it.
 - **NPC-driven cars** play their engine from road speed over pretend gears, not from a real engine.
 - **In the car is not at the wheel**: a passenger or turret seat runs the car with someone else, or
   nobody, driving.
+- **A seated pawn has no velocity of its own**: carried by a car, the player's pawn reports none, so a
+  speed read off the pawn sees a moving car standing still.
 - **Every model differs**: wheel radius, mass, redline and the order of the wheels in the model. A
   number made on the Datsun fails on the Land Rover, the ZIL and the Unimog.
 - **The gearbox** shifts whenever the car is not reversing; a stand, reverse, a hill, top gear and the
@@ -317,6 +328,11 @@ the mission. By the kind of change:
 - **Player health, damage and death.** `HealthEvents` waits for `Die`, counter events and threshold
   crossings in 41 graphs; scripts set scripted death and invincible pawns, and wait for the player's
   death and malaria blackouts ([health](../engine-internals/domino-capabilities.md#health-death-and-destruction)).
+  Scripts also hurt the player by a set amount: Defence Reversal's `SendPierceStim` kills him with two
+  capped hits of 1,604 when he leaves the church, so a mod that scales his health, or every hit on him,
+  decides whether a scripted death still comes. A script's stim names no `sDetail`, a gun's names
+  `BulletImpact` ([stims](../engine-internals/stims-and-damage.md#the-player)), and so do a mounted
+  gun's and a launcher's, a flare's or a crossbow bolt's direct hit, the last four at level 0 to 2.
 - **AI movement, perception and combat.** Every order a script gives a character (move, animate, bark,
   smart-terrain action, special combat, shoot, defend) and every check it asks for (radius, field of
   view, under attack) comes back as an event the character's brain sends: `specialcharacter`,

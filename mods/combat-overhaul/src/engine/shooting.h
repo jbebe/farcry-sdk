@@ -27,9 +27,6 @@ void* Target(void* shooting);
 
 bool AimsAtPlayer(void* shooting);
 
-// Whether a CPawnAgent is the player's.
-bool IsPlayer(void* agent);
-
 // How visible his target is to him now, 0 when he does not see it.
 float Visibility(void* shooting);
 
@@ -57,6 +54,9 @@ void SetFlag(void* agent, int flag, bool on);
 // Shakes his aim: for `seconds` his chance at the player takes `factor`, a panic if `panic`. A worse
 // shake that still holds is kept. Returns whether any held.
 bool Shake(const void* shooting, float factor, bool panic, double seconds);
+
+// Forgets every shake as the world unloads; false as Hook is.
+bool ForgetShakesOnUnload();
 
 // The factor his chance takes from a shake, 1 when none holds, and whether it is a panic.
 float Shaken(const void* shooting);

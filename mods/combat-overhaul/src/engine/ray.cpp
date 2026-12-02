@@ -1,3 +1,4 @@
+// The physics world's hits along a ray. See ray.h.
 #include "engine/ray.h"
 
 #include "engine/memory.h"
@@ -79,14 +80,17 @@ namespace {
 namespace CombatOverhaul::Ray {
 
 bool Install() {
-    g_installed = g_castRay && g_makeFilter && g_getBody && g_system && EngineFree;
-    if (!g_installed) {
-        FCSE::Logf("ray: the physics ray cast was not found in this build");
-        return false;
-    }
-    g_makeFilter(&g_sightFilter, nullptr, kSightLayers, 0);
-    g_makeFilter(&g_bulletFilter, nullptr, kBulletLayers, 0);
-    return true;
+    static const bool installed = [] {
+        g_installed = g_castRay && g_makeFilter && g_getBody && g_system && EngineFree;
+        if (!g_installed) {
+            FCSE::Logf("ray: the physics ray cast was not found in this build");
+            return false;
+        }
+        g_makeFilter(&g_sightFilter, nullptr, kSightLayers, 0);
+        g_makeFilter(&g_bulletFilter, nullptr, kBulletLayers, 0);
+        return true;
+    }();
+    return installed;
 }
 
 bool Clear(const float from[3], const float direction[3], float length) {

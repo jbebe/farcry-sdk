@@ -96,12 +96,13 @@ namespace {
     void __fastcall UpdateDetour(void* shooting, void* unused, float seconds) {
         g_originalUpdate(shooting, unused, seconds);
         void* agent = Shooting::Agent(shooting);
-        float from[3];
-        float to[3];
-        if (!Shooting::Fighting(agent) || !Shooting::AimsAtPlayer(shooting) || !Shooting::Positions(shooting, from, to)) {
+        const auto forget = [&] {
             if (g_soldiers.erase(agent) != 0) {
                 Shooting::SetFlag(agent, kThrowFlag, false);
             }
+        };
+        if (!Shooting::Fighting(agent) || !Shooting::AimsAtPlayer(shooting)) {
+            forget();
             return;
         }
         const double now = Game::Now();
@@ -112,6 +113,12 @@ namespace {
             soldier.carries = Left(Grenade(view)) > 0;
         }
         if (!soldier.carries) {
+            return;
+        }
+        float from[3];
+        float to[3];
+        if (!Shooting::Positions(shooting, from, to)) {
+            forget();
             return;
         }
         const uint32_t id = Shooting::Id(agent);
@@ -153,7 +160,7 @@ void InstallGrenades() {
     if (!g_gadget || !Hook(g_spawn, &SpawnDetour, &g_originalSpawn)) {
         FCSE::Logf("grenades: the inventory's spawn was not found in this build, so soldiers carry the game's three");
     }
-    if (!g_gadget || !Shooting::Found() || !Game::ClockFound() ||
+    if (!g_gadget || !Shooting::Found() || !Game::ClockFound() || !ForgetOnUnload<g_soldiers>() ||
         !Hook(Shooting::Update, &UpdateDetour, &g_originalUpdate)) {
         FCSE::Logf("grenades: the shooting system's update was not found in this build, so soldiers throw only as "
                    "the game has them");

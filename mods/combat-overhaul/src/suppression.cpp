@@ -50,7 +50,7 @@ namespace {
 }
 
 void InstallSuppression() {
-    if (!Shooting::Found() || !Game::ClockFound() ||
+    if (!Shooting::Found() || !Game::ClockFound() || !Shooting::ForgetShakesOnUnload() ||
         !Hook(g_onBulletShot, &OnBulletShotDetour, &g_originalOnBulletShot)) {
         FCSE::Logf("suppression: the soldiers' bullet senses were not found in this build");
     }

@@ -102,6 +102,11 @@ its own entity, so any entity carrying that empty component can be a link's soun
 - that the game rules block as friendly fire;
 - of a type the receiver is immune to.
 
+Past the gate the damage is the counters service's curve for the stim's type and level. Then
+`ApplyDamageModifierFromStim` (Steam `0x106A0920`, GOG `0x10693010`, `RET 8`) gets the stim and a
+pointer to the damage, and sets a machete stim's damage by its own rule. `ApplyDamageMultiplier`
+comes last, before `SetHealth`.
+
 `tables.StimEffectTables.PlayerDefault` sends Pierce, Crush, Cut and Burn through one curve,
 `Curves.StimEffectCurves.OldDamageHealth`, and Health through `OldRestoreHealth`.
 `ObjectDefault`, the table of 1,365 archetypes, uses the same damage curve for the same four types.
@@ -110,6 +115,10 @@ The curve's knots:
 | Level | 9 | 18 | 24 | 28 | 30 | 32 |
 |---|---|---|---|---|---|---|
 | Health lost | 47 | 100 | 202 | 399 | 1,000 | 1,604 |
+
+The curve holds its last knot past level 32, so a mission script's `SendPierceStim` at 1,000 or
+10,000 takes 1,604. Defence Reversal (`a1sm03`) shoots the player twice that way when he leaves the
+church, which kills on every setting.
 
 The player's maximum is a `Curves.PlayerSicknessCurves.HealthMax_*` curve per difficulty. Its first
 pair of knots runs from 1,800 to 1,300 on Casual, 1,400 to 1,025 on Experienced, 1,075 to 825 on
@@ -121,7 +130,9 @@ Hardcore. In game the player had 495 or 825 on Hardcore and 780 or 1,300 on Casu
 the body part only when a flag on the receiver's counters component (`+0x48`) is set, and the player's is
 not. In game a head hit on the player did what a torso hit does.
 
-**What a stim carries.** A `CEntityEventStims` holds its type at `+0x48` (Pierce 3, Crush 4, Cut 5),
+**What a stim carries.** A `CEntityEventStims` holds its `sDetail` at `+0x44`, a `CStringID` naming
+what dealt it: `BulletImpact` (`0xAB3FB98A`) for every gun's bullet, `0x5BEA92E0` for the machete,
+none (`0xFFFFFFFF`) for a mission script's `SendPierceStim`. Its type is at `+0x48` (Pierce 3, Crush 4, Cut 5),
 its level at `+0x58`, and the body parts it struck as bits at `+0x5C`: torso `0x003`, head `0x040`,
 hands `0x028`, feet `0x500`, arms `0x014`, legs `0x280`. `ApplyLocationMultiplier` tests them in that
 order and counts the first that is set. The bits are set on the player's hits too: Difficulty
@@ -176,12 +187,13 @@ the AK's level set to 27 and its curves emptied, a soldier's AK hit the player a
 ### Range and penetration
 
 **The level is also what the bullet pierces with.** `CWeaponFireBulletStrategy::ApplyDelayBullet`
-(server `0x08F5A3E0`) walks the ray's hits in order. Each hit gets the level that is left, which
+(server `0x08F5A3E0`) walks the ray's hits in order, up to 5. Each hit gets the level that is left, which
 `SendImpactStims` starts from, for the player's bullets and soldiers' alike. After a hit, the level loses the struck
 material's `iPiercingResistance`, from `databases/materials/logicmaterials.xml` (100 for a material
-that names none), and the bullet stops below 1. A hit on a physics entity of type 1, the static world
-*(inferred)*, trees included, leaves nothing. Of hits in a row on one entity, only the first sends
-stims.
+that names none), and the bullet stops below 1. Walls, buildings and the ground go by their material
+like anything else; only a tree, a physics entity whose `CPhysOwner` kind is 1
+(`CPhysOwner::GetOwnerRealtree`, server `0x09AECC90`), leaves nothing. Of hits in a row on one
+entity, only the first sends stims.
 
 | `iPiercingResistance` | Materials |
 |---|---|

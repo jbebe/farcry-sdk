@@ -91,13 +91,16 @@ bool WeaponClassFound() { return static_cast<bool>(g_getEquippedWeapon); }
 
 void* Target(void* shooting) { return g_getTarget(shooting); }
 
+namespace {
+    // Whether a CPawnAgent is the player's.
+    bool IsPlayer(void* agent) {
+        return Read<IsAPlayerFn>(Read<const void*>(agent, 0), kIsAPlayerSlot)(agent);
+    }
+}
+
 bool AimsAtPlayer(void* shooting) {
     void* target = Target(shooting);
     return target != nullptr && IsPlayer(target);
-}
-
-bool IsPlayer(void* agent) {
-    return Read<IsAPlayerFn>(Read<const void*>(agent, 0), kIsAPlayerSlot)(agent);
 }
 
 float Visibility(void* shooting) {
@@ -152,6 +155,8 @@ bool Shake(const void* shooting, float factor, bool panic, double seconds) {
     }
     return holding != nullptr;
 }
+
+bool ForgetShakesOnUnload() { return ForgetOnUnload<g_marks>(); }
 
 float Shaken(const void* shooting) {
     const Mark* holding = Holding(shooting);

@@ -56,7 +56,6 @@ namespace {
     // A shooting system not updated for this long has gone, and a new soldier's may take its place;
     // more than kMostRemembered alert at once are forgotten, as surprised.
     constexpr double kGoneSeconds = 1.0;
-    constexpr size_t kMostRemembered = 512;
     // Hardcore: the best chance any one shot has.
     constexpr float kMaxChance = 0.85f;
     // Hardcore: how much of the chance a shot's recoil takes from the next, and how fast it returns.
@@ -100,27 +99,25 @@ namespace {
 
     // Since when each shooting system's soldier has been alert, and when it was last updated.
     struct Alertness {
-        double since;
-        double updated;
+        double since = -1.0;
+        double updated = -1.0;
     };
     std::unordered_map<const void*, Alertness> g_alertness;
     std::mutex g_alertnessLock;
 
     void __fastcall UpdateDetour(void* shooting, void* unused, float seconds) {
         const double now = Game::Now();
+        const bool alert = Shooting::Alert(Shooting::Agent(shooting));
         {
             std::lock_guard<std::mutex> lock(g_alertnessLock);
-            if (!Shooting::Alert(Shooting::Agent(shooting))) {
+            if (!alert) {
                 g_alertness.erase(shooting);
             } else {
-                if (g_alertness.size() > kMostRemembered) {
-                    g_alertness.clear();
+                Alertness& entry = Remember(g_alertness, shooting);
+                if (entry.updated < 0.0 || now - entry.updated > kGoneSeconds) {
+                    entry.since = now;
                 }
-                auto [entry, fresh] = g_alertness.try_emplace(shooting, Alertness{now, now});
-                if (!fresh && now - entry->second.updated > kGoneSeconds) {
-                    entry->second.since = now;
-                }
-                entry->second.updated = now;
+                entry.updated = now;
             }
         }
         g_originalUpdate(shooting, unused, seconds);
@@ -152,16 +149,48 @@ namespace {
 
     float Sighting(float visibility) { return std::min(visibility / kFullVisibility, 1.0f); }
 
+    // The player's place when last sampled in a vehicle, when, and the velocity read off it: a seated pawn
+    // has no velocity of its own. Sampled no more often than kCarriedStep, and stale past kCarriedGap.
+    struct Carried {
+        float at[3];
+        double when = -1.0;
+        float velocity[3];
+    };
+    Carried g_carried{};
+    constexpr double kCarriedStep = 0.1;
+    constexpr double kCarriedGap = 1.0;
+
+    // The player's velocity: his pawn's own on foot, his place's change in a vehicle.
+    void PlayerVelocity(void* shooting, float velocity[3]) {
+        void* playerPawn = Shooting::Pawn(Shooting::Target(shooting));
+        float from[3];
+        float to[3];
+        if (Game::VehicleOf(playerPawn) == nullptr || !Shooting::Positions(shooting, from, to)) {
+            g_carried.when = -1.0;
+            Shooting::Velocity(playerPawn, velocity);
+            return;
+        }
+        const double now = Game::Now();
+        const double since = now - g_carried.when;
+        if (since >= kCarriedStep) {
+            for (int i = 0; i < 3; ++i) {
+                g_carried.velocity[i] =
+                    g_carried.when >= 0.0 && since <= kCarriedGap ? (to[i] - g_carried.at[i]) / static_cast<float>(since)
+                                                                 : 0.0f;
+            }
+            std::copy_n(to, 3, g_carried.at);
+            g_carried.when = now;
+        }
+        std::copy_n(g_carried.velocity, 3, velocity);
+    }
+
     // How hard the player's movement across his line of fire makes the shot, as a factor.
-    float Crossing(void* shooting) {
+    float Crossing(void* shooting, const float velocity[3]) {
         float from[3];
         float to[3];
         if (!Shooting::Positions(shooting, from, to)) {
             return 1.0f;
         }
-        void* playerPawn = Shooting::Pawn(Shooting::Target(shooting));
-        float velocity[3];
-        Shooting::Velocity(playerPawn, velocity);
         float line = 0.0f;
         float speed = 0.0f;
         float along = 0.0f;
@@ -222,7 +251,7 @@ namespace {
         if (chance >= 1.0f) {
             chance *= Settled(shooting, Hunting(shooting));
         }
-        // Evidence for tracing where the game's chance goes wrong; to go once that is fixed.
+        // The game's chance comes out not a number for some shooters; its inputs, logged.
         if (std::isnan(chance)) {
             FCSE::Sendf("combat", "soldier %08X shot at player: the game's chance is not a number: own status "
                         "%.2f, target status %.2f, group %.2f, distance %.2f",
@@ -251,12 +280,12 @@ namespace {
         }
 
         const float visibility = Shooting::Visibility(shooting);
-        g_shot = {true, Recoil(shooting), Sighting(visibility), Crossing(shooting),
+        float velocity[3];
+        PlayerVelocity(shooting, velocity);
+        g_shot = {true, Recoil(shooting), Sighting(visibility), Crossing(shooting, velocity),
                   Shooting::Shaken(shooting)};
         const int result = g_originalShootAt(shooting, unused, position, head, torso);
         void* player = Shooting::Pawn(Shooting::Target(shooting));
-        float velocity[3];
-        Shooting::Velocity(player, velocity);
         FCSE::Sendf("combat", "soldier %08X shot at player: chance %.2f (recoil %.2f, sighting %.2f, crossing "
                     "%.2f, shaken %.2f) at %.1f m, %.1f s on him, at the %s, %s; visibility %.2f, %s, "
                     "he is %s; the player %s at %.1f m/s",
@@ -275,7 +304,8 @@ namespace {
 }
 
 void InstallHitModel() {
-    if (!Shooting::Found() || !g_setupAimingDot || !Game::ClockFound() ||
+    if (!Shooting::Found() || !g_setupAimingDot || !Game::ClockFound() || !Game::VehicleFound() ||
+        !ForgetOnUnload<g_lastShot, g_alertness>() ||
         !Hook(g_getTimerFactor, &GetTimerFactorDetour, &g_originalGetTimerFactor) ||
         !Hook(g_getChance, &GetChanceDetour, &g_originalGetChance) ||
         !Hook(g_shootAt, &ShootAtDetour, &g_originalShootAt)) {
