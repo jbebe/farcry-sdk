@@ -25,9 +25,9 @@ Sections in this order, a heading exactly as written, `[size=4][b]Heading[/b][/s
 heading markup. A section with nothing to say is left out.
 
 1. *(no heading)* One sentence: what it is. The video under it, where there is one.
-2. **What it changes** (a fix collection: **What it fixes**; a tool: **What it does**). One bullet per
-   feature, `[*][b]Name[/b] - what you see, hear or do differently.[/*]`, about 25 words at most. A
-   number stays when the player acts on it: a key, a range they set, a distance they judge by.
+2. **Features** (a fix collection: **Fixes**). One bullet per feature,
+   `[*][b]Name[/b] - what you see, hear or do differently.[/*]`, about 25 words at most. A number
+   stays when the player acts on it: a key, a range they set, a distance they judge by.
    - Detail that still lists features may follow the list in one `[spoiler]`.
    - Detail that is overly specific (distances, timings, rule tables, internals) is cut; the page
      links the README section that holds it.
@@ -82,6 +82,14 @@ An exception is one more bullet in the same list: a file to remove first, a by-h
 
 ## Writing
 
+- Simple English, the way you would tell a friend: short, complete sentences in everyday words. No
+  semicolons, no colon packing two thoughts into one line, no clipped phrase that drops its verb.
+  "Each heartbeat shakes the crosshair, higher heartbeat sways the aim wider", not "Each beat jolts
+  the aim; a racing heart sways wider".
+- A feature's name says plainly what it is: "Reworked recoil", "Hit effects", "Weapon inertia". Not a
+  catchy phrase such as "Recoil that stays".
+- No tips on how to play ("the moment to shoot").
+- Exact about what happens: shots leave the barrel, not the eye.
 - Second person, present tense, in the player's words: what you see, hear, press, carry.
 - Say what it does, never how good it is: no real, realistic, proper, better, serious, immersive. A
   design aim stated as a fact is fine: "each gun hits as hard as its real cartridge".

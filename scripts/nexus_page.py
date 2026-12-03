@@ -14,9 +14,9 @@ SUMMARY = "assets/nexus-summary.txt"
 DESCRIPTION = "assets/nexus-description.bbcode"
 SUMMARY_LIMIT = 153
 DESCRIPTION_LIMIT = 4000
-# The description's headings in page order; the first names the list of changes one of three ways.
+# The description's headings in page order; a fix collection calls its list Fixes.
 HEADINGS = (
-    ("What it changes", "What it fixes", "What it does"),
+    ("Features", "Fixes"),
     ("Settings and controls",),
     ("Requirements",),
     ("Installing",),
