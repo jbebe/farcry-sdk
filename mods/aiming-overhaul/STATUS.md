@@ -81,13 +81,13 @@ Stage: active
 
 ## Approvals
 
-- played: 98c977f6 2026-12-03 - the test card since 1.5.0, full-auto pull-back, widening and shake by weight, single-shot kick, shotguns, one-handed SMGs, hits in a row and soft grain: "so far so good!", every line tried
+- played: a76526c3 2026-12-03 - given at worktree commit 98c977f6, the same code; the test card since 1.5.0, full-auto pull-back, widening and shake by weight, single-shot kick, shotguns, one-handed SMGs, hits in a row and soft grain: "so far so good!", every line tried
 - page text: 5080746c 2026-12-01 - the gun-low bullet, the switch's name and the whole-patch.dat line: "I read it its fine."
 
 ## Checks
 
 - simplify: eb534de5 2026-12-01 - since aiming-overhaul-1.4.0; one gate for a gun in the hands, each module its own Drop, fire and aim raising the gun from main; the depth ring, the render-state saves and the mounted-gun check per frame left, each a few microseconds
-- reach: cb20c1f9 2026-12-03 - since a35bea4e
+- reach: a76526c3 2026-12-03 - since a35bea4e
 
 ## Release order
 
