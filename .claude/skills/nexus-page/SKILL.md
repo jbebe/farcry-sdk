@@ -56,7 +56,8 @@ heading markup. A section with nothing to say is left out.
    controls, sounds, text and brains are not kept: "A save keeps nothing this mod changes."
 7. **Compatibility**. Only named mods and tools, each with what to do about it ("VSS Vintorez - Put it
    below this mod in the load order"). A line about a kind of mod ("weapon mods", "mods that change
-   the HUD") is left out; no named mod, no section.
+   the HUD") is left out; no named mod, no section. Order between mods is said as which overrides
+   which ("VSS Vintorez should override this mod"), never as below, above or the load order.
 8. **Known issues**. What does not work yet or works wrong, that a player will actually run into;
    unfinished parts; text only in English. A corner case nobody meets in play (quitting within a
    second of a load ending) stays in STATUS.md.

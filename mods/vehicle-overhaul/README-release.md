@@ -86,8 +86,7 @@ jackall-cli mod restore --game "C:\Games\Far Cry 2"
   not by its mass or engine. Its few changes to the big truck's data merge with theirs field by
   field.
 - **Mods that replace car engine sounds, or the Datsun's or big truck's model**, change the same
-  files. The installer reports it, and the mod later in the load order wins. Sound Overhaul is one:
-  both replace the Datsun's idle.
+  files. The installer reports it, and the mod set to override the other wins.
 - **Boats and the glider** are as the game has them.
 
 ## Planned
