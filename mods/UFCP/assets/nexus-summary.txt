@@ -1,1 +1,1 @@
-Bug fixes, unlocked bonus missions, field of view, frame cap
+Bug fixes: Jackal tapes, exit crash, mouse speed cap, weapon switch, Infamous healing, monocular, many-core crash; bonus missions, machetes, field of view, frame cap

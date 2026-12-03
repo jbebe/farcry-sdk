@@ -1,1 +1,1 @@
-Engine tweaks from Scubrah's Patch, Realism Plus and Multi Fixer as in-game settings
+Engine tweaks from Scubrah's Patch, Realism Plus and Multi Fixer: briefings, buddy rescues, blinking pickups, limited saving, brown filter, HUD fade, aim and sprint toggles

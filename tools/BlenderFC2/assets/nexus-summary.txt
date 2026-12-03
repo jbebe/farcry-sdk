@@ -1,1 +1,1 @@
-Blender import and export of Far Cry 2 models: mesh, materials, animations
+Far Cry 2 models in Blender: import and export of mesh, materials, textures and animations, retiming, export checks

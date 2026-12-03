@@ -1,1 +1,1 @@
-Third-person view on foot and at the wheel, your legs and shadow in first person
+Third-person view on foot and at the wheel, chase camera, your legs and shadow in first person

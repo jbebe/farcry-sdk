@@ -1,1 +1,1 @@
-Vortex support for Far Cry 2: install, order and merge mods, old patch.dat mods included
+Vortex support for Far Cry 2: install, order and merge mods, old patch.dat mods, FCSE fetched for you, original files kept

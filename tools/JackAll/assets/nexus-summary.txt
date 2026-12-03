@@ -1,1 +1,1 @@
-File explorer, data editor, map editor, mod builder
+File explorer, value editor, texture, sound and model tools, 3D map editor, AI and animation editors, save editor, a mod builder that merges mods

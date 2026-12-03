@@ -1,1 +1,1 @@
-Engine mod loader, Mod Configuration Menu, 4 GB of memory
+Engine mod loader, Mod Configuration Menu, 4 GB of memory, crash log, Lua and C++ plugins for Steam and GOG

@@ -12,9 +12,9 @@ what can go wrong. Nothing else. `scripts/nexus_page.py` checks the measurable r
 
 ## Summary: `assets/nexus-summary.txt`
 
-At most 187 characters. A list of what is in the mod, a few words per item, as a player would name
-it, so a glance tells them what they get: "Aim sway, leaning, PiP scopes, tracers". No sentences, no
-adjectives, no slogan, history, credit or requirement.
+At most 187 characters. A list of the mod's important features, a few words each, as a player would
+name them, so a glance tells them what they get: "Aim sway, leaning, PiP scopes, tracers, holster,
+hit effects, gun blur". No sentences, no adjectives, no slogan, history, credit or requirement.
 
 ## Description: `assets/nexus-description.bbcode`
 

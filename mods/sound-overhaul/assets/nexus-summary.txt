@@ -1,1 +1,1 @@
-Reverb, new gunshots and explosions, echoes, walls that muffle, voices that fade with distance
+Reverb, walls that muffle, new gunshots and explosions, echoes, distant gunfire cracks, voices that fade with distance, combat music switch
