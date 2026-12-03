@@ -68,7 +68,7 @@ go in Game settings. A mod without FCSE has no Requirements section.
 ```
 [size=4][b]Requirements[/b][/size]
 [list]
-[*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later (which needs Far Cry 2 patch 1.03, Steam or GOG).[/*]
+[*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later (which needs Far Cry 2 patch 1.03).[/*]
 [/list]
 ```
 
@@ -112,6 +112,6 @@ An exception is one more paragraph: a file to remove first, a by-hand copy.
 - No defensive filler ("leaves the HUD alone"), unless a player would expect the mod to touch it.
 - No literary turns, slogans, rhetorical triplets or "not X but Y".
 - Unfinished, untested and broken things are said plainly, in Saves or Known issues.
-- One term per thing on every page: "Options → Mod Configuration Menu", "Far Cry 2 patch 1.03, Steam
-  or GOG", "the Vortex extension", "JackAll".
+- One term per thing on every page: "Options → Mod Configuration Menu", "Far Cry 2 patch 1.03" (a
+  1.03 is Steam's or GOG's, so the store goes unsaid), "JackAll".
 - A changed page needs the user's page-text approval again (`/status`).
