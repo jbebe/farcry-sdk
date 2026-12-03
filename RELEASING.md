@@ -127,7 +127,7 @@ Every project released to Nexus Mods keeps its page text in its `assets/` folder
 
 | File | What it is |
 |---|---|
-| `assets/nexus-summary.txt` | The page's summary, plain text, at most 187 characters |
+| `assets/nexus-summary.txt` | The page's summary, plain text, at most 153 characters |
 | `assets/nexus-description.bbcode` | The page's description, BBCode, at most 4,000 visible characters |
 | `assets/images/` | The pictures the page shows, uploaded to it by hand |
 

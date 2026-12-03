@@ -16,7 +16,7 @@ mods/<mod>/
   STATUS.md                 features, the user's approvals, release order, collision decisions
   .gitignore                the build tree, local material, the built plugin under layer/plugins/
   assets/                   the Nexus page and nothing else
-    nexus-summary.txt       plain text, at most 187 characters
+    nexus-summary.txt       plain text, at most 153 characters
     nexus-description.bbcode   at most 4,000 visible characters, the fixed headings in order
     images/                 every picture the page uses
   layer/                    the JackAll layer the release zips as it is

@@ -12,7 +12,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 SUMMARY = "assets/nexus-summary.txt"
 DESCRIPTION = "assets/nexus-description.bbcode"
-SUMMARY_LIMIT = 187
+SUMMARY_LIMIT = 153
 DESCRIPTION_LIMIT = 4000
 # The description's headings in page order; the first names the list of changes one of three ways.
 HEADINGS = (

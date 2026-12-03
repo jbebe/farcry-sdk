@@ -1,1 +1,1 @@
-Bug fixes: Jackal tapes, exit crash, mouse speed cap, weapon switch, Infamous healing, monocular, many-core crash; bonus missions, machetes, field of view, frame cap
+Fixes: Jackal tapes, exit crash, mouse speed cap, weapon switch, Infamous healing, monocular; bonus missions, machetes, field of view, frame cap
