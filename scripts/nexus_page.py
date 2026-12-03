@@ -53,6 +53,8 @@ def description_problems(text):
     length = len(flat(TAG.sub("", UNSEEN.sub("", text))))
     if length > DESCRIPTION_LIMIT:
         problems.append(f"description {length} visible characters, over {DESCRIPTION_LIMIT}")
+    if not text.startswith("[size=4][b]"):
+        problems.append("text before the first heading; the description starts at Features")
     if AUTHOR_NOTE.removeprefix("[quote]").split(".")[0] in text:
         problems.append("the author's note is in the file; nexus-page.ps1 adds it")
     markup, unknown, misplaced, last = 0, [], [], -1

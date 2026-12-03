@@ -24,20 +24,20 @@ and the source line below it, so the file holds neither.
 Sections in this order, a heading exactly as written, `[size=4][b]Heading[/b][/size]`, no other
 heading markup. A section with nothing to say is left out.
 
-1. *(no heading)* Nothing that repeats the summary: Nexus shows the summary at the top of the
-   description. A line stays only for something the summary lacks and no section holds ("Everything
-   is tuned on Hardcore"). The video under it, where there is one.
-2. **Features** (a fix collection: **Fixes**). One bullet per feature,
-   `[*][b]Name[/b] - what you see, hear or do differently.[/*]`, about 25 words at most. A number
-   stays when the player acts on it: a key, a range they set, a distance they judge by.
+1. **Features** (a fix collection: **Fixes**). The description starts here: Nexus shows the summary
+   above it, and the author's note goes above that. A fact an opening line would have carried goes
+   into the section it belongs to. A video or picture follows the Features list.
+   One bullet per feature, `[*][b]Name[/b] - what you see, hear or do differently.[/*]`, about 25
+   words at most. A number stays when the player acts on it: a key, a range they set, a distance
+   they judge by.
    - Detail that still lists features may follow the list in one `[spoiler]`.
    - Detail that is overly specific (distances, timings, rule tables, internals) is cut; the page
      links the README section that holds it.
-3. **Settings and controls**. Where the switches are, new keys and their defaults, keys it moves, the
+2. **Settings and controls**. Where the switches are, new keys and their defaults, keys it moves, the
    ini where values live only there.
-4. **Requirements**. The fixed line below.
-5. **Installing**. The fixed block below, word for word.
-6. **Game settings**. How to set the game up to play with the mod, one bullet per setting:
+3. **Requirements**. The fixed line below.
+4. **Installing**. The fixed block below, word for word.
+5. **Game settings**. How to set the game up to play with the mod, one bullet per setting:
    - A mod that draws through DirectX 9: `[*][b]DirectX 9[/b] - Set it in Options → Display →
      DirectX Version.` then exactly what only shows on DirectX 9, or "The mod only shows its
      features on DirectX 9." when nothing does without it.
@@ -45,18 +45,18 @@ heading markup. A section with nothing to say is left out.
      like the pictures with every setting in Options → Video at its highest, naming the ones it
      needs.
    - Any other setting it needs, such as Depth pass quality, and what is missing without it.
-7. **Saves**. One line, not a list: `[b]Mid-game:[/b] You can.` and then, in plain words, what may
+6. **Saves**. One line, not a list: `[b]Mid-game:[/b] You can.` and then, in plain words, what may
    stay wrong in a game in progress and how it gets fixed, or what the player loses on removal:
    "Some wrong values may stick to the guns in your inventory, but if you replace them with new
    ones, they will be fixed." Whether something stays wrong depends on whether a save keeps what the
    mod changes (`docs/docs/file-formats/savegame.md` lists what a save captures). Plugin effects,
    controls, sounds, text and brains are not kept: "A save keeps nothing this mod changes."
-8. **Compatibility**. Only named mods and tools, each with what to do about it ("VSS Vintorez - Put it
+7. **Compatibility**. Only named mods and tools, each with what to do about it ("VSS Vintorez - Put it
    below this mod in the load order"). A line about a kind of mod ("weapon mods", "mods that change
    the HUD") is left out; no named mod, no section.
-9. **Known issues**. What does not work yet or works wrong; unfinished parts; text only in English.
-10. **For modders**. Two or three lines and a link, where a modder can build on it.
-11. **Credits**.
+8. **Known issues**. What does not work yet or works wrong; unfinished parts; text only in English.
+9. **For modders**. Two or three lines and a link, where a modder can build on it.
+10. **Credits**.
 
 Long material never goes on the page: a tool's manual is on the docs site
 (`https://jbebe.github.io/farcry-sdk/...`), a mod's detail in its README on GitHub, and the page
