@@ -23,8 +23,8 @@ Stage: active
 - [done] Shot shake sized by the round's push, fading into a roll in full auto, per weapon - user-tuned, "Let's call it done" 2026-11-05; the roll removed 2026-11-17 by mistake and restored with the user's values - user: "Put it back"
 - [done] Dirt in the eye: black blurry blobs from rounds landing in dirt within 3 m, own rounds too - played 2026-11-08
 - [done] Dirt in the eye bigger and darker, overlapping blobs darkening each other rather than the darker one showing alone - user 2026-11-14: "the current ones are too small"; works 2026-11-17
-- [done] Being hit: body punch and dark edges, head the hardest body hit's dark edges and a double image at once - played 2026-11-08; punch 8 cm and 5° works 2026-11-17; user 2026-11-17: stronger edges with no ring in the middle, and the head's black replaced by dark edges and an immediate double image; smooth falloff; then darker and further in, and the head's faster: body darkness 1.3 reach 0.8, then smaller, reach 0.65 (2026-11-17), body "perfect!" 2026-11-17; head: after trying dark edges and a short full black, the user 2026-11-17: back to the pitch black with the long fade on a switch, then "let's forget the pitch black": the body hit's dark edges in full and the double vision; works 2026-11-17; user 2026-12-03: hits in a row flashed a clear frame before darkening again - a new hit now darkens from where the view is
-- [done] Health in the picture: 3 full bars count as healthy; into the 3rd bar a third of the colour gone, into the 2nd two thirds with light grain and a slight glow, into the last black and white with heavy grain and a strong glow, each fading into the next over 1 s; grain in soft 3 px specks at 1080p; own switch and window section - user 2026-11-16, picked 2026-11-17; user 2026-11-17: top of the 3rd bar healthy, grain striped and too fine - fixed; works 2026-11-17; user 2026-12-03: heavy grain in sharp-edged squares, should be smoothed a little - eased from cell to cell
+- [done] Being hit: body punch and dark edges, head the hardest body hit's dark edges and a double image at once - played 2026-11-08; punch 8 cm and 5° works 2026-11-17; user 2026-11-17: stronger edges with no ring in the middle, and the head's black replaced by dark edges and an immediate double image; smooth falloff; then darker and further in, and the head's faster: body darkness 1.3 reach 0.8, then smaller, reach 0.65 (2026-11-17), body "perfect!" 2026-11-17; head: after trying dark edges and a short full black, the user 2026-11-17: back to the pitch black with the long fade on a switch, then "let's forget the pitch black": the body hit's dark edges in full and the double vision; works 2026-11-17; user 2026-12-03: hits in a row flashed a clear frame before darkening again - a new hit now darkens from where the view is; works 2026-12-03
+- [done] Health in the picture: 3 full bars count as healthy; into the 3rd bar a third of the colour gone, into the 2nd two thirds with light grain and a slight glow, into the last black and white with heavy grain and a strong glow, each fading into the next over 1 s; grain in soft 3 px specks at 1080p; own switch and window section - user 2026-11-16, picked 2026-11-17; user 2026-11-17: top of the 3rd bar healthy, grain striped and too fine - fixed; works 2026-11-17; user 2026-12-03: heavy grain in sharp-edged squares, should be smoothed a little - eased from cell to cell; works 2026-12-03
 - [done] No red marks pointing to whoever hit the player, and no red flash around the edges - marks played 2026-11-08; works 2026-11-17
 - [done] Aiming Overhaul window in DevTools' overlay, values kept in bin\aiming-overhaul.ini - works 2026-11-16
 - [done] Gun blur down the iron sights, focused on the front sight - focus fix "perfect" 2026-10-06
@@ -45,9 +45,13 @@ Stage: active
 - [done] Weapon and player data as fragments that merge field by field with other mods
 - [done] A switch per effect in the Mod Configuration Menu - works 2026-11-16
 - [done] Full auto shakes the gun instead of climbing: from a burst's 4th shot each round sends the arms a new way at random, snapped to within an eighth of the time to the next round so it keeps the gun's rate of fire, up to 1.5x the kick by the 8th, the gun turning about its own middle, the shots following, until the trigger is let go or the magazine runs dry, then back onto the aim; the view keeps the shot shake's roll; per-weapon size in the window - user 2026-11-08: "VERY needed"; 2026-11-17: "Good good, now we are getting close", faster and synced with the rate of fire - done; then "too much shake around", 3x to 2x; then less again, 1.5x, and about the gun's middle; then 2026-11-17 "stronger, snappier" - snaps instead of easing; then a 50 ms delay from the shot to the snap; then by stance as the sway: full on the move standing, half standing still or crouched moving, a quarter crouched still; works 2026-11-17
-- [new] Full auto pulls the gun back with the hands, building to a limit per weapon, at the hip and down the sights - user 2026-12-03
-- [new] Full auto widens the field of view a little with each kick and brings it back, by weapon, at the hip and down the sights - user 2026-12-03
-- [new] Full-auto shake and spread sized per gun again: the Uzi fired one-handed barely shakes and stays precise - user 2026-12-03
+- [done] Full auto pulls the gun back with the hands: each round a third of the way to the gun's most (AK-47 3 cm), held while firing, forward over 0.15 s after; at the hip and down the iron sights, whatever the stance - user 2026-12-03, the game's own burst pull-back tried first (1b) and found third-person only, so our own (1a); user 2026-12-03: "ak47-fal-g3: perfect", "mp5 good", "m16: good but bug: scope disappears due to kickback" - kept out of a scope's sight picture; works 2026-12-03
+- [done] Single shots kick the gun back and widen the view, rising in 0.03 s and back over a comeback slower the harder the push (Makarov 1.6 cm 0.27 s, Dragunov 2.6 cm 0.48 s, AS50 5.6 cm 1 s); the eyepiece's kick down a scope by the same knock - user 2026-12-03: snipers "hard kickback with slow comeback", pistols "both fov and viewmodel", shotguns more; 1a; works 2026-12-03
+- [done] Shotguns without the camera's climb and return: their kick taken and dropped (AimingOverhaul.RecoilDropped), the shot shake's kick kept, the USAS-12's full-auto shake, pull-back and widening working at last - user 2026-12-03: "no camera up and back movement because its weird"; 2b; works 2026-12-03
+- [done] The Uzi and MAC-10 in full auto: full shake on the move from the hip, half still or aimed, crouching nothing more - user 2026-12-03: "it shouldnt be possible to keep it steady"; 3b; works 2026-12-03
+- [done] Full auto's widening by the round's push alone, twice one-handed: PKM 2.0 %, M249 1.0 %, USAS-12 2.9 % - user 2026-12-03; 4a; works 2026-12-03
+- [done] Full auto widens the field of view with each round and springs back (AK-47 1.5 %, peak 0.03 s), scopes left out, single shots widened by their own knock - user 2026-12-03; works 2026-12-03
+- [done] Full-auto shake, spread, pull-back and widening sized per gun by the round's push over the gun's loaded weight, twice that one-handed (Uzi, MAC-10), against the AK-47 as tuned - user 2026-12-03: the Uzi fired one-handed barely shook and stayed precise; works 2026-12-03
 - [scrapped] Forward/back bob per shot - user 2026-11-17 scrapped it before 1.3.0
 - [done] Muzzle light reaches 5 m, two and a half times the game's, from a gamemodesconfig.xml fragment - #67, user 2026-11-12: "perfect!"
 - [done] Muzzle flash per gun, first and third person, sized and brightened to its round, barrel and muzzle device, the game's length kept; data only - user 2026-11-12: "they seem to be proper"
@@ -75,18 +79,15 @@ Stage: active
 
 ## To validate
 
-- Several body hits in a row: the view stays dark from one hit to the next, with no clear frame between them (DevTools window: Hit the body, clicked fast).
-- The last health bar: the grain is soft specks, no hard-edged squares (window: Show Last bar).
-
 ## Approvals
 
-- played: eb534de5 2026-12-01 - the test card since 1.4.0: "it works held low, i like it", and every other line "works"
+- played: 98c977f6 2026-12-03 - the test card since 1.5.0, full-auto pull-back, widening and shake by weight, single-shot kick, shotguns, one-handed SMGs, hits in a row and soft grain: "so far so good!", every line tried
 - page text: 5080746c 2026-12-01 - the gun-low bullet, the switch's name and the whole-patch.dat line: "I read it its fine."
 
 ## Checks
 
 - simplify: eb534de5 2026-12-01 - since aiming-overhaul-1.4.0; one gate for a gun in the hands, each module its own Drop, fire and aim raising the gun from main; the depth ring, the render-state saves and the mounted-gun check per frame left, each a few microseconds
-- reach: eb534de5 2026-12-01 - since aiming-overhaul-1.4.0
+- reach: cb20c1f9 2026-12-03 - since a35bea4e
 
 ## Release order
 

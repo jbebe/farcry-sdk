@@ -5,6 +5,26 @@ Notable changes to Aiming Overhaul, loosely following
 
 ## [Unreleased]
 
+### Added
+- **Full auto pulls the gun back.** Each round of a burst pushes the gun and your arms back, all
+  the way by the third round, and it holds there until you let go: 3 cm on an AK-47, more on light
+  guns, less on the machine guns. From the hip and down the iron sights.
+- **Full auto rocks the view.** Each round widens the field of view a little and springs back, more
+  for a stronger round: the PKM and FAL most among the rifles. Not down a scope.
+- **Single shots kick the gun back.** Each shot of a pistol, a shotgun, the M1903, the Dragunov or
+  the AS50 knocks the gun back and widens the view, coming back slower the harder the round: an
+  AS50 hardest, back in a second. Down their scopes the eyepiece kicks as hard and as slowly.
+
+### Changed
+- **Each gun shakes by its weight.** Full auto's shake and spread go by how hard the round pushes
+  against the gun's weight, twice as hard for the Uzi and MAC-10 held in one hand. The AK-47 is as
+  it was; the Uzi and MAC-10 shake and spray more, the PKM and M249 much less. Held in one hand,
+  the Uzi and MAC-10 are only half steadied by standing still or aiming. An
+  `aiming-overhaul.ini` from before keeps the old values; delete it for the new ones.
+- **Shotguns don't throw the view up.** The game's own climb and drop after each shotgun shot is
+  gone; the shot's short kick stays. The USAS-12 now shakes, pulls back and widens in full auto
+  like the rifles.
+
 ### Fixed
 - **Hits in a row keep the view dark.** A hit while the view was still dark from the last one
   cleared it for a moment before darkening it again. It now darkens from where the view is.

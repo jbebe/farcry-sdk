@@ -1,9 +1,12 @@
 // Recoil that stays: the game's own kick for each shot, its size per gun, wear and sights, turned
 // into the look, which carries the view, the gun and the shot. A gun whose archetype has
-// `AimingOverhaul.RecoilReturns` (written by data\fragments.py) keeps the game's recoil.
+// `AimingOverhaul.RecoilReturns` (written by data\fragments.py) keeps the game's recoil, and one
+// with `AimingOverhaul.RecoilDropped` has its kick taken and dropped.
 #include "recoil.h"
 
 #include "ease.h"
+#include "engine/aim.h"
+#include "engine/fire.h"
 #include "engine/look.h"
 #include "engine/memory.h"
 #include "fcse_api.h"
@@ -28,13 +31,16 @@ namespace {
     // Past its first kSteadyShots a burst no longer climbs: the arms point the gun off at random
     // instead, growing to their most by its kMostShakeShots-th shot. Each round sends them on
     // kSnapDelay seconds after it, and they ease there over kSnap of the time between rounds; once
-    // the burst ends they come back onto the aim over kBackOnAim seconds, and at kRest radians off
-    // it they are on it.
+    // the burst ends they come back onto the aim over kBackOnAim seconds, and at kRest radians or
+    // metres off it they are on it.
     constexpr int kMostShakeShots = 8;
     constexpr float kSnapDelay = 0.05f;
     constexpr float kSnap = 0.12f;
     constexpr float kBackOnAim = 0.15f;
     constexpr float kRest = 1e-5f;
+    // Each round of full auto pulls the gun a kPullRounds-th of the way back to the gun's most, timed
+    // as the shake's snaps, and it stays there while the burst lasts.
+    constexpr float kPullRounds = 3.0f;
 
     // A kick rises over the seconds the game gives it, nearly all of it in that time.
     constexpr float kRiseLags = 3.0f;
@@ -42,6 +48,8 @@ namespace {
 
     bool g_enabled = true;
     bool g_returns = false;
+    bool g_dropped = false;
+    bool g_fullAuto = false;
 
     // The shots in the burst so far, and the seconds since its last.
     int g_burst = 0;
@@ -58,6 +66,9 @@ namespace {
     AimingOverhaul::Look::Angles g_next = {};
     float g_untilSnap = 0.0f;
     float g_interval = kBurstGap;
+    // Full auto's pull-back, in metres: how far back the gun is and where it heads.
+    float g_pulled = 0.0f;
+    float g_pullHeading = 0.0f;
 
     std::minstd_rand g_random{20261102};
 
@@ -75,8 +86,12 @@ namespace {
         const float grown = (std::min)(
             static_cast<float>(past) / static_cast<float>(kMostShakeShots - kSteadyShots), 1.0f);
         // In full standing on the move; by the sway's own rule half that standing still and a
-        // quarter crouched still.
-        const float stance = AimingOverhaul::Stance::Sway(0.5f, 0.5f);
+        // quarter crouched still. A gun in one hand only half when still from the hip, and half
+        // down the sights, where the game already halves its kick.
+        using namespace AimingOverhaul;
+        const float stance = !Tuning::OneHanded() ? Stance::Sway(0.5f, 0.5f)
+                             : Aim::Aiming()      ? 1.0f
+                                                  : std::lerp(0.5f, 1.0f, Stance::Moving());
         const float reach = AimingOverhaul::Tuning::InHand().shake * std::fabs(g_kickUp) * grown *
                             stance *
                             std::sqrt(std::uniform_real_distribution<float>(0.0f, 1.0f)(g_random));
@@ -86,24 +101,34 @@ namespace {
         g_untilSnap = kSnapDelay;
     }
 
-    // Moves the arms toward where the last round sent them, at the burst's own pace; once the burst
-    // ends they come back onto the aim.
-    void Shake(float seconds) {
+    // The last round's snap, kSnapDelay after it: the arms head where it sent them, and full auto
+    // pulls the gun a step further back.
+    void Snap() {
+        g_heading = g_next;
+        if (g_fullAuto) {
+            const float most = AimingOverhaul::Tuning::InHand().pullBack;
+            g_pullHeading = (std::min)(g_pullHeading + most / kPullRounds, most);
+        }
+    }
+
+    // Moves the arms toward where the last round sent them and the gun as far back as full auto has
+    // pulled it, at the burst's own pace; once the burst ends both come back.
+    void Move(float seconds) {
         if (g_untilSnap > 0.0f) {
             g_untilSnap -= seconds;
             if (g_untilSnap <= 0.0f) {
-                g_heading = g_next;
+                Snap();
             }
         }
         const bool shaking = Stays() && Burst() > kSteadyShots;
+        const bool pulling = Stays() && g_fullAuto && Burst() > 0;
+        const auto pace = [](bool burst) { return burst ? kSnap * g_interval : kBackOnAim; };
         const AimingOverhaul::Look::Angles target = shaking ? g_heading : AimingOverhaul::Look::Angles{};
-        const float pace = shaking ? kSnap * g_interval : kBackOnAim;
-        // Come to rest exactly, so the pose stops changing and the bones are not posed again.
-        const auto follow = [&](float shaken, float to) {
-            const float next = AimingOverhaul::Follow(shaken, to, seconds, pace);
-            return to == 0.0f && std::fabs(next) < kRest ? 0.0f : next;
-        };
-        g_shaken = {follow(g_shaken.up, target.up), follow(g_shaken.right, target.right)};
+        g_shaken = {AimingOverhaul::FollowToRest(g_shaken.up, target.up, seconds, pace(shaking), kRest),
+                    AimingOverhaul::FollowToRest(g_shaken.right, target.right, seconds, pace(shaking),
+                                                 kRest)};
+        g_pulled = AimingOverhaul::FollowToRest(g_pulled, pulling ? g_pullHeading : 0.0f, seconds,
+                                                pace(pulling), kRest);
     }
 
     // `direction`, a unit vector in the world, turned right and up by `by` radians.
@@ -126,6 +151,8 @@ void AimingOverhaul::Recoil::SetEnabled(bool enabled) {
 
 void AimingOverhaul::Recoil::FollowWeapon(uint8_t* weapon) {
     g_returns = EntityFlag(weapon, "AimingOverhaul.RecoilReturns");
+    g_dropped = EntityFlag(weapon, "AimingOverhaul.RecoilDropped");
+    g_fullAuto = Fire::FullAuto(weapon);
 }
 
 bool AimingOverhaul::Recoil::Take(const Kick::Kick& kick) {
@@ -133,13 +160,25 @@ bool AimingOverhaul::Recoil::Take(const Kick::Kick& kick) {
         return false;
     }
     const int burst = Burst();
-    const float share = burst < kLightKicks ? kLightShare : burst < kSteadyShots ? 1.0f : 0.0f;
+    // A gun whose kick is dropped neither climbs nor comes back down.
+    const float share = g_dropped                ? 0.0f
+                        : burst < kLightKicks  ? kLightShare
+                        : burst < kSteadyShots ? 1.0f
+                                               : 0.0f;
     g_interval = burst > 0 ? (std::max)(g_sinceShot, 0.02f) : kBurstGap;
     g_burst = burst + 1;
     g_sinceShot = 0.0f;
     g_kickUp = kick.up;
     if (g_burst > kSteadyShots) {
         Head(g_burst - kSteadyShots);
+    }
+    // A round with no kick, as the flamethrower's, pulls nothing; a new burst pulls on from wherever
+    // the last one left the gun.
+    if (g_fullAuto && kick.up > 0.0f) {
+        if (burst == 0) {
+            g_pullHeading = g_pulled;
+        }
+        g_untilSnap = kSnapDelay;
     }
     g_coming.up += kick.up * share;
     g_coming.right += kick.right * share;
@@ -153,13 +192,16 @@ void AimingOverhaul::Recoil::Update(float seconds) {
                                Follow(g_coming.right, 0.0f, seconds, g_rise)};
     Look::Turn({g_coming.up - left.up, g_coming.right - left.right});
     g_coming = left;
-    Shake(seconds);
+    Move(seconds);
 }
 
 AimingOverhaul::Body::Offset AimingOverhaul::Recoil::Posed() {
     // About the gun's own middle, as two hands fighting to hold it; turning right is a turn left
     // negative.
-    return Body::AboutGun(-g_shaken.right, g_shaken.up);
+    Body::Offset offset = Body::AboutGun(-g_shaken.right, g_shaken.up);
+    // Not under a scope's sight picture, whose eyepiece kicks back on its own.
+    offset.ahead -= g_pulled * (1.0f - Aim::Scoped());
+    return offset;
 }
 
 void AimingOverhaul::Recoil::Bend(float direction[3]) {
@@ -170,7 +212,9 @@ void AimingOverhaul::Recoil::Bend(float direction[3]) {
     TurnBy(direction, g_shaken);
     // The shot about to leave is not yet counted in the burst.
     const int past = std::clamp(Burst() + 1 - kSteadyShots, 0, kMostSpreadShots);
-    const float spread = kSpreadShare * g_kickUp * static_cast<float>(past);
+    // As much more than the game's own as the gun's shake is over the AK-47's.
+    const float spread = kSpreadShare * g_kickUp * static_cast<float>(past) *
+                         Tuning::InHand().shake / Tuning::Values{}.shake;
     if (spread <= 0.0f) {
         return;
     }

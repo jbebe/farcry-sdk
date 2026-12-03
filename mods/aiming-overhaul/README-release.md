@@ -32,14 +32,25 @@ pointing to whoever hit you.
   ends a lean.
 - **Recoil that stays.** Each shot kicks the aim up by the game's own amount for the gun, its wear
   and the sights, and the aim stays there until you pull it back down. The first two kicks of a
-  burst are light, so its first three shots land together. Shotguns, launchers and mounted guns
-  kick and come back as in the game.
+  burst are light, so its first three shots land together. Launchers and mounted guns kick and come
+  back as in the game. A shotgun's view neither climbs nor drops back after a shot.
 - **Full auto shakes the gun.** From the fourth shot of a burst the aim stops climbing; instead your
   arms point the gun off it at random, as two hands fighting to hold it still, turning it about its
   own middle, and the shots go where it points. It grows until the eighth shot and stays that shaky until you let go or the magazine runs
-  dry.
+  dry. Each gun shakes as hard as its round pushes against its weight, twice that for the Uzi and
+  MAC-10 held in one hand: they shake far more than an AK-47, the PKM and M249 far less. Held in
+  one hand, the Uzi and MAC-10 shake in full on the move and only half as much standing still or
+  aimed.
 - **Full auto spreads.** From the fourth shot of a burst each shot strays a little further, up to
-  eight shots' worth. Shots more than a quarter of a second apart each start fresh.
+  eight shots' worth, by as much more on each gun as it shakes. Shots more than a quarter of a
+  second apart each start fresh.
+- **Full auto pulls the gun back.** Each round pushes the gun and your arms back, all the way by the
+  third round, and it stays back until you let go: 3 cm on an AK-47, more on the light guns, less on
+  the machine guns. From the hip and down the iron sights alike.
+- **Single shots kick the gun back.** Each shot of a pistol, a shotgun, the M1903, the Dragunov or
+  the AS50 knocks the gun and your arms back and comes back slower the harder the round: a Makarov
+  a little and quickly, a SPAS-12 hard, an AS50 hardest, back in a second. Down a scope the eyepiece
+  kicks the same way.
 - **The operation manual tightens the iron sights.** With a gun's manual from the arms dealer, its
   random spread down the iron sights is half the game's standing and a quarter crouched: an AK-47's
   0.2° and 0.095° instead of 0.4° and 0.38°. Without it, and from the hip, it is the game's.
@@ -65,8 +76,9 @@ pointing to whoever hit you.
 
 - **Shot shake.** Each shot kicks the view up and it springs straight back, harder for a heavier
   round: about 0.4° for an AK-47, 2° for a SPAS-12. Firing full auto, the kick fades into a quick
-  roll clockwise and back, which stops when the rounds do. Only the view moves: the gun and where the shots go stay as they were,
-  and a scope's sight picture does not shake.
+  roll clockwise and back, which stops when the rounds do, and each round widens the view a little
+  for a moment, more for a stronger round. A single shot widens it too. Where the shots go stays as
+  it was, and a scope's sight picture does not shake or widen.
 - **Being hit.** A hit on the body punches your view back and tips it down, and the edges go dark
   for a couple of seconds. A hit on the head darkens the edges as hard as the hardest body hit and at
   once you see double, the second image fading slowly. The harder the hit, the more of it. The game's red marks pointing to whoever hit you and
@@ -131,7 +143,7 @@ a switch, all on by default:
 | Scope surroundings | the game's view around a scope |
 | Tracers | your own shots leave none and none ricochets |
 
-How much sway is left down the sights, the shot shake and full auto's arms shake for each weapon, the
+How much sway is left down the sights, the shot shake and full auto's shake, pull-back and widening for each weapon, the
 dirt, the look of a hit and the look of each health level are values in `bin\aiming-overhaul.ini`,
 written with the defaults on the first start. With DevTools installed, its overlay (Home) has an
 **Aiming Overhaul** window that sets them as you play, and can throw dirt, show a hit or hold a

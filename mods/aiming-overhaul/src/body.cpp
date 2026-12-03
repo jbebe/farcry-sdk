@@ -9,6 +9,7 @@
 #include "lean.h"
 #include "ready.h"
 #include "recoil.h"
+#include "shot_shake.h"
 #include "wall.h"
 
 #include <windows.h>
@@ -200,7 +201,8 @@ AimingOverhaul::Body::Offset AimingOverhaul::Body::AboutGun(float yaw, float pit
 
 void AimingOverhaul::Body::Follow(uint8_t* pawn) {
     const Pose pose = {Lean::Posed(),
-                       Ready::Posed() + Wall::Posed() + Inertia::Posed() + Recoil::Posed()};
+                       Ready::Posed() + Wall::Posed() + Inertia::Posed() + Recoil::Posed() +
+                           ShotShake::Posed()};
     uint8_t* skeleton = Skeleton::Of(pawn, !(pose == g_poses[g_current]));
     if (skeleton != g_skeleton) {
         g_skeleton = nullptr;

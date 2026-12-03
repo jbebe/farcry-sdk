@@ -39,6 +39,8 @@ struct Adjust {
     float pitch;
     // How far the eye moves, as a hit punches it back.
     Shift eye;
+    // How much wider the field of view is, as a share, as full-auto rounds kick it.
+    float wider;
 };
 
 // Once a frame, with the player's pawn and the seconds since the last, before the camera is placed
@@ -83,9 +85,6 @@ Turning Turned();
 
 // How many times the scope last raised magnifies the view.
 float Magnification();
-
-// How far a scope has kicked back toward the eye from the last shot, from nought to one.
-float ScopeKick();
 
 // The name of the weapon in hand's entity, empty when there is none, and how many times the weapon
 // in hand has changed, which says when to read the name again.

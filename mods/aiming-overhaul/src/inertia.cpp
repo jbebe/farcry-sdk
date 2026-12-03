@@ -70,13 +70,8 @@ void AimingOverhaul::Inertia::Update(float seconds, float aimed) {
     g_twitch = (std::max)(std::hypot(right, up) / kFastest, g_twitch * std::exp(-seconds / kTwitchFade));
     const float heavy = std::clamp((Weight::Kilograms() - kLight) / (kHeavy - kLight), 0.0f, 1.0f);
     const float back = std::lerp(kLightBack, kHeavyBack, heavy) * std::lerp(1.0f, kTwitch, g_twitch);
-    // Come to rest exactly, so the pose stops changing and the bones are not posed again.
-    const auto settle = [&](float lagged, float rate) {
-        const float next = Follow(lagged, rate, seconds, back);
-        return rate == 0.0f && std::fabs(next) < kRest ? 0.0f : next;
-    };
-    g_right = settle(g_right, right);
-    g_up = settle(g_up, up);
+    g_right = FollowToRest(g_right, right, seconds, back, kRest);
+    g_up = FollowToRest(g_up, up, seconds, back, kRest);
     g_free = 1.0f - aimed;
 }
 

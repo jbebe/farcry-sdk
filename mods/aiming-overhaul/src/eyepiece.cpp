@@ -14,6 +14,7 @@
 #include "fcse_api.h"
 #include "inertia.h"
 #include "scopes.h"
+#include "shot_shake.h"
 
 #include "eyepiece_body_ps.h"
 #include "eyepiece_reticle_ps.h"
@@ -99,7 +100,8 @@ namespace {
     // The opening for `scope` as the look's turn and the kick have it now.
     AimingOverhaul::Eyepiece::Opening Measure(const Scope& scope) {
         using namespace AimingOverhaul;
-        const float outer = kBodyRadius * scope.size * (1.0f + kKickGrowth * Aim::ScopeKick());
+        const float outer =
+            kBodyRadius * scope.size * (1.0f + kKickGrowth * ShotShake::ScopeKick());
         const float radius = outer / (1.0f + scope.rim);
         const Aim::Swing swing = Aim::SwingOf(Inertia::Lagged());
         return {(kTrail * swing.x + scope.lensX) * radius, (kTrail * swing.y - scope.lensY) * radius,

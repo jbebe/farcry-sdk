@@ -42,6 +42,13 @@ inline float Follow(float value, float target, float seconds, float lag) {
     return value + (target - value) * (1.0f - std::exp(-seconds / lag));
 }
 
+// The same, and nought exactly once it is within `rest` of a target of nought, so a pose that
+// follows it stops changing and is not posed again.
+inline float FollowToRest(float value, float target, float seconds, float lag, float rest) {
+    const float next = Follow(value, target, seconds, lag);
+    return target == 0.0f && std::fabs(next) < rest ? 0.0f : next;
+}
+
 // `value` as it is when small, eased toward `most` as it grows.
 inline float SoftLimit(float value, float most) {
     return most * std::tanh(value / most);
@@ -61,6 +68,9 @@ struct Spring {
     // Steps toward nought over `seconds`, ringing at `omega` and damped not to swing past it,
     // exactly however long the step; at rest once it is close.
     void Settle(float omega, float seconds) {
+        if (x == 0.0f && v == 0.0f) {
+            return;
+        }
         const float decay = std::exp(-omega * seconds);
         const float rising = v + omega * x;
         const float at = x + rising * seconds;

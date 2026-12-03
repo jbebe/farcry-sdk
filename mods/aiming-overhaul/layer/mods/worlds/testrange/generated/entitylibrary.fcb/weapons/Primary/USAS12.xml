@@ -213,7 +213,7 @@
             </object>
           </object>
           <object type="CFCSEDataComponent">
-            <object type="AimingOverhaul.RecoilReturns">
+            <object type="AimingOverhaul.RecoilDropped">
               <value name="Int" type="Int32">1</value>
             </object>
             <object type="AimingOverhaul.Weight">

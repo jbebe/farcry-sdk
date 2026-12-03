@@ -198,6 +198,7 @@ namespace {
         if (!OnFoot(pawn)) {
             Lean::Stop();
             Ready::Drop();
+            ShotShake::Drop();
         }
         g_pawn = pawn;
         g_seen = GetTickCount64();
@@ -215,6 +216,7 @@ namespace {
             Wall::Drop();
             Ready::Drop();
             Inertia::Drop();
+            ShotShake::Drop();
         }
         // Sights let go of come back once the gun is free, if the aim key is still held.
         if (GunDown()) {
@@ -237,7 +239,7 @@ namespace {
         Heart::Update(seconds, sprinting, stamina, health, Pawn::Shake(pawn));
         Breath::Update(seconds, Aim::Aiming(), stamina);
         return {Sway::Drift(seconds), roll + shake.roll, shake.pitch + punch.pitch,
-                {0.0f, 0.0f, -punch.back}};
+                {0.0f, 0.0f, -punch.back}, shake.wider};
     }
 
     bool RefuseShot(uint8_t* pawn) {

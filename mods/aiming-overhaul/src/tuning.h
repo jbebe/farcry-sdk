@@ -15,8 +15,19 @@ struct Values {
     float rollPerImpulse = 0.103f;
     float rollCycle = 0.08f;
     float rollFade = 0.11f;
-    // How far full auto's shake points the arms off at its most, in times the gun's own kick.
+    // How far full auto's shake points the arms off at its most, in times the gun's own kick; its
+    // spread grows by the same share.
     float shake = 1.5f;
+    // How far full auto pulls the gun back at its most, in metres, and how much wider each round
+    // kicks the field of view, in percent.
+    float pullBack = 0.03f;
+    float fovKick = 1.5f;
+    // How far a single shot knocks the gun back, in metres, and how much wider it kicks the field
+    // of view, in percent; and the seconds both take to come back, as a scope's eyepiece kick does
+    // on every gun.
+    float kickBack = 0.0f;
+    float kickWiden = 0.0f;
+    float kickReturn = 0.18f;
 };
 
 // How much of the sway down the sights is left, standing and crouched, the same for every weapon.
@@ -78,6 +89,10 @@ void Follow();
 
 // The weapon in hand's values, which the window edits in place.
 const Values& InHand();
+
+// Whether the weapon in hand is held in one hand, which neither the sights nor the stance steady
+// as they do a gun held in two.
+bool OneHanded();
 
 // Reads bin\aiming-overhaul.ini over the defaults and writes it back complete.
 void Load();

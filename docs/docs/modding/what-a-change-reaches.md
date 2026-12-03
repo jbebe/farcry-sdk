@@ -146,6 +146,9 @@ reason is known, the linked page has it.
 - **Weapon states**: jammed, reloading, a bolt or pump gun's cycle after a shot, broken, switching. A
   gun on the ground cannot be picked up while the one in hand is jammed, and the stock game forbids a
   switch during a cycle.
+- **A shot's after-effect outlasting the gun**: something a shot sets going that eases off over a
+  second, such as the arms knocked back, lives on through a switch to another gun, a heal, a gadget,
+  a vehicle or a load, and is read against whatever is in hand then, unless it is dropped there.
 - **A gun is many archetypes**: the weapon, its properties, the pickup on the ground and its
   multiplayer twin, the shop's and Mike's rusty variants, `.Persistent` copies, the DLC copies, its
   MOVE branches, depload entries and sound banks. Anything found by name misses some of them.
@@ -294,6 +297,10 @@ reason is known, the linked page has it.
   engine's own and an injector's shaders.
 - **A device reset** frees `D3DPOOL_DEFAULT` resources.
 - **Foliage in rays and camera booms**: leaves and swaying trunks come in and out of a ray's reach.
+- **The player camera's field of view** at `+0x108`, changed after the engine works it out: the
+  scene camera takes it that frame, so every pass drawn from it does too, the sky, grass and lens
+  flare among them, and so does what another mod draws from the camera (a scope's second view, a
+  picture over the frame placed by projection).
 
 ## Menus and the map
 

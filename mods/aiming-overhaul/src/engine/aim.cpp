@@ -9,16 +9,12 @@
 #include "engine/pawn.h"
 #include "fcse_api.h"
 
-#include <windows.h>
-
 #include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <cstring>
 #include <numbers>
-#include <string_view>
 
 namespace {
     using AimingOverhaul::Field;
@@ -104,13 +100,6 @@ namespace {
     std::atomic<bool> g_scopeUp{false};
     std::atomic<bool> g_aiming{false};
 
-    // After a shot the scope kicks back over kKickRise seconds and settles over about three
-    // kKickSettle.
-    constexpr float kKickRise = 0.03f;
-    constexpr float kKickSettle = 0.06f;
-    float g_kick = 0.0f;
-    bool g_kicking = false;
-    std::atomic<float> g_scopeKick{0.0f};
     std::atomic<float> g_magnification{1.0f};
 
     // The equipped weapon as last seen, its name, how many times it has changed, how far the eye
@@ -130,6 +119,8 @@ namespace {
     float g_addedAhead = 0.0f;
     float g_addedPitch = 0.0f;
     float g_addedRoll = 0.0f;
+    // How much wider the field of view is to be, as a share.
+    float g_widened = 0.0f;
 
     // Adds what is added to the camera, or with a `sign` of -1 takes it off again.
     void Shift(uint8_t* camera, float sign) {
@@ -181,47 +172,6 @@ namespace {
                              : Field<uint8_t>(weapon, kScopeShown) != 0;
     }
 
-    // Whether the event is the one named, read from the std::string at its +0x08, whose characters
-    // are at +0x0C, inline below a capacity of 16. False where the engine's pointers do not hold.
-    bool EventIs(uint8_t* event, std::string_view name) {
-        __try {
-            const uint32_t length = Field<uint32_t>(event, 0x1C);
-            const uint32_t capacity = Field<uint32_t>(event, 0x20);
-            const char* text = capacity < 16 ? reinterpret_cast<const char*>(event + 0x0C)
-                                             : Field<const char*>(event, 0x0C);
-            return length == name.size() && std::memcmp(text, name.data(), length) == 0;
-        } __except (EXCEPTION_EXECUTE_HANDLER) {
-            return false;
-        }
-    }
-
-    // How far a scope has kicked back from the last shot, from nought to one: a quick rise, then an
-    // eased return, as a stock comes back onto the shoulder. Another shot rises from where it is.
-    void FollowShots(bool scope, float seconds) {
-        if (!scope) {
-            g_kick = 0.0f;
-            g_kicking = false;
-        } else if (g_kicking) {
-            g_kick = (std::min)(g_kick + seconds / kKickRise, 1.0f);
-            g_kicking = g_kick < 1.0f;
-        } else {
-            g_kick *= std::exp(-seconds / kKickSettle);
-        }
-        g_scopeKick = g_kick;
-    }
-
-    // The engine tells the weapon in hand of each round it fires.
-    using WeaponEventFn = bool(__fastcall*)(uint8_t* weapon, void* unused, uint8_t* event);
-    FCSE::Relocation<WeaponEventFn> g_weaponEvent{FCSE::Uplay(0x006D3D00)};
-    WeaponEventFn g_originalWeaponEvent = nullptr;
-
-    bool __fastcall WeaponEventDetour(uint8_t* weapon, void* unused, uint8_t* event) {
-        if (weapon == g_weapon && EventIs(event, "WeaponFired")) {
-            g_kicking = true;
-        }
-        return g_originalWeaponEvent(weapon, unused, event);
-    }
-
     // How fast the look turns, smoothed over kTurnSmoothing seconds.
     void FollowLook(uint8_t* pawn, uint8_t* data, float seconds) {
         const float pitch = Field<float>(data, kEffectivePitch);
@@ -269,7 +219,6 @@ namespace {
         const float scoped = AimingOverhaul::Ease(g_scope);
         g_settled = settled;
         g_scoped = scoped;
-        FollowShots(scope, seconds);
         g_scopeUp = scope;
         g_aiming = settled > 0.0f || scope;
         FollowLook(pawn, data, seconds);
@@ -289,6 +238,7 @@ namespace {
         g_addedAhead = g_raiseReach * raised + adjust.eye.ahead;
         g_addedPitch = adjust.pitch;
         g_addedRoll = adjust.roll;
+        g_widened = adjust.wider;
         Shift(camera, 1.0f);
         g_addedTo = camera;
     }
@@ -296,11 +246,7 @@ namespace {
     // The field of view worked out again: with a scope's magnification wholly in while its sight
     // picture is up and wholly out while it is not, so that it never eases in over the raise; and
     // with no iron-sight zoom at all for a gun where that is switched off.
-    void __fastcall UpdateFovDetour(uint8_t* camera, void* unused, uint8_t* pawn, float seconds) {
-        g_originalUpdateFov(camera, unused, pawn, seconds);
-        if (camera != g_playerCamera()) {
-            return;
-        }
+    void Rezoom(uint8_t* camera, uint8_t* pawn) {
         uint8_t* data = AimingOverhaul::Pawn::Data(pawn);
         uint8_t* weapon = g_equippedWeapon(data + kInventory);
         if (Field<float>(data, kIronsightWeight) <= 0.0f) {
@@ -324,6 +270,16 @@ namespace {
             fov += (scoped - fov) * (SightPictureUp(weapon, data) ? 1.0f : 0.0f);
         }
         Field<float>(camera, kFov) = fov + Field<float>(camera, kFovNoise);
+    }
+
+    // The engine works the field of view out afresh each frame, so it is widened afresh too.
+    void __fastcall UpdateFovDetour(uint8_t* camera, void* unused, uint8_t* pawn, float seconds) {
+        g_originalUpdateFov(camera, unused, pawn, seconds);
+        if (camera != g_playerCamera()) {
+            return;
+        }
+        Rezoom(camera, pawn);
+        Field<float>(camera, kFov) *= 1.0f + g_widened;
     }
 
     void __fastcall UpdateDetour(uint8_t* camera, void* unused, float seconds, uint32_t flags) {
@@ -361,9 +317,6 @@ bool AimingOverhaul::Aim::Install(FrameFn frame, FollowWeaponFn followWeapon) {
     }
     if (!Hook(g_updateFov.address(), &UpdateFovDetour, &g_originalUpdateFov)) {
         api->Log("aim: the field of view cannot be hooked, so a scope zooms in as it comes up");
-    }
-    if (!Hook(g_weaponEvent.address(), &WeaponEventDetour, &g_originalWeaponEvent)) {
-        api->Log("aim: the weapon's events cannot be hooked, so a scope does not kick back");
     }
     return true;
 }
@@ -420,10 +373,6 @@ AimingOverhaul::Aim::Swing AimingOverhaul::Aim::SwingOf(Turning turn) {
 
 float AimingOverhaul::Aim::Magnification() {
     return g_magnification;
-}
-
-float AimingOverhaul::Aim::ScopeKick() {
-    return g_scopeKick;
 }
 
 const float* AimingOverhaul::Aim::Eye() {

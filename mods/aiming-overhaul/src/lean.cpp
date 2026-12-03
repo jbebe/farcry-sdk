@@ -115,10 +115,7 @@ float AimingOverhaul::Lean::Update(uint8_t* pawn, float seconds, bool free, bool
     if (free) {
         target = kMostBend * static_cast<float>(g_side);
     }
-    g_bend = Follow(g_bend, target, seconds, kFollow);
-    if (target == 0.0f && std::fabs(g_bend) < 1e-4f) {
-        g_bend = 0.0f;
-    }
+    g_bend = FollowToRest(g_bend, target, seconds, kFollow, 1e-4f);
     if (!posable) {
         g_posedBend = 0.0f;
         return 0.0f;

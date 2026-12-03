@@ -97,11 +97,16 @@ namespace {
          "%.3f deg per N s"},
         {"KickTime", "Single shot time", &Values::kickTime, 0.05f, 1.0f, "%.2f s"},
         {"KickDelay", "Single shot delay", &Values::kickDelay, 0.0f, 0.3f, "%.3f s"},
+        {"KickBack", "Single shot kickback", &Values::kickBack, 0.0f, 0.1f, "%.3f m"},
+        {"KickWiden", "Single shot view widening", &Values::kickWiden, 0.0f, 6.0f, "%.1f %%"},
+        {"KickReturn", "Kickback comeback", &Values::kickReturn, 0.05f, 1.5f, "%.2f s"},
         {"RollPerImpulse", "Full auto roll", &Values::rollPerImpulse, 0.0f, 0.6f,
          "%.3f deg per N s"},
         {"RollCycle", "Full auto roll cycle", &Values::rollCycle, 0.04f, 2.0f, "%.2f s"},
         {"RollFade", "Kick to roll fade", &Values::rollFade, 0.0f, 2.0f, "%.2f s"},
-        {"Shake", "Full auto arms shake", &Values::shake, 0.0f, 8.0f, "%.1fx the kick"},
+        {"Shake", "Full auto shake and spread", &Values::shake, 0.0f, 10.0f, "%.1fx the kick"},
+        {"PullBack", "Full auto pull-back", &Values::pullBack, 0.0f, 0.1f, "%.3f m"},
+        {"FovKick", "Full auto view widening", &Values::fovKick, 0.0f, 5.0f, "%.1f %% a round"},
     };
 
     // The rifles', submachine guns' and machine guns' values until the file gives them their own,
@@ -109,38 +114,61 @@ namespace {
     constexpr Values kLongGun = {0.07f, 0.1f, 0.102f, 0.133f, 0.08f, 0.11f};
     constexpr Values kShotgun = {0.201f, 0.15f, 0.1f, 0.103f, 0.08f, 0.11f};
 
+    // A full-auto gun's values: `base` with its shake and pull-back, which go as the round's push
+    // over the gun's loaded weight in data\fragments.py, and its widening, as the push alone, each
+    // twice that held in one hand, against the AK-47's; the shake is in times the game's own kick,
+    // which the game sizes differently per gun.
+    constexpr Values FullAuto(Values base, float shake, float pullBack, float fovKick) {
+        base.shake = shake;
+        base.pullBack = pullBack;
+        base.fovKick = fovKick;
+        return base;
+    }
+
+    // A single-shot gun's values: `base` with how far a shot knocks it back, widens the view and
+    // takes to come back, as a spring struck by the round's push: back as the push over the root of
+    // the gun's weight, the view as the push alone, both against the AK-47's, and slower back the
+    // harder the push.
+    constexpr Values SingleShot(Values base, float kickBack, float kickWiden, float kickReturn) {
+        base.kickBack = kickBack;
+        base.kickWiden = kickWiden;
+        base.kickReturn = kickReturn;
+        return base;
+    }
+
     // A weapon the window lists: its section in the file, its archetype under weapons or
-    // DLC1Weapons, which its variants are named under too, and its values until the file gives it
-    // its own.
+    // DLC1Weapons, which its variants are named under too, its values until the file gives it its
+    // own, and whether it is held in one hand.
     struct Weapon {
         const char* name;
         const char* archetype;
         Values defaults;
+        bool oneHanded = false;
     };
 
     constexpr Weapon kWeapons[] = {
-        {"Makarov", "Secondary.Makarov"},
-        {"6P9", "Secondary.SilencedMakarov_6P9"},
-        {"Star .45", "Secondary.Star45"},
-        {"Eagle .50", "Secondary.DesertEagle"},
-        {"MAC-10", "Secondary.MAC10", kLongGun},
-        {"Uzi", "Secondary.Uzi", kLongGun},
-        {"MP5", "Primary.MP5", kLongGun},
-        {"AK-47", "Primary.AK47", kLongGun},
-        {"FAL", "Primary.FNFAL", kLongGun},
-        {"G3", "Primary.G3KA4", kLongGun},
-        {"AR-16", "Primary.M16", kLongGun},
-        {"Homeland 37", "Primary.Ithaca", kShotgun},
-        {"SPAS-12", "Primary.SPAS12", kShotgun},
-        {"USAS-12", "Primary.USAS12", kShotgun},
-        {"Sawed-off shotgun", "DLC1.SawedOffShotgun", kShotgun},
-        {"Silenced shotgun", "DLC1.SilencedShotgun", kShotgun},
+        {"Makarov", "Secondary.Makarov", SingleShot(Values{}, 0.016f, 0.5f, 0.27f)},
+        {"6P9", "Secondary.SilencedMakarov_6P9", SingleShot(Values{}, 0.012f, 0.5f, 0.26f)},
+        {"Star .45", "Secondary.Star45", SingleShot(Values{}, 0.027f, 1.0f, 0.33f)},
+        {"Eagle .50", "Secondary.DesertEagle", SingleShot(Values{}, 0.042f, 2.4f, 0.52f)},
+        {"MAC-10", "Secondary.MAC10", FullAuto(kLongGun, 8.8f, 0.064f, 2.1f), true},
+        {"Uzi", "Secondary.Uzi", FullAuto(kLongGun, 3.5f, 0.04f, 1.6f), true},
+        {"MP5", "Primary.MP5", FullAuto(kLongGun, 2.4f, 0.021f, 0.8f)},
+        {"AK-47", "Primary.AK47", FullAuto(kLongGun, 1.5f, 0.03f, 1.5f)},
+        {"FAL", "Primary.FNFAL", FullAuto(kLongGun, 1.7f, 0.037f, 2.0f)},
+        {"G3", "Primary.G3KA4", FullAuto(kLongGun, 2.4f, 0.033f, 1.7f)},
+        {"AR-16", "Primary.M16", FullAuto(kLongGun, 2.0f, 0.022f, 1.0f)},
+        {"Homeland 37", "Primary.Ithaca", SingleShot(kShotgun, 0.044f, 2.9f, 0.64f)},
+        {"SPAS-12", "Primary.SPAS12", SingleShot(kShotgun, 0.04f, 2.9f, 0.64f)},
+        {"USAS-12", "Primary.USAS12", FullAuto(kShotgun, 0.8f, 0.041f, 2.9f)},
+        {"Sawed-off shotgun", "DLC1.SawedOffShotgun", SingleShot(kShotgun, 0.039f, 2.6f, 0.59f)},
+        {"Silenced shotgun", "DLC1.SilencedShotgun", SingleShot(kShotgun, 0.038f, 2.5f, 0.56f)},
         {"Dart Rifle", "Special.Dart_Rifle", kLongGun},
-        {"M1903", "Special.M1903", kLongGun},
-        {"Dragunov", "Primary.Dragunov", kLongGun},
-        {"AS50", "Primary.AS50", kLongGun},
-        {"M249", "Special.M249_Saw", kLongGun},
-        {"PKM", "Special.PKM", kLongGun},
+        {"M1903", "Special.M1903", SingleShot(kLongGun, 0.028f, 2.1f, 0.49f)},
+        {"Dragunov", "Primary.Dragunov", SingleShot(kLongGun, 0.026f, 2.0f, 0.48f)},
+        {"AS50", "Primary.AS50", SingleShot(kLongGun, 0.056f, 4.8f, 1.0f)},
+        {"M249", "Special.M249_Saw", FullAuto(kLongGun, 0.3f, 0.008f, 1.0f)},
+        {"PKM", "Special.PKM", FullAuto(kLongGun, 0.6f, 0.02f, 2.0f)},
         {"M79", "Secondary.M79"},
         {"MGL-140", "Primary.MGL140"},
         {"RPG-7", "Special.RPG7"},
@@ -294,6 +322,11 @@ void AimingOverhaul::Tuning::Follow() {
 
 const Values& AimingOverhaul::Tuning::InHand() {
     return g_weapons[g_inHand];
+}
+
+bool AimingOverhaul::Tuning::OneHanded() {
+    const size_t weapon = g_inHand;
+    return weapon < kOther && kWeapons[weapon].oneHanded;
 }
 
 void AimingOverhaul::Tuning::Load() {

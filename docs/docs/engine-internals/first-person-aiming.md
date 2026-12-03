@@ -877,6 +877,17 @@ burst climbs and the return begins after its last shot.
 A mounted weapon's beautifier has its own (`0x100A36B0`), which copies the desired recoil straight
 over, and so does a vehicle passenger's (`0x100AFA40`).
 
+The weapon's `RecoilIK` object pulls the arms back through a burst, but only as seen from outside
+(RE-verified on the server). `CWeaponFireBulletStrategy::UpdateRecoilIKBurst` (server `0x08F50370`)
+raises a weight toward one at `fIKRecoilBurstSpeedIn` a second while the gun is in use and lowers it
+at `fIKRecoilBurstSpeedOut` once it is not. It writes `vIKRecoilBurstOffset` times minus that weight,
+turned by the pawn's look, to the desired data at `+0xF0`, with a pitch drawn within
+`fIKRecoilBurstPitchRandom` and approached at `fIKRecoilBurstPitchRate` a second as a quaternion at
+`+0x100`, and flags at `+0x110` to `+0x112`. `CProceduralRecoil::UpdateProceduralRecoil` (server
+`0x09019900`) hands it to the pawn's animation as a procedural effector on joints 7, 8 and 9. Only
+`CPawnBeautifierThird::Update` and a vehicle passenger's third-person branch call it, so the first
+person never shows it. Every retail gun leaves the offset at nought; the DLC guns set 4.5 cm back.
+
 `UpdateLook` spends a downward mouse pull on the desired recoil pitch first, while that is above
 nought. Only what is left moves the look, so pulling down never takes the aim below where the burst
 began.

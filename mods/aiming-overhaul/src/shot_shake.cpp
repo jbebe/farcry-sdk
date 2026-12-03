@@ -32,6 +32,16 @@ namespace {
     constexpr float kRollEase = 0.06f;
     constexpr float kLate = 1.5f;
     constexpr float kShortestInterval = 0.02f;
+    // A full-auto round widens the field of view most this many seconds after it, and it is back
+    // within a twentieth some six times that later.
+    constexpr float kWidenPeak = 0.03f;
+    // Every shot knocks over kKnockRise seconds and comes back over the gun's comeback, within
+    // e^-kKnockSettles of rest by then, and at rest below kKnockRest. The eyepiece kicks back in
+    // full for a gun knocked kKnockBack metres back or less, and further for one knocked further.
+    constexpr float kKnockRise = 0.03f;
+    constexpr float kKnockSettles = 3.0f;
+    constexpr float kKnockRest = 1e-4f;
+    constexpr float kKnockBack = 0.02f;
 
     std::atomic<bool> g_enabled{true};
     bool g_fullAuto = false;
@@ -44,6 +54,7 @@ namespace {
     float g_interval = kBurstGap;
 
     AimingOverhaul::Spring g_kick;
+    AimingOverhaul::Spring g_widen;
     // Kicks waiting out the delay: the seconds left and how far each kicks.
     struct Waiting {
         float seconds;
@@ -54,6 +65,11 @@ namespace {
     // The roll's size either way as the last round set it, and as eased.
     float g_rollSize = 0.0f;
     float g_roll = 0.0f;
+    // The last shot's knock, nought to one, whether it is still rising, and the eyepiece's kick
+    // from it, which the render thread reads.
+    float g_knock = 0.0f;
+    bool g_knocking = false;
+    std::atomic<float> g_scopeKick{0.0f};
     // The last shot's push, in newton-seconds.
     std::atomic<float> g_lastImpulse{0.0f};
 
@@ -69,6 +85,13 @@ namespace {
 
 void AimingOverhaul::ShotShake::FollowWeapon(uint8_t* weapon) {
     g_fullAuto = Fire::FullAuto(weapon);
+    Drop();
+}
+
+void AimingOverhaul::ShotShake::Drop() {
+    g_knock = 0.0f;
+    g_knocking = false;
+    g_scopeKick = 0.0f;
 }
 
 void AimingOverhaul::ShotShake::Kick(const Kick::Kick& kick) {
@@ -80,6 +103,7 @@ void AimingOverhaul::ShotShake::Kick(const Kick::Kick& kick) {
         g_burst = 0.0f;
     }
     g_since = 0.0f;
+    g_knocking = true;
 
     const float round = Cartridge::Impulse();
     const float impulse = round > 0.0f ? round : (std::max)(kick.up, 0.0f) * kImpulsePerKick;
@@ -95,6 +119,10 @@ void AimingOverhaul::ShotShake::Kick(const Kick::Kick& kick) {
         g_kick.Strike(peak, KickOmega());
     }
     g_rollSize = rolled * Angle(impulse, values.rollPerImpulse);
+    // A round that pushes nothing, as the flamethrower's, widens nothing.
+    if (g_fullAuto && impulse > 0.0f) {
+        g_widen.Strike(values.fovKick / 100.0f, 1.0f / kWidenPeak);
+    }
 }
 
 AimingOverhaul::ShotShake::Turn AimingOverhaul::ShotShake::Update(float seconds) {
@@ -112,12 +140,38 @@ AimingOverhaul::ShotShake::Turn AimingOverhaul::ShotShake::Update(float seconds)
     const bool rolling = g_rounds > 0 && g_since < kLate * g_interval;
     g_roll = Follow(g_roll, rolling ? g_rollSize : 0.0f, seconds, kRollEase);
     g_kick.Settle(KickOmega(), seconds);
+    g_widen.Settle(1.0f / kWidenPeak, seconds);
+    const Tuning::Values& values = Tuning::InHand();
+    // Another shot rises from where the knock is.
+    if (g_knocking) {
+        g_knock = Approach(g_knock, 1.0f, seconds / kKnockRise);
+        g_knocking = g_knock < 1.0f;
+    } else {
+        g_knock =
+            FollowToRest(g_knock, 0.0f, seconds, values.kickReturn / kKnockSettles, kKnockRest);
+    }
+    g_scopeKick = g_knock * (std::max)(values.kickBack / kKnockBack, 1.0f);
     if (!g_enabled) {
         return {};
     }
     const float free = 1.0f - Aim::Scoped();
+    const float knockWider = g_fullAuto ? 0.0f : g_knock * values.kickWiden / 100.0f;
     return {free * g_kick.x,
-            free * g_roll * std::sin(2.0f * kPi * g_burst / Tuning::InHand().rollCycle)};
+            free * g_roll * std::sin(2.0f * kPi * g_burst / values.rollCycle),
+            free * (g_widen.x + knockWider)};
+}
+
+AimingOverhaul::Body::Offset AimingOverhaul::ShotShake::Posed() {
+    if (!g_enabled || g_fullAuto || g_knock == 0.0f) {
+        return {};
+    }
+    // Not under a scope's sight picture, whose eyepiece kicks back on its own.
+    const float back = (1.0f - Aim::Scoped()) * g_knock * Tuning::InHand().kickBack;
+    return {0.0f, 0.0f, 0.0f, 0.0f, -back, 0.0f};
+}
+
+float AimingOverhaul::ShotShake::ScopeKick() {
+    return g_scopeKick;
 }
 
 void AimingOverhaul::ShotShake::DrawLastShot() {

@@ -86,19 +86,32 @@ both field by field with other mods' edits, reporting any clash.
   there until you pull it back down. The game's own climb drops back to where the burst began once
   the shots stop; here it never does. The kick is the game's own for the gun, its wear and the
   sights: a new AK-47 climbs 0.6° a shot down the sights and 1.1° from the hip. The first two kicks
-  of a burst are a quarter of that, so its first three shots land together. Shotguns, launchers and
-  mounted guns kick and come back as in the game.
+  of a burst are a quarter of that, so its first three shots land together. Launchers and mounted
+  guns kick and come back as in the game. A shotgun's kick goes nowhere: the view neither climbs
+  nor drops back, and only the shot shake's kick and the gun's knock below move it.
 - **Full auto shakes the gun.** From the fourth shot of a burst the aim no longer climbs: the arms
   point the gun off it at random instead, as hands that can barely hold it, each round sending them
   somewhere new and the arms snapping there 50 ms after it, within an eighth of the time to the next round, so the shake keeps
   the gun's own rate of fire; each shot leaves where the gun points. How far grows with each shot to its most
   by the eighth, one and a half times the gun's kick on the move standing, about 0.9° down a new AK-47's sights, half that standing still and a quarter crouched still, as the sway has it, the gun turning about its own middle as two hands fight to hold it still, and stays there
   while the burst lasts. The view does not shake with it. When the trigger is let go or the magazine
-  runs dry the arms come back onto the aim.
+  runs dry the arms come back onto the aim. Each gun shakes as hard as its round pushes against its
+  weight, twice that for the Uzi and MAC-10 held in one hand, measured against the AK-47: the
+  MAC-10 2.1 times as far, the Uzi 1.3, the MP5 0.7, the PKM 0.67 and the M249 0.28. Neither
+  the sights nor crouching steady a gun held in one hand as they do one held in two: the Uzi and
+  MAC-10 shake in full on the move from the hip, and half as far still or down the sights.
 - **Full auto spreads.** From the fourth shot of a burst each shot strays further, by a quarter of
   the gun's kick more each time, up to eight shots' worth: down a new AK-47's sights, up to 1.2°
-  more than its own 0.4°. A burst is shots less than a quarter of a second apart, so slower taps
-  each start fresh.
+  more than its own 0.4°. Each gun's spread grows by the same share as its shake, so the Uzi
+  sprays as wide as it shakes. A burst is shots less than a quarter of a second apart, so slower
+  taps each start fresh.
+- **Full auto pulls the gun back.** Each round of a full-auto burst pushes the gun and the arms a
+  third of the way back toward the gun's most, so it is all the way back by the third round, and
+  holds it there while the trigger stays down; when the burst ends it comes forward over 0.15 s. An
+  AK-47 comes 3 cm back, the others by the same rule as the shake: the MAC-10 6.4 cm, the Uzi
+  4 cm, the M249 under a centimetre. It is the same from the hip and down the iron sights, and
+  the same however the player stands; under a scope's sight picture the gun stays put, as the
+  eyepiece kicks back on its own.
 - **Operation manual.** With a gun's operation manual, its random spread down the iron sights is
   half the game's standing and a quarter of it crouched: a new AK-47's 0.2° and 0.095° instead of
   0.4° and 0.38°. Without one, and from the hip, in the air or for recoil, it is the game's.
@@ -141,12 +154,22 @@ both field by field with other mods' edits, reporting any clash.
   Firing full auto, the kick fades out over the burst's first 0.11 s into a roll, clockwise and
   back, a whole cycle every 0.08 s, which stops as soon as the rounds do: 0.133° either way for each
   newton-second on the automatic rifles, submachine guns and machine guns, ±0.72° on an AK-47, and
-  0.103° on the USAS-12. Single-shot guns kick on every shot however fast they are fired. A gun that names no round, a launcher, the Dart Rifle,
+  0.103° on the USAS-12. Each full-auto round also widens the field of view, most 0.03 s after it
+  and back within about 0.17 s, as the stock rocks the shoulder: 1.5 % on an AK-47 and the others
+  by their round's push alone, twice that held in one hand, since the body takes a round's whole
+  push however heavy the gun: from 2.9 % on the USAS-12 and 2.1 % on the MAC-10 to 0.8 % on the
+  MP5. Single-shot guns kick on every shot however fast they are fired, and each shot also knocks
+  the gun and arms back and widens the view, in 0.03 s, coming back slower the harder the round
+  pushes: the gun back by the push over the root of the gun's weight, the view by the push alone.
+  A Makarov comes 1.6 cm back and the view 0.5 % wider, back in a quarter of a second; a Dragunov
+  2.6 cm and 2 %, back in half a second; a SPAS-12 4 cm and 2.9 %; an AS50 5.6 cm and 4.8 %,
+  back in a second. A gun that names no round, a launcher, the Dart Rifle,
   the crossbow, the flare gun or every gun without Combat Overhaul, kicks by the game's own
-  recoil instead, counted as a push the way an AK-47's is. Only the view turns, about the eye: the
-  gun keeps its place and the shots their line, so the sights stay on where a shot goes. A scope's
-  sight picture does not shake. The kick, its time and its delay after the shot, the roll, its
-  cycle and the fade into it, and full auto's arms shake, are set in Aiming Overhaul's window in DevTools' overlay, opened with
+  recoil instead, counted as a push the way an AK-47's is, and knocks nothing back. The shots keep
+  their line, so the sights stay on where a shot goes. A scope's sight picture does not shake, widen
+  or knock the gun back. The kick, its time and its delay after the shot, a single shot's knock,
+  widening and comeback, the roll, its cycle and the fade into it, and full auto's shake, pull-back
+  and widening, are set in Aiming Overhaul's window in DevTools' overlay, opened with
   Home, and kept in `bin\aiming-overhaul.ini`.
 - **Gun blur.** Down the iron sights the eye focuses on the front sight, and the rest of the gun
   goes out of focus by how far it is from it, as through an 8 mm pupil: the rear sight most, and the
@@ -175,7 +198,9 @@ both field by field with other mods' edits, reporting any clash.
   rim darkens, and the coating tints it faintly. The scope is laid over the finished frame, after
   the tone mapping, and lags behind the look as it turns, coming back over a third of a second once
   the look is still. Each round fired kicks it back toward
-  the eye for a moment, as the stock comes back onto the shoulder. The crossbow, whose mesh is one
+  the eye for a moment, as the stock comes back onto the shoulder: drawn 6 % bigger at its most and
+  back within 0.18 s, and on the M1903, Dragunov and AS50 by their own knock, harder and slower
+  back, the AS50's nearly three times as big and back in a second. The crossbow, whose mesh is one
   part with no `SCOPE_HI` and which the game aims as iron sights down the scope on its model, gets
   the eyepiece once its sights are wholly raised, and the crossbow is hidden behind it. Any other
   scope on a weapon without the plugin's scope data, or whose mesh has no `SCOPE_HI` part, is drawn
@@ -223,8 +248,11 @@ slide handed to the animation as nought in `src/engine/turn_slide.cpp`. The reco
 in `src/engine/kick.cpp`, added to the look in `src/engine/look.cpp`, and a burst's shots stray in
 `src/engine/shot.cpp`. The operation manual is `src/manual.cpp`, on the accuracy bonus asked for
 there. The guns that keep the game's recoil have `AimingOverhaul.RecoilReturns` on
-their archetype, written by `data\fragments.py`. The shot shake is `src/shot_shake.cpp`, struck by
+their archetype, and the shotguns, whose kick is dropped, `AimingOverhaul.RecoilDropped`, both
+written by `data\fragments.py`. The shot shake is `src/shot_shake.cpp`, struck by
 the same kicks and turning the view through the camera's angular offset in `src/engine/aim.cpp`;
+its knock of each shot moves the arms in the same pass as the lean and gives a scope's eyepiece its
+kick;
 the round's push is read from the weapon's `Cartridge.*` entity data in `src/cartridge.cpp`, and
 whether a gun fires full auto is the engine's own answer, read in `src/engine/fire.cpp`. Each weapon's
 values, the window and its file are `src/tuning.cpp`, drawn through DevTools' overlay API. Dirt in the
@@ -233,8 +261,9 @@ eye is `src/dirt.cpp`, from each bullet's impact as the engine spawns its puff, 
 `src/hit.cpp`, from the player's damage as the engine deals it, in `src/engine/damage.cpp`; its punch
 goes through the same camera offsets, and the rest is drawn over the finished frame with
 `src/shaders/hit.fx`, the double image from the frame copy the eyepiece's glass also uses. Full
-auto's arms shake is `src/recoil.cpp`, turning the arms in the same pass as the lean and bending
-the shot to where they point. The health's look is `src/health.cpp` with `src/shaders/health.fx`,
+auto's arms shake and pull-back are `src/recoil.cpp`, moving the arms in the same pass as the lean
+and bending the shot to where they point; its widening is the shot shake's, applied where
+`src/engine/aim.cpp` works the field of view out again. The health's look is `src/health.cpp` with `src/shaders/health.fx`,
 fed by each frame on foot and by the damage hook. The blur
 draws the gun's own
 depth pass a second time into a depth texture of its own, in `src/engine/weapon_draws.cpp`, and the
@@ -324,7 +353,7 @@ With Hold breath off, sprint down the sights does what the game does with it. Wi
 off, the arms slide behind a turn as the game has them, sideways only; a scope's eyepiece still
 lags. With Gun low after sprint off, the gun comes up, fires and aims as soon as the sprint ends,
 as in the game. With Recoil that stays off, the game's recoil comes back as it was and a
-burst no longer spreads or shakes. With Shot shake off, the view holds still as the gun fires. With Dirt in the eye off, no round throws dirt. With Being hit off, a hit shows only what the game shows. With Health in
+burst no longer spreads, shakes or pulls the gun back. With Shot shake off, the view holds still as the gun fires. With Dirt in the eye off, no round throws dirt. With Being hit off, a hit shows only what the game shows. With Health in
 the picture off, the picture keeps its colour at any health. How quickly the player gets going is the player data's, and stays. With
 Iron sight zoom
 off, the view keeps its field of view down a gun's iron sights; a scope and the monocular still
@@ -390,10 +419,52 @@ round and its push, and what its last shot shook.
 | Single shot kick | degrees per newton-second | 0.07 | 0.201 | 0.149 |
 | Single shot time | seconds until the view is back | 0.1 | 0.15 | 0.4 |
 | Single shot delay | seconds from the shot until the kick starts | 0.102 | 0.1 | 0.1 |
+| Single shot kickback | metres a single shot knocks the gun back | 0 | 0 | 0 |
+| Single shot view widening | percent wider a single shot makes the field of view | 0 | 0 | 0 |
+| Kickback comeback | seconds a single shot's knock and every gun's eyepiece kick take to come back | 0.18 | 0.18 | 0.18 |
 | Full auto roll | degrees either way per newton-second | 0.133 | 0.103 | 0.103 |
 | Full auto roll cycle | seconds for a roll clockwise and back | 0.08 | 0.08 | 0.08 |
 | Kick to roll fade | seconds of a burst over which the kick gives way to the roll | 0.11 | 0.11 | 0.11 |
-| Full auto arms shake | how far the arms point the gun off at the most, in times the gun's kick | 1.5 | 1.5 | 1.5 |
+| Full auto shake and spread | how far the arms point the gun off at the most, in times the gun's kick; the spread grows by the same share | 1.5 | 1.5 | 1.5 |
+| Full auto pull-back | metres the gun comes back at the most | 0.03 | 0.03 | 0.03 |
+| Full auto view widening | percent wider each round makes the field of view | 1.5 | 1.5 | 1.5 |
+
+The full-auto guns start from values of their own for the last three: the shake and pull-back by
+their round's push over their loaded weight, the widening by the push alone, each twice that held
+in one hand, against the AK-47's:
+
+| Gun | Shake | Pull-back | Widening |
+|---|---|---|---|
+| MAC-10 | 8.8 | 0.064 | 2.1 |
+| Uzi | 3.5 | 0.04 | 1.6 |
+| MP5 | 2.4 | 0.021 | 0.8 |
+| AK-47 | 1.5 | 0.03 | 1.5 |
+| FAL | 1.7 | 0.037 | 2.0 |
+| AR-16 | 2.0 | 0.022 | 1.0 |
+| G3 | 2.4 | 0.033 | 1.7 |
+| M249 | 0.3 | 0.008 | 1.0 |
+| PKM | 0.6 | 0.02 | 2.0 |
+| USAS-12 | 0.8 | 0.041 | 2.9 |
+
+The shake is in times the game's own kick, which is small on the submachine guns, so theirs is the
+larger number. The single-shot guns start from their own kickback, widening and comeback, as a
+spring struck by the round's push: the kickback by the push over the root of the loaded weight,
+the widening by the push alone, both against the AK-47's, the comeback 0.2 s and 0.035 s more for
+each newton-second:
+
+| Gun | Kickback | Widening | Comeback |
+|---|---|---|---|
+| Makarov | 0.016 | 0.5 | 0.27 |
+| 6P9 | 0.012 | 0.5 | 0.26 |
+| Star .45 | 0.027 | 1.0 | 0.33 |
+| Eagle .50 | 0.042 | 2.4 | 0.52 |
+| Homeland 37 | 0.044 | 2.9 | 0.64 |
+| SPAS-12 | 0.04 | 2.9 | 0.64 |
+| Sawed-off shotgun | 0.039 | 2.6 | 0.59 |
+| Silenced shotgun | 0.038 | 2.5 | 0.56 |
+| M1903 | 0.028 | 2.1 | 0.49 |
+| Dragunov | 0.026 | 2.0 | 0.48 |
+| AS50 | 0.056 | 4.8 | 1.0 |
 
 ## Building
 

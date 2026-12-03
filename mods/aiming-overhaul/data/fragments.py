@@ -1,7 +1,7 @@
 """Write the layer's weapon archetype fragments: which guns fire tracers, how fast and how long their
 streaks are, which fire Soviet rounds with green tracers, which scopes the plugin draws and how, those scopes losing the engine's iron-sight
 post effect and its random spread down the sights, which guns' breath can be held, what each weapon
-weighs, which guns the game still takes the kick back on, and each gun's own muzzle flash, the particle
+weighs, which guns the game still takes the kick back on and which drop it, and each gun's own muzzle flash, the particle
 systems data\\flashes.py writes.
 
 Each fragment is a WeaponProperties or weapons archetype copied whole out of a decoded entity
@@ -95,12 +95,15 @@ WEIGHTS = {
     "Special.Mortar": 10.0, "Special.LPO50": 8.0,
 }
 WEIGHT_KEY = "AimingOverhaul.Weight"
-# The guns whose kick the game still takes back after a burst: the shotguns and the launchers.
-# Every other gun's kick stays in the aim.
-RECOIL_RETURNS = ("Primary.Ithaca", "Primary.SPAS12", "Primary.USAS12", "Primary.MGL140",
-                  "Secondary.M79", "Special.RPG7", "Special.Carl_Gustaf", "DLC1.Crossbow",
-                  "DLC1.SawedOffShotgun", "DLC1.SilencedShotgun")
+# The guns whose kick the game still takes back after a burst, the launchers, and the guns whose
+# kick goes nowhere, neither into the aim nor climbing and coming back, the shotguns. Every other
+# gun's kick stays in the aim.
+RECOIL_RETURNS = ("Primary.MGL140", "Secondary.M79", "Special.RPG7", "Special.Carl_Gustaf",
+                  "DLC1.Crossbow")
 RECOIL_RETURNS_KEY = "AimingOverhaul.RecoilReturns"
+RECOIL_DROPPED = ("Primary.Ithaca", "Primary.SPAS12", "Primary.USAS12", "DLC1.SawedOffShotgun",
+                  "DLC1.SilencedShotgun")
+RECOIL_DROPPED_KEY = "AimingOverhaul.RecoilDropped"
 
 # The particle systems a gun's muzzle flash is, first and third person: its own, from data\flashes.py.
 MUZZLE_FIELDS = ("psMuzzleParticlesId", "psMuzzleParticlesId_3rd")
@@ -162,6 +165,8 @@ def edit_weapon(archetype, block):
         data[HOLD_BREATH_KEY] = 1
     if of(archetype, RECOIL_RETURNS):
         data[RECOIL_RETURNS_KEY] = 1
+    if of(archetype, RECOIL_DROPPED):
+        data[RECOIL_DROPPED_KEY] = 1
     if of(archetype, SOVIET_TRACERS):
         data[SOVIET_TRACER_KEY] = 1
     weight = lookup(archetype, WEIGHTS)
