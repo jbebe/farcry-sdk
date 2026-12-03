@@ -24,7 +24,9 @@ and the source line below it, so the file holds neither.
 Sections in this order, a heading exactly as written, `[size=4][b]Heading[/b][/size]`, no other
 heading markup. A section with nothing to say is left out.
 
-1. *(no heading)* One sentence: what it is. The video under it, where there is one.
+1. *(no heading)* Nothing that repeats the summary: Nexus shows the summary at the top of the
+   description. A line stays only for something the summary lacks and no section holds ("Everything
+   is tuned on Hardcore"). The video under it, where there is one.
 2. **Features** (a fix collection: **Fixes**). One bullet per feature,
    `[*][b]Name[/b] - what you see, hear or do differently.[/*]`, about 25 words at most. A number
    stays when the player acts on it: a key, a range they set, a distance they judge by.
