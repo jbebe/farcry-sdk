@@ -1,6 +1,6 @@
 # Vehicle Overhaul
 
-Driving in Far Cry 2 as off-road driving: off-road physics, an engine with real gears, and every
+Realistic suspension physics for Far Cry 2's cars, an engine with real gears, and every
 car's engine sound recorded from a real engine. Shooting from the windows and the wrecks revived as
 drivable vehicles are to come, after 1.0. The third-person view that was here is now
 [Third Person](../third-person/README.md)'s.
@@ -10,7 +10,7 @@ release notes; see [RELEASING.md](../../RELEASING.md).
 
 ## What it does
 
-- **Off-road physics, on every car.** Every physics step, each car's Havok vehicle is re-tuned from
+- **Suspension physics, on every car.** Every physics step, each car's Havok vehicle is re-tuned from
   its own retail values, by that car's own set of tunings, whoever drives it: the player, an AI driver
   or no one. Switching the overhaul off for a car puts them all back. The values below are the defaults for a car the overhaul does not
   know. Each car it knows starts at the tuning made for it in game, its own list in

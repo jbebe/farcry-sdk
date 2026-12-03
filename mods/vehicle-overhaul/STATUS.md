@@ -1,11 +1,11 @@
 # Vehicle Overhaul
 
-Purpose: Off-road driving: the car you drive handles, revs and sounds like the real vehicle it depicts, with touches to the cars' looks.
+Purpose: Realistic suspension physics: the car you drive handles, revs and sounds like the real vehicle it depicts, with touches to the cars' looks.
 Stage: active
 
 ## Features
 
-- [done] Off-road physics on the car you drive: no limiter, weak locking brakes, the ground's grip, soft springs - user: "feel good"
+- [done] Suspension physics on the car you drive: no limiter, weak locking brakes, the ground's grip, soft springs - user: "feel good"
 - [done] Each car tuned as the real vehicle it depicts, its own start values per car - Datsun, Liberty, Wrangler, Buggy "good"; Rover "golden", its top speed raised to 90 km/h (user 2026-11-12: "it all works")
 - [done] Real centre of mass and front-axle weight per car, from the real vehicle's tip-over g - Datsun's 54% "perfect"
 - [done] Solid axles on the Land Rover, ZIL-130 and Unimog, damped at the wheels, the wheels hanging and leaning with the beam
@@ -45,7 +45,7 @@ Stage: active
 - [scrapped] Third-person view and chase camera - moved to Third Person (db5067a); user: "vehicle overhaul should not have a third person view"
 - [scrapped] The driver's full body at the wheel and the quad's centred steering - moved to Third Person with the view
 - [scrapped] Headlights lighting the grass - moved to UFCP as a bug fix (82a964ad)
-- [done] Off-road physics on every car, parked and AI-driven ones too, all of it: each car's own tuning, the real gearbox, the rev limiter, centre of mass and solid axles; the player's car alone keeps the engine revs model, the sounds and the window's readout - user 2026-11-28: "all vehicles should have custom physics", the full set picked over the car's build alone (1b), knowing the AI may slide, miss turns and roll over; retail kept before, their driving logic tuned for it; the chase's catch-up boost dropped, chasers on their real power alone - the user's pick (2026-12-01); convoys, patrols, a chase, cars nearing from far, the opening taxi to its end, a technical's gun after driving and a car dropped from 5 m, user 2026-12-01: "all verified"
+- [done] Suspension physics on every car, parked and AI-driven ones too, all of it: each car's own tuning, the real gearbox, the rev limiter, centre of mass and solid axles; the player's car alone keeps the engine revs model, the sounds and the window's readout - user 2026-11-28: "all vehicles should have custom physics", the full set picked over the car's build alone (1b), knowing the AI may slide, miss turns and roll over; retail kept before, their driving logic tuned for it; the chase's catch-up boost dropped, chasers on their real power alone - the user's pick (2026-12-01); convoys, patrols, a chase, cars nearing from far, the opening taxi to its end, a technical's gun after driving and a car dropped from 5 m, user 2026-12-01: "all verified"
 - [scrapped] Far Cry 3's engine sound layout - A/B'd worse; user: "keep everything as before FC3"
 - [scrapped] Engine braking sound from a down-sweep - user: "get rid of the decelerate idea"
 - [scrapped] Undone-upshift memory against hill hunting - discarded by the user

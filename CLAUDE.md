@@ -137,9 +137,9 @@ Each project's `README.md` covers what it is and how to build it.
 - `mods/third-person/` - the player's own legs, walking, under the first-person view, and the whole
   body seen from outside: the third-person view over the shoulder on foot and behind the car at the
   wheel; an FCSE plugin plus a data layer for its control (C++/CMake)
-- `mods/vehicle-overhaul/` - off-road driving; an FCSE plugin plus a data layer: off-road physics
-  per real vehicle, a real engine and gearbox, recorded engine sounds, visible headlamps, new paints
-  and model touches (C++/CMake)
+- `mods/vehicle-overhaul/` - realistic suspension physics; an FCSE plugin plus a data layer: each
+  car tuned as its real vehicle, a real engine and gearbox, recorded engine sounds, visible
+  headlamps, new paints and model touches (C++/CMake)
 - `mods/wildlife-overhaul/` - more varied and dangerous wildlife; an FCSE plugin plus a data layer,
   unfinished: the cape buffalo charges the player and its gore knocks them down (C++/CMake)
 - `mods/vegetation-overhaul/` - trees that look more like the real ones; nothing built yet: each

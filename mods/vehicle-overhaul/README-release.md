@@ -1,11 +1,11 @@
 # Vehicle Overhaul
 
-Driving in Far Cry 2 as off-road driving: physics that let a car slide, lean and bounce, an engine
-with real gears, and new engine sounds for every car.
+Realistic suspension physics that let a car slide, lean and bounce, an engine with real gears, and
+new engine sounds for every car.
 
 ## What it does
 
-- **Off-road physics, on every car**, the AI drivers' and parked ones too.
+- **Suspension physics, on every car**, the AI drivers' and parked ones too.
   - No speed limiter (the game holds your car near 60 km/h), and longer gearing.
   - Weak brakes that lock the wheels into a skid after half a second, as on a car without ABS.
   - Tyre grip left to the ground's own friction, with no extra downforce and little rolling
