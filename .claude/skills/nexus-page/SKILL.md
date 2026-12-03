@@ -89,6 +89,8 @@ An exception is one more bullet in the same list: a file to remove first, a by-h
 - A feature's name says plainly what it is: "Reworked recoil", "Hit effects", "Weapon inertia". Not a
   catchy phrase such as "Recoil that stays".
 - No tips on how to play ("the moment to shoot").
+- A feature is something the game does not already do. A retuned value of a stock mechanic (the
+  operation manuals' accuracy) is not a feature.
 - Exact about what happens: shots leave the barrel, not the eye.
 - Second person, present tense, in the player's words: what you see, hear, press, carry.
 - Say what it does, never how good it is: no real, realistic, proper, better, serious, immersive. A
