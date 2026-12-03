@@ -1,0 +1,97 @@
+---
+name: nexus-page
+description: Use when writing or changing a project's Nexus Mods page text - assets/nexus-summary.txt or assets/nexus-description.bbcode - for a new mod, a release, or a fix to a page
+---
+
+# Nexus page
+
+A Nexus page tells a player what the mod changes in their game, what it needs, how to install it and
+what can go wrong. Nothing else. `scripts/nexus_page.py` checks the measurable rules on every write
+(a hook), at `/release-check` and before `scripts/nexus-page.ps1` sends a page; the rest is on you.
+`python scripts/nexus_page.py <project dir>` lists what a page breaks.
+
+## Summary: `assets/nexus-summary.txt`
+
+At most 187 characters. A list of what is in the mod, a few words per item, as a player would name
+it, so a glance tells them what they get: "Aim sway, leaning, PiP scopes, tracers". No sentences, no
+adjectives, no slogan, history, credit or requirement.
+
+## Description: `assets/nexus-description.bbcode`
+
+At most 4,000 visible characters, spoilers included. `nexus-page.ps1` adds the author's note above it
+and the source line below it, so the file holds neither.
+
+Sections in this order, a heading exactly as written, `[size=4][b]Heading[/b][/size]`, no other
+heading markup. A section with nothing to say is left out.
+
+1. *(no heading)* One sentence: what it is. The video under it, where there is one.
+2. **What it changes** (a fix collection: **What it fixes**; a tool: **What it does**). One bullet per
+   feature, `[*][b]Name[/b] - what you see, hear or do differently.[/*]`, about 25 words at most. A
+   number stays when the player acts on it: a key, a range they set, a distance they judge by.
+   - Detail that still lists features may follow the list in one `[spoiler]`.
+   - Detail that is overly specific (distances, timings, rule tables, internals) is cut; the page
+     links the README section that holds it.
+3. **Settings and controls**. Where the switches are, new keys and their defaults, keys it moves, the
+   ini where values live only there.
+4. **Requirements**. The fixed lines below, each only when it applies.
+5. **Installing**. The fixed block below, word for word.
+6. **Saves**. Whether it can be added to or removed from a game in progress depends on whether a
+   save keeps what the mod changes (`docs/docs/file-formats/savegame.md` lists what a save
+   captures). Plugin effects, controls, sounds, text, brains and weapon values are not kept: "Safe to
+   add to or remove from a game in progress". Values a save does keep (the player, gadgets, an owned
+   weapon's archetype) can still be tried: they stay as they were until the game replaces them, and
+   a new game has all of it. Say which, and what the player loses on removal.
+7. **Compatibility**. What it clashes with, by name or by kind, and what to do about it.
+8. **Known issues**. What does not work yet or works wrong; unfinished parts; text only in English.
+9. **For modders**. Two or three lines and a link, where a modder can build on it.
+10. **Credits**.
+
+Long material never goes on the page: a tool's manual is on the docs site
+(`https://jbebe.github.io/farcry-sdk/...`), a mod's detail in its README on GitHub, and the page
+links there.
+
+### Fixed blocks
+
+Requirements, the lines in this order:
+
+```
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]Far Cry 2 patch 1.03, Steam or GOG.[/*]
+[*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later.[/*]
+[*]The Vortex extension 0.8.1 or JackAll 1.10.0, or later.[/*]
+[*]DirectX 9, set in Options → Display → DirectX Version. <What is lost on DirectX 10.>[/*]
+[*]<A game setting it needs, and what is lost without it.>[/*]
+[/list]
+```
+
+The FCSE line states the minimum `/release-check`'s nexus requires row expects, as
+`FCSE x.y.z or later`. The installer line goes in only when an older installer gets something wrong.
+
+Installing, for a mod (a mod without FCSE drops "and offers to get FCSE"):
+
+```
+[size=4][b]Installing[/b][/size]
+[list]
+[*][b]Vortex[/b] - click Mod Manager Download. With the Far Cry 2 extension, Vortex installs the mod and offers to get FCSE.[/*]
+[*][b]JackAll[/b] - [url=https://jbebe.github.io/farcry-sdk/jackall/installing-mods/]how to install a mod with JackAll[/url].[/*]
+[/list]
+```
+
+An exception is one more bullet in the same list: a file to remove first, a by-hand copy.
+
+## Writing
+
+- Second person, present tense, in the player's words: what you see, hear, press, carry.
+- Say what it does, never how good it is: no real, realistic, proper, better, serious, immersive. A
+  design aim stated as a fact is fine: "each gun hits as hard as its real cartridge".
+- No engine, hook, data-file or function talk unless the player acts on it (a file to delete, a log
+  to send, an ini to edit).
+- No history: no "used to", "no longer", "now", no older versions of this mod or another. A minimum
+  version is "x.y.z or later" and nothing more; a migration step belongs in the changelog.
+- No defensive filler ("leaves the HUD alone"), unless a player would expect the mod to touch it.
+- No literary turns, slogans, rhetorical triplets or "not X but Y".
+- Unfinished, untested and broken things are said plainly, in Saves or Known issues.
+- One term per thing on every page: "Options → Mod Configuration Menu", "Far Cry 2 patch 1.03, Steam
+  or GOG", "the Vortex extension", "JackAll".
+- A changed page needs the user's page-text approval again (`/status`).

@@ -1,1 +1,1 @@
-The engine tweaks older mods made (Scubrah's Patch, Realism Plus, Multi Fixer), as in-game settings. Opinionated changes, for those used to them.
+Engine tweaks from Scubrah's Patch, Realism Plus and Multi Fixer as in-game settings

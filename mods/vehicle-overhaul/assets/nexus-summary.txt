@@ -1,1 +1,1 @@
-Car physics, engine with real gears, new engine sounds, visible headlamps, new paints.
+Off-road physics, engines with gears, recorded engine sounds, visible headlamps, new paints

@@ -15,6 +15,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import nexus_page
+
 REPO = Path(__file__).resolve().parent.parent
 
 STATES = ("in progress", "new", "done", "on hold", "postponed", "scrapped")
@@ -22,8 +24,7 @@ OPEN_STATES = ("in progress", "new")
 RECORDS = ("played", "page text", "simplify", "reach")
 # The reach check covers only work after /reach existed: a mod with nothing newer passes.
 REACH_SINCE = "82aa8fbb"
-PAGE_TEXT = ("assets/nexus-summary.txt", "assets/nexus-description.bbcode")
-SUMMARY_LIMIT = 350
+PAGE_TEXT = (nexus_page.SUMMARY, nexus_page.DESCRIPTION)
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 
 # Inside a project, what is neither code nor data: changing it leaves a "played" approval current and
@@ -636,13 +637,11 @@ def assets_check(project):
     missing = [p.split("/")[-1] for p in PAGE_TEXT if not (project.path / p).exists()]
     images = [f for f in folder.rglob("*") if f.suffix.lower() in IMAGE_SUFFIXES] if folder.is_dir() else []
     problems = missing + ([] if images else [f"no images in {folder.relative_to(project.path).as_posix()}/"])
-    summary = project.path / PAGE_TEXT[0]
-    if summary.exists():
-        length = len(" ".join(summary.read_text(encoding="utf-8").split()))
-        if length > SUMMARY_LIMIT:
-            problems.append(f"summary is {length} characters, over {SUMMARY_LIMIT}")
+    if nexus_page.problems(project.path):
+        problems.append("page text breaks the rules")
     if problems:
-        return Check("assets", "fail", ", ".join(problems), "add them to assets/")
+        return Check("assets", "fail", ", ".join(problems),
+                     f"add what is missing to assets/; python scripts/nexus_page.py {project.dir} lists the rules broken")
     return Check("assets", "pass", f"page text and {len(images)} images")
 
 

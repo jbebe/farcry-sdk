@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
     Sets each project's Nexus Mods page summary and description from its assets\nexus-summary.txt and
-    assets\nexus-description.bbcode, through the v3 editMod endpoint. Every description ends with a
-    line linking its project's source on GitHub.
+    assets\nexus-description.bbcode, through the v3 editMod endpoint. scripts\nexus_page.py builds the
+    page and checks it against the page text rules; a page that breaks them is not sent.
 
 .DESCRIPTION
     A project's page is the NEXUS_MOD_ID of the release workflow that prepares its directory, so the
@@ -28,7 +28,6 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $farCry2 = [int64]1471 -shl 32
-$summaryLimit = 350
 
 function Get-PageProjects {
     Get-ChildItem $root -Recurse -Filter 'nexus-description.bbcode' |
@@ -44,11 +43,6 @@ function Get-ModId([string]$directory) {
         }
     }
     return ''
-}
-
-function Read-Text([string]$path) {
-    if (-not (Test-Path $path)) { return $null }
-    return ([IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) -replace "`r`n", "`n").Trim()
 }
 
 # The site stores line breaks its own way, so a page is compared by its text alone.
@@ -74,26 +68,26 @@ if ($projects.Count -eq 0) {
 
 $failed = $false
 foreach ($directory in $projects) {
-    $description = Read-Text (Join-Path $root "$directory/assets/nexus-description.bbcode")
-    $summary = Read-Text (Join-Path $root "$directory/assets/nexus-summary.txt")
+    $page = python (Join-Path $PSScriptRoot 'nexus_page.py') --json $directory | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw "nexus_page.py could not read $directory's page text." }
+    $description = $page.description
+    $summary = $page.summary
     $modId = Get-ModId $directory
     if (-not $description -or -not $modId) {
         $missing = if (-not $description) { 'nexus-description.bbcode' } else { 'NEXUS_MOD_ID' }
         Write-Host "::warning::$directory has no $missing - its page is not updated."
         continue
     }
-    $description += "`n`n[b]Open source[/b]: every line of it is on GitHub, in [url=https://github.com/jbebe/farcry-sdk/tree/main/$directory]farcry-sdk/$directory[/url]."
+    if ($page.problems) {
+        Write-Host "::error::$directory's page text breaks its rules - $($page.problems -join '; ')"
+        $failed = $true
+        continue
+    }
 
     $body = [ordered]@{ description = $description }
     if (-not $summary) {
         Write-Host "::warning::$directory has no nexus-summary.txt - only its description is set."
     } else {
-        $summary = ($summary -replace '\s+', ' ').Trim()
-        if ($summary.Length -gt $summaryLimit) {
-            Write-Host "::error::$directory's summary is $($summary.Length) characters; Nexus takes at most $summaryLimit."
-            $failed = $true
-            continue
-        }
         $body.summary = $summary
     }
 

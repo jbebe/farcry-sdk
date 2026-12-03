@@ -36,7 +36,7 @@ is your own risk.
 | Left mouse button on a stowed gun | Open a small menu; the wheel moves in it, a click puts the gun in slot A or B |
 | Right mouse button or Esc | Close that menu, or put back the note you are reading |
 | X | Drop the gun in hand, or with the notebook out the selected gun or one of the selected item. Rebindable |
-| 2, 3 | Draw gun A, gun B |
+| 3, 2 | Draw gun A, gun B |
 
 ## Requirements
 

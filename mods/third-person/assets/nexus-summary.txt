@@ -1,1 +1,1 @@
-Adds the option to play in third person view. Also adds your own legs and shadow under your feet in first person. Third person view landed here from vehicle overhaul too.
+Third-person view on foot and at the wheel, your legs and shadow in first person

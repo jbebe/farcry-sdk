@@ -127,14 +127,18 @@ Every project released to Nexus Mods keeps its page text in its `assets/` folder
 
 | File | What it is |
 |---|---|
-| `assets/nexus-summary.txt` | The page's summary, plain text, at most 350 characters |
-| `assets/nexus-description.bbcode` | The page's description, BBCode |
+| `assets/nexus-summary.txt` | The page's summary, plain text, at most 187 characters |
+| `assets/nexus-description.bbcode` | The page's description, BBCode, at most 4,000 visible characters |
 | `assets/images/` | The pictures the page shows, uploaded to it by hand |
 
 A release also sets its Nexus Mods page's summary and description from these, so the page describes
 the version that just went out. A project without a description file keeps its page as it is.
-`scripts/nexus-page.ps1` ends every description with a line linking the project's source on GitHub,
-so the file itself leaves it out.
+`scripts/nexus_page.py` holds the rules the text is checked against: those two lengths, and headings
+only from its fixed list, in that order. It also builds the page, opening every description with the
+author's note and ending it with a line linking the project's source on GitHub, so the file itself
+leaves both out. The rules are checked three times: a hook as a session writes either file, the
+assets row of `/release-check`, and `scripts/nexus-page.ps1`, which sends no page that breaks them.
+`python scripts/nexus_page.py <project directory>` lists what a page breaks.
 
 To change a page's text without a release, run Actions → **Nexus Mods pages** → **Run workflow**,
 with the project directory, such as `mods/UFCP`. A page is only ever changed by naming its project.
@@ -144,8 +148,7 @@ To see first which pages would change:
 $env:NEXUSMODS_API_KEY = '<key>'; ./scripts/nexus-page.ps1 -Check
 ```
 
-The page's ID is the `NEXUS_MOD_ID` in the project's release workflow. The summary takes at most 350
-characters once its line breaks are collapsed; a longer one fails before anything is sent.
+The page's ID is the `NEXUS_MOD_ID` in the project's release workflow.
 
 ## One-time setup per project
 

@@ -1,43 +1,53 @@
-[quote][b]I'm working on all of these mods on my own.[/b] If you'd like to help, extend or fix one of them, co-author a new one, or join one of my bigger projects, I'm very open to it. Send me a message here on Nexus or on the [b]FarCry:Modding Discord Server[/b].[/quote]
+Driving in Far Cry 2 as off-road driving, with an engine and sounds for each car.
 
 [center][youtube]rm0suluheVQ[/youtube][/center]
 
-Driving in Far Cry 2 as off-road driving: physics that let a car slide, lean and bounce, an engine with real gears, and new engine sounds for every car.
-
-[b][size=4]What it adds[/size][/b]
+[size=4][b]What it changes[/b][/size]
 [list]
-[*][b]Off-road physics[/b] on every car, the AI drivers' too - no speed limiter, weak brakes that lock the wheels into a skid, the ground's own grip so cars coast and slide, softer springs and dampers, a wider steering lock.[/*]
-[*][b]Every car tuned as the real vehicle it depicts[/b] - the Datsun 1200, Land Rover Series III, ZIL-130, Unimog 406, Jeep Wrangler, Jeep Liberty, the buggy and the quad, each carrying its weight as the real one does. The Land Rover and the big trucks ride on solid axles that twist to keep both wheels down.[/*]
-[*][b]A real engine[/b] - the revs come from the gearbox: a slipping clutch as you pull away, each car's own redline with a rev limiter, gear changes as in Far Cry 3 that hold their gear up a hill. The ZIL-130 has its real five-speed gearbox, the Jeep Liberty is an automatic.[/*]
-[*][b]New engine sounds for every car you drive[/b] - recorded from real engines: idle, start and revs, with gear-change clunks on the Datsun and the big trucks, and recorded engine-off sounds. Cars driven by others sound as in the game.[/*]
-[*][b]Quieter tyres[/b] on the car you drive - 7 dB down, so they no longer drown out its engine.[/*]
-[*][b]Headlamps you can see[/b] - every lit headlamp shows as a bright point from afar and glares up close, on any car.[/*]
-[*][b]New paints and chrome[/b] - muted paints for the Datsun, Land Rover, big truck and buggy; chrome bumpers, rims and grille on the Datsun.[/*]
-[*][b]The big truck's grille[/b] with new openings, and its radiator fan spinning while the engine runs.[/*]
+[*][b]Off-road physics on every car[/b], the AI's too - no speed limiter, brakes that lock the wheels into a skid, grip from the ground so cars coast and slide, softer springs and a wider steering lock.[/*]
+[*][b]Each car as the real vehicle[/b] - the Datsun 1200, Land Rover Series III, ZIL-130, Unimog 406, Jeep Wrangler, Jeep Liberty, buggy and quad, each with its real weight. The Land Rover and the big trucks ride on solid axles.[/*]
+[*][b]An engine with gears[/b] - a slipping clutch as you pull away, each car's own redline and rev limiter, gears that hold up a hill. The ZIL-130 has its five-speed gearbox; the Jeep Liberty is an automatic.[/*]
+[*][b]Recorded engine sounds[/b] - idle, start, revs and engine off for every car you drive, with gear-change clunks on the Datsun and the big trucks. Cars driven by others sound as in the game.[/*]
+[*][b]Quieter tyres[/b] - 7 dB down on the car you drive, so you hear its engine.[/*]
+[*][b]Headlamps you can see[/b] - every lit headlamp is a bright point from afar and glares up close.[/*]
+[*][b]AI drivers[/b] get no catch-up boost: a faster car outruns them.[/*]
+[*][b]New paints[/b] - muted paints for the Datsun, Land Rover, big truck and buggy, and chrome on the Datsun.[/*]
+[*][b]The big truck's grille[/b] - new openings, and its fan spins while the engine runs.[/*]
 [/list]
-[b][size=4]Tuning[/size][/b]
-Every car starts at a tuning made for it in game. To change one, edit [b]bin\vehicle-overhaul.ini[/b], which holds every value for each car: engine power, top speed, shift times, brakes, steering, grip, inertia, springs and damping.
+
+[size=4][b]Settings and controls[/b][/size]
+Every car's values are in [b]bin\vehicle-overhaul.ini[/b]: engine power, top speed, shift times, brakes, steering, grip, springs and damping.
 
 [size=4][b]Requirements[/b][/size]
 [list]
-[*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later, the plugin loader this runs in. Far Cry 2 1.03, Steam or GOG.[/*]
-[*]Recommended: [url=https://www.nexusmods.com/farcry2/mods/388]UFCP[/url], with which headlights light the grass.[/*]
-[*]DirectX 9 for the visible headlamps, set in Options → Display → DirectX Version. Everything else works on DirectX 10 too.[/*]
+[*]Far Cry 2 patch 1.03, Steam or GOG.[/*]
+[*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later.[/*]
+[*]DirectX 9, set in Options → Display → DirectX Version, for the headlamps you can see. Everything else works on DirectX 10 too.[/*]
 [/list]
-[b][size=4]Installing[/size][/b]
-The download is a JackAll layer, which both installers read as-is:
-[list]
-[*][b]Vortex[/b] - with the Far Cry 2 extension, the auto-installer handles the rest.[/*]
-[*][b]JackAll[/b] - 1.4.0 or later; [url=https://jbebe.github.io/farcry-sdk/jackall/installing-mods/]here's a detailed instruction[/url].[/*]
-[/list]
-[b][size=4]Compatibility[/size][/b]
-[list]
-[*][b][url=https://www.nexusmods.com/farcry2/mods/396]Third Person[/url][/b] has the third-person view this mod used to have, behind the car and on foot. The two work together.[/*]
-[*][b]Mods that retune the cars[/b] keep working with it: it knows each car by the kind of vehicle it is, not by its mass or engine.[/*]
-[*][b]Mods that replace car engine sounds, or the Datsun's or big truck's model[/b], change the same files; the installer reports it. Sound Overhaul is one: both replace the Datsun's idle.[/*]
-[/list]
-[b][size=4]Planned[/size][/b]
-Shooting from the car's windows, and the game's wrecks revived as drivable vehicles.
 
-[b][size=4]Credits[/size][/b]
-The new engine sounds are built from vehicle recordings in the [url=https://sonniss.com/gameaudiogdc]Sonniss.com GDC Game Audio Bundle[/url], the free, royalty-free sound library Sonniss shares with game developers every year. Thanks to Sonniss and to the sound designers who contributed their recordings to it; without them, every car would still sound the way it did in 2008.
+[size=4][b]Installing[/b][/size]
+[list]
+[*][b]Vortex[/b] - click Mod Manager Download. With the Far Cry 2 extension, Vortex installs the mod and offers to get FCSE.[/*]
+[*][b]JackAll[/b] - [url=https://jbebe.github.io/farcry-sdk/jackall/installing-mods/]how to install a mod with JackAll[/url].[/*]
+[/list]
+
+[size=4][b]Saves[/b][/size]
+[list]
+[*][b]Safe to add to or remove from a game in progress[/b] - a save keeps nothing it changes.[/*]
+[/list]
+
+[size=4][b]Compatibility[/b][/size]
+[list]
+[*][b][url=https://www.nexusmods.com/farcry2/mods/396]Third Person[/url][/b] gives you a view from behind the car. The two work together.[/*]
+[*][b][url=https://www.nexusmods.com/farcry2/mods/388]UFCP[/url][/b] makes the headlights light the grass.[/*]
+[*][b]Mods that retune the cars[/b] keep working with it.[/*]
+[*][b]Mods that replace car engine sounds, or the Datsun's or big truck's model[/b], change the same files. The installer reports it, and the mod lower in the load order wins. Sound Overhaul is one: both replace the Datsun's idle.[/*]
+[/list]
+
+[size=4][b]Known issues[/b][/size]
+[list]
+[*][b]As a passenger[/b], as in the opening taxi, you hear the game's engine sound until you take the wheel.[/*]
+[/list]
+
+[size=4][b]Credits[/b][/size]
+The engine sounds are built from vehicle recordings in the [url=https://sonniss.com/gameaudiogdc]Sonniss.com GDC Game Audio Bundle[/url]. Thanks to Sonniss and to the sound designers who contributed their recordings to it.
