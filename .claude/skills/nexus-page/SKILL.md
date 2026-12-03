@@ -60,7 +60,7 @@ Installing.
 ```
 [size=4][b]Requirements[/b][/size]
 [list]
-[*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later, which needs Far Cry 2 patch 1.03, Steam or GOG.[/*]
+[*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later (which needs Far Cry 2 patch 1.03, Steam or GOG).[/*]
 [*]DirectX 9, set in Options → Display → DirectX Version. <What is lost on DirectX 10.>[/*]
 [*]<A game setting it needs, and what is lost without it.>[/*]
 [/list]
