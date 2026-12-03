@@ -75,12 +75,13 @@ go in Game settings. A mod without FCSE has no Requirements section.
 Installing: Vortex is the way to install, in one click; JackAll is the fallback for a player without
 Vortex. Prose, not a list, since they are not two things to do. Never link the Far Cry 2 extension
 or name its version: selecting the game in Vortex is what keeps it at the newest version, and a
-downloaded copy goes stale. JackAll's version goes in only when an older one gets something wrong; a
+downloaded copy goes stale. No steps for setting up Vortex either: a player who picks Far Cry 2 in it
+gets the extension with it. JackAll's version goes in only when an older one gets something wrong; a
 mod without FCSE drops "and offers to get FCSE".
 
 ```
 [size=4][b]Installing[/b][/size]
-In Vortex, select Far Cry 2 on the Games page. Then click [b]Mod Manager Download[/b] on this page. Vortex installs the mod in one click and offers to get FCSE if you don't have it.
+Click [b]Mod Manager Download[/b] on this page. Vortex installs the mod in one click and offers to get FCSE if you don't have it.
 
 Not using Vortex? Install it with JackAll 1.10.0 or later instead: [url=https://jbebe.github.io/farcry-sdk/jackall/installing-mods/]how to install a mod with JackAll[/url].
 ```
