@@ -106,6 +106,9 @@ An exception is one more paragraph: a file to remove first, a by-hand copy.
   the aim; a racing heart sways wider".
 - A feature's name says plainly what it is: "Reworked recoil", "Hit effects", "Weapon inertia". Not a
   catchy phrase such as "Recoil that stays".
+- When the bold name is what the sentence is about, it is the sentence's subject: "[b]VSS
+  Vintorez[/b] should override this mod", "[b]The menu cursor[/b] follows a slow mouse movement".
+  Never "Name - It should ..." or "Name - it follows ...".
 - One bullet per topic, not per sentence. The new keys, the defaults they move and that every key
   can be rebound are one bullet; the on/off switches and the ini values are another.
 - No tips on how to play ("the moment to shoot").
