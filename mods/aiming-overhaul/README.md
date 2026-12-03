@@ -115,14 +115,15 @@ both field by field with other mods' edits, reporting any clash.
   and gone in 1.3 s. On the head, the view dims and the edges go dark as from the hardest body hit,
   and at once the view is double, the second image a little to the side and fading out over 5 s. A
   hit taking half the player's health or more does all of it in full, a graze 0.4 of it; a
-  shotgun's pellets count as one hit. The game's own hit sound and interface stay as they are.
+  shotgun's pellets count as one hit. A hit while the view is still dark from the last one darkens
+  it from there, never clearing it first. The game's own hit sound and interface stay as they are.
   While a scope's sight picture is up the view is not punched. The game's red marks pointing to
   whoever hit the player, and its red flash around the screen's edges, are gone, whether this is on
   or off.
 - **Health in the picture.** Three full health bars of the five still count as healthy. Once into
   the third bar the picture loses a third of its colour; into the second, two thirds, with light
-  grain and a slight glow; into the last, it is black and white, grainy and glowing. The grain is in
-  even cells 3 pixels across at 1080p. Each look fades into the next over a second, either way, so healing
+  grain and a slight glow; into the last, it is black and white, grainy and glowing. The grain is
+  soft, its specks about 3 pixels across at 1080p and eased into each other. Each look fades into the next over a second, either way, so healing
   brings the colour back the same way. The glow is the picture blurred wide and laid back over
   itself. It shows in vehicles too, from the health the last hit left. A hit's dark edges cover it.
 - **Shot shake.** Each shot kicks the view up and it springs straight back, as hard as the round

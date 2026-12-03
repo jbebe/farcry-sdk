@@ -49,9 +49,15 @@ namespace {
         double headAt = kNever;
     };
 
+    // The hits as they stand, and as they stood before the latest hit started.
+    struct Seen {
+        Hits latest;
+        Hits before;
+    };
+
     std::atomic<bool> g_enabled{true};
     std::mutex g_lock;
-    Hits g_hits;
+    Seen g_seen;
 
     // On the game thread: the punch, and the hit it last struck for and how hard.
     AimingOverhaul::Spring g_punch;
@@ -62,20 +68,27 @@ namespace {
     constexpr UINT kConstants = 2;
     AimingOverhaul::PixelShader g_shader{"hit", g_hitPixelShader};
 
-    Hits Latest() {
+    Seen Latest() {
         const std::lock_guard<std::mutex> lock(g_lock);
-        return g_hits;
+        return g_seen;
     }
 
     float Strength(float lost) {
         return kWeakest + (1.0f - kWeakest) * (std::min)(lost / kHardest, 1.0f);
     }
 
-    // How dark the latest hits make what clears from `hold` seconds and is gone by `gone`, nought to
-    // one: a head hit as the hardest body hit.
+    // How dark `hits` make what clears from `hold` seconds and is gone by `gone`, nought to one: a
+    // head hit as the hardest body hit.
     float Darkness(const Hits& hits, double now, float hold, float gone) {
         return (std::max)(Strength(hits.lost) * Pulse(now - hits.at, kDarken, hold, gone),
                           Pulse(now - hits.headAt, kDarken, hold, gone));
+    }
+
+    // The same over the latest hit and the one before it, which has risen in full by the time
+    // another can start, so a new hit darkens from where the view already is.
+    float Darkness(const Seen& seen, double now, float hold, float gone) {
+        return (std::max)(Darkness(seen.latest, now, hold, gone),
+                          Darkness(seen.before, now, hold, gone));
     }
 
     void Take(AimingOverhaul::Hit::Where where, float lost) {
@@ -84,14 +97,19 @@ namespace {
         }
         const std::lock_guard<std::mutex> lock(g_lock);
         const double now = Now();
-        if (where == AimingOverhaul::Hit::Where::kHead && now - g_hits.headAt >= kTogether) {
-            g_hits.headAt = now;
+        const Hits was = g_seen.latest;
+        Hits& hits = g_seen.latest;
+        if (where == AimingOverhaul::Hit::Where::kHead && now - hits.headAt >= kTogether) {
+            hits.headAt = now;
         }
-        if (now - g_hits.at < kTogether) {
-            g_hits.lost += lost;
+        if (now - hits.at < kTogether) {
+            hits.lost += lost;
         } else {
-            g_hits.at = now;
-            g_hits.lost = lost;
+            hits.at = now;
+            hits.lost = lost;
+        }
+        if (hits.at != was.at || hits.headAt != was.headAt) {
+            g_seen.before = was;
         }
     }
 }
@@ -105,7 +123,7 @@ void AimingOverhaul::Hit::Try(Where where) {
 }
 
 AimingOverhaul::Hit::Punch AimingOverhaul::Hit::Update(float seconds) {
-    const Hits hits = Latest();
+    const Hits hits = Latest().latest;
     const Tuning::HitLook& look = Tuning::BeingHit();
     const double now = Now();
     const float peak = Strength(hits.lost);
@@ -128,12 +146,12 @@ void AimingOverhaul::Hit::OnComposite(IDirect3DDevice9* device, IDirect3DSurface
     if (!g_enabled) {
         return;
     }
-    const Hits hits = Latest();
+    const Seen seen = Latest();
     const Tuning::HitLook& look = Tuning::BeingHit();
     const double now = Now();
-    const float vignette = look.vignette * Darkness(hits, now, kDarkHold, look.vignetteGone);
-    const float dim = look.dim * Darkness(hits, now, kDimHold, look.dimGone);
-    const float seenDouble = kDouble * (1.0f - Through(now - hits.headAt, look.doubleGone));
+    const float vignette = look.vignette * Darkness(seen, now, kDarkHold, look.vignetteGone);
+    const float dim = look.dim * Darkness(seen, now, kDimHold, look.dimGone);
+    const float seenDouble = kDouble * (1.0f - Through(now - seen.latest.headAt, look.doubleGone));
     IDirect3DPixelShader9* shader =
         vignette > 0.0f || dim > 0.0f || seenDouble > 0.0f ? g_shader.Get(device) : nullptr;
     if (shader == nullptr) {

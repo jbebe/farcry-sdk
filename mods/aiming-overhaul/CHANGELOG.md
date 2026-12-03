@@ -3,6 +3,14 @@
 Notable changes to Aiming Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **Hits in a row keep the view dark.** A hit while the view was still dark from the last one
+  cleared it for a moment before darkening it again. It now darkens from where the view is.
+- **Soft grain on low health.** The grain on the last health bars showed as hard-edged squares. It
+  is now soft specks of the same size.
+
 ## [1.5.0] - 2026-12-01
 
 ### Changed

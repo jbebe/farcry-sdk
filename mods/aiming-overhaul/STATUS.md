@@ -23,8 +23,8 @@ Stage: active
 - [done] Shot shake sized by the round's push, fading into a roll in full auto, per weapon - user-tuned, "Let's call it done" 2026-11-05; the roll removed 2026-11-17 by mistake and restored with the user's values - user: "Put it back"
 - [done] Dirt in the eye: black blurry blobs from rounds landing in dirt within 3 m, own rounds too - played 2026-11-08
 - [done] Dirt in the eye bigger and darker, overlapping blobs darkening each other rather than the darker one showing alone - user 2026-11-14: "the current ones are too small"; works 2026-11-17
-- [done] Being hit: body punch and dark edges, head the hardest body hit's dark edges and a double image at once - played 2026-11-08; punch 8 cm and 5° works 2026-11-17; user 2026-11-17: stronger edges with no ring in the middle, and the head's black replaced by dark edges and an immediate double image; smooth falloff; then darker and further in, and the head's faster: body darkness 1.3 reach 0.8, then smaller, reach 0.65 (2026-11-17), body "perfect!" 2026-11-17; head: after trying dark edges and a short full black, the user 2026-11-17: back to the pitch black with the long fade on a switch, then "let's forget the pitch black": the body hit's dark edges in full and the double vision; works 2026-11-17
-- [done] Health in the picture: 3 full bars count as healthy; into the 3rd bar a third of the colour gone, into the 2nd two thirds with light grain and a slight glow, into the last black and white with heavy grain and a strong glow, each fading into the next over 1 s; grain in even 3 px cells at 1080p; own switch and window section - user 2026-11-16, picked 2026-11-17; user 2026-11-17: top of the 3rd bar healthy, grain striped and too fine - fixed; works 2026-11-17
+- [done] Being hit: body punch and dark edges, head the hardest body hit's dark edges and a double image at once - played 2026-11-08; punch 8 cm and 5° works 2026-11-17; user 2026-11-17: stronger edges with no ring in the middle, and the head's black replaced by dark edges and an immediate double image; smooth falloff; then darker and further in, and the head's faster: body darkness 1.3 reach 0.8, then smaller, reach 0.65 (2026-11-17), body "perfect!" 2026-11-17; head: after trying dark edges and a short full black, the user 2026-11-17: back to the pitch black with the long fade on a switch, then "let's forget the pitch black": the body hit's dark edges in full and the double vision; works 2026-11-17; user 2026-12-03: hits in a row flashed a clear frame before darkening again - a new hit now darkens from where the view is
+- [done] Health in the picture: 3 full bars count as healthy; into the 3rd bar a third of the colour gone, into the 2nd two thirds with light grain and a slight glow, into the last black and white with heavy grain and a strong glow, each fading into the next over 1 s; grain in soft 3 px specks at 1080p; own switch and window section - user 2026-11-16, picked 2026-11-17; user 2026-11-17: top of the 3rd bar healthy, grain striped and too fine - fixed; works 2026-11-17; user 2026-12-03: heavy grain in sharp-edged squares, should be smoothed a little - eased from cell to cell
 - [done] No red marks pointing to whoever hit the player, and no red flash around the edges - marks played 2026-11-08; works 2026-11-17
 - [done] Aiming Overhaul window in DevTools' overlay, values kept in bin\aiming-overhaul.ini - works 2026-11-16
 - [done] Gun blur down the iron sights, focused on the front sight - focus fix "perfect" 2026-10-06
@@ -45,6 +45,9 @@ Stage: active
 - [done] Weapon and player data as fragments that merge field by field with other mods
 - [done] A switch per effect in the Mod Configuration Menu - works 2026-11-16
 - [done] Full auto shakes the gun instead of climbing: from a burst's 4th shot each round sends the arms a new way at random, snapped to within an eighth of the time to the next round so it keeps the gun's rate of fire, up to 1.5x the kick by the 8th, the gun turning about its own middle, the shots following, until the trigger is let go or the magazine runs dry, then back onto the aim; the view keeps the shot shake's roll; per-weapon size in the window - user 2026-11-08: "VERY needed"; 2026-11-17: "Good good, now we are getting close", faster and synced with the rate of fire - done; then "too much shake around", 3x to 2x; then less again, 1.5x, and about the gun's middle; then 2026-11-17 "stronger, snappier" - snaps instead of easing; then a 50 ms delay from the shot to the snap; then by stance as the sway: full on the move standing, half standing still or crouched moving, a quarter crouched still; works 2026-11-17
+- [new] Full auto pulls the gun back with the hands, building to a limit per weapon, at the hip and down the sights - user 2026-12-03
+- [new] Full auto widens the field of view a little with each kick and brings it back, by weapon, at the hip and down the sights - user 2026-12-03
+- [new] Full-auto shake and spread sized per gun again: the Uzi fired one-handed barely shakes and stays precise - user 2026-12-03
 - [scrapped] Forward/back bob per shot - user 2026-11-17 scrapped it before 1.3.0
 - [done] Muzzle light reaches 5 m, two and a half times the game's, from a gamemodesconfig.xml fragment - #67, user 2026-11-12: "perfect!"
 - [done] Muzzle flash per gun, first and third person, sized and brightened to its round, barrel and muzzle device, the game's length kept; data only - user 2026-11-12: "they seem to be proper"
@@ -71,6 +74,9 @@ Stage: active
 - [scrapped] Operation manual extras: burst fade, new bonus attributes, window values, zeroing challenges - user rejected
 
 ## To validate
+
+- Several body hits in a row: the view stays dark from one hit to the next, with no clear frame between them (DevTools window: Hit the body, clicked fast).
+- The last health bar: the grain is soft specks, no hard-edged squares (window: Show Last bar).
 
 ## Approvals
 
