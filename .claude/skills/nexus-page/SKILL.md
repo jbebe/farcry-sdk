@@ -33,18 +33,26 @@ heading markup. A section with nothing to say is left out.
      links the README section that holds it.
 3. **Settings and controls**. Where the switches are, new keys and their defaults, keys it moves, the
    ini where values live only there.
-4. **Requirements**. The fixed lines below, each only when it applies.
+4. **Requirements**. The fixed line below.
 5. **Installing**. The fixed block below, word for word.
-6. **Saves**. Whether it can be added to or removed from a game in progress depends on whether a
+6. **Game settings**. How to set the game up to play with the mod, one bullet per setting:
+   - A mod that draws through DirectX 9: `[*][b]DirectX 9[/b] - Set it in Options → Display →
+     DirectX Version.` then exactly what only shows on DirectX 9, or "The mod only shows its
+     features on DirectX 9." when nothing does without it.
+   - A mod whose look depends on the graphics options (Sky Overhaul: Bloom, HDR): that it only looks
+     like the pictures with every setting in Options → Video at its highest, naming the ones it
+     needs.
+   - Any other setting it needs, such as Depth pass quality, and what is missing without it.
+7. **Saves**. Whether it can be added to or removed from a game in progress depends on whether a
    save keeps what the mod changes (`docs/docs/file-formats/savegame.md` lists what a save
    captures). Plugin effects, controls, sounds, text, brains and weapon values are not kept: "Safe to
    add to or remove from a game in progress". Values a save does keep (the player, gadgets, an owned
    weapon's archetype) can still be tried: they stay as they were until the game replaces them, and
    a new game has all of it. Say which, and what the player loses on removal.
-7. **Compatibility**. What it clashes with, by name or by kind, and what to do about it.
-8. **Known issues**. What does not work yet or works wrong; unfinished parts; text only in English.
-9. **For modders**. Two or three lines and a link, where a modder can build on it.
-10. **Credits**.
+8. **Compatibility**. What it clashes with, by name or by kind, and what to do about it.
+9. **Known issues**. What does not work yet or works wrong; unfinished parts; text only in English.
+10. **For modders**. Two or three lines and a link, where a modder can build on it.
+11. **Credits**.
 
 Long material never goes on the page: a tool's manual is on the docs site
 (`https://jbebe.github.io/farcry-sdk/...`), a mod's detail in its README on GitHub, and the page
@@ -52,27 +60,27 @@ links there.
 
 ### Fixed blocks
 
-Requirements, the lines in this order. FCSE is the requirement and Far Cry 2 1.03 is FCSE's, so the
-game's patch goes on the FCSE line. The FCSE line states the minimum `/release-check`'s nexus
-requires row expects, as `FCSE x.y.z or later`. The installer is no requirement: it goes in
-Installing.
+Requirements: FCSE is the requirement and Far Cry 2 1.03 is FCSE's, so the game's patch goes on the
+FCSE line. The line states the minimum `/release-check`'s nexus requires row expects, as
+`FCSE x.y.z or later`. The installer is no requirement, and the DirectX version and graphics options
+go in Game settings. A mod without FCSE has no Requirements section.
 
 ```
 [size=4][b]Requirements[/b][/size]
 [list]
 [*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later (which needs Far Cry 2 patch 1.03, Steam or GOG).[/*]
-[*]DirectX 9, set in Options → Display → DirectX Version. <What is lost on DirectX 10.>[/*]
-[*]<A game setting it needs, and what is lost without it.>[/*]
 [/list]
 ```
 
 Installing: Vortex is the way to install, in one click; JackAll is the fallback for a player without
-Vortex. Prose, not a list, since they are not two things to do. The versions go in only when an
-older installer gets something wrong; a mod without FCSE drops "and offers to get FCSE".
+Vortex. Prose, not a list, since they are not two things to do. Never link the Far Cry 2 extension
+or name its version: selecting the game in Vortex is what keeps it at the newest version, and a
+downloaded copy goes stale. JackAll's version goes in only when an older one gets something wrong; a
+mod without FCSE drops "and offers to get FCSE".
 
 ```
 [size=4][b]Installing[/b][/size]
-Click [b]Mod Manager Download[/b] on this page. Vortex, with its [url=https://www.nexusmods.com/site/mods/2143]Far Cry 2 extension[/url] 0.8.1 or later, installs the mod in one click and offers to get FCSE if you don't have it.
+In Vortex, select Far Cry 2 on the Games page. Then click [b]Mod Manager Download[/b] on this page. Vortex installs the mod in one click and offers to get FCSE if you don't have it.
 
 Not using Vortex? Install it with JackAll 1.10.0 or later instead: [url=https://jbebe.github.io/farcry-sdk/jackall/installing-mods/]how to install a mod with JackAll[/url].
 ```

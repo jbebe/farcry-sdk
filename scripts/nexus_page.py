@@ -20,6 +20,7 @@ HEADINGS = (
     ("Settings and controls",),
     ("Requirements",),
     ("Installing",),
+    ("Game settings",),
     ("Saves",),
     ("Compatibility",),
     ("Known issues",),
