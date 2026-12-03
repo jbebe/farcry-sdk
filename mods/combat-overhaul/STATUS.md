@@ -48,7 +48,7 @@ Stage: active
 - [postponed] Alerted by a kill: onlookers crouch before drawing - the game already sends them to cover or away 0.2 s after an unseen kill, standing 0.35 s to draw (fc2drive); after 0.1.0, user 2026-12-02
 - [scrapped] Combat log per session in bin\combat-overhaul-logs, and its hit lines - moved to DevTools
 - [done] Perception and brain traces for testing (-perceptiontrace, -braintrace)
-- [done] Combat lines sent on FCSE's combat channel for DevTools' combat log, to fcse.log when nobody hears - both seen in game, GOG 2026-11-11
+- [done] Combat lines sent on FCSE's combat channel for DevTools' combat log, and nothing written when nobody hears - DevTools' log seen in game, GOG 2026-11-11
 - [postponed] Traces removed once tests read soldiers' sight and brain tasks through DevTools' remote control - plugins hold no test logic; after 0.1.0, user 2026-12-02
 - [done] Difficulty spread (item G): the damage the player takes and the cushion follow the setting, the mod's own rules are the same on every setting - user 2026-12-02: "no, same for all difficulties"
 - [on hold] How enemies differ (item C): skill by role, guard posts below patrols below bodyguards - "don't implement, just discuss"

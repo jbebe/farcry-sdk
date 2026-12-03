@@ -1,5 +1,6 @@
 // Grenades: every soldier carries one grenade and no more. One fighting the player throws it at where he last
 // saw him once the player has kept behind cover a few seconds, one soldier at a time.
+#include "engine/combat_log.h"
 #include "engine/game.h"
 #include "engine/memory.h"
 #include "engine/shooting.h"
@@ -139,7 +140,7 @@ namespace {
             soldier.asked = -1.0;
             soldier.carries = Left(Grenade(view)) > 0;
             if (soldier.carries) {
-                FCSE::Sendf("combat", "grenades: soldier %08X was asked to throw and did not", id);
+                CombatLog("grenades: soldier %08X was asked to throw and did not", id);
             }
         }
         const double hidden = now - soldier.open;
@@ -151,8 +152,8 @@ namespace {
         Shooting::SetFlag(agent, kThrowFlag, true);
         soldier.asked = now;
         g_lastAsked = now;
-        FCSE::Sendf("combat", "grenades: soldier %08X throws at where he saw the player %.1f s ago, %.1f m off, %.1f s "
-                    "behind cover", id, now - soldier.seen, distance, hidden);
+        CombatLog("grenades: soldier %08X throws at where he saw the player %.1f s ago, %.1f m off, %.1f s "
+                  "behind cover", id, now - soldier.seen, distance, hidden);
     }
 }
 

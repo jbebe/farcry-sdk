@@ -42,8 +42,9 @@ Configuration Menu.
 
 Each line is sent on FCSE's `combat` channel. Launched with `-combatlog`, DevTools hears it and writes
 it into its combat log, beside its own lines for every hit on the player and by him; DevTools'
-README says where and how `fight_report.py` reads it. With nobody listening, the line goes to
-`fcse.log`. A soldier is named by his entity id, the same in every line about him:
+README says where and how `fight_report.py` reads it. With nobody listening, nothing is written,
+so a game played without `-combatlog` keeps no combat log. fc2drive launches every run with it. A
+soldier is named by his entity id, the same in every line about him:
 
 ```
 soldier 3A802DED shot at player: chance 0.66 (recoil 1.00, sighting 1.00, crossing 1.00, shaken 1.00) at 58.6 m, 2.6 s on him, at the torso, hit; visibility 0.77, assault rifle; the player standing at 0.0 m/s
@@ -51,10 +52,10 @@ soldier 3A802DED suppressed: hit, he panics at 58.6 m
 soldier 7C000123 fire discipline: holds his fire at 30.2 m, visibility 0.12
 ```
 
-Launched with `-perceptiontrace`, the game also logs every soldier's check of the player four times a
+Launched with `-perceptiontrace`, the plugin also sends every soldier's check of the player four times a
 second: how far, where in his view, what hides the player, and the distances he notices and
 recognises from. fc2drive's perception scenario reads it to know where the soldier is looking.
-With `-braintrace`, it logs each task a soldier's alert and combat brains start, by the CRC32 of its name in
+With `-braintrace`, it sends each task a soldier's alert and combat brains start, by the CRC32 of its name in
 `mercbrain`; fc2drive's `brain.py` names them, and its tactics scenario reports each soldier's plans.
 
 ## Planned
