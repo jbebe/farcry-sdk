@@ -29,6 +29,11 @@ HEADINGS = (
 )
 AUTHOR_NOTE = ("[quote]I make these mods on my own. If you'd like to fix or extend one, or make a new one "
                "together, message me here on Nexus or on the FarCry:Modding Discord server.[/quote]")
+SPONSOR = ("[center][url=https://ko-fi.com/jbebe][img]https://raster.shields.io/badge/Support_me_on_Ko--fi-FF5E5B"
+           "?style=for-the-badge&logo=kofi&logoColor=white[/img][/url] "
+           "[url=https://github.com/sponsors/jbebe][img]https://raster.shields.io/badge/Sponsor_me_on_GitHub-EA4AAA"
+           "?style=for-the-badge&logo=githubsponsors&logoColor=white[/img][/url][/center]")
+UNSPONSORED = {"mods/legacy-plugin"}
 HEADING = re.compile(r"\[size=4\]\[b\]([^\[\]]+)\[/b\]\[/size\]")
 UNSEEN = re.compile(r"\[(img|youtube)\].*?\[/\1\]", re.S | re.I)
 TAG = re.compile(r"\[/?(?:b|i|u|s|size|color|font|url|img|quote|spoiler|list|\*|center|left|right|code|youtube|line)"
@@ -57,6 +62,8 @@ def description_problems(text):
         problems.append("text before the first heading; the description starts at Features")
     if AUTHOR_NOTE.removeprefix("[quote]").split(".")[0] in text:
         problems.append("the author's note is in the file; nexus-page.ps1 adds it")
+    if "ko-fi.com/jbebe" in text:
+        problems.append("the sponsor badges are in the file; nexus-page.ps1 adds them")
     markup, unknown, misplaced, last = 0, [], [], -1
     for start in (m.start() for m in re.finditer(r"\[size=", text, re.I)):
         heading = HEADING.match(text, start)
@@ -96,13 +103,15 @@ def problems(directory):
 
 
 def page(directory):
-    """The summary and description as sent, the description between the note and the source line."""
+    """The summary and description as sent: the description between the note and the source line, then the badges."""
     found = texts(REPO / directory)
     summary, description = found[SUMMARY], found[DESCRIPTION]
     if description:
         source = f"https://github.com/jbebe/farcry-sdk/tree/main/{directory}"
         description = (f"{AUTHOR_NOTE}\n\n{description}\n\n[b]Open source[/b]: every line of it is on GitHub, "
                        f"in [url={source}]farcry-sdk/{directory}[/url].")
+        if directory not in UNSPONSORED:
+            description += f"\n\n{SPONSOR}"
     return {"summary": flat(summary) if summary else None, "description": description,
             "problems": checked(found)}
 

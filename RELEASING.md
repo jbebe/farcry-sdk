@@ -135,8 +135,8 @@ A release also sets its Nexus Mods page's summary and description from these, so
 the version that just went out. A project without a description file keeps its page as it is.
 `scripts/nexus_page.py` holds the rules the text is checked against: those two lengths, and headings
 only from its fixed list, in that order. It also builds the page, opening every description with the
-author's note and ending it with a line linking the project's source on GitHub, so the file itself
-leaves both out. The rules are checked three times: a hook as a session writes either file, the
+author's note and ending it with a line linking the project's source on GitHub and, on every page
+but Legacy Plugin's, the Ko-fi and GitHub Sponsors badges, so the file itself leaves all of them out. The rules are checked three times: a hook as a session writes either file, the
 assets row of `/release-check`, and `scripts/nexus-page.ps1`, which sends no page that breaks them.
 `python scripts/nexus_page.py <project directory>` lists what a page breaks.
 
