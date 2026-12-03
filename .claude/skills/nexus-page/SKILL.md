@@ -49,7 +49,9 @@ heading markup. A section with nothing to say is left out.
    ones, they will be fixed." Whether something stays wrong depends on whether a save keeps what the
    mod changes (`docs/docs/file-formats/savegame.md` lists what a save captures). Plugin effects,
    controls, sounds, text and brains are not kept: "A save keeps nothing this mod changes."
-8. **Compatibility**. What it clashes with, by name or by kind, and what to do about it.
+8. **Compatibility**. Only named mods and tools, each with what to do about it ("VSS Vintorez - Put it
+   below this mod in the load order"). A line about a kind of mod ("weapon mods", "mods that change
+   the HUD") is left out; no named mod, no section.
 9. **Known issues**. What does not work yet or works wrong; unfinished parts; text only in English.
 10. **For modders**. Two or three lines and a link, where a modder can build on it.
 11. **Credits**.
