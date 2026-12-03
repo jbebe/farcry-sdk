@@ -28,7 +28,10 @@ heading markup. A section with nothing to say is left out.
    above it, and the author's note goes above that. A fact an opening line would have carried goes
    into the section it belongs to. A video or picture follows the Features list.
    One bullet per feature, `[*][b]Name[/b] - what you see, hear or do differently.[/*]`, about 25
-   words at most. A number stays when the player acts on it: a key, a range they set, a distance
+   words at most. A feature that changes how the game already behaves says both: "In the game, every
+   soldier has three grenades that never run out. With the mod, each has one." What the game does
+   comes from the mod's README or the docs, never from a guess; where they don't say, the bullet
+   gives the mod's side only. A number stays when the player acts on it: a key, a range they set, a distance
    they judge by.
    - Detail that still lists features may follow the list in one `[spoiler]`.
    - Detail that is overly specific (distances, timings, rule tables, internals) is cut; the page
