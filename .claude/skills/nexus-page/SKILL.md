@@ -43,12 +43,12 @@ heading markup. A section with nothing to say is left out.
      like the pictures with every setting in Options → Video at its highest, naming the ones it
      needs.
    - Any other setting it needs, such as Depth pass quality, and what is missing without it.
-7. **Saves**. Whether it can be added to or removed from a game in progress depends on whether a
-   save keeps what the mod changes (`docs/docs/file-formats/savegame.md` lists what a save
-   captures). Plugin effects, controls, sounds, text, brains and weapon values are not kept: "Safe to
-   add to or remove from a game in progress". Values a save does keep (the player, gadgets, an owned
-   weapon's archetype) can still be tried: they stay as they were until the game replaces them, and
-   a new game has all of it. Say which, and what the player loses on removal.
+7. **Saves**. One line, not a list: `[b]Mid-game:[/b] You can.` and then, in plain words, what may
+   stay wrong in a game in progress and how it gets fixed, or what the player loses on removal:
+   "Some wrong values may stick to the guns in your inventory, but if you replace them with new
+   ones, they will be fixed." Whether something stays wrong depends on whether a save keeps what the
+   mod changes (`docs/docs/file-formats/savegame.md` lists what a save captures). Plugin effects,
+   controls, sounds, text and brains are not kept: "A save keeps nothing this mod changes."
 8. **Compatibility**. What it clashes with, by name or by kind, and what to do about it.
 9. **Known issues**. What does not work yet or works wrong; unfinished parts; text only in English.
 10. **For modders**. Two or three lines and a link, where a modder can build on it.
