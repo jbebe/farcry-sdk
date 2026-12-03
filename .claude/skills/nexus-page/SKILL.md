@@ -52,33 +52,32 @@ links there.
 
 ### Fixed blocks
 
-Requirements, the lines in this order:
+Requirements, the lines in this order. FCSE is the requirement and Far Cry 2 1.03 is FCSE's, so the
+game's patch goes on the FCSE line. The FCSE line states the minimum `/release-check`'s nexus
+requires row expects, as `FCSE x.y.z or later`. The installer is no requirement: it goes in
+Installing.
 
 ```
 [size=4][b]Requirements[/b][/size]
 [list]
-[*]Far Cry 2 patch 1.03, Steam or GOG.[/*]
-[*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later.[/*]
-[*]The Vortex extension 0.8.1 or JackAll 1.10.0, or later.[/*]
+[*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later, which needs Far Cry 2 patch 1.03, Steam or GOG.[/*]
 [*]DirectX 9, set in Options → Display → DirectX Version. <What is lost on DirectX 10.>[/*]
 [*]<A game setting it needs, and what is lost without it.>[/*]
 [/list]
 ```
 
-The FCSE line states the minimum `/release-check`'s nexus requires row expects, as
-`FCSE x.y.z or later`. The installer line goes in only when an older installer gets something wrong.
-
-Installing, for a mod (a mod without FCSE drops "and offers to get FCSE"):
+Installing: Vortex is the way to install, in one click; JackAll is the fallback for a player without
+Vortex. Prose, not a list, since they are not two things to do. The versions go in only when an
+older installer gets something wrong; a mod without FCSE drops "and offers to get FCSE".
 
 ```
 [size=4][b]Installing[/b][/size]
-[list]
-[*][b]Vortex[/b] - click Mod Manager Download. With the Far Cry 2 extension, Vortex installs the mod and offers to get FCSE.[/*]
-[*][b]JackAll[/b] - [url=https://jbebe.github.io/farcry-sdk/jackall/installing-mods/]how to install a mod with JackAll[/url].[/*]
-[/list]
+Click [b]Mod Manager Download[/b] on this page. Vortex, with its [url=https://www.nexusmods.com/site/mods/2143]Far Cry 2 extension[/url] 0.8.1 or later, installs the mod in one click and offers to get FCSE if you don't have it.
+
+Not using Vortex? Install it with JackAll 1.10.0 or later instead: [url=https://jbebe.github.io/farcry-sdk/jackall/installing-mods/]how to install a mod with JackAll[/url].
 ```
 
-An exception is one more bullet in the same list: a file to remove first, a by-hand copy.
+An exception is one more paragraph: a file to remove first, a by-hand copy.
 
 ## Writing
 
