@@ -19,8 +19,8 @@ hit effects, gun blur". No sentences, no adjectives, no slogan, history, credit 
 ## Description: `assets/nexus-description.bbcode`
 
 At most 4,000 visible characters, spoilers included. `nexus_page.py` adds the author's note above it,
-and below it the source line and then the Ko-fi and GitHub Sponsors badges (every page but Legacy
-Plugin's), so the file holds none of them.
+and below it the source line and then the Ko-fi badge (every page but Legacy Plugin's), so the file
+holds none of them.
 
 Sections in this order, a heading exactly as written, `[size=4][b]Heading[/b][/size]`, no other
 heading markup. A section with nothing to say is left out.
