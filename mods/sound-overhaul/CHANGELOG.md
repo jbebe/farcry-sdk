@@ -3,6 +3,12 @@
 Notable changes to Sound Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Changed
+- **A smaller download.** The zip leaves out the copies of the data made for DevTools' test range,
+  which a game without DevTools never reads.
+
 ## [1.1.0] - 2026-11-17
 
 ### Added

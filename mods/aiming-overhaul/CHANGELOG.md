@@ -16,6 +16,8 @@ Notable changes to Aiming Overhaul, loosely following
   AS50 hardest, back in a second. Down their scopes the eyepiece kicks as hard and as slowly.
 
 ### Changed
+- **A smaller download.** The zip leaves out the copies of the data made for DevTools' test range,
+  which a game without DevTools never reads.
 - **Each gun shakes by its weight.** Full auto's shake and spread go by how hard the round pushes
   against the gun's weight, twice as hard for the Uzi and MAC-10 held in one hand. The AK-47 is as
   it was; the Uzi and MAC-10 shake and spray more, the PKM and M249 much less. Held in one hand,

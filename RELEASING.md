@@ -182,7 +182,9 @@ created by hand on the mod page once. The version it replaces is archived.
 3. Copy the nearest `<project>-release.yml` and change the tag prefix and directory it prepares
    from, the build steps and tests, the artifact names and the Nexus `env:` block. A copied FCSE
    plugin's workflow already carries the two `nexus_requires.py` steps and the checkout with
-   history they need; change the tag prefix in both.
+   history they need; change the tag prefix in both. A layer with `mods/worlds/testrange/`, the
+   copies for DevTools' test range, takes it out of the stage before zipping, as
+   `aiming-overhaul-release.yml` does: a player's game has no such world.
 
 A weapon replacement has no build steps to change: it ships the `layer/` that is already checked in.
 Copy `vss-release.yml`, which packages one, and only its directory, tag prefix, artifact name and

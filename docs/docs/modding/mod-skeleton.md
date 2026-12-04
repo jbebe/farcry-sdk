@@ -19,7 +19,7 @@ mods/<mod>/
     nexus-summary.txt       plain text, at most 153 characters
     nexus-description.bbcode   at most 4,000 visible characters, the fixed headings in order
     images/                 every picture the page uses
-  layer/                    the JackAll layer the release zips as it is
+  layer/                    the JackAll layer the release zips, all but mods/worlds/testrange/
     mods/                   game data, at the paths the game reads it from
     plugins/<mod>/          where build.ps1 stages the DLL, which stays out of git
   CMakeLists.txt            an FCSE plugin only: the 32-bit build
