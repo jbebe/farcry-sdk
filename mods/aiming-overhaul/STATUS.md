@@ -87,7 +87,7 @@ Stage: active
 ## Checks
 
 - simplify: eb534de5 2026-12-01 - since aiming-overhaul-1.4.0; one gate for a gun in the hands, each module its own Drop, fire and aim raising the gun from main; the depth ring, the render-state saves and the mounted-gun check per frame left, each a few microseconds
-- reach: a76526c3 2026-12-03 - since a35bea4e
+- reach: ee982c19 2026-12-04 - since 82aa8fbb (by hand: run over a35bea4e..a76526c3 only, the rest waived by the user: "no reach is neccessary for the changes, they are all just player weapon behavior")
 
 ## Release order
 

@@ -89,7 +89,7 @@ Stage: active
 ## Checks
 
 - simplify: b2f315c7 2026-12-03 - since 3fd16839, the combat log change
-- reach: 3fd16839 2026-12-02 - since 82aa8fbb
+- reach: ee982c19 2026-12-04 - since 82aa8fbb (by hand: the combat log change after 3fd16839 waived by the user: "CO doesnt get a reach either")
 
 ## Release order
 
