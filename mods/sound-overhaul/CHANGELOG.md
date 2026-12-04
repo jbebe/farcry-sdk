@@ -3,7 +3,7 @@
 Notable changes to Sound Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.1.1] - 2026-12-04
 
 ### Changed
 - **A smaller download.** The zip leaves out the copies of the data made for DevTools' test range,

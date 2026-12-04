@@ -2,6 +2,11 @@
 
 Notable changes to Legacy Plugin, loosely following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.0.2] - 2026-12-04
+
+### Changed
+- **The mod page rewritten.** The mod itself is the same as 1.0.1.
+
 ## [1.0.1] - 2026-11-18
 
 ### Changed
