@@ -60,6 +60,7 @@ Stage: active
 
 - played: 81869fa5 2026-11-30 - mod folders and the regenerated MOVE fragments (VSS reload, Wildlife hyena)
 - page text: 297912af 2026-11-16 - BBCode and short message checked: "page text is validated"
+- page text: 4c12babf 2026-12-04 - after the Nexus page rewrites: "I approve it all"
 
 ## Checks
 

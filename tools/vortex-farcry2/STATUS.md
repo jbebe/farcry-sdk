@@ -28,6 +28,7 @@ Stage: maintenance
 
 - played: ead39b4b 2026-11-30 - Inventory Overhaul and Map Overhaul deployed together in Vortex
 - page text: 319572b 2026-11-15 - "ok"
+- page text: 4c12babf 2026-12-04 - after the Nexus page rewrites: "I approve it all"
 
 ## Checks
 
