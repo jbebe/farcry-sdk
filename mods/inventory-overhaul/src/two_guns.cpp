@@ -491,8 +491,8 @@ bool Install() {
     const bool jammed = Hook(g_checkPickableSite, &OnCheckPickable, &g_checkPickable) &&
                         Hook(g_isJammedSite, &OnIsJammed, &g_isJammed);
     if (!(added && keys && wheel && pickups && gizmo && jammed)) {
-        FCSE::Logf("two guns: not all found - adding %s, keys %s, wheel %s, pickups %s, their HUD %s, with a "
-                   "jammed gun %s",
+        FCSE::Logf("two guns: some calls were not found - adding %s, keys %s, wheel %s, pickups %s, their HUD %s, "
+                   "with a jammed gun %s",
                    added ? "on" : "off", keys ? "on" : "off", wheel ? "on" : "off", pickups ? "on" : "off",
                    gizmo ? "on" : "off", jammed ? "on" : "off");
     }

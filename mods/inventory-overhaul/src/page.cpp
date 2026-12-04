@@ -271,7 +271,7 @@ void Update(const void* view, void* inventory) {
     }
     const size_t missing = Write(model);
     if (!g_shown && missing > 0) {
-        FCSE::Logf("page: %zu of its texts, parts and pictures are not on the HUD", missing);
+        FCSE::Logf("page: %zu of its texts, parts and pictures are missing from the HUD", missing);
     }
     g_shown = std::move(model);
 }
