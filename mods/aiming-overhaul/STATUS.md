@@ -81,8 +81,8 @@ Stage: active
 
 ## Approvals
 
-- played: a76526c3 2026-12-03 - given at worktree commit 98c977f6, the same code; the test card since 1.5.0, full-auto pull-back, widening and shake by weight, single-shot kick, shotguns, one-handed SMGs, hits in a row and soft grain: "so far so good!", every line tried
-- page text: 5080746c 2026-12-01 - the gun-low bullet, the switch's name and the whole-patch.dat line: "I read it its fine."
+- played: e013d33a 2026-12-04 - "its played", after the simplify refactor; before it, given at worktree commit 98c977f6: the test card since 1.5.0, full-auto pull-back, widening and shake by weight, single-shot kick, shotguns, one-handed SMGs, hits in a row and soft grain: "so far so good!", every line tried
+- page text: e013d33a 2026-12-04 - "page text is accepted"
 
 ## Checks
 
