@@ -22,12 +22,11 @@ namespace {
     };
     constexpr NamedShape kShapes[] = {{"ar16", g_ar16Shape}, {"mgl140", g_mgl140Shape}};
 
-    // The weapon last followed and its entity, whether its data says the plugin draws its scope but
-    // its mesh is still to be read, and what was last missing from that.
+    // The weapon last followed and its entity, and whether its data says the plugin draws its scope
+    // but its mesh is still to be read.
     uint8_t* g_weapon = nullptr;
     void* g_entity = nullptr;
     bool g_unread = false;
-    char g_missing[192] = {};
 
     // The scope being read, and the ones before it, which the render thread can still be using.
     Scope g_scopes[4] = {};
@@ -87,19 +86,15 @@ const Scope* AimingOverhaul::Scopes::Follow(uint8_t* weapon) {
         g_inHand = nullptr;
         g_reading = (g_reading + 1) % std::size(g_scopes);
         g_unread = g_entity != nullptr && ReadData(g_entity, g_scopes[g_reading]);
-        g_missing[0] = '\0';
     }
     if (!g_unread) {
         return g_inHand;
     }
+    // The mesh can still be streaming in, so it is tried again each frame until it reads.
     Scope& reading = g_scopes[g_reading];
-    const char* missing = WeaponMesh::Read(g_entity, reading.part);
-    if (missing == nullptr) {
+    if (WeaponMesh::Read(g_entity, reading.part) == nullptr) {
         g_unread = false;
         g_inHand = &reading;
-    } else if (std::strcmp(missing, g_missing) != 0) {
-        std::strncpy(g_missing, missing, sizeof(g_missing) - 1);
-        FCSE::Logf("scopes: %s: %s", Aim::WeaponName(), missing);
     }
     return g_inHand;
 }

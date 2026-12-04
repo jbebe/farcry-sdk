@@ -70,10 +70,8 @@ namespace {
 
     std::atomic<bool> g_enabled{true};
 
-    // The scope of the weapon in hand as of its last draw, and the change of weapon a weapon whose
-    // scope the plugin does not draw was last named for.
+    // The scope of the weapon in hand as of its last draw.
     const Scope* g_inHand = nullptr;
-    uint32_t g_strangerFor = AimingOverhaul::Frame::kNever;
 
     // The frame the weapon in hand last drew its scope's sight picture in, which the render thread
     // can draw a frame after the game has put it away.
@@ -106,18 +104,6 @@ namespace {
         const Aim::Swing swing = Aim::SwingOf(Inertia::Lagged());
         return {(kTrail * swing.x + scope.lensX) * radius, (kTrail * swing.y - scope.lensY) * radius,
                 radius, outer};
-    }
-
-    // Names a weapon whose scope is drawn as the game draws it, for want of scope data or of a
-    // SCOPE_HI part found in its mesh, once each time it is taken in hand.
-    void LogStranger() {
-        const uint32_t changes = AimingOverhaul::Aim::WeaponChanges();
-        if (g_strangerFor != changes) {
-            g_strangerFor = changes;
-            FCSE::Logf("eyepiece: the scope on \"%s\" is drawn as the game draws it: it has no "
-                       "scope data, or no SCOPE_HI part was found in its mesh",
-                       AimingOverhaul::Aim::WeaponName());
-        }
     }
 
     // The scope's own shape, made the first time it is asked for; null for a plain ring.
@@ -225,11 +211,10 @@ bool AimingOverhaul::Eyepiece::BeforeGunDraw(IDirect3DDevice9* device,
     if (!g_enabled) {
         return true;
     }
+    // A weapon with no scope data, or whose mesh has no scope part found yet, is drawn as the game
+    // draws it.
     g_inHand = Scopes::InHand();
     if (g_inHand == nullptr) {
-        if (Aim::ScopeUp()) {
-            LogStranger();
-        }
         return true;
     }
     // Only the sight picture draws the scope's part, in the gun's depth pass first; a scope drawn as

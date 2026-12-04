@@ -204,7 +204,7 @@ both field by field with other mods' edits, reporting any clash.
   part with no `SCOPE_HI` and which the game aims as iron sights down the scope on its model, gets
   the eyepiece once its sights are wholly raised, and the crossbow is hidden behind it. Any other
   scope on a weapon without the plugin's scope data, or whose mesh has no `SCOPE_HI` part, is drawn
-  as the game draws it, and named in `fcse.log`.
+  as the game draws it.
 - **Surroundings.** Around the eyepiece the world is seen at the field of view the eye has without
   a scope, as with both eyes open, while the eyepiece keeps the scope's magnified view. With the
   eyepiece on too, the view does not zoom as the scope comes up: the gun comes to the eye, and the
