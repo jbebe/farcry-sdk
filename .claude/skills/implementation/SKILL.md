@@ -68,6 +68,12 @@ Each mod's `STATUS.md` holds its feature list; the format is in `.claude/skills/
   decision, ask the user - deploy apart, or fixed by what - and record the answer under
   `## Collisions` in both mods' STATUS.md files.
 
+## Logging
+
+- A plugin logs errors and warnings only: a part that found no site, a call the engine refused, a
+  file it could not read. A log of what went right - a feature on, an event, a value, a pointer - is
+  for debugging only: temporary, and gone before the work is committed as done.
+
 ## Hooking Dunia.dll
 
 - Before declaring a detour's signature, find the function's `RET n` and make the detour pop exactly

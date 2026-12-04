@@ -20,8 +20,9 @@ a fix: every row applies except the user's re-check of the BBCode and short mess
    ```
 
 2. Go through the two review rows yourself, reading each candidate in its file:
-   - **debug lines**: a log that is not a failure, a TODO or debug flag, commented-out code. A trace
-     or leftover goes; anything kept needs a reason you can state in a few words.
+   - **debug lines**: a log that is not an error or a warning goes, always: logs are errors and
+     warnings only (the implementation skill, Logging). A TODO or debug flag and commented-out code
+     are leftovers and go too; anything else kept needs a reason you can state in a few words.
    - **unused parts**: a function, constant, relocation or setting nothing reads, a layer file the game
      and the mod never name. Hashed or generated names (MOVE clips, materials named inside a mesh)
      show up here though they are used: confirm by the generator or the binary that names them.
