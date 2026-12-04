@@ -81,13 +81,13 @@ Stage: active
 
 ## Approvals
 
-- played: e013d33a 2026-12-04 - "its played", after the simplify refactor; before it, given at worktree commit 98c977f6: the test card since 1.5.0, full-auto pull-back, widening and shake by weight, single-shot kick, shotguns, one-handed SMGs, hits in a row and soft grain: "so far so good!", every line tried
+- played: 3116a052 2026-12-04 - "its played", carried past the removal of two log lines, after the simplify refactor; before it, given at worktree commit 98c977f6: the test card since 1.5.0, full-auto pull-back, widening and shake by weight, single-shot kick, shotguns, one-handed SMGs, hits in a row and soft grain: "so far so good!", every line tried
 - page text: e013d33a 2026-12-04 - "page text is accepted"
 
 ## Checks
 
-- simplify: 6449c79a 2026-12-04 - since aiming-overhaul-1.4.0 (eb534de5's run to there, this one over eb534de5..6449c79a: the grain's four hashes at once, FollowToRest idle at rest, a pace each; the pull-back kept in two owners and full auto read twice, merging them would risk the tuned timing)
-- reach: 7d5fa10e 2026-12-04 - since 82aa8fbb (by hand, the simplify refactor after it changing nothing a player sees: run over a35bea4e..a76526c3 only, the rest waived by the user: "no reach is neccessary for the changes, they are all just player weapon behavior")
+- simplify: 3116a052 2026-12-04 - since aiming-overhaul-1.4.0 (carried past the removal of two log lines; eb534de5's run to there, this one over eb534de5..6449c79a: the grain's four hashes at once, FollowToRest idle at rest, a pace each; the pull-back kept in two owners and full auto read twice, merging them would risk the tuned timing)
+- reach: 3116a052 2026-12-04 - since 82aa8fbb (by hand, the log-line removal and the simplify refactor after it changing nothing a player sees: run over a35bea4e..a76526c3 only, the rest waived by the user: "no reach is neccessary for the changes, they are all just player weapon behavior")
 
 ## Release order
 
