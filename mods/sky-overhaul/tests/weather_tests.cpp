@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstring>
 #include <iterator>
+#include <vector>
 
 namespace {
     using namespace SkyOverhaul::Weather;
@@ -243,22 +244,29 @@ namespace {
 
     // Puddles fill through a long rain and are gone a few hours after it.
     void PuddlesFillAndDrain() {
+        constexpr double kStep = 600.0;
+        constexpr int kSoakSteps = 6;
+        constexpr int kDrySteps = 24;
+        std::vector<float> rain;
         int filled = 0;
         int lingering = 0;
-        for (double t = 6.0 * 3600.0; t < 200.0 * kDay; t += 600.0) {
-            const Moment here = At(t, 0.0f, 1.0f, 0.0f);
+        for (double t = 2.0 * 3600.0; t < 200.0 * kDay; t += kStep) {
+            const Reading here = Read(At(t, 0.0f, 1.0f, 0.0f));
+            rain.push_back(here.levers.rain);
+            const size_t now = rain.size() - 1;
+            if (now < kDrySteps) {
+                continue;
+            }
             bool soaked = true;
             bool dry = true;
-            for (double back = 0.0; back <= 4.0 * 3600.0; back += 600.0) {
-                const float rain = Read(At(t - back, 0.0f, 1.0f, 0.0f)).levers.rain;
-                soaked = soaked && (back > 3600.0 || rain >= 0.6f);
-                dry = dry && rain < 0.01f;
+            for (size_t back = 0; back <= kDrySteps; back++) {
+                soaked = soaked && (back > kSoakSteps || rain[now - back] >= 0.6f);
+                dry = dry && rain[now - back] < 0.01f;
             }
-            const float puddles = Read(here).puddles;
-            if (soaked && puddles < 0.8f) {
+            if (soaked && here.puddles < 0.8f) {
                 filled++;
             }
-            if (dry && puddles > 0.0f) {
+            if (dry && here.puddles > 0.0f) {
                 lingering++;
             }
         }
