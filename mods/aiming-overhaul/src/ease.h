@@ -45,6 +45,9 @@ inline float Follow(float value, float target, float seconds, float lag) {
 // The same, and nought exactly once it is within `rest` of a target of nought, so a pose that
 // follows it stops changing and is not posed again.
 inline float FollowToRest(float value, float target, float seconds, float lag, float rest) {
+    if (value == 0.0f && target == 0.0f) {
+        return 0.0f;
+    }
     const float next = Follow(value, target, seconds, lag);
     return target == 0.0f && std::fabs(next) < rest ? 0.0f : next;
 }

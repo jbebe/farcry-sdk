@@ -120,15 +120,16 @@ namespace {
                 Snap();
             }
         }
+        using AimingOverhaul::FollowToRest;
         const bool shaking = Stays() && Burst() > kSteadyShots;
         const bool pulling = Stays() && g_fullAuto && Burst() > 0;
-        const auto pace = [](bool burst) { return burst ? kSnap * g_interval : kBackOnAim; };
+        const float burstPace = kSnap * g_interval;
+        const float shakePace = shaking ? burstPace : kBackOnAim;
         const AimingOverhaul::Look::Angles target = shaking ? g_heading : AimingOverhaul::Look::Angles{};
-        g_shaken = {AimingOverhaul::FollowToRest(g_shaken.up, target.up, seconds, pace(shaking), kRest),
-                    AimingOverhaul::FollowToRest(g_shaken.right, target.right, seconds, pace(shaking),
-                                                 kRest)};
-        g_pulled = AimingOverhaul::FollowToRest(g_pulled, pulling ? g_pullHeading : 0.0f, seconds,
-                                                pace(pulling), kRest);
+        g_shaken = {FollowToRest(g_shaken.up, target.up, seconds, shakePace, kRest),
+                    FollowToRest(g_shaken.right, target.right, seconds, shakePace, kRest)};
+        g_pulled = FollowToRest(g_pulled, pulling ? g_pullHeading : 0.0f, seconds,
+                                pulling ? burstPace : kBackOnAim, kRest);
     }
 
     // `direction`, a unit vector in the world, turned right and up by `by` radians.
