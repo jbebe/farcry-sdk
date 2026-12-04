@@ -62,8 +62,8 @@ Stage: active
 
 ## Checks
 
-- simplify: 53b0c279 2026-12-03 - since inventory-overhaul-1.1.1; the notebook's hide: Show takes the equipment read once, CEntity::Lock typed as jobs' and story's; its third binding left, each file keeps its own
-- reach: 53b0c279 2026-12-03 - since 967675ff; a gadget put away stays shown added to the catalog; the pill, a car and a save were on the card, which the user closed 2026-12-04
+- simplify: cb26e0f9 2026-12-04 - since inventory-overhaul-1.1.1, run at 53b0c279, whose code the squash holds unchanged; the notebook's hide: Show takes the equipment read once, CEntity::Lock typed as jobs' and story's; its third binding left, each file keeps its own
+- reach: cb26e0f9 2026-12-04 - since 82aa8fbb: 967675ff on, run at 53b0c279, and before it the reach at 567e6885; a gadget put away stays shown added to the catalog; the pill, a car and a save were on the card, which the user closed 2026-12-04
 
 ## Release order
 
