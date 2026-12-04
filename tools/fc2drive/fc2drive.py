@@ -630,7 +630,11 @@ class Run:
                             f"exit code {game.process.returncode}" if quit_by_itself else "it had to be ended")
             ours, others = [], []
             for module, text in log_failures():
-                (ours if _normal(module) in self._answerable else others).append(f"[{module}] {text}")
+                # FCSE's line about a DLL it skipped is that DLL's, such as a library a plugin ships
+                # beside itself.
+                named = re.match(r"plugin '([^']+)' has no FCSE_Load export", text)
+                owner = named.group(1) if named else module
+                (ours if _normal(owner) in self._answerable else others).append(f"[{module}] {text}")
             self.expect("fcse.log reports nothing failed", not ours, " | ".join(ours[:5]))
             if others:
                 self.note("other mods' failures in fcse.log: " + " | ".join(others[:5]))
