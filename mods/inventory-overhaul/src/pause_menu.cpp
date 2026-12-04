@@ -65,13 +65,16 @@ namespace {
 
 bool Install() {
     const bool hooked = Hook(g_setupSite, &OnSetup, &g_setup) && Hook(g_addButtonSite, &OnAddButton, &g_addButton);
-    FCSE::Logf("pause menu: %s", hooked ? "Resume gone, Journal, Buddies and both tape entries left to the notebook"
-                                        : "its calls were not found, so it keeps every entry");
+    if (!hooked) {
+        FCSE::Logf("pause menu: its calls were not found, so it keeps every entry");
+    }
     size_t panels = 0;
     for (size_t i = 0; i < std::size(g_panelSites); ++i) {
         panels += Hook(g_panelSites[i], &OnPanel, &g_panels[i]);
     }
-    FCSE::Logf("pause menu: %zu of %zu job panel fills skipped", panels, std::size(g_panelSites));
+    if (panels < std::size(g_panelSites)) {
+        FCSE::Logf("pause menu: only %zu of %zu job panel fills skipped", panels, std::size(g_panelSites));
+    }
     return hooked && panels == std::size(g_panelSites);
 }
 

@@ -244,10 +244,11 @@ bool Install() {
         Hook(g_toggleGadgetSite, &OnToggleGadget, &g_toggleGadget) &&
         Hook(g_equipSite, &OnEquip, &g_equip) && Hook(g_unequipSite, &OnUnequip, &g_unequip);
     const bool paged = hooked && g_getWielder && Hook(g_updateSite, &OnUpdate, &g_update);
-    FCSE::Logf("notebook: %s", !hooked ? "off, the map or the signals were not found"
-                               : paged ? "on Tab"
-                                       : "on Tab, but the page is not kept up: the map's update "
-                                         "was not found");
+    if (!hooked) {
+        FCSE::Logf("notebook: off, the map or the signals were not found");
+    } else if (!paged) {
+        FCSE::Logf("notebook: the page is not kept up: the map's update was not found");
+    }
     return hooked;
 }
 
@@ -277,9 +278,9 @@ void Frame() {
         return;
     }
     g_refused = Inventory::AddGadget(inventory, kArchetype, 1) == nullptr;
-    FCSE::Logf(g_refused ? "the player has a map, but %s could not be made"
-                         : "the player has a map: %s given",
-               kArchetype);
+    if (g_refused) {
+        FCSE::Logf("the player has a map, but %s could not be made", kArchetype);
+    }
 }
 
 bool IsOpen() { return g_open; }

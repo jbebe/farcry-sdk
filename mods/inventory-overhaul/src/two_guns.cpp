@@ -205,14 +205,11 @@ namespace {
             if (slot <= kSlots) {
                 taken[slot] = true;
                 SetSlot(gun->weapon, slot);
-                FCSE::Logf("the %s is gun %d", Inventory::Name(gun->weapon), slot);
             } else if (drop) {
-                FCSE::Logf("the %s is a third gun: dropped", Inventory::Name(gun->weapon));
                 droppedInHand |= Inventory::IsInHand(inventory, gun->item);
                 Inventory::Drop(inventory, gun->weapon);
             } else {
                 SetSlot(gun->weapon, 0);
-                FCSE::Logf("the %s is a third gun", Inventory::Name(gun->weapon));
             }
         }
         return droppedInHand;
@@ -312,11 +309,7 @@ namespace {
         if (gun == nullptr || (Inventory::IsInHand(inventory, gun->item) && Inventory::Drawn(inventory))) {
             return false;
         }
-        if (!Draw(inventory, *gun)) {
-            return false;
-        }
-        FCSE::Logf("key: gun %d, the %s", slot, Inventory::Name(gun->weapon));
-        return true;
+        return Draw(inventory, *gun);
     }
 
     // The wheel steps `step`, 1 or -1, through the machete, gun 1 and gun 2, whatever their class, and
@@ -372,13 +365,10 @@ namespace {
         int slot = InSlot(carried, 1) == nullptr ? 1 : 2;
         if (const Inventory::Weapon* out = ToReplace(inventory, carried)) {
             slot = SlotOf(out->weapon);
-            FCSE::Logf("the %s takes gun %d: the %s is dropped", Inventory::Name(weapon), slot,
-                       Inventory::Name(out->weapon));
             Inventory::Drop(inventory, out->weapon);
         }
         g_addWeapon(inventory, unused, weapon);
         if (full && carried.empty()) {
-            FCSE::Logf("the %s would be a gun too many: dropped", Inventory::Name(weapon));
             Inventory::Drop(inventory, weapon);
             return;
         }
@@ -474,7 +464,6 @@ Quiet::~Quiet() { --g_quiet; }
 void Release(void* inventory, const Inventory::Weapon& gun, bool drop) {
     const bool inHand = Inventory::IsInHand(inventory, gun.item);
     if (drop) {
-        FCSE::Logf("dropped gun %d, the %s", SlotOf(gun.weapon), Inventory::Name(gun.weapon));
         Inventory::Drop(inventory, gun.weapon);
     } else {
         Inventory::Remove(inventory, gun.weapon);
@@ -501,9 +490,12 @@ bool Install() {
                        Hook(g_gizmoUpdateSite, &OnGizmoUpdate, &g_gizmoUpdate);
     const bool jammed = Hook(g_checkPickableSite, &OnCheckPickable, &g_checkPickable) &&
                         Hook(g_isJammedSite, &OnIsJammed, &g_isJammed);
-    FCSE::Logf("two guns: adding %s, keys %s, wheel %s, pickups %s, their HUD %s, with a jammed gun %s",
-               added ? "on" : "off", keys ? "on" : "off", wheel ? "on" : "off", pickups ? "on" : "off",
-               gizmo ? "on" : "off", jammed ? "on" : "off");
+    if (!(added && keys && wheel && pickups && gizmo && jammed)) {
+        FCSE::Logf("two guns: not all found - adding %s, keys %s, wheel %s, pickups %s, their HUD %s, with a "
+                   "jammed gun %s",
+                   added ? "on" : "off", keys ? "on" : "off", wheel ? "on" : "off", pickups ? "on" : "off",
+                   gizmo ? "on" : "off", jammed ? "on" : "off");
+    }
     return added || keys || wheel || pickups;
 }
 

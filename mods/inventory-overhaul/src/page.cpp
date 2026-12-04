@@ -192,10 +192,11 @@ size_t List(Model& model, const std::string& list, size_t lines, size_t& first, 
 bool Install() {
     const bool magma = Magma::Install();
     const bool story = magma && Story::Install();
-    FCSE::Logf("page: %s", !magma ? "off, the HUD's Magma calls were not found"
-                           : story ? "on the HUD"
-                                   : "on the HUD, but the story's services were not found: Docs, Missions and "
-                                     "Buddies stay empty");
+    if (!magma) {
+        FCSE::Logf("page: off, the HUD's Magma calls were not found");
+    } else if (!story) {
+        FCSE::Logf("page: the story's services were not found, so Docs, Missions and Buddies stay empty");
+    }
     if (magma && !Sound::Install()) {
         FCSE::Logf("page: the sound system calls were not found, so a turn is silent");
     }
@@ -269,9 +270,8 @@ void Update(const void* view, void* inventory) {
         return;
     }
     const size_t missing = Write(model);
-    if (!g_shown) {
-        FCSE::Logf("page: written, %zu texts, %zu shown or hidden and %zu pictures, %zu of them not on the HUD",
-                   model.texts.size(), model.shown.size(), model.pictures.size(), missing);
+    if (!g_shown && missing > 0) {
+        FCSE::Logf("page: %zu of its texts, parts and pictures are not on the HUD", missing);
     }
     g_shown = std::move(model);
 }
@@ -301,7 +301,6 @@ void Frame() {
         return;
     }
     if (notebook != g_notebook) {
-        FCSE::Logf("page: the HUD's notebook is %p", notebook);
         // A HUD loaded since holds what its package says, not what was written.
         g_shown.reset();
         Paper::NewHud();

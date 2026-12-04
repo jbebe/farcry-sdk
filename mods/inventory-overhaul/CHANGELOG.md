@@ -5,6 +5,10 @@ Notable changes to Inventory Overhaul, loosely following
 
 ## [1.1.2] - 2026-11-30
 
+### Changed
+- **A quiet log.** Inventory Overhaul writes to `fcse.log` only what failed, no longer each gun moved
+  and each part found.
+
 ### Fixed
 - **The notebook is hidden while put away.** The game hangs it on your body, where an animation such as
   taking a malaria pill can bring it into view.

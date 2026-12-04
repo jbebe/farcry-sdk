@@ -36,8 +36,9 @@ namespace {
 
 bool Install() {
     const bool hooked = Hook(g_pickSite, &OnPick, &g_pick);
-    FCSE::Logf("pickups: %s", hooked ? "papers and items picked up go into Items"
-                                     : "Pick was not found, so papers and items only vanish");
+    if (!hooked) {
+        FCSE::Logf("pickups: Pick was not found, so papers and items only vanish");
+    }
     return hooked;
 }
 

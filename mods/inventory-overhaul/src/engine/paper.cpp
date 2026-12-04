@@ -166,7 +166,6 @@ namespace {
             ReleaseAll();
             return false;
         }
-        FCSE::Logf("paper: the page is drawn off the %ux%u screen", screen.Width, screen.Height);
         return true;
     }
 
@@ -279,9 +278,9 @@ void Install() {
                         Hook(g_bindTextureSite, &OnBindTexture, &g_bindTexture) &&
                         Hook(g_endSceneSite, &OnEndScene, &g_endScene) &&
                         Hook(g_resetSite, &OnReset, &g_reset);
-    FCSE::Logf("paper: %s", hooked ? "the page is drawn on the notebook's pages"
-                                   : "off, the map's texture or the renderer was not found; the page "
-                                     "is drawn over the screen");
+    if (!hooked) {
+        FCSE::Logf("paper: off, the map's texture or the renderer was not found; the page is drawn over the screen");
+    }
 }
 
 }

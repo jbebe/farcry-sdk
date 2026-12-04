@@ -105,8 +105,6 @@ bool Stow(void* inventory, int slot) {
         return false;
     }
     items.push_back(Keep(inventory, gun->weapon));
-    FCSE::Logf("stowed gun %d, the %s with %d loaded", slot, items.back().id.c_str(),
-               items.back().loaded);
     TwoGuns::Release(inventory, *gun, false);
     Save(items);
     return true;
@@ -129,8 +127,6 @@ bool Take(void* inventory, size_t index, int slot) {
     items.erase(items.begin() + index);
     if (out != nullptr) {
         items.push_back(Keep(inventory, out->weapon));
-        FCSE::Logf("the %s goes into Items in its place with %d loaded", items.back().id.c_str(),
-                   items.back().loaded);
         Inventory::Remove(inventory, out->weapon);
     }
     TwoGuns::SetSlot(made->weapon, slot);
@@ -139,8 +135,6 @@ bool Take(void* inventory, size_t index, int slot) {
     if (inHand) {
         TwoGuns::Draw(inventory, *made);
     }
-    FCSE::Logf("took the %s out of Items with %d loaded: gun %d", taken.id.c_str(), taken.loaded,
-               TwoGuns::SlotOf(made->weapon));
     return true;
 }
 
@@ -152,7 +146,6 @@ bool Drop(void* inventory, size_t index) {
     Record& dropped = items[index];
     if (dropped.gun) {
         if (const std::optional<Inventory::Weapon> made = Make(inventory, dropped, Inventory::Guns(inventory))) {
-            FCSE::Logf("dropped the %s from Items with %d loaded", dropped.id.c_str(), dropped.loaded);
             Inventory::Drop(inventory, made->weapon);
         } else {
             FCSE::Logf("no %s could be made: it is only removed from Items", dropped.id.c_str());
