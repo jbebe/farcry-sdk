@@ -59,6 +59,7 @@ Stage: active
 - page text: 046e36c7 2026-11-17 - "I approve it"
 - page text: 567e6885 2026-11-30 - the requirement line for JackAll 1.10.0 or the Vortex extension 0.8.1: "yes"
 - played: 567e6885 2026-11-30 - the safe house's keys, wheel and pickup, and the notebook beside Map Overhaul's map: "all works good for inventory mod"
+- played: 6df6e007 2026-12-04 - with the notebook hidden while put away: "IO has player approval"
 
 ## Checks
 
