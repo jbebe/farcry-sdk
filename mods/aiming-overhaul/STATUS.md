@@ -87,7 +87,7 @@ Stage: active
 ## Checks
 
 - simplify: 6449c79a 2026-12-04 - since aiming-overhaul-1.4.0 (eb534de5's run to there, this one over eb534de5..6449c79a: the grain's four hashes at once, FollowToRest idle at rest, a pace each; the pull-back kept in two owners and full auto read twice, merging them would risk the tuned timing)
-- reach: ee982c19 2026-12-04 - since 82aa8fbb (by hand: run over a35bea4e..a76526c3 only, the rest waived by the user: "no reach is neccessary for the changes, they are all just player weapon behavior")
+- reach: 7d5fa10e 2026-12-04 - since 82aa8fbb (by hand, the simplify refactor after it changing nothing a player sees: run over a35bea4e..a76526c3 only, the rest waived by the user: "no reach is neccessary for the changes, they are all just player weapon behavior")
 
 ## Release order
 
