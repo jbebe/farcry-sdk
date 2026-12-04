@@ -51,6 +51,7 @@ Stage: active
 - The grass field, grass crest and tamarix bush arenas - fc2drive only
 - The overlay on Home and its windows through the engine's Present, without and under dgVoodoo - fc2drive saw the FPS readout and the AI view only
 - The Weather tab: each weather's button changes the sky at once and lights up, Timeline lets it go, and Storm, Rain and Wind forced on the Environment tab still win; with a DevTools-config.ini from before, Weather still shows as a tab
+- The Player tab's Start a malaria attack: Minor and Major each start an attack at once, in a town with people talking too - nothing seen yet
 ## Approvals
 
 ## Checks

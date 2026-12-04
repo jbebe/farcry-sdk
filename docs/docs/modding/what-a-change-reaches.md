@@ -100,6 +100,9 @@ reason is known, the linked page has it.
 - **Gadgets in the hand.** The map, the monocular and the phone hang from the same bones as a gun, so a
   hook that takes every equipped item for a gun moves them too. The monocular is a gadget with a zoom of
   its own, not a gun with sights.
+- **A gadget put away stays shown.** The game hangs a put-away map gadget on the body, still drawn,
+  and taking a malaria pill or a mission's documents brings that place into view, so a held model
+  bigger than the game's map shows there: Map Overhaul's sheet, Inventory Overhaul's notebook.
 - **The camera taken away**: a cutscene, a load, a vehicle, a mounted gun. An offset a mod keeps (a
   lean, a lowered gun) must end there and not come back on its own.
 - **A camera away from the eye**, such as DevTools' free camera, sees the player from outside while

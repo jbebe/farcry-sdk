@@ -93,6 +93,13 @@ namespace {
     constexpr ptrdiff_t kStartSpin = 0x68;
     // How fast a dropped gun rolls about the way it is thrown, in radians a second.
     constexpr float kDropRoll = 4.0f;
+    // CEntity::Lock and CEntity::SetIsVisible, and the visible flag in the entity's flags.
+    using LockFn = void(__fastcall*)(void* entity);
+    using SetVisibleFn = void(__fastcall*)(void* entity, void* unused, bool visible);
+    FCSE::Relocation<LockFn> g_lock{FCSE::Uplay(0x004DD4F0)};
+    FCSE::Relocation<SetVisibleFn> g_setVisible{FCSE::Uplay(0x004DDB20)};
+    constexpr ptrdiff_t kEntityFlags = 0x70;
+    constexpr uint32_t kVisible = 0x100;
 
     // A component of the player's entity, not its pawn.
     constexpr ptrdiff_t kTerminalPlayer = 0x04;
@@ -178,7 +185,7 @@ bool Install() {
            g_gadgetFromCategory && g_uses && g_addGadget && g_pawnClass && g_getComponent &&
            g_buildCountersType && g_countersTypeName && g_countersType && g_buildEconomyType &&
            g_economyType && g_buildWeaponItemType && g_weaponItemType && g_classes &&
-           g_buildRigidType && g_rigidTypeName && g_rigidType &&
+           g_buildRigidType && g_rigidTypeName && g_rigidType && g_lock && g_setVisible &&
            (g_canSpawnPickup != nullptr ||
             Hook(g_canSpawnPickupSite, &OnCanSpawnPickup, &g_canSpawnPickup));
 }
@@ -200,6 +207,16 @@ void* PlayerEntity() {
 
 void* Entity(const void* component) {
     return FCSE::ApiPointer()->EntityData->EntityOf(const_cast<void*>(component));
+}
+
+bool Visible(void* entity) {
+    g_lock(entity);
+    return (Read<uint32_t>(entity, kEntityFlags) & kVisible) != 0;
+}
+
+void SetVisible(void* entity, bool visible) {
+    g_lock(entity);
+    g_setVisible(entity, nullptr, visible);
 }
 
 const void* Component(void* entity, const uint32_t* type) { return g_getComponent(entity, nullptr, type); }

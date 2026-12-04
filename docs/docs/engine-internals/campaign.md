@@ -348,6 +348,18 @@ curves; see the [function registry](./function-registry.md). The rest is
 - **A pause after dialogue.** When someone talks, attacks are frozen for 60 s (`0x1069A9B0`).
 - **Vehicles.** A major attack or a blackout first takes the player out of a vehicle or off a
   mounted weapon (`0x10699600`). A minor attack does not.
+- **The clock.** Each update (`0x106A9130`) adds the frame's time to the time since the last attack
+  (`+0xF4`), and an attack comes once that passes the interval: `+0x104` before the first attack,
+  `+0x10C` after. The clock stands still while `0x106A8680` holds attacks back: within 60 s of
+  dialogue (`+0x190`), with the pawn's state 2, or on a check of mission `A1GM00`'s state; a set
+  byte at `+0x194` lets attacks through regardless **(RE-verified on Steam)**.
+- **The debug commands.** `dbg_start_malaria` (`Game:StartMalaria`) takes `minor`, `major` or
+  `bubble`, unquoted in the console, and starts that attack at once, past every hold (seen in game,
+  GOG v1.03). `dbg_force_malaria`
+  (`Game:ForceMalaria`) takes a number, non-zero for a major attack, and a second above 1 to take
+  the pills away; it sets the clock to the interval, so the attack comes on the next update, and does
+  nothing while attacks are held back. Without an argument neither does anything
+  **(RE-verified on Steam)**.
 
 ## Liberating a safe house
 

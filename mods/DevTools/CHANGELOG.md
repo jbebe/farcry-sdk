@@ -11,6 +11,8 @@ Notable changes to DevTools, loosely following
   its rain, wind and fog, and how near its storm cells are. A page added in a later version shows
   as it would on a new install, even with pins saved before it.
 - **The DLC's guns in the Armory**: the silenced shotgun, the sawed-off shotgun and the crossbow.
+- **Start a malaria attack** at once, minor or major, from the Player tab. Bring the next malaria
+  attack says what its argument is and when the game ignores it.
 - **A tree garden on the test range**: one of each main tree species in a row west of the hub, for
   looking at how trees sway and are shaped.
 - **Session log**, off unless launched with `-perftest`: every frame of a session, its

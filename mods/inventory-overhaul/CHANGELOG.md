@@ -6,6 +6,8 @@ Notable changes to Inventory Overhaul, loosely following
 ## [1.1.2] - 2026-11-30
 
 ### Fixed
+- **The notebook is hidden while put away.** The game hangs it on your body, where an animation such as
+  taking a malaria pill can bring it into view.
 - **No guns in hand where the game puts them away.** In a safe house, a headquarters or another place
   where guns are put away, a gun picked up or switched to came up in your hands and would not fire.
   It now stays away, as the game keeps it.

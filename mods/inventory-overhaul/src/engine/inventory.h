@@ -30,6 +30,9 @@ bool IsPlayers(const void* inventory);
 void* PlayerEntity();
 // The entity a component, such as a weapon or a pawn, belongs to.
 void* Entity(const void* component);
+// Whether an entity is drawn, and CEntity::SetIsVisible.
+bool Visible(void* entity);
+void SetVisible(void* entity, bool visible);
 // The player entity's component of the class `type`, or null.
 void* PlayerComponent(const uint32_t* type);
 

@@ -26,8 +26,7 @@ namespace {
 
     // The pause service's listener, which sees every action map signal, found past its first
     // instruction because DevTools hooks its entry, and CGadgetMapStrategy's OnEquip, OnUnequip and
-    // Update, which runs every frame while a map is out. None is an entry the address library
-    // knows.
+    // Update, which runs every frame, out or away. None is an entry the address library knows.
     FCSE::Relocation<uint8_t*> g_signalBody{
         FCSE::Pattern("83 EC 50 A8 01 53 55 56 57 8B F9 75 ?? 83 C8 01 A3")};
     FCSE::Relocation<EquipFn> g_equipSite{
@@ -105,7 +104,15 @@ namespace {
     size_t g_lookedAtItems = 0;
 
     bool IsNotebook(void* strategy) {
-        return *Inventory::Category(Read<void*>(strategy, kStrategyEquipment)) == kNotebook;
+        void* equipment = Read<void*>(strategy, kStrategyEquipment);
+        return equipment != nullptr && *Inventory::Category(equipment) == kNotebook;
+    }
+
+    void Show(void* equipment, bool shown) {
+        void* notebook = Inventory::Entity(equipment);
+        if (notebook != nullptr && Inventory::Visible(notebook) != shown) {
+            Inventory::SetVisible(notebook, shown);
+        }
     }
 
     bool __fastcall OnSignal(void* dispatcher, void* unused, const uint32_t* signal, void* context) {
@@ -194,10 +201,12 @@ namespace {
         category = map;
     }
 
+    // The notebook is shown as it comes out, which the game skips in a vehicle.
     void __fastcall OnEquip(void* strategy, void* unused) {
         g_equip(strategy, unused);
         if (IsNotebook(strategy)) {
             g_open = true;
+            Show(Read<void*>(strategy, kStrategyEquipment), true);
         }
     }
 
@@ -209,14 +218,17 @@ namespace {
     }
 
     // The page is kept up to date from the notebook's own frame, with the inventory of the pawn
-    // holding it.
+    // holding it, and the notebook is hidden while away, where the game hangs it on the body.
     void __fastcall OnUpdate(void* strategy, void* unused, float seconds) {
         g_update(strategy, unused, seconds);
-        if (!g_open || !IsNotebook(strategy)) {
+        if (!IsNotebook(strategy)) {
             return;
         }
-        void* pawn = g_getWielder(Read<void*>(strategy, kStrategyEquipment), nullptr);
-        if (pawn != nullptr) {
+        void* equipment = Read<void*>(strategy, kStrategyEquipment);
+        void* pawn = g_getWielder(equipment, nullptr);
+        if (pawn == nullptr) {
+            Show(equipment, false);
+        } else if (g_open) {
             const void* view = Inventory::ViewOf(pawn);
             Page::Update(view, Inventory::OfView(view));
         }

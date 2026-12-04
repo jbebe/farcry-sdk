@@ -13,6 +13,7 @@ namespace {
 
     constexpr Choice kOffOn[] = {{"Off", "0"}, {"On", "1"}};
     constexpr Choice kDrawMethods[] = {{"Solid", "0"}, {"Wireframe", "1"}};
+    constexpr Choice kMalariaAttacks[] = {{"Minor", "minor"}, {"Major", "major"}};
     constexpr Choice kFovPresets[] = {
         {"Default", "-1"}, {"Narrow", "1"}, {"Wide", "2"}, {"Very wide", "3"}};
     // Weakest first, each labelled with its fWindForce, and blended to instantly.
@@ -37,9 +38,11 @@ namespace {
          "The gun in hand's wear, not a fraction: a new gun has 1000."},
         {"set_no_weapon_mode", "No weapon mode", "Player", Arg::Enum, kOffOn, nullptr, nullptr},
         {"SetWeaponDifficultyLevel", "Weapon difficulty", "Player", Arg::Int, {}, nullptr, nullptr},
-        {"dbg_start_malaria", "Start malaria", "Player", Arg::None, {}, nullptr, nullptr},
-        {"dbg_force_malaria", "Force a malaria attack", "Player", Arg::String, {}, nullptr,
-         "Optionally a major attack, and whether to take the pills away."},
+        {"dbg_start_malaria", "Start a malaria attack", "Player", Arg::Enum, kMalariaAttacks, nullptr,
+         "At once, wherever the player is and whatever holds attacks back."},
+        {"dbg_force_malaria", "Bring the next malaria attack", "Player", Arg::String, {}, nullptr,
+         "0 for minor or 1 for major, then 2 to take the pills away too. Nothing while the game holds "
+         "attacks back, as after someone talks."},
         {"debug_set_player_sickness", "Sickness level", "Player", Arg::Int, {}, nullptr,
          "A level, and optionally a terminal number."},
         {"InfSetBase", "Base infamy", "Player", Arg::Int, {}, nullptr, "0 to 175."},

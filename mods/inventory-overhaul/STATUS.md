@@ -10,7 +10,7 @@ Stage: active
 - [done] The HUD's swap icon shows the gun a pickup replaces, and again when the other gun is drawn - user 2026-11-19: it shows the gun in hand and changes when the other is drawn; with a slot empty, verified by the user 2026-11-19
 - [done] Picked-up gun comes to hand, but where the game puts guns away and locks the inventory (safe houses, headquarters) none is drawn, by a pickup, the keys or the wheel - user 2026-11-17: "it all works flawlessly"; the locked inventory, user 2026-11-28: "if you pick up a weapon somewhere where guns are disabled, don't show them in the player's hand"; works, user 2026-11-28: "gun picked up safezone fixed"; the keys and the wheel there too, and the notebook beside Map Overhaul's map, user 2026-11-30: "all works good for inventory mod"
 - [done] Items: stowed guns keep their wear and loaded rounds, four guns in all with the slots; other items by id and count
-- [done] Notebook on Tab, given with the map, held in both hands, its right page bending with the hands - user: "it works in all situations"; first opens on gun A, verified 2026-11-12
+- [done] Notebook on Tab, given with the map, held in both hands, its right page bending with the hands - user: "it works in all situations"; first opens on gun A, verified 2026-11-12; hidden while put away, where the game hangs it on the body and a malaria pill's animation showed it in the chest (Nexus report, 2026-12-03); not reproduced with the build before it, alone or with Third Person, user 2026-12-04: "hiding it when its away is a good recipe, lets include it in the releasable version"
 - [done] The page drawn onto the paper through the engine's texture binders and device, with no Direct3D hooks, so it works under dgVoodoo and DLSS injectors - pages and a resize match the old build (fc2drive); user 2026-11-14: "they work alright" #63
 - [done] Items page: guns A and B, Items with the diamonds, the belt with its counts; the wheel moves the selection
 - [done] Post-it for the selected row: picture, name, condition word, ammo, upgrade icons, ratings - user 2026-11-17: "it all works flawlessly"; #52 every gun's post-it, DLC and rusty guns included, verified 2026-11-12
@@ -62,8 +62,8 @@ Stage: active
 
 ## Checks
 
-- simplify: 567e6885 2026-11-30 - since inventory-overhaul-1.1.1; the lock checked once in Draw, which every draw passes, and in SelectAtOnce for a pickup; Step's lists built before the check left as they are
-- reach: 567e6885 2026-11-30 - since 82aa8fbb ; a locked inventory added to the catalog; the safe house's keys, wheel and pickup on the card
+- simplify: 53b0c279 2026-12-03 - since inventory-overhaul-1.1.1; the notebook's hide: Show takes the equipment read once, CEntity::Lock typed as jobs' and story's; its third binding left, each file keeps its own
+- reach: 53b0c279 2026-12-03 - since 967675ff; a gadget put away stays shown added to the catalog; the pill, a car and a save were on the card, which the user closed 2026-12-04
 
 ## Release order
 
