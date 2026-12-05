@@ -160,9 +160,11 @@ and black (see the [catalogue](./catalogue.md#faction-propaganda)).
 Nearly every placed soldier is blue. Across both worlds, 991 placed soldiers use a plain
 `Blue_Faction` archetype and 71 a `Red_Faction` one; 41 of the red ones stand in Pala, Sefapane and
 Mosate Selao, the three towns with a UFLL HQ. A
-guard post deep in UFLL country is manned by `Blue_Faction.Assault_Nubian` all the same. *Implied:* the placed archetype is a default
-merc, and whatever decides a guard post's allegiance at runtime is not the archetype name. Who holds a
-place is better read from its posters and graffiti.
+guard post deep in UFLL country is manned by `Blue_Faction.Assault_Nubian` all the same. In the engine
+the colour is not a faction of the story either: every soldier joins the army of the map he stands on
+when he registers, and a `Red_Faction.*` archetype, which sets `bOppositeArmy`, joins the other one
+([who fights whom](../../engine-internals/ai.md#who-fights-whom)). Who holds a place is better read
+from its posters and graffiti.
 
 ## A place has more than one state
 

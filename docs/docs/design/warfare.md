@@ -67,9 +67,9 @@ The parts that decide the verdicts below:
   registered but unused ([implemented but unused](../engine-internals/ai.md#implemented-but-unused)).
 - **The factions can fight.** Town Escape (`A1SM01`) sets blue against red in Pala, and a ghost patrol
   crewed with `Red_Faction` soldiers fights the posts it passes
-  ([enemy infighting](../modding/guide/patrols.md)). What stops red and blue from meeting otherwise,
-  and what `bOppositeArmy` does, is not traced
-  ([sides and hostility](../modding/adding-an-npc.md#sides-and-hostility)).
+  ([enemy infighting](../modding/guide/patrols.md)). Every army but a soldier's own is his enemy, and
+  `bOppositeArmy` puts a pawn in the army opposite the map's
+  ([who fights whom](../engine-internals/ai.md#who-fights-whom)).
 - **The multiplayer passenger states ship in single player.** `vehicles.gosm.xml` has `Passenger`,
   `PassengerFireBullets`, `PassengerReloading` and their jam states, and the guide wires the driver
   into them. That works, but it is buggy ([vehicles guide](../modding/guide/vehicles.md)).
@@ -209,7 +209,7 @@ The war between the factions, with the player in neither.
 | Idea | What changes | Feasibility | Status |
 | --- | --- | --- | --- |
 | **Red patrols** | Some ghost patrols crewed with `Red_Faction`, so patrols fight posts and each other | data: proven by three community mods | requested |
-| **Bring back the cut road skirmishes** | Find what turned them off and turn it back on | unknown: trace `bOppositeArmy`, the `AIvsAI` strategic-point type and target selection in `CArmy` | requested |
+| **Bring back the cut road skirmishes** | Find what turned them off and turn it back on | unknown: the target rule and `bOppositeArmy` are traced ([who fights whom](../engine-internals/ai.md#who-fights-whom)); what turned the skirmishes off and what the `AIvsAI` strategic-point type does are not | requested |
 | **Learn from Far Cry 3** | List what makes FC3's Rakyat-against-pirates fights and outpost captures work, and which pieces FC2 lacks, as [far-cry-3-animals](../engine-internals/far-cry-3-animals.md) did for animals | research: the repo has nothing on FC3's human factions yet | requested |
 | **Posts that change hands** | A post cleared by either side is taken over by the other, and stays taken for a while | data + script: Functional Outposts' layers and delays, with the new garrison's faction | idea |
 | **Cleared posts stay cleared** | No full garrison back on the next sector load | unknown: `PersistenceBudget` −1 is untested | idea |

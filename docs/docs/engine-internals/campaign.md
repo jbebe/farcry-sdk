@@ -84,6 +84,73 @@ Markers are the 23 `Domino.Objectives.*` archetypes, each a `CGameElementEntity`
 - `selType`: Objective, PGP, SafeHouse, CellTower, WeaponShop, BusStation, Underground, HQ,
   MikesPlace, Other or City
 
+**The component's layout** **(RE-verified, server build;** `RegisterProperties`, server `0x0909A580`**)**.
+Ten 8-byte name strings sit at `+0x10` to `+0x58`: `archMapEnabled`, `archMapAvailable`, `archMapDir`,
+`archCompass`, `archCompassDir`, `archBlink`, `archBlinkCompass` and three vehicle variants, the
+marker types 0 to 9. Then `StateId` at `+0x60`, `ObjectiveId` at `+0x68`, `selState` at `+0x7C`
+(0 Disabled, 1 Enabled, 2 Available), `selType` at `+0x80`, `Discovered` at `+0x84` (set once the
+marker has been drawn), `Dirty` at `+0x85` and `DirtyTime` at `+0x88`. A save keeps `Dirty`,
+`DirtyTime`, `Discovered` and `selState` per marker; the icon-name strings are not saved
+**(inferred** from the save flags, and from the safe house re-applying its name every update**)**.
+
+**`SetState`** (server `0x0909B8F0`) unregisters the marker from the `CMapMarkerManager` when the state
+is 0 and registers it otherwise; a change to 1 or 2 also sends the player a `MapElementStateChanged`
+event. Its callers are Domino's `CMapElementEvent`, the Lua `SetObjectiveState` (server `0x088A01C0`),
+which sets 0 or 1, and `CSafeHouseComponent`. Nothing in the code read sets a state by the player's
+distance **(RE-verified, server build)**.
+
+**How the map picks the icon** **(RE-verified, server build;** `CGadgetMapStrategy::ProcessMarker`,
+server `0x0891C1E0`, Steam RVA `0x006F1640`**)**. The variant is 2 (`archMapDir`) when the marker is
+clamped to the map's edge, else 1 (`archMapAvailable`) when `selState` is 2, else 0
+(`archMapEnabled`). The marker's record caches the variant at `+0x10`; an unchanged variant with a live
+icon handle reuses the icon. Otherwise `SpawnMarker` (server `0x0891A390`) asks
+`SMarkerRepository::GetMarker` (server `0x0891A0E0`), which spawns *any* archetype by name, one entity
+per name hash, and binds it to the map's corner bone. A marker clamped to the edge is dropped when its
+`archMapDir` name is empty. The map gadget ignores `Dirty`. `OnUnequip` calls `DeleteAllMarkers`
+(server `0x08918600`), so a changed name shows the next time the map comes out. No per-entity tint was
+found. The engine changes a marker's icon with
+`CMapElementComponent::ResetMarkerArchetype(variant, name)` (server `0x09099EC0`), which overwrites one
+of the ten name slots: `CSafeHouseComponent::UnlockSafeHouse` (server `0x08B953C0`) sets slot 3
+(`archCompass`) to the safe house's unlocked GPS icon, and the safe house applies it again in its
+`Update` (server `0x08B95900`).
+
+**Guard posts.** The 32 markers of world 1 and 25 of world 2 are four archetypes,
+`Domino.Objectives.PGP.PGP_Ammo`, `_Explosives`, `_Fuel` and `_Health`, all with `selType` 1 and
+`selState` 1 **(seen in data)**. Their `archMapEnabled` is `gadgets.ObjectiveIcons.GuardPost_Locked`
+and their `archMapAvailable` the supply's icon (`Health`, `AmmoPile`, `ExplosivePile`, `FuelPile`).
+Every compass field is empty, so a guard post never shows on the GPS: `CCompassObjectives::ProcessMarker`
+(server `0x090CFA90`) skips a marker whose compass name is empty **(RE-verified, server build)**.
+
+What turns a post's marker Available is in the world data. At the one post read for it (`w1_c_2`,
+sector 3226) a supply pickup carries two `CEventComponent` links aimed at the post's marker: its
+`PickupEvent` and its `PickupScoutedEvent` each send a `CMapElementEvent` with `selState` 2 **(seen in
+data)**. `CGadgetUseBinocularsStrategy::RegisterIntelligence` (server `0x08900D50`) sends the scouted
+event to an entity the player tags with the monocular **(RE-verified, server build)**. So tagging or
+using a supply there turns the marker to its pile icon; no engine code was found that does it for a
+guard post otherwise, and killing the guards or walking in plays no part on this path.
+`CPlayerSoundAndFXComponent::OnEvent` (server `0x087435E0`) counts each marker of type PGP that goes to
+state 2 in `PGPUnlocked` and shows the HUD message through `CFCXObjectiveHudManager::PushPGPUnlocked`
+(server `0x087D5EF0`). The pickups' own scouting is a separate system (`CPickup::CheckIfScouted`,
+`CScoutIntelsManager`, `CMapIntelligence`). The marker type's `MarkerVisibility` is World False, Area
+True, KeyLocation True, in the archetype `Equipped.Map` **(seen in data)**.
+
+**The icons.** Each guard-post icon is a mesh entity: `GuardPost_Locked` is
+`graphics\objects\mapcompass\icon_guardpost.xbg` with a `CGraphicComponent` **(seen in data)**. The
+five icons (locked and the four piles) and the safe-house pair are one quad each on one material,
+`graphics\_materials\madeslongchamps-m-1604200830886767.xbm` (shader `NEWICONS`), which reads one
+atlas, `graphics\objects\mapcompass\final_objective_icons.xbt` (128x1024, DXT5, 64 px cells), the cell
+picked by the quad's UVs. The material's `DiffuseColor1` and `DiffuseColorBase` are 0.996 on all three
+channels, the only colour values in it. The art is white discs with black glyphs **(seen in data)**.
+Whether `NEWICONS` multiplies by `DiffuseColor1` was not checked.
+
+**A place's extent.** `CMajorLocationEntity` is the engine's record of a place whose supplies,
+tacticals and vehicles the monocular can tag: a box of `fWidth` (`+0xC0`) and `fHeight` (`+0xC4`)
+centred on the entity, an optional polygon shape at `+0xE0`, and `IntelData` at `+0x100`.
+`GetMajorLocationAtPos` (server `0x08900360`) finds the one that contains a position
+**(RE-verified, server build)**. `IntelData` holds a type, a position and an entity id per entry,
+which reads as the place's pickups, tacticals and vehicles **(inferred)**; no member lists soldiers,
+and the record does not reference a marker. Whether every guard post has one was not checked.
+
 The texts are in `oasisstrings`' `Objectives` section. A marker's `StateId` is the journal line and its
 `ObjectiveId` the objective line: `A1AS01_01` is "Received a cellular message to terminate a
 target.", `A1AS01_01_SAT_01` "Terminate the target on the map."

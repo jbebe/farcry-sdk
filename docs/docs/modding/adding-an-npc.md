@@ -66,9 +66,11 @@ A placed soldier in a sector file is small. The retail guard `Blue_Faction.Assau
 - **`CFCXAIComponent/AIObject/CPawnAgent/selArmy = 1`**, which overrides the archetype's side
 - an empty `CEventComponent`
 
-**The side is chosen per instance.** All 74 soldiers placed in `w1_b_2` set `selArmy` 1 on the
-instance, whatever their archetype's faction name says. The archetype decides the look and the
-loadout **(seen in data)**.
+**The side is chosen per instance, and then reassigned.** All 74 soldiers placed in `w1_b_2` set
+`selArmy` 1 on the instance, whatever their archetype's faction name says **(seen in data)**. A 0 or a
+1 is overwritten with the map's army when the pawn registers, so the archetype decides the look and the
+loadout, and the instance decides the side only when it is 2 or 3
+([who fights whom](../engine-internals/ai.md#who-fights-whom)) **(RE-verified**, server build**)**.
 
 Whether a bare instance with no graphic or physics component spawns as well is not established
 ([unknowns](../engine-internals/entity-instancing.md#unknowns)). The example layers copy retail
@@ -109,7 +111,9 @@ assassination target and guard 41 both stand among a dozen of them.
 - **Foot patrols** are a smart-terrain point of archetype **`STP_archetypes.Duty.Patrol`** whose
   `Action/Patrol/entPathName` holds the id of an **AI path**. The path is a `CBasicShapeEntity` of
   points (`AIPathShape_*`, `Shanty_Pat`, `ChemDepot_Pat`; 212 in `world1`'s mapsdata), and a soldier
-  who takes the point walks it **(seen in data;** the walking is **inferred)**.
+  who takes the point walks it **(seen in data;** the walking **seen in game** on DevTools' test
+  range; the code that hands him the path is in
+  [walking a path on foot](../engine-internals/ai.md#walking-a-path-on-foot)**)**.
 - **Vehicle patrols** are ghost-patrol entities in mapsdata, `GhostPatrols.*` archetypes, whose
   `Ghost/entPathToFollow` names a path ([AI](../engine-internals/ai.md#garrisons-and-patrols))
   **(seen in data)**.
@@ -124,24 +128,34 @@ which enum a field uses before copying a number **(seen in data)**.
 
 - A soldier ignores stimuli from his own army unless he is in the social state
   **(RE-verified;** [hearing](../engine-internals/ai.md#hearing)**)**.
-- Soldiers of both factions attack the player; civilians, vendors and the Underground do not.
-  Civilians, the arms dealer and the Underground are on the special-character brain, which has no
-  combat plan of a soldier's kind **(inferred** from the brains**)**.
+- **A soldier's enemies are every army but his own** **(RE-verified**, server build;
+  [who fights whom](../engine-internals/ai.md#who-fights-whom)**)**. The player, the buddies, Reuben and
+  the Jackal are on `selArmy` 2 **(seen in data)**, so Blue and Red soldiers both attack the player,
+  and by the same rule a Grey soldier does not. Civilians, the arms dealer and the Underground attack
+  nobody: they are on the special-character brain, which has no combat plan of a soldier's kind
+  **(inferred** from the brains**)**.
+- **Armies are reassigned when a pawn registers.** A pawn placed in army 0 or 1 is overwritten with
+  the map's army, or with the other one when its archetype sets `bOppositeArmy` (the `Red_Faction.*`
+  archetypes do); armies 2 and 3 are kept as placed **(RE-verified**, server build**)**. So only
+  `selArmy` 2 or 3 on an instance survives; a 0 or a 1 there is replaced.
+- By that rule a soldier on `selArmy` 2 is on the player's side, and the friendly-fire check reads as
+  blocking the player's shots at him; while the Grey army is in the Buddy Betrayal mission mode its
+  soldiers treat the player as an enemy **(RE-verified**, server build; none of it tried in game**)**.
 - **Social regions** set local rules of engagement. A `CSocialRegion` has `selSocialType` `FreeFire`,
   `Discretionary`, `Weapon-Safe`, `TrespassA/B/C` or `Security`. Pala's town is `Town_DFZ`, of type
   `Discretionary` **(seen in data)**. Inside one, soldiers start in the social state and use their
   `SocialMechanic` values: they stare for 6 s, react to a weapon aimed at them within 1.5 s, and charge
   within 15 m **(seen in data;** the behaviour is **inferred** from the names**)**.
-- How the engine decides that Blue and Red soldiers do not fight each other, and what
-  `bOppositeArmy` changes, was not traced. The squad code (`CArmy`, `CDispatcherSquadLieutenant`) is
-  where to look.
+- What keeps soldiers from shooting civilians, who are in another army, was not found. A target
+  inside a social region seems to be spared; outside one, a Neutral pawn reads as a target for any
+  soldier **(inferred;** [who fights whom](../engine-internals/ai.md#who-fights-whom)**)**.
 
 **Can an NPC be friendly, neutral or a vendor?**
 
 | Wanted | How | Status |
 |---|---|---|
 | Neutral, ignores the player | a civilian archetype: Neutral, special-character brain | retail does it; the example layer places one **(untested)** |
-| Friendly, fights beside the player | buddies do this: `CFCXCountersComponentAIBuddy` and the buddy brain (`buddyworkspace.ai.rml`), managed by the buddy system | a free-standing friendly soldier is **not established** |
+| Friendly, fights beside the player | buddies do this: `CFCXCountersComponentAIBuddy` and the buddy brain (`buddyworkspace.ai.rml`), managed by the buddy system. A soldier on `selArmy` 2 is on the player's side by the engine's target rule and an enemy of Blue and Red soldiers, and the friendly-fire check reads as blocking the player's shots at him ([who fights whom](../engine-internals/ai.md#who-fights-whom)) | the rule is **(RE-verified**, server build**)**; a free-standing friendly soldier has **not been seen in game** |
 | A soldier who won't shoot | a soldier inside a `Weapon-Safe` social region, until provoked | **(inferred)** |
 | Vendor | the arms dealer pawn (Neutral, special type 30) plus a `CBazaarComputer` entity; the computer opens the shop by itself ([interactive objects](./interactive-objects.md#retail-interactions)) | **(seen in data)** |
 
@@ -228,8 +242,9 @@ Both layers pass `jackall-cli mod lint` against the GOG install.
 | Whether the example civilian and soldier spawn at all | the test above |
 | The fewest fields an instance needs | strip the example civilian one component at a time, one launch each |
 | How a soldier picks a smart-terrain point, and whether broadcast range is the rule | trace `UseSTP` and the smart-terrain broadcast in the brain; or test with recipe 3 |
-| Why Blue and Red soldiers don't fight each other, and what `bOppositeArmy` does | trace target selection in `CArmy` and `CDispatcherSquadLieutenant` |
-| A free-standing friendly soldier | test a soldier with `selArmy` 3, or a buddy archetype placed without the buddy system |
+| A free-standing friendly soldier in a running game | test a soldier with `selArmy` 2 (the rule says friendly) beside the player and a Blue soldier |
+| Whether a soldier attacks a Neutral pawn outside a social region | place a civilian beside a soldier, once inside Pala and once outside any town |
+| What the `AIvsAI` strategic-point type does | trace `CPawnAgent::CheckAIvsAICombat` and the `AIvsAI` combat tasks |
 | What a social region of each type does to a placed soldier | place recipe 2 inside `Town_DFZ`, then the same with `Weapon-Safe` |
 | A new character's voice | the FCSE bark-table hook in [blockers](./authoring-a-quest.md#blockers) |
 | A placed NPC in a world without navmesh | [world loading](../engine-internals/world-loading.md#what-is-not-established): AI there crashes the game; not a concern in `world1` and `world2` |

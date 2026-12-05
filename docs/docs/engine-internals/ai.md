@@ -311,6 +311,77 @@ sectors. Each wave takes its archetypes from the point's own `MercNames` and `Ve
 has one caller, `SpawnWildReinforcementScenario`, which `CPawnAgent::OnEvent` starts. Which event
 starts it was not traced. Editing that list does not change what a point's waves bring.
 
+## Who fights whom
+
+The pawn armies are `BlueGuys` 0, `RedGuys` 1, `GreyGuys` 2 and `NeutralGuys` 3. Regions and
+strategic points number theirs differently: Red 0, Blue 1, Grey 2, Neutral 3. The player is an
+ordinary `CPawnAgent`, flagged by `IsPlayer` (`+0x8B0`, set in `CPawnAgent::Finalize`, server
+`0x0859A880`). The data puts the player, the buddies, Reuben and the Jackal on `selArmy` 2 (Grey), and
+the civilians and the arms dealer on 3 **(seen in data)**.
+
+**The target rule** **(RE-verified, server build)**. `CPawnAgent::CalculateEnemyInfo` (server
+`0x08586610`) goes through the pawns a soldier knows of and drops a target whose army (`+0x240`) is
+his own. It makes no other test on the army number, so a pawn of any other army stays in as an enemy:
+a Blue soldier's are Red and Grey, a Red soldier's Blue and Grey, a Grey soldier's Blue and Red, and a
+Grey soldier and the player are on one side. The own-army drop is skipped while the soldier's own
+`CArmy` is in mission mode 4 (`+0x49C`). The same pass drops a target that `IsSafeFromEnemy` spares,
+an unloaded entity, and a dead target once a delay after the death has passed. A Grey soldier beside
+the player has not been tried in a running game.
+
+`CPawnAgent::IsTargetFriendly` (server `0x08584010`) answers for one target: friendly when the
+target's army equals the asker's, and a target that is not a `CPawnAgent` counts as army 2, Grey. The
+`CAIWorld` (`CAIEngine::ms_instance + 0xC`) holds the four `CArmy` objects, at integer index `0x2D`
+plus the army number. While the asker's army is in mission mode 4, a same-army target that is the
+player is not friendly; the mode is reset to 0 there when the mission manager's service is missing or
+its byte at `+0x40` is below 3 **(RE-verified, server build)**.
+
+**What a soldier perceives** **(RE-verified, server build)**. `CSensorySystem::AddPawnsToKB` (server
+`0x087045F0`) takes in a seen pawn when its focus bit is in the soldier's focus filter. The bit is 1
+for the player; for any other pawn `GetVisualFocusByArmy` (server `0x08700690`) gives Blue 4, Red 8,
+Grey 3 and Neutral `0x10`. The filter from `GetLimitedFocusFilter` (server `0x087006E0`) is `0x1B`
+for Blue, `0x17` for Red and `0x1F` for Grey and Neutral ([under fire](#under-fire) says which brains
+use it). So every soldier perceives Neutral pawns and the player, and Blue and Red soldiers perceive
+a Grey pawn. A dead pawn within 20 m is taken in whatever its bit.
+
+What keeps soldiers from shooting civilians and the arms dealer, who are in another army, was not
+found. `IsSafeFromEnemy` (server `0x085757C0`) tests whether the target stands in a social region,
+`bIsScripted` and an agent flag, and seems to spare a target inside a social region; its decompile is
+garbled, so that reading is **(inferred)**. Targets of special-character types `0x12` to `0x1D` are
+not passed to it. By the code read, a Neutral pawn outside a social region is a target for a soldier
+of any army **(inferred)**.
+
+**The army a pawn ends up in.** `bOppositeArmy` (`+0x8B1`) is read in `CArmy::AddSlave` (server
+`0x08563920`). A pawn placed in army 0 or 1 is *overwritten* there with the map's army (`GetMapArmy`,
+server `0x08798DC0`, which gives 0 when the map has no entry), or with the other of the two when
+`bOppositeArmy` is set. `SetArmy` (server `0x08575480`) then writes the army to the pawn agent
+(`+0x240`) and to the `CPawn` (`+0x15C`). Armies 2 and 3 are kept as placed. So every pawn
+placed in army 0 or 1 lands in the map's army, and only an archetype that sets `bOppositeArmy`, the
+`Red_Faction.*` ones, lands in the other. **(RE-verified, server build.)**
+
+A pawn reaches `AddSlave` inside `CPawnAgent::Finalize`: that calls `CGameAgent::Finalize` (server
+`0x0856E820`) and it `CAgent::Finalize` (server `0x099CB670`), which calls the AI world's
+`CCollective::AddSlave` (server `0x099D3460`, vtable `+0xC4`) and each child's; `CArmy::AddSlave` then
+runs `AddSlaveToArmy` (server `0x085621B0`). `CAgent::Finalize` gets that far only when the agent's
+`aiwsBrainWorkspace` is -1 or its brain task is found. So the army is settled from what `selArmy` and
+`bOppositeArmy` hold when `CPawnAgent::Finalize` starts. `SetArmy`'s only caller is `AddSlave`
+**(RE-verified, server build)**.
+
+**Mission modes.** `CArmy+0x49C` is set by the missions: 1 Defence Reversal, 4 Buddy Betrayal (on the
+Grey army), 5 Barge Assault, 6 Town Escape, 7 Dental Plan, 8 Jack's Buddy. In mode 4 the Grey
+soldiers treat the player as an enemy. **(RE-verified, server build.)**
+
+**Friendly fire** **(RE-verified, server build)**. `CFCXCountersComponent::CanDoDamage` (server
+`0x087E7250`) refuses damage when `IsFriendlyFireBlocked` says so. A soldier's,
+`CFCXCountersComponentAI::IsFriendlyFireBlocked` (server `0x087F1950`), never blocks a stim of type 1,
+a Bang, and otherwise blocks when the attacker is the victim himself or when the attacker's AI object
+answers true to its virtual at `+0x6C` for the victim. That virtual is taken to be `IsTargetFriendly`
+**(inferred)**; if it is, a shot from the player does not hurt a Grey soldier, which has not been
+tried in game. The buddies' version (server `0x087F5790`) lets the player's damage through, and the
+base version (server `0x087EA2E0`), the player's, blocks nothing. No code was found that turns a
+soldier on the player for shooting him.
+
+What the `AIvsAI` strategic-point type does was not traced.
+
 ## Garrisons and patrols
 
 **A post refills when its sector reloads.** Soldiers do carry a `CPersistComponent`: every
@@ -332,6 +403,88 @@ that spawns a new vehicle, rather than restoring the old one. While ghosted, out
 moves along its path at `fSpeed` × time (`CGhostEntity::GhostUpdate`). A blocked spawn point moves it
 one more second along its path. Convoy and CopKiller ghosts are persistent and disabled. This is
 **RE-verified on the server** and seen in data.
+
+World 1 places 34 patrol ghosts on 34 paths (29 on land, 5 on water): Rover 16, Datsun 7, Wrangler 4,
+Rover with an M249 2, SwampBoat 4, SwampBoat with an M249 1. World 2 places 39. Each ghost lists
+`Passengers[archPassenger]` slots, and a patrol fills one of two (Datsun, Wrangler, Liberty) or two of
+three (Rover, boats), all with `Blue_Faction.Assault_Caucasian`. The seats are Datsun 2, the Rover family
+3 (driver, gunner, passenger), Wrangler 4, Liberty 4, BigTruck 2, boats 2 **(seen in data)**.
+
+### From ghost to crew and back
+
+**Ghost to real** **(RE-verified, server build)**. `CGhostEntity::Update` (server `0x096BEF90`)
+starts a patrol when the four sectors of the ghost's bounding box are loaded and playable and its spawn
+point is free; if the point is blocked it advances the ghost one second instead. The player's distance
+is tested by `IsPositionFarEnoughFromPlayer` (server `0x086241A0`): 128 m or more passes, 64 to 128 m
+passes only behind the player, under 64 m never. No cap on the number of live patrols was found.
+`ReSpawnGhostedEntities` (server `0x096C4DC0`) sends a `CGhostEvent`; `CAIWorld::OnEvent` (server
+`0x08550E50`) answers it with `CReinforcementSystem::CreateGhostScenario` (server `0x0862C480`), which
+takes `this`, the `CPathID`, a position, a rotation quaternion, the ghost's `EntityId`, `archVehicle`
+(ghost `+0xC8`), the passenger strings (`+0xBC`) and a bool. It returns 1 when the scenario is queued
+and 0 when it refuses; on 0 the ghost tries again every frame, and on 1 the caller clears ghost
+`+0xFC`. An empty `archVehicle` cleans the scenario up, spawns nothing and leaves the ghost
+un-ghosted **(inferred)**.
+
+**The crew** **(RE-verified, server build)**. `TrySpawningVehicle` (server `0x08627CF0`) spawns the vehicle. `TrySpawningMerc` (server
+`0x08627470`) then spawns each passenger *on foot*, in a grid beside it, and `AddToGroup` (server
+`0x096C52B0`) puts each in the ghost's group. The seats are filled afterwards by
+`CDispatcherVehicle::DispatchSlaveRoles` (server `0x086C0010`) from a priority byte on the vehicle's
+agent (`+0x208`): two bits each for driver, gunner and passenger, the highest priority seated first.
+A role at priority 0 gets no seat; passengers otherwise get the seats left after the driver and the
+gunners. The gunner's priority counts as 0 until `CondemnedGunnerDelay` has run out, a byte of 0 puts
+everyone out, and either of the top two bits puts the vehicle on standby. Which army the crew fights
+for comes from its archetype **(inferred)**.
+
+In `vehiclebrain`, `PatrolPlan/NeedDriver` sets the role priorities with
+`CTaskVehicleSetUserRolePriority` to 3/2/0 for driver, gunner and passenger, next to the
+`SmartTerrainPatrolPathId` update. A passenger priority of 0 means a pure passenger is not seated; he
+is released and left standing at the spawn point **(inferred)**. Other settings in the brain are
+0/3/0 (`GunnerOnly`), 3/2/1 and 0/0/0, so priority 1 for a passenger is already used elsewhere
+**(seen in data)**. Scubrah's Patch fills the passenger seats another way: it patches the string
+`passengerPriority` to `gunnerPriority` in `Dunia.dll` (GOG `0x10E4DE74`) **(community mod, read
+from its files)**, which would make the passenger's priority load from the gunner's value
+**(inferred)**.
+
+**Dismounting** is in `CombatPlan/VehicleCombatBrain/TargetOnFoot` **(seen in data)**: the vehicle
+chases a target on foot to 16 m. When it cannot move closer, a car with one merc or fewer puts everyone
+out; otherwise `GunnerOnly` (0/3/0) puts the driver and passengers out and the gunner stays. A target
+under 5 m puts everyone out, and one beyond 30 m sends the driver and gunner back in. What makes a
+patrol car fight a post it meets was not traced.
+
+**Real to ghost** **(RE-verified, server build)**. When any member's `CGhostComponent::PreUnload`
+(server `0x094A33D0`) or `OnMarkAsGarbage` (server `0x094A32C0`) runs, `CGhostManager::UnSpawnGroup`
+(server `0x096C6550`) takes the ghost to member 0's pose, removes the other members and sets ghost
+`+0xFC` to 1. The patrol's damage and dead crew are not kept **(inferred)**. Two places were found that
+set `+0xFC` back to 1: `UnSpawnGroup`, and `CGhostEntity::Update` when the entity behind the handle at
+ghost `+0xF0` has gone; with an invalid handle `Update` just returns. What writes `+0xF0` was not
+traced.
+
+**`fSpeed`** (ghost `+0xF8`) is used twice: `CGhostEntity::GhostUpdate` (server `0x096BE880`) moves a
+ghosted patrol along its path by it, and `CommandGhostPatrol` (server `0x085E83D0`) writes it into the
+real vehicle's `SmartTerrainPatrolMaxSpeed` fact, except for a ghost that belongs to a convoy, which
+gets the convoy's speed instead **(RE-verified, server build)**.
+
+### Walking a path on foot
+
+No stock ghost is on foot: every one names a vehicle **(seen in data)**. A soldier walks a path
+through the smart-terrain brain, when he takes up a `STP_archetypes.Duty.Patrol` point.
+`CTaskSmartTerrainExecutor::SetupSmartTerrain` (server `0x08387A90`) writes the point's path, the
+entity its `entPathName` names (`CSmartTerrain+0x74`), into the fact `SmartTerrainPatrolPathId`, and
+the point's `selPatrolType` into `SmartTerrainPatrolType`; the archetype's is Loop.
+`CTaskGetPatrolPath::DoRun` (server `0x083430A0`) builds a path follower from that fact and hands it to
+`SetPatrolPath` (`CGameAgent`, server `0x0856C4C0`, stored at `+0x10C`), and `CTaskPatrol` (`DoStart`,
+server `0x084B9C50`) walks it. `mercbrain` has neither task **(RE-verified, server build)**. On
+DevTools' test range a soldier spawned at such a point walked its path, after about 50 s of the idle
+wandering a soldier with nothing to do starts with **(seen in game)**.
+
+`CSmartTerrain::Reserve` (server `0x085FDD70`) marks a point as reserved by the agent taking it,
+unless the point's effect is Area and `bIsMultiUser` is set **(RE-verified, server build)**;
+`Duty.Patrol` is effect Patrol and not multi-user **(seen in data)**. `Reserve` does not look at an
+earlier reservation, and the test that keeps a second soldier off a reserved point was not traced.
+The point's filter is `selAffiliation` Any **(seen in data)**, so a soldier of either faction should
+be able to take it **(inferred)**. The executor checks whether its previous point is still reserved by
+the same pawn, which suggests a soldier goes back to his point after a fight, after the archetype's
+`fResetTime` of 30 s **(inferred)**.
 
 ## Seeing
 
