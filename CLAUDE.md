@@ -14,6 +14,10 @@ simplification rules for every language in this repo live there.
   and the crucial choices, nothing more. A reply is a few lines: what happened, what you need. No
   reasoning unless asked. A plan or analysis goes in full into a file in the session scratchpad, for
   you only; never hand it to the user to read.
+- **The main session orchestrates; subagents do the work.** Research, census, RE sweeps, code written
+  to a spec, builds and test runs go to subagents on the cheapest model that can do them: `sonnet` by
+  default, never the session's own model for a fan-out. The main session keeps the design, the brief,
+  the review of what comes back and the reply.
 - **Questions go last, numbered** (1, 2, 3, options as a, b, c) so the user can answer "1b, 2a".
   Use the question dialog only when a few fixed options cover the real range; an open question is
   plain text. Every open question is written out in full at the end of the turn's final message,
