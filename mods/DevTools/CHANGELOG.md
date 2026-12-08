@@ -6,6 +6,12 @@ Notable changes to DevTools, loosely following
 ## [Unreleased]
 
 ### Added
+- **A guard post on the test range**: an ammo marker with four placed soldiers and their guard
+  points at (416, 160), and a Range tab button that puts you in front of it. The soldiers stand on
+  buried barriers, so they live through spawning far from the player.
+- **A road-patrol loop on the test range**: an 889 m route east of the hub that passes 30 m from the
+  guard post, with a Wrangler patrol and a Rover patrol with an M249 on it, starting on opposite
+  sides, as retail places its patrols.
 - **Weather tab** for Sky Overhaul's weather: a button for each weather to hold it in place of the
   timeline, a storm cell put overhead or upwind, and the weather overhead, what it is turning into,
   its rain, wind and fog, and how near its storm cells are. A page added in a later version shows
@@ -115,3 +121,7 @@ Notable changes to DevTools, loosely following
   so in `fcse.log`.
 - **Works under dgVoodoo and DLSS injectors:** the overlay, the AI view, the frame and GPU times and
   the remote control's screenshots draw and measure through the game itself, not by hooking Direct3D.
+
+### Fixed
+- **Dropping the last reference to an entity** called the engine's free with its argument in a
+  register instead of on the stack, so it freed whatever the stack held, or nothing.

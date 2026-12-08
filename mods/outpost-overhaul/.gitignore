@@ -1,0 +1,8 @@
+# CMake build tree, the local build machinery, and the built plugin the layer only carries.
+out/
+build/
+layer/plugins/outpost-overhaul/OutpostOverhaul.dll
+# The icon mockup: crops of the game's own pictures.
+mockup/
+# The horn recordings the user brought, which data\horn.py cuts the truck's horn from.
+data/horns/

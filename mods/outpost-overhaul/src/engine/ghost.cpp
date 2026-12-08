@@ -1,0 +1,142 @@
+#include "engine/ghost.h"
+
+#include "engine/entity.h"
+#include "engine/memory.h"
+#include "fcse_api.h"
+#include "patrols.h"
+#include "report.h"
+
+#include <string>
+#include <vector>
+
+namespace {
+    using namespace OutpostOverhaul;
+
+    // CryVector<String>: the capacity sits above the low six bits of its last field.
+    struct Passengers {
+        const EngineString* data;
+        int32_t count;
+        uint32_t capacityAndFlags;
+    };
+    constexpr uint32_t kTwoSeats = 2u << 6;
+
+    // CreateGhostScenario: __thiscall with seven stack arguments, RET 0x1C, AL 1 when queued.
+    // IsPositionFarEnoughFromPlayer: __thiscall with the position, RET 4. AddAllToGroup: __thiscall
+    // with the group's id and a holder it takes its own reference on, RET 0xC.
+    using CreateGhostScenarioFn = bool(__fastcall*)(void* system, void* unused, uint32_t path, const float* position,
+                                                    const void* rotation, const uint64_t* ghost,
+                                                    const EngineString* vehicle, const Passengers* passengers,
+                                                    bool flag);
+    using FarEnoughFn = bool(__fastcall*)(void* system, void* unused, const float* position);
+    using AddAllToGroupFn = void(__fastcall*)(void* manager, void* unused, uint32_t groupLow, uint32_t groupHigh,
+                                              void* const* holder);
+
+    FCSE::Relocation<CreateGhostScenarioFn> g_createGhostScenario{FCSE::Uplay(0x0092DD10)};
+    FCSE::Relocation<FarEnoughFn> g_farEnough{FCSE::Uplay(0x009292D0)};
+    FCSE::Relocation<void* const*> g_ghostManager{FCSE::Uplay(0x01645D98)};
+    FCSE::Relocation<AddAllToGroupFn> g_addAllToGroup{FCSE::Uplay(0x00542EB0)};
+    CreateGhostScenarioFn g_originalCreateGhostScenario = nullptr;
+    AddAllToGroupFn g_originalAddAllToGroup = nullptr;
+
+    void __fastcall AddAllToGroupDetour(void* manager, void* unused, uint32_t groupLow, uint32_t groupHigh,
+                                        void* const* holder) {
+        if (const void* entity = Entity::Of(*holder)) {
+            Patrols::Grouped(groupLow | static_cast<uint64_t>(groupHigh) << 32, Entity::Id(entity));
+        }
+        g_originalAddAllToGroup(manager, unused, groupLow, groupHigh, holder);
+    }
+
+    // Spawns the walk's soldiers in a row along the world's x, each with a point where he stands, groups them under the
+    // ghost, a soldier first, and hands the soldiers to the patrol; on a failed spawn removes what it spawned. False
+    // when it failed.
+    bool SpawnWalkers(const Patrols::Walk& walk, const uint32_t* layer, const float* position, const void* rotation,
+                      uint64_t ghost, const Passengers* passengers) {
+        const std::string point = Patrols::PointOf(walk.path);
+        std::vector<void*> spawned;
+        bool ok = true;
+        for (int i = 0; i < walk.soldiers && ok; ++i) {
+            const float x = position[0] + (i - (walk.soldiers - 1) / 2.0f) * Patrols::kSpacing;
+            for (const char* name : {passengers->data[i % passengers->count].Text(), point.c_str()}) {
+                void* holder = Entity::Spawn(name, layer);
+                ok = holder != nullptr;
+                if (!ok) {
+                    break;
+                }
+                Entity::Place(Entity::Of(holder), x, position[1], position[2], rotation);
+                spawned.push_back(holder);
+            }
+        }
+        if (!ok) {
+            for (void*& holder : spawned) {
+                Entity::Remove(Entity::Id(Entity::Of(holder)));
+                Entity::Release(holder);
+            }
+            return false;
+        }
+        std::vector<void*> soldiers;
+        for (size_t i = 0; i < spawned.size(); ++i) {
+            void*& holder = spawned[i];
+            g_originalAddAllToGroup(*g_ghostManager.get(), nullptr, static_cast<uint32_t>(ghost),
+                                    static_cast<uint32_t>(ghost >> 32), &holder);
+            Report("patrol %llu member %llu", ghost, Entity::Id(Entity::Of(holder)));
+            // Soldiers and points alternate, a soldier first.
+            if (i % 2 == 0) {
+                soldiers.push_back(holder);
+            } else {
+                Entity::Release(holder);
+            }
+        }
+        Patrols::CameOut(ghost, std::move(soldiers));
+        return true;
+    }
+
+    bool __fastcall CreateGhostScenarioDetour(void* system, void* unused, uint32_t path, const float* position,
+                                              const void* rotation, const uint64_t* ghost, const EngineString* vehicle,
+                                              const Passengers* passengers, bool flag) {
+        if (!Patrols::MayComeOut(*ghost)) {
+            return false;
+        }
+        Patrols::ComingOut(*ghost);
+        const std::optional<Patrols::Walk> walk =
+            passengers->count > 0 ? Patrols::OnFoot(*ghost) : std::nullopt;
+        if (!walk) {
+            const std::optional<Patrols::CivilianCar> car =
+                passengers->count > 0 ? Patrols::AsCivilians(*ghost) : std::nullopt;
+            if (!car) {
+                return g_originalCreateGhostScenario(system, unused, path, position, rotation, ghost, vehicle,
+                                                     passengers, flag);
+            }
+            // The engine copies both out of the call.
+            const EngineString name = EngineString::Of(car->vehicle);
+            const EngineString people[] = {EngineString::Of(car->people[0]), EngineString::Of(car->people[1])};
+            const Passengers crew{people, car->count, kTwoSeats | (passengers->capacityAndFlags & 1)};
+            const bool queued =
+                g_originalCreateGhostScenario(system, unused, path, position, rotation, ghost, &name, &crew, flag);
+            if (queued) {
+                Patrols::OutAsCivilians(*ghost, *car);
+                Report("patrol %llu civilians, %d in %s", *ghost, car->count, car->vehicle);
+            }
+            return queued;
+        }
+        if (!g_farEnough(system, nullptr, position) ||
+            !SpawnWalkers(*walk, &path, position, rotation, *ghost, passengers)) {
+            return false;
+        }
+        Report("patrol %llu on foot, %d men", *ghost, walk->soldiers);
+        // Not queued, so the caller keeps the ghost ghosted: the walkers are not saved, the ghost is.
+        return false;
+    }
+}
+
+namespace OutpostOverhaul::Ghost {
+
+bool Install() {
+    if (!g_farEnough || !g_ghostManager || !Hook(g_addAllToGroup, &AddAllToGroupDetour, &g_originalAddAllToGroup) ||
+        !Hook(g_createGhostScenario, &CreateGhostScenarioDetour, &g_originalCreateGhostScenario)) {
+        FCSE::ApiPointer()->Log("ghost: turning a ghost patrol into a real one was not found in this build");
+        return false;
+    }
+    return true;
+}
+
+}

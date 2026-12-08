@@ -1,0 +1,11 @@
+<Task Name="::VehicleBrain/VehicleBrain/PatrolPlan/NeedDriver" Class="CTaskVehicleSetUserRolePriority" Looping="0" Independent="0">
+  <Parameter Name="driverPriority" Value="3" />
+  <Parameter Name="gunnerPriority" Value="2" />
+  <Parameter Name="passengerPriority" Value="1" />
+  <Parameter Name="enableSpecialMode" Value="0" />
+  <Anchor Name="OnStart" />
+  <Anchor Name="OnStop" />
+  <Exit Name="Success" />
+  <Exit Name="Default" />
+  <Exit Name="Always" />
+</Task>

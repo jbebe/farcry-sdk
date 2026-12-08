@@ -126,6 +126,14 @@ namespace {
          "it, he recognises you within a few seconds."},
     };
 
+    // A guard post at (416, 160) placed in the world, four soldiers and their smart-terrain points
+    // within 10 m of it: the player 20 m south, facing it, and nothing spawned.
+    constexpr Scenario kGuardPost[] = {
+        {"Walk up to the guard post", "-", {},
+         "Walk north toward the post.",
+         "The four soldiers stand at it, at their guard points, and engage you."},
+    };
+
     constexpr Arena kArenas[] = {
         {"Duel lane", {30, 110, 270}, kDuelLane},
         {"Low wall", {100, 37, 0}, kLowWall},
@@ -134,6 +142,7 @@ namespace {
         {"Sniper", {380, 370, 317.7f}, kSniperLane},
         {"Grass field", {256, 340, 0}, kGrassField},
         {"Grass crest", {316, 392, 180}, kGrassCrest},
+        {"Guard post", {416, 140, 0}, kGuardPost},
     };
 }
 

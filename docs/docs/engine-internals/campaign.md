@@ -112,7 +112,11 @@ found. The engine changes a marker's icon with
 `CMapElementComponent::ResetMarkerArchetype(variant, name)` (server `0x09099EC0`), which overwrites one
 of the ten name slots: `CSafeHouseComponent::UnlockSafeHouse` (server `0x08B953C0`) sets slot 3
 (`archCompass`) to the safe house's unlocked GPS icon, and the safe house applies it again in its
-`Update` (server `0x08B95900`).
+`Update` (server `0x08B95900`). On Steam `ResetMarkerArchetype` is `0x1004FB20`, a `__thiscall` that
+returns with `RET 8`; name slot *n* is at `+0x10 + n * 0x1C` and `selState` at `+0x16C` **(RE-verified,
+Steam)**. A plugin that calls it on a guard post's slots 0 and 1 changes the post's icon the next time
+the map comes out. A save does not keep the name: loaded without the plugin, the marker shows its
+archetype's icon again **(seen in game, GOG v1.03)**.
 
 **Guard posts.** The 32 markers of world 1 and 25 of world 2 are four archetypes,
 `Domino.Objectives.PGP.PGP_Ammo`, `_Explosives`, `_Fuel` and `_Health`, all with `selType` 1 and
@@ -134,6 +138,35 @@ state 2 in `PGPUnlocked` and shows the HUD message through `CFCXObjectiveHudMana
 `CScoutIntelsManager`, `CMapIntelligence`). The marker type's `MarkerVisibility` is World False, Area
 True, KeyLocation True, in the archetype `Equipped.Map` **(seen in data)**.
 
+**The message at the top of the screen.** `CFCXObjectiveHudManager` queues messages and the HUD shows
+them one at a time. `PushNewObjective(section, type, key, sound, soundParameter, seconds)` (server
+`0x087D4910`, Steam `0x10686080`, a `__thiscall` that returns with `RET 0x18`) takes the string `key`
+of the string table's `section` as it is and queues it; the `Objective Popup` script box calls it.
+`PushPGPUnlocked(icon, count, seconds)` (server `0x087D5EF0`, Steam `0x10686E20`, `RET 0xC`) is the
+guard posts' own: it takes `PGPUnlockedSwoosh` of section `PGPs`, "NUM_REPLACE/57 Guard Posts
+scouted", writes the count over `NUM_REPLACE`, and picks the type by the icon's name. The 57, like
+the 221 of the diamond cases' line, is part of the string. The manager is the pointer at Steam
+`0x1164A498`, null outside a session.
+
+The type picks the banner's icon and nothing else: 0 generic, 1 Subvert, 2 Safehouse, 3 CellTower, 4
+WeaponShop, 5 BusStation, 6 Underground, 7 UFLL_HQ, 8 APR_HQ, 9 MikesPlace, 10 Sniper, `0xB`
+AmmoPile, `0xC` ExplosivePile, `0xD` FuelPile, `0xE` Vehicle, `0xF` MountedWeapons, `0x10` Health,
+`0x11` Generator, `0x12` Challenge (no icon), `0x13` Diamond, `0x14` PGP, the guard post, `0x15` Grin,
+`0x16` WeaponShopItemAdded. A sound id of -1 plays the HUD's default sound, and the game's own
+callers pass -1 and 5 seconds. A section or key the table lacks comes back as one space, so the
+banner shows empty **(RE-verified, Steam and server builds)**. A plugin's call with type `0x14` and a
+string a layer added to `PGPs` shows that string in the banner, with the guard post's icon **(seen in
+game, GOG v1.03)**.
+
+**A post's guards** are ordinary placed soldiers; nothing in the data or the engine ties them to the
+marker. They sit in their sector's `main` layer or in a mission layer, and which mission layers are on
+when a world starts is `MissionLayerActiveDflt` in `world<N>.game.xml`. The guards of the three posts
+on the roads around Pala, 330 to 400 m from the town's centre, two of them crewed by `Red_Faction`, are in
+`missions\_disableformission\pgp_ai`, which is off by default **(seen in data)** and is taken to be on
+in free roam **(inferred)**. Counting each placed, living `enemy_archetypes.*` soldier of those layers
+within 60 m of a marker to his nearest one gives 120 guards at world 1's 32 posts and 107 at world 2's
+25 **(seen in data)**; that rule finds 95 % of the guards Scubrah's Patch lists by hand.
+
 **The icons.** Each guard-post icon is a mesh entity: `GuardPost_Locked` is
 `graphics\objects\mapcompass\icon_guardpost.xbg` with a `CGraphicComponent` **(seen in data)**. The
 five icons (locked and the four piles) and the safe-house pair are one quad each on one material,
@@ -141,7 +174,8 @@ five icons (locked and the four piles) and the safe-house pair are one quad each
 atlas, `graphics\objects\mapcompass\final_objective_icons.xbt` (128x1024, DXT5, 64 px cells), the cell
 picked by the quad's UVs. The material's `DiffuseColor1` and `DiffuseColorBase` are 0.996 on all three
 channels, the only colour values in it. The art is white discs with black glyphs **(seen in data)**.
-Whether `NEWICONS` multiplies by `DiffuseColor1` was not checked.
+`NEWICONS` multiplies by `DiffuseColor1`: a copy of the material with it at (1.0, 0.15, 0.15) draws
+the icon red **(seen in game, GOG v1.03)**.
 
 **A place's extent.** `CMajorLocationEntity` is the engine's record of a place whose supplies,
 tacticals and vehicles the monocular can tag: a box of `fWidth` (`+0xC0`) and `fHeight` (`+0xC4`)
@@ -437,7 +471,7 @@ removes one, and unlocks the house when the list becomes empty. It runs in three
 - **A guard's despawn** (`CAIWorld::RemoveExtraAgents`): can unlock the house too.
 - **Loading a save** (`PostLoad`): removes the guard without unlocking.
 
-`UnlockSafeHouse` (`0x1068B480`) does four things:
+`UnlockSafeHouse` (Steam `0x10698DA0`) does four things:
 
 - clears `bLocked` and sets `Discovered`
 - unlocks the door

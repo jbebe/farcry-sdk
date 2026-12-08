@@ -39,7 +39,7 @@ namespace {
     using RefFromIdFn = void*(__fastcall*)(void* refWorld, void* unused, void** out, uint32_t idLow,
                                            uint32_t idHigh);
     using ReleaseRefFn = void(__fastcall*)(void* ref);
-    using FreeRefFn = void(__fastcall*)(void* ref);
+    using FreeRefFn = void(__cdecl*)(void* ref);
     using SetPositionFn = void(__fastcall*)(void* entity, void* unused, float x, float y, float z);
     using SetEulerFn = void(__fastcall*)(void* entity, void* unused, float pitch, float roll,
                                          float yaw);

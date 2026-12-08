@@ -349,9 +349,31 @@ way any new world is ([Make a new world](../../docs/jackall/world/new-worlds.md)
   along it, but only after about 50 s of the idle wandering a soldier with nothing to do starts with
   (fc2drive, 2026-11-03). A point two sectors from the player was never taken up, read as its sector
   not loaded; the wall route's start was moved next to the player's sector for it.
+
+  The guard post's four guards stand on four `WallBarrier01_BK.Multi` copies (ids ...490 to ...493)
+  buried under them, their tops 0.39 m below the ground. A soldier placed in a sector that loads far
+  from the player died of a Crush stim of 1000 about a second after he spawned, as a soldier who
+  starts to fall and finds no ground within 10 m does ([stims and
+  damage](../../docs/docs/engine-internals/stims-and-damage.md)): in each of 17 far respawns
+  at most two of the four lived, 5 of 68 guards (fc2drive, 2026-12-05, GOG). With the barriers the four lived through 12 of 12
+  respawns, hostile and friendly, though in 3 of the 12 up to three of them stood 0.5 m low, on the
+  barrier and under the ground.
+
+  East of the hub, beside the guard post, is a road-patrol route: a closed loop of 58 points 14 to
+  20 m apart on the flat ground, 889 m round, a `CBasicShapeEntity` in the range's `mapsdata`
+  (`content\mapsdata\`, id 2099100000000000510). It runs along y 190 from x 368 to 492, 30 m north
+  of the post, and back along two 28 m notches 110 m deep down from y 335 to y 225, so most of it is
+  more than 128 m from a player at the post. Two retail ghost patrols follow it, placed in the same
+  `mapsdata` the way retail places them, 104 m apart across the loop: a
+  `GhostPatrols.Patrols.JeepWrangler` (id ...511) at (492, 325) and a
+  `GhostPatrols.Patrols.Rover.M249_Mounted` (id ...512) at (392, 295). They stay ghosts until the four
+  sectors under them are loaded and the player is 128 m or more away (64 to 128 m behind him), then
+  drive. Nothing is drawn or spawned for them; not yet seen in game.
 - `range\build-layer.ps1` makes the world's files from the installed game's `tmpla` with
   `jackall-cli world new`, then packs them with the content into `layer\` with `jackall-cli world pack`.
-  The layer is game files and is not committed. The range's entity library is a copy of retail
+  The layer is game files and is not committed. The guard post's marker, which `content\mapsdata\`
+  holds, is added to the new world's `mapsdata` main layer there, since no archive provides that file
+  for a fragment to merge onto. The range's entity library is a copy of retail
   `tmpla`'s, so a mod's `tmpla` fragments never reach it: a mod that changes archetypes there writes
   fragments for `worlds\testrange\generated\entitylibrary.fcb`, as Combat Overhaul's guns do.
 
@@ -389,6 +411,7 @@ invincibility yourself: it is on unless the scenario tests damage to you.
 | Sniper | a 12 m wall 3 m in front of (380, 370), the sniper at (440, 437), 90 m away: at 150 m the game removed him | sniper at 90 m | 9, 15 at range |
 | Grass field | the player 20 m into the grass at (256, 340), facing north | riflemen at 20 m in the grass and at 50 m past its edge | 10 |
 | Grass crest | the player on open ground at (316, 392), facing south over the crest | a rifleman 36 m off behind its grassy part, one behind its bare part, and one 30 m behind the bush on it | 24 |
+| Guard post | a retail-shaped guard post at (416, 160): an ammo marker in `mapsdata`, four placed Blue faction soldiers within 8 m of it and four smart-terrain points (three `Duty.Guard`, one `Rest.Piss`); the player 20 m south at (416, 140), facing it | walk up to the post; nothing is spawned | none, for Outpost Overhaul |
 
 Not covered yet: **pistols and SMGs in row 8**, since no soldier archetype carries one as its main
 weapon. The navmesh lays cover points along every

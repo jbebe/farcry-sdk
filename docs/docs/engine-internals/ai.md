@@ -325,8 +325,9 @@ his own. It makes no other test on the army number, so a pawn of any other army 
 a Blue soldier's are Red and Grey, a Red soldier's Blue and Grey, a Grey soldier's Blue and Red, and a
 Grey soldier and the player are on one side. The own-army drop is skipped while the soldier's own
 `CArmy` is in mission mode 4 (`+0x49C`). The same pass drops a target that `IsSafeFromEnemy` spares,
-an unloaded entity, and a dead target once a delay after the death has passed. A Grey soldier beside
-the player has not been tried in a running game.
+an unloaded entity, and a dead target once a delay after the death has passed. A soldier whose
+`selArmy` is written to 2 before `CPawnAgent::Finalize` runs stands calm beside the player, and he
+and a Blue soldier fight each other **(seen in game, GOG v1.03)**.
 
 `CPawnAgent::IsTargetFriendly` (server `0x08584010`) answers for one target: friendly when the
 target's army equals the asker's, and a target that is not a `CPawnAgent` counts as army 2, Grey. The
@@ -366,17 +367,55 @@ runs `AddSlaveToArmy` (server `0x085621B0`). `CAgent::Finalize` gets that far on
 `bOppositeArmy` hold when `CPawnAgent::Finalize` starts. `SetArmy`'s only caller is `AddSlave`
 **(RE-verified, server build)**.
 
+On Steam `CPawnAgent::Finalize` is `0x10964150`, `CArmy::AddSlave` `0x10931340`, `SetArmy`
+`0x109600C0`, `IsTargetFriendly` `0x10963720` and `CalculateEnemyInfo` `0x109665F0`. The agent's army
+is at `+0x26C`, its player flag at `+0x94C` and `bOppositeArmy` at `+0x94D`; the four `CArmy` objects
+are at `CAIWorld+0xB0` and on, and the mission mode at `CArmy+0x498` **(RE-verified, Steam)**.
+
 **Mission modes.** `CArmy+0x49C` is set by the missions: 1 Defence Reversal, 4 Buddy Betrayal (on the
 Grey army), 5 Barge Assault, 6 Town Escape, 7 Dental Plan, 8 Jack's Buddy. In mode 4 the Grey
 soldiers treat the player as an enemy. **(RE-verified, server build.)**
+
+`StartBuddyBetrayal` (server `0x086DD720`) only writes the mode. `StartTownEscape` writes mode 6 and
+also hands every pawn of the other army to the army as a target, with `CArmy::AddArmyTarget` (server
+`0x08561C90`, Steam `0x1092F4B0`). Mode 4 is tested where a soldier would spare his own army: in
+`IsTargetFriendly`, `CalculateEnemyInfo`, `CTaskShoot::IsShootLineBlocked`,
+`CTaskShootMountedWeapon::IsShootLineBlocked`, `CShootingSystem::GetChanceOfSuccess`,
+`CSensoryStimProcessor::CheckEmitterType` and `OnBulletShot`, and on the server in
+`CPawnAgent::OnEvent` and `SendBulletJustMissedStim` too **(RE-verified, server build; the first seven
+matched on Steam by their compare, `83 B8 98 04 00 00 04`)**.
+
+Two tests keep a Grey soldier off the player without reading the mode **(RE-verified, Steam)**.
+`CTaskFindVisualThreat::DoRun` (Steam `0x1099A050`, the compare at `0x1099A369`) takes a seen pawn of
+the soldier's own army only as a possible corpse, never as a threat. `CSensoryStimProcessor::ProcessStim`
+(Steam `0x10A25EC0`, the test at `0x10A25FBA`) hands a Grey listener's stims to the buddies' handler,
+`BuddyProcessStimAlert`, which never alerts. A Grey soldier for whom every mode-4 test above answers
+as in a betrayal, but not these two, stays idle beside the player even when shot; with these two
+skipped as well he attacks about a second after the player kills his comrade **(seen in game, GOG
+v1.03)**. How the Buddy Betrayal mission gets its buddies past the two was not traced.
+
+**A soldier of another army who spares the player.** Five of these tests, answered "one army" for a
+soldier of the map's army and a Grey pawn, keep him at ease beside the player: `IsTargetFriendly`'s
+closing compare (Steam `0x109637E7`, the asker in EBP, the target's agent in EDI or null and its army
+in ECX), the own-army drop in `CalculateEnemyInfo` (`0x10966996`, the soldier in EBX, the target in
+EBP), `CheckEmitterType` (`0x10A23FBF`, the listener in ECX, the emitter in EDI), `OnBulletShot`
+(`0x10A247D3`, the listener in ECX, the shooter in EBX) and `CTaskFindVisualThreat::DoRun`
+(`0x1099A36C`, the soldier in ECX, the seen pawn in ESI) **(RE-verified, Steam)**. On the test range
+four such soldiers kept their rifles slung and strolled between their post's points while the player
+stood 20 m off in plain sight, ran into one and fired a burst into the ground beside them; they did
+not follow him, and none fired when he wounded one. The player's shots still hurt them: the
+friendly-fire test asks the attacker, and the player as the asker was left out of the answer. When he
+killed one and the answers stopped, the rest attacked within 15 s **(seen in game, GOG v1.03)**.
 
 **Friendly fire** **(RE-verified, server build)**. `CFCXCountersComponent::CanDoDamage` (server
 `0x087E7250`) refuses damage when `IsFriendlyFireBlocked` says so. A soldier's,
 `CFCXCountersComponentAI::IsFriendlyFireBlocked` (server `0x087F1950`), never blocks a stim of type 1,
 a Bang, and otherwise blocks when the attacker is the victim himself or when the attacker's AI object
-answers true to its virtual at `+0x6C` for the victim. That virtual is taken to be `IsTargetFriendly`
-**(inferred)**; if it is, a shot from the player does not hurt a Grey soldier, which has not been
-tried in game. The buddies' version (server `0x087F5790`) lets the player's damage through, and the
+answers true to its virtual at `+0x6C` for the victim. On Steam (`IsFriendlyFireBlocked`
+`0x1069B5E0`) the virtual is at `+0x68` and is `IsTargetFriendly`, the attacker's holder is at stim
+`+0x3C`, the instigator's at `+0x40` and the stim's type at `+0x48` **(RE-verified, Steam)**. So by the
+code a shot from the player does not hurt a Grey soldier, which has not been tried in game without a
+hook on that test. The buddies' version (server `0x087F5790`) lets the player's damage through, and the
 base version (server `0x087EA2E0`), the player's, blocks nothing. No code was found that turns a
 soldier on the player for shooting him.
 
@@ -395,7 +434,20 @@ as deleted in its sector, and the sector's spawn list skips deleted entities whe
 sector's main layer unloads, `ForgetDeletedInSector` (GOG `0x1055A520`) wipes that sector's list,
 and the next load spawns the full garrison again **(RE-verified)**. On the server a corpse is removed
 only when its list is full; the 15 s age limit applies to the physics-body list alone. Which lists the
-PC build enables was not traced, and whether a budget of −1 makes soldiers persist is untested.
+PC build enables was not traced, and whether a budget of −1 makes soldiers persist is untested. A
+quicksave made beside a post whose four guards are dead, loaded in a new game process, finalizes the
+four again with health 0: `CPawnAgent::Finalize` runs for a dead soldier the load brings back **(seen
+in game, GOG v1.03)**. A change of world without a save brings the garrison back alive.
+
+**A soldier leaves the world with the sector he stands in**, not with the one that placed him. World
+1's guard post at (1628, 3771) has its guards either side of the border between sectors 4665 and 4745,
+at y 3776. With the player 256 m south, sector 4745 was unloaded and 4665 was not: a guard of 4665 who
+stood 2 m inside 4745 was gone from the world, alive, and a guard of 4745 who stood in 4665 was still
+there. A guard of 4665 lost at that distance was still missing 45 s after the player was back on the
+post, where a guard unloaded with his own sector is back at once; he returned after a trip 700 m off,
+which unloads both sectors **(seen in game, GOG v1.03)**. That is the spawn list skipping an entity
+recorded as deleted until its sector's main layer unloads **(inferred)**. So a post can stand a guard
+short, and code that waits for every guard of a post to die can wait for one who is not in the world.
 
 **Ghost patrols are rebuilt each time.** Every `GhostPatrols.Patrols.*` archetype is
 `bIsPersistent = False` with `fSpeed` 8. When such a patrol respawns, `CGhostManager` sends an event
@@ -425,6 +477,11 @@ and 0 when it refuses; on 0 the ghost tries again every frame, and on 1 the call
 `+0xFC`. An empty `archVehicle` cleans the scenario up, spawns nothing and leaves the ghost
 un-ghosted **(inferred)**.
 
+On Steam `CreateGhostScenario` is `0x1092DD10`, a `__thiscall` on `[0x11655274]` that returns with
+`RET 0x1C`, and `IsPositionFarEnoughFromPlayer` is `0x109292D0`. The ghost's flag is at `+0x124`,
+written from the scenario's answer by its one caller (`0x1095BE7B`); the passengers are at ghost `+0xD0`
+and the vehicle at `+0xDC` **(RE-verified, Steam)**.
+
 **The crew** **(RE-verified, server build)**. `TrySpawningVehicle` (server `0x08627CF0`) spawns the vehicle. `TrySpawningMerc` (server
 `0x08627470`) then spawns each passenger *on foot*, in a grid beside it, and `AddToGroup` (server
 `0x096C52B0`) puts each in the ghost's group. The seats are filled afterwards by
@@ -432,13 +489,16 @@ un-ghosted **(inferred)**.
 agent (`+0x208`): two bits each for driver, gunner and passenger, the highest priority seated first.
 A role at priority 0 gets no seat; passengers otherwise get the seats left after the driver and the
 gunners. The gunner's priority counts as 0 until `CondemnedGunnerDelay` has run out, a byte of 0 puts
-everyone out, and either of the top two bits puts the vehicle on standby. Which army the crew fights
-for comes from its archetype **(inferred)**.
+everyone out, and either of the top two bits puts the vehicle on standby. The crew fights for the army
+its archetype puts it in: a crew of `Red_Faction` archetypes and guards placed in army 0 fight each
+other **(seen in game, GOG v1.03)**.
 
 In `vehiclebrain`, `PatrolPlan/NeedDriver` sets the role priorities with
 `CTaskVehicleSetUserRolePriority` to 3/2/0 for driver, gunner and passenger, next to the
 `SmartTerrainPatrolPathId` update. A passenger priority of 0 means a pure passenger is not seated; he
-is released and left standing at the spawn point **(inferred)**. Other settings in the brain are
+is released and left standing at the spawn point **(inferred)**. With that priority at 1 and every
+`Passengers` slot of the ghost filled, a Wrangler patrol drives with four aboard and a Rover with
+three, one of them on the gun **(seen in game, GOG v1.03)**. Other settings in the brain are
 0/3/0 (`GunnerOnly`), 3/2/1 and 0/0/0, so priority 1 for a passenger is already used elsewhere
 **(seen in data)**. Scubrah's Patch fills the passenger seats another way: it patches the string
 `passengerPriority` to `gunnerPriority` in `Dunia.dll` (GOG `0x10E4DE74`) **(community mod, read
@@ -448,16 +508,51 @@ from its files)**, which would make the passenger's priority load from the gunne
 **Dismounting** is in `CombatPlan/VehicleCombatBrain/TargetOnFoot` **(seen in data)**: the vehicle
 chases a target on foot to 16 m. When it cannot move closer, a car with one merc or fewer puts everyone
 out; otherwise `GunnerOnly` (0/3/0) puts the driver and passengers out and the gunner stays. A target
-under 5 m puts everyone out, and one beyond 30 m sends the driver and gunner back in. What makes a
-patrol car fight a post it meets was not traced.
+under 5 m puts everyone out, and one beyond 30 m sends the driver and gunner back in. A patrol whose
+crew is in another army than a post's guards fights the post as it passes: the crew gets out by these
+rules, a gunner staying on his gun **(seen in game, GOG v1.03)**. A stock crew is in the guards' army
+and drives past. Chasing the player, a car drives through whatever stands between: a jeep of the
+guards' own army ran two of them over (Crush 34 and 38) on its way from the road to the player, who
+stood on the post's far side **(seen in game, GOG v1.03)**.
+
+**A crew that is no soldier.** `CreateGhostScenario` copies the vehicle's name and every passenger
+string into the record it queues, and `ExecutePendingGhostRequest` (server `0x08629BC0`) puts what it
+spawns from them in the ghost's group through `AddAllToGroup` **(RE-verified, server build)**. So a
+detour may hand the scenario a vehicle and passengers of its own, and learns the entities from the
+grouping. A civilian named as a passenger (`buddies.Civilians.*`: the special character brain, army 3,
+special character type 33, which the agent holds at `+0x69C` on Steam) takes the wheel and drives the
+patrol's path, in a Wrangler, a Datsun or a big truck alike **(seen in game, GOG v1.03)**.
+
+The vehicle's plan follows what its crew counts as a threat, whether the crew can fight or not. A
+civilian is of another army than the player and the map's soldiers, so both are enemies to him: a big
+truck with two civilians aboard left its road when the player came within 200 m, drove straight at
+him and stopped beside him, running over three guards who stood there. With the five army
+tests of [Who fights whom](#who-fights-whom) answered "one army" for such a civilian and anyone, either
+way round, the same cars kept to their path lap after lap, past a hostile post and 8 m past the
+player, and neither they nor the guards were hurt **(seen in game, GOG v1.03)**.
+
+Such a patrol, real when the game is saved, comes back from the save in a new game process as it was:
+the same vehicle and people under the same entity ids, driving on along the path **(seen in game, GOG
+v1.03)**. A plugin that set a value on such a civilian with FCSE's entity data, and looked for it from
+a detour of `CPawnAgent::Finalize` after the load, did not get it back; a value kept on the player
+came back **(seen in game, GOG v1.03)**. Whether the value was not saved or not yet restored was not
+traced.
 
 **Real to ghost** **(RE-verified, server build)**. When any member's `CGhostComponent::PreUnload`
 (server `0x094A33D0`) or `OnMarkAsGarbage` (server `0x094A32C0`) runs, `CGhostManager::UnSpawnGroup`
 (server `0x096C6550`) takes the ghost to member 0's pose, removes the other members and sets ghost
 `+0xFC` to 1. The patrol's damage and dead crew are not kept **(inferred)**. Two places were found that
 set `+0xFC` back to 1: `UnSpawnGroup`, and `CGhostEntity::Update` when the entity behind the handle at
-ghost `+0xF0` has gone; with an invalid handle `Update` just returns. What writes `+0xF0` was not
-traced.
+ghost `+0xF0` has gone; with an invalid handle `Update` just returns. On Steam that handle is at
+`+0x118`, and its one writer (`0x10541660`) runs when the player gets into the vehicle, so a stock
+patrol leaves it invalid. `UnSpawnGroup` is `0x10541FD0` there, `AddToGroup` `0x10541DB0`, and
+`AddAllToGroup` `0x10542EB0` takes the ghost's id and an entity holder and gives the entity a
+`CGhostComponent` **(RE-verified, Steam)**.
+
+A car patrol that is real when the game is saved is real again after the load, its crew aboard within
+a second. The ghost's flag is saved with the ghost: one saved un-ghosted whose members no scenario
+spawned gets nothing back from the load and does not ask to come out again **(seen in game, GOG
+v1.03)**.
 
 **`fSpeed`** (ghost `+0xF8`) is used twice: `CGhostEntity::GhostUpdate` (server `0x096BE880`) moves a
 ghosted patrol along its path by it, and `CommandGhostPatrol` (server `0x085E83D0`) writes it into the
@@ -475,7 +570,10 @@ the point's `selPatrolType` into `SmartTerrainPatrolType`; the archetype's is Lo
 `SetPatrolPath` (`CGameAgent`, server `0x0856C4C0`, stored at `+0x10C`), and `CTaskPatrol` (`DoStart`,
 server `0x084B9C50`) walks it. `mercbrain` has neither task **(RE-verified, server build)**. On
 DevTools' test range a soldier spawned at such a point walked its path, after about 50 s of the idle
-wandering a soldier with nothing to do starts with **(seen in game)**.
+wandering a soldier with nothing to do starts with **(seen in game)**. The path is the point
+archetype's own `entPathName`, so each path needs a point archetype that names it. Soldiers spawned
+each with such a point at his feet, and put in a ghost's group, set off along the path within seconds,
+at 0.6 to 1 m/s **(seen in game, GOG v1.03)**.
 
 `CSmartTerrain::Reserve` (server `0x085FDD70`) marks a point as reserved by the agent taking it,
 unless the point's effect is Area and `bIsMultiUser` is set **(RE-verified, server build)**;

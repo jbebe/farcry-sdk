@@ -246,6 +246,35 @@ reason is known, the linked page has it.
 - **Patrols come back as new ones.** A ghost patrol that respawns spawns a new vehicle rather than
   restoring the old one, so state a mod kept on the old one is gone (read from code). See
   [Garrisons and patrols](../engine-internals/ai.md#garrisons-and-patrols).
+- **A refused patrol asks again every frame.** A ghost patrol the engine, or a mod, does not let out
+  asks again on each frame until it is, so whatever answers it runs that often (read from code).
+- **A crew of the other army fights everyone it passes.** A `Red_Faction` soldier is in the army
+  opposite the map's wherever he is, so a patrol crewed with them fights mission camps and convoys of
+  the map's army as well as guard posts (read from code). See
+  [Who fights whom](../engine-internals/ai.md#who-fights-whom).
+- **A soldier in the Grey army** is in the player's army, the one the Buddy Betrayal mission turns on
+  him: while it runs, the engine's betrayal tests apply to every Grey soldier, a mod's included (read
+  from code).
+- **A vehicle follows its crew's threat.** A vehicle's brain takes its plan from what its crew counts
+  as an enemy, armed or not: a patrol car crewed with unarmed civilians, who are of another army than
+  the player, left its road and drove at him (seen in game). See
+  [From ghost to crew and back](../engine-internals/ai.md#from-ghost-to-crew-and-back).
+- **A hook on an engine test answers for everyone.** A test of two armies runs for every pair of
+  pawns: buddies, Reuben, the Jackal and a story mission's soldiers as well as the mod's own. The
+  mission-mode tests beside it, the Buddy Betrayal's mode 4 among them, are skipped for a pair the hook
+  answers (read from code). See [Who fights whom](../engine-internals/ai.md#who-fights-whom).
+- **A target or an attacker that is no pawn.** `IsTargetFriendly` counts a target that is no pawn
+  agent, a vehicle, as the Grey army, and friendly fire asks the attacking entity's AI object, which
+  for a grenade, a rocket or a car is not the player's (read from code).
+- **A post's guards in a mission's layer.** Some of a guard post's soldiers sit in a layer that is on
+  by default and switched off while one mission runs (`_disableformission\*`, `convoy_0N_disable`,
+  `*_hide`), so the post has fewer guards, or none, for that mission (seen in data). See
+  [Objectives and map markers](../engine-internals/campaign.md#objectives-and-map-markers).
+- **A living soldier out of the world.** A soldier is unloaded with the sector he stands in, so a guard
+  who walked across a sector border leaves the world alive while the rest of his post stays, and he
+  stays out until his own sector has unloaded and loaded again. A rule that waits for every soldier of
+  a group to die never ends for him (seen in game). See
+  [Garrisons and patrols](../engine-internals/ai.md#garrisons-and-patrols).
 - **Random encounters and roadblocks.** The random-encounter graphs pick an encounter at random when a
   proximity trigger fires and switch its mission layer on, so what spawns differs from run to run (read
   from code).
@@ -311,6 +340,10 @@ reason is known, the linked page has it.
   The menu adds a Predecessor Files button when bonus content is unlocked, so a mod that lays out its
   buttons meets one more.
 - **The map in a vehicle**: the view tips with the car, and the vehicle banks hold no map clip.
+- **The banner at the top of the screen** shows one message at a time from a queue the mission
+  scripts' `Objective Popup` boxes fill too, so a plugin's message can wait behind a mission's, or hold
+  one back for its seconds (read from code). See
+  [Objectives and map markers](../engine-internals/campaign.md#objectives-and-map-markers).
 - **Quitting** crashes in the stock game, and the crash is logged on every quit without UFCP.
 
 ## Mission scripts

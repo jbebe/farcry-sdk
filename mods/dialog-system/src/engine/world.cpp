@@ -11,6 +11,7 @@ namespace {
     using RefFromIdFn = void*(__fastcall*)(void* refWorld, void* unused, void** out, uint32_t idLow,
                                            uint32_t idHigh);
     using ReleaseRefFn = void(__fastcall*)(void* ref);
+    using FreeRefFn = void(__cdecl*)(void* ref);
     using GetLocalPlayerFn = void*(__cdecl*)();
     using PawnClassFn = const uint8_t*(__cdecl*)();
     using GetComponentFn = void*(__fastcall*)(void* entity, void* unused, const void* tag);
@@ -25,7 +26,7 @@ namespace {
         "83 3D ?? ?? ?? ?? 00 75 07 33 C9 E8 ?? ?? ?? ?? 68 ?? ?? ?? ?? 8B CE E8 ?? ?? ?? ?? 85 ED "
         "8B F8 75 0D 85 FF 75 09")};
     FCSE::Relocation<ReleaseRefFn> g_releaseRef{FCSE::Uplay(0x0029B7F0)};
-    FCSE::Relocation<ReleaseRefFn> g_freeRef{FCSE::Uplay(0x00228AD0)};
+    FCSE::Relocation<FreeRefFn> g_freeRef{FCSE::Uplay(0x00228AD0)};
     FCSE::Relocation<GetLocalPlayerFn> g_getLocalPlayer{FCSE::Uplay(0x00831870)};
     FCSE::Relocation<PawnClassFn> g_pawnClass{FCSE::Uplay(0x00040A80)};
 

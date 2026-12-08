@@ -1,0 +1,40 @@
+<object type="Entity">
+  <value name="tplCreatureType" type="String">STP_archetypes.Rest.Piss</value>
+  <value name="hidName" type="String">TestRange_GuardPost_Rest_Piss</value>
+  <value name="disEntityId" type="Int64">2099100000000000508</value>
+  <value name="hidPos" type="Vector3">
+    <x>426</x>
+    <y>160</y>
+    <z>16.0625</z>
+  </value>
+  <value name="hidAngles" type="Vector3">
+    <x>0</x>
+    <y>0</y>
+    <z>90</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>426</x>
+    <y>160</y>
+    <z>16.0625</z>
+  </value>
+  <object type="Components">
+    <object type="CFCXAIComponent">
+      <object type="AIObject">
+        <object type="CSmartTerrain">
+          <value name="fBroadcastRange" type="Float">15</value>
+          <object type="Action">
+            <object type="Actions">
+                  <object type="Action">
+                    <value name="mmsAction" type="String">pawn_st_rest_piss</value>
+                  </object>
+            </object>
+          </object>
+        </object>
+      </object>
+    </object>
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+</object>

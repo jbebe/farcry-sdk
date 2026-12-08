@@ -1,0 +1,29 @@
+<object type="Entity">
+  <value name="tplCreatureType" type="String">GhostPatrols.Patrols.JeepWrangler</value>
+  <value name="hidName" type="String">TestRange_CarPatrol_Jeep</value>
+  <value name="disEntityId" type="Int64">2099100000000000511</value>
+  <value name="hidPos" type="Vector3">
+    <x>492</x>
+    <y>325</y>
+    <z>16.0625</z>
+  </value>
+  <value name="hidAngles" type="Vector3">
+    <x>0</x>
+    <y>0</y>
+    <z>45</z>
+  </value>
+  <value name="hidPos_precise" type="Vector3">
+    <x>492</x>
+    <y>325</y>
+    <z>16.0625</z>
+  </value>
+  <object type="Components">
+    <object type="CEventComponent">
+      <value name="hidHasAliasName" type="Bool">False</value>
+      <object type="hidLinks" />
+    </object>
+  </object>
+  <object type="Ghost">
+    <value name="entPathToFollow" type="Int64">2099100000000000510</value>
+  </object>
+</object>

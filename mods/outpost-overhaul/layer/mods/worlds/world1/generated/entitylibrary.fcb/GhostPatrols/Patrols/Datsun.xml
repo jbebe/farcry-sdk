@@ -1,0 +1,72 @@
+    <object hash="256A1FF9">
+      <value name="Name" type="String">Patrols.Datsun</value>
+      <object type="Entity">
+        <value name="hidName" type="String">GhostPatrols.Patrols.Datsun</value>
+        <value name="disEntityId" type="Int64">398</value>
+        <value name="text_hidEntityClass" type="String">CGhostEntity</value>
+        <value name="hidEntityClass" type="Hash">000F2744</value>
+        <value name="hidResourceCount" type="UInt32">0</value>
+        <value name="hidPos" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidAngles" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidPos_precise" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidConstEntity" type="Bool">False</value>
+        <object type="Components">
+          <object type="CPersistComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="selLevel" type="UInt32">1</value>
+            <object type="enumLevel">
+              <object type="enum">
+                <value name="Value" type="String">None</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Limited</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Full</value>
+              </object>
+              <object type="enum">
+                <value name="Value" type="String">Critical</value>
+              </object>
+            </object>
+          </object>
+        </object>
+        <object type="Ghost">
+          <value name="archVehicle" type="String">vehicle.Land.Datsun</value>
+          <value name="entPathToFollow" type="Int64">-1</value>
+          <value name="vectorBBoxMin" type="Vector3">
+            <x>-1.5</x>
+            <y>-4.5</y>
+            <z>0</z>
+          </value>
+          <value name="vectorBBoxMax" type="Vector3">
+            <x>1.5</x>
+            <y>4.5</y>
+            <z>3</z>
+          </value>
+          <value name="bIsPersistent" type="Bool">False</value>
+          <value name="bInvertPathDirection" type="Bool">False</value>
+          <value name="fSpeed" type="Float">8</value>
+          <value name="bIsEnabled" type="Bool">True</value>
+          <object type="Passengers">
+            <object type="Passenger">
+              <value name="archPassenger" type="String">enemy_archetypes.Blue_Faction.Assault_Caucasian</value>
+            </object>
+            <object type="Passenger">
+              <value name="archPassenger" type="String">enemy_archetypes.Blue_Faction.Assault_Nubian</value>
+            </object>
+          </object>
+        </object>
+      </object>
+    </object>

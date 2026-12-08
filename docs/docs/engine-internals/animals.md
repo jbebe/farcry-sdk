@@ -193,8 +193,14 @@ The Lua `SpawnEntityFromArchetype` (GOG `0x10582A50`, bound in `RegisterEngineHe
 1. gets `CMissionComponent::DefaultLayer` (`0x105732A0`);
 2. calls `CEntitySystem::SpawnEntityFromArchetype` (GOG `0x104DD270`, `__thiscall` with ECX =
    `[0x11594270]`, arguments `EntityHandle* out, const std::string* name, const CPathID* layer`,
-   `RET 0xC`);
-3. sets the position (`0x104D2A40`) and the angles in radians (`0x104D2A50`).
+   `RET 0xC`; Steam `0x104EAA80` on `[0x11644E80]`);
+3. sets the position (`0x104D2A40`, Steam `0x104E01B0`) and the angles in radians (`0x104D2A50`,
+   Steam `0x104E01C0`).
+
+The layer is copied by value, so a pointer to a local does. A spawn that failed leaves the holder's
+entity, at `+0xC`, null. `CEntity::SetOrientation` (Steam `0x104DF660`, `RET 8`) takes a quaternion
+in place of the angles, and `CEntitySystem::RemoveGenericEntity` (Steam `0x104EA390`, `RET 8`) takes
+the entity's id as two dwords **(RE-verified, Steam)**.
 
 A plugin can make the same call from C++ with an MSVC `std::string` (text at `+4`, inline while the
 capacity at `+0x18` is under `0x10`).

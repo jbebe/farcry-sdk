@@ -19,5 +19,18 @@ foreach ($dir in $source, $layer) { if (Test-Path $dir) { Remove-Item -Recurse -
 
 Invoke-Cli world new testrange --game $Game --out $source
 Copy-Item -Recurse -Force "$PSScriptRoot\content\mods" $source
+
+# The range's map markers, content\mapsdata\*.xml, go into the main layer of the new world's mapsdata.
+$maps = "$source\mods\worlds\testrange\generated\testrange.mapsdata.fcb"
+$mapsXml = "$source\testrange.mapsdata.xml"
+Invoke-Cli fcb decode $maps -o $mapsXml
+$document = [xml](Get-Content -Raw $mapsXml)
+$main = $document.SelectSingleNode("//object[@type='MissionLayer'][value[@name='text_PathId']='main']")
+foreach ($marker in Get-ChildItem "$PSScriptRoot\content\mapsdata\*.xml") {
+    [void]$main.AppendChild($document.ImportNode(([xml](Get-Content -Raw $marker)).DocumentElement, $true))
+}
+$document.Save($mapsXml)
+Invoke-Cli fcb encode $mapsXml -o $maps
+Remove-Item $mapsXml
 Invoke-Cli world pack $source --game $Game --out $layer
 Remove-Item -Recurse -Force $source

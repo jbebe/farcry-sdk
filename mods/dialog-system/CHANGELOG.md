@@ -15,3 +15,7 @@ Notable changes to Dialog System, loosely following
   the controls back while the NPC talks on.
 - **Dialogs written as Python data tables,** like the other mods' build data. One command builds a mod's dialogs into Domino graphs, voice banks and
   strings.
+
+### Fixed
+- **Dropping the last reference to an entity** called the engine's free with its argument in a
+  register instead of on the stack, so it freed whatever the stack held, or nothing.

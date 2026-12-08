@@ -428,8 +428,10 @@ class Game:
                 self.console("quit")
             except GameError:
                 pass
-            self._pipe.close()
-            self._pipe = None
+            # A game that quits before it answers has already had its pipe dropped by call().
+            if self._pipe is not None:
+                self._pipe.close()
+                self._pipe = None
         quit_by_itself = _end_game(self.process)
         for save in self._saves:
             save.unlink(missing_ok=True)

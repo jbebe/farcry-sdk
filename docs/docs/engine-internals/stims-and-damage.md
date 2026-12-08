@@ -307,6 +307,11 @@ about half a minute lived; the next one after that could die again. Read as: the
 far spot can be missing from the physics world for a moment, so he falls and the ray finds nothing.
 What streams that ground in was not traced (fc2drive and a hook on `DamageHealth`).
 
+Soldiers the range places as entities meet the same death when their sector loads with the player
+far away, most of four at once. A placed object with collision under each of them ends it: with a
+`WallBarrier01_BK.Multi` buried to floor level beneath every guard, 24 of 24 spawns lived (fc2drive,
+GOG).
+
 ## Breakable props
 
 A `CCompoundPhysComponent` object is a state machine over named parts. 683 of world 1's 954 compound

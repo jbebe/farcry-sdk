@@ -35,6 +35,8 @@ Stage: active
 - [done] Range grass field, grass crest and tamarix bush arenas, three patrol routes - fc2drive-run 2026-11-03/04, not played
 - [done] Range acacia grove west of the grass field - not deployed (signal the user first), unseen
 - [done] Range tree garden west of the hub: one of each main tree species along x 70, y 150 to 370 - built for Vegetation Overhaul's tree wind (2026-11-23), fc2drive-run and watched by the user in those runs, not played
+- [in progress] Range guard post at (416, 160): a marker in the range's mapsdata, four placed soldiers and their guard points - built for Outpost Overhaul, packs and lints, never loaded
+- [in progress] Range road-patrol loop east of the hub, 889 m past the guard post, with a Wrangler and a Rover M249 ghost patrol on it - built for Outpost Overhaul, packs and lints, never loaded
 - [done] Remote control over a named pipe (-devtoolsremote): state, goto, actions, shots, recordings - run, works 2026-10-30
 - [done] Remote control for automated tests: absolute look, camera and stance in state, spawn and clear, entity health and components, soldiers' sight, any mod's setting, pause - run, works 2026-11-09
 - [done] Remote control: one pipe per install, named after its folder, so game copies run side by side - built, not run
@@ -49,6 +51,8 @@ Stage: active
 - A second copy of the game starting beside the first - unseen
 - The Range tab's arena start facing - probably wrong, unchecked
 - The grass field, grass crest and tamarix bush arenas - fc2drive only
+- The Range tab's Guard post: four soldiers at their points by the post, and its marker on the map
+- The range's road-patrol loop: a patrol car drives the ground without a road, and the ghosts become cars once the player is 128 m away
 - The overlay on Home and its windows through the engine's Present, without and under dgVoodoo - fc2drive saw the FPS readout and the AI view only
 - The Weather tab: each weather's button changes the sky at once and lights up, Timeline lets it go, and Storm, Rain and Wind forced on the Environment tab still win; with a DevTools-config.ini from before, Weather still shows as a tab
 - The Player tab's Start a malaria attack: Minor and Major each start an attack at once, in a town with people talking too - nothing seen yet
