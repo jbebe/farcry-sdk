@@ -1,0 +1,22 @@
+<ActionMap name="common_watch">
+	<import actionmap="common_watch_remap" optional="" />
+	<!--Keyboard-->
+	<CompoundInput name="turn_dial" device="kb">
+		<Input input="d" axis="0" source_sensitivity=".25" />
+		<Input input="a" axis="0" source_sensitivity=".25" invert="1" />
+	</CompoundInput>
+	<Binding input="kb:turn_dial" action="press" signal="rotate_dial" />
+	<Binding input="kb:turn_dial" action="release" signal="rotate_dial" />
+	<Binding input="kb:e" action="press" signal="usegadget" />
+	<Binding input="kb:escape" action="press" signal="skip_sleep" />
+	<Binding input="mouse:lb" action="press" signal="usegadget" />
+	<Binding input="mouse:rb" action="press" signal="skip_sleep" />
+	<Binding input="kb:6" action="press" signal="toggle_watch" />
+	<!--Gamepad-->
+	<Binding input="pad:left_thumb_leftright" action="update" signal="rotate_dial" />
+	<Binding input="pad:left_trigger" action="press" signal="usegadget" />
+	<Binding input="pad:a" action="press" signal="usegadget" />
+	<Binding input="pad:b" action="press" signal="skip_sleep" />
+	<Binding input="pad:y" action="press" signal="skip_sleep" />
+	<Binding input="pad:back" action="press" signal="" />
+</ActionMap>

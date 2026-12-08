@@ -275,8 +275,10 @@ reads the data's `+0x49A`, which `UpdateMaterialMask` sets just before. `UpdateM
 many callers: the view mode change, the load path (`0x10082AF0`), the first-person and third-person
 cameras, and the free camera on every update. For the full body the switch opens every viewport to
 the full body and hides the avatar. For first person it masks the full body out of the player's
-viewport, shows the avatar, and then discards the full body with `RemoveObject(0)`, so retail never
-gets it back.
+viewport, shows the avatar, and then discards the full body with `RemoveObject(0)` (`0x1051BC30`),
+so retail never gets it back. That frees the model and leaves its slot in the component's model array
+(`+0x30`, count at `+0x34`) null; the count stays, so the avatar stays at index 1 (RE-verified, Steam
+1.03).
 
 Each model has a scene instance helper, at the model's `+0x34`. On it, `0x10336B50` sets the
 viewports the model is drawn in (its instance's `+0x98`), and `0x10336B10` sets those it is drawn in

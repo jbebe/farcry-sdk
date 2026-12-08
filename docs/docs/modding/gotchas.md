@@ -165,8 +165,10 @@ quicksave/reload correctly — the only way to reset an outpost's cleared-timer 
 
 ## Unsolved/inert content
 
-- **Some values appear to do nothing at all** even when changed correctly — the vestigial "watch"
-  gadget entries are inert (pre-release cut content). Setting a Guard Post's vehicle-chase value to
+- **Some values appear to do nothing at all** even when changed correctly. (The "watch" gadget is not
+  among them: equipped, it shows the game's time on its hands, and its dial takes input only in the
+  control mode a bed sets, [the bed and the watch](./interactive-objects.md#the-bed-and-the-watch).)
+  Setting a Guard Post's vehicle-chase value to
   `0` stops vehicle pursuit specifically (patrols still chase on foot) — one tester reported `100` also
   "worked," an unexplained inconsistency.
 - **The "Jackal Tape Glitch" / "boots bug"** (the same collectible-tape audio recording plays

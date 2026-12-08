@@ -1,0 +1,149 @@
+    <object hash="256A1FF9">
+      <value name="Name" type="String">Worn</value>
+      <object type="Entity">
+        <value name="hidName" type="String">Wristwatch.Worn</value>
+        <value name="disEntityId" type="Int64">81320</value>
+        <value name="text_hidEntityClass" type="String">CEntity</value>
+        <value name="hidEntityClass" type="Hash">50C95067</value>
+        <value name="hidResourceCount" type="UInt32">7</value>
+        <value name="hidPos" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidAngles" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidPos_precise" type="Vector3">
+          <x>0</x>
+          <y>0</y>
+          <z>0</z>
+        </value>
+        <value name="hidConstEntity" type="Bool">False</value>
+        <object type="Components">
+          <object type="CFileDescriptorComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="text_fileName" type="String">graphics\objects\equipment\wristwatch\wristwatch.xml</value>
+            <value name="fileName" type="Hash">F2AE5FAE</value>
+            <value name="hidDescriptor" type="Rml">
+              <hidDescriptor>
+                <component class="GraphicComponent" version="2" detail="0">
+                  <object index="0" meshName="Frame" boneName="Frame" bboxMin="-0.0219522,-0.0139636,-0.0359512" bboxMax="0.0212189,0.00749832,0.0238737" />
+                  <object index="1" meshName="ArrowHours" boneName="ArrowHours" bboxMin="-0.00219274,0.00105681,-0.0012935" bboxMax="0.00220841,0.00128593,0.00704484" />
+                  <object index="2" meshName="ArrowMinutes" boneName="ArrowMinutes" bboxMin="-0.00247559,0.00083476,-0.0010287" bboxMax="0.00249125,0.00106389,0.0117247" />
+                  <object index="3" meshName="Button" boneName="Button" bboxMin="-0.00164433,-0.00296122,-0.00277911" bboxMax="0.00137885,0.00296527,0.00295583" />
+                  <object index="4" meshName="Ring" boneName="Ring" bboxMin="-0.0194846,-0.010258,-0.0194715" bboxMax="0.0194846,-0.00558925,0.0194923" />
+                  <object index="5" meshName="Strap" boneName="Strap" bboxMin="-0.0122921,0.00270134,-0.0398401" bboxMax="0.0141779,0.0664848,0.041095" />
+                  <resource fileName="graphics\objects\equipment\wristwatch\wristwatch.xbg" bboxMin="-0.023772,-0.0139636,-0.0398401" bboxMax="0.0212189,0.0664848,0.041095" />
+                  <skeleton name="Watch" pos="0,0,0" rot="1,-0,-0,-0">
+                    <bone name="Frame" pos="0,0,0" rot="1,0,0,0" />
+                    <bone name="ArrowHours" pos="-1e-08,-0.0106139,-0" rot="1,0,0,0" />
+                    <bone name="ArrowMinutes" pos="-1e-08,-0.0106139,-0" rot="1,0,0,0" />
+                    <bone name="Button" pos="-0.0213568,-0.00334787,0.0104332" rot="0.975087,0,0.221823,0" />
+                    <bone name="Ring" pos="0,-0.00320558,0" rot="1,0,0,0" />
+                    <bone name="Strap" pos="0,0,0" rot="1,0,0,0" />
+                  </skeleton>
+                </component>
+              </hidDescriptor>
+            </value>
+          </object>
+          <object type="CGraphicComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="bIntelHackGliderOn" type="Bool">False</value>
+            <value name="bCastShadow" type="Bool">True</value>
+            <value name="bReceiveShadow" type="Bool">True</value>
+            <value name="bCastAmbientShadow" type="Bool">True</value>
+            <value name="olgLightGroup" type="Hash">00000501</value>
+            <value name="bAllowCullBySize" type="Bool">True</value>
+            <value name="agAmbientGroup" type="Hash">00000000</value>
+            <value name="bBehaveLikeAPickup" type="Bool">False</value>
+            <value name="bShowInReflection" type="Bool">True</value>
+            <value name="bAlwaysShowInReflection" type="Bool">False</value>
+            <value name="bOverrideLODSphere" type="Bool">False</value>
+            <value name="fLODSphereRadius" type="Float">0</value>
+            <value name="hidSkyOcclusion0" type="Hash">FFFFFFFF</value>
+            <value name="hidSkyOcclusion1" type="Hash">FFFFFFFF</value>
+            <value name="hidSkyOcclusion2" type="Hash">FFFFFFFF</value>
+            <value name="hidSkyOcclusion3" type="Hash">FFFFFFFF</value>
+            <value name="hidGroundColor" type="Hash">FFFFFFFF</value>
+            <value name="hidObjectHeight" type="Float">3</value>
+            <value name="hidHeightAbove" type="Float">0</value>
+            <value name="hidHasAmbientValues" type="Bool">False</value>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">0</value>
+              <value name="text_objModel" type="String">graphics\objects\equipment\wristwatch\wristwatch.xbg</value>
+              <value name="objModel" type="Hash">E2E49AE9</value>
+              <value name="hidMeshName" type="String">Frame</value>
+              <value name="text_hidNodeName" type="String">Frame</value>
+              <value name="hidNodeName" type="Hash">743913C9</value>
+              <value name="text_hidNodeNameLOD0" type="String">Frame_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">A2E928E4</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">1</value>
+              <value name="text_objModel" type="String">graphics\objects\equipment\wristwatch\wristwatch.xbg</value>
+              <value name="objModel" type="Hash">E2E49AE9</value>
+              <value name="hidMeshName" type="String">ArrowHours</value>
+              <value name="text_hidNodeName" type="String">ArrowHours</value>
+              <value name="hidNodeName" type="Hash">44F21DB7</value>
+              <value name="text_hidNodeNameLOD0" type="String">ArrowHours_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">46684E2B</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">2</value>
+              <value name="text_objModel" type="String">graphics\objects\equipment\wristwatch\wristwatch.xbg</value>
+              <value name="objModel" type="Hash">E2E49AE9</value>
+              <value name="hidMeshName" type="String">ArrowMinutes</value>
+              <value name="text_hidNodeName" type="String">ArrowMinutes</value>
+              <value name="hidNodeName" type="Hash">5314F9DA</value>
+              <value name="text_hidNodeNameLOD0" type="String">ArrowMinutes_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">D63B033C</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">3</value>
+              <value name="text_objModel" type="String">graphics\objects\equipment\wristwatch\wristwatch.xbg</value>
+              <value name="objModel" type="Hash">E2E49AE9</value>
+              <value name="hidMeshName" type="String">Button</value>
+              <value name="text_hidNodeName" type="String">Button</value>
+              <value name="hidNodeName" type="Hash">3DAAA90B</value>
+              <value name="text_hidNodeNameLOD0" type="String">Button_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">9D1DCF44</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">4</value>
+              <value name="text_objModel" type="String">graphics\objects\equipment\wristwatch\wristwatch.xbg</value>
+              <value name="objModel" type="Hash">E2E49AE9</value>
+              <value name="hidMeshName" type="String">Ring</value>
+              <value name="text_hidNodeName" type="String">Ring</value>
+              <value name="hidNodeName" type="Hash">2FEE5A48</value>
+              <value name="text_hidNodeNameLOD0" type="String">Ring_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">19FA015B</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">5</value>
+              <value name="text_objModel" type="String">graphics\objects\equipment\wristwatch\wristwatch.xbg</value>
+              <value name="objModel" type="Hash">E2E49AE9</value>
+              <value name="hidMeshName" type="String">Strap</value>
+              <value name="text_hidNodeName" type="String">Strap</value>
+              <value name="hidNodeName" type="Hash">265AE229</value>
+              <value name="text_hidNodeNameLOD0" type="String">Strap_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">76FBD456</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+          </object>
+          <object type="CSimpleAnimationComponent">
+            <value name="hidHasAliasName" type="Bool">False</value>
+            <value name="text_fileSkeleton" type="String">graphics\objects\equipment\wristwatch\wristwatch_ref.skeleton</value>
+            <value name="fileSkeleton" type="Hash">DBDAAF05</value>
+            <value name="sPartName" type="String">wristwatch</value>
+          </object>
+        </object>
+      </object>
+    </object>

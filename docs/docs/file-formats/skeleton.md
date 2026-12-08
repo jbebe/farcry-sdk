@@ -210,6 +210,11 @@ the latter falls back to `m_ChildToParent` for any bone a clip does not key. Rea
 world-space blends and applying that to a rig makes the deformation measurably worse, so the
 semantics are open.
 
+The left forearm's four are bones 103 to 106 on `pelvis_ref` (119 bones): `L D Forearm twist U`,
+`L M Forearm twist`, `L U Forearm twist D` and `L B Forearm twist`. The first sits 0.177 of the way
+along the forearm, about 0.088 m from the wrist, and none of the Watch gadget's eight first-person
+clips keys any of them **(read from the files)**.
+
 ## Far Cry 3's rigs
 
 :::info[Read from the files]

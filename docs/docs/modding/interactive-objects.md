@@ -86,6 +86,142 @@ names the gun that goes in, which is removed from the inventory into `Contents`,
 `SelectWeapon` draws by its class. Both return an entity proxy through a pointer argument, `RET 4`
 **(RE-verified, server build and Steam)**.
 
+### The bed and the watch
+
+A bed does not sleep the player by itself. It equips the **Watch gadget**, and the watch's dial picks the
+hour. Marks below: **(RE-verified, Steam)** read in retail `Dunia.dll`; **(RE-verified, server)** read
+in `FarCry2_server` only; **(seen in data)**; Steam addresses are RVAs, `FCSE::Uplay` form, with the
+server address beside them.
+
+**The bed.** `Interactive.Save.BedRoll` carries `CBedroll` with `bEnabled` (default 1), the time curve
+`Curves.Time.TimeElapseCurve`, the time-demo sound `0x004E1F1D` (type 12) with its stop `0x004E1F1F`, and
+the mix preset `Exclusive.TimePassing` (hash `0x63276AB2`) **(seen in data)**. No shipped script
+disables a bed, and `CanUse` is a stub that answers yes. 64 safehouses reference a bed **(RE-verified,
+server)**.
+
+**What use does.** `CBedroll::UseBedroll` (`0x006C1400` Steam, `0x08BA48E0` server, `RET 4`) runs, on
+the pawn's inventory view (`GetInventoryView` `0x0007E140`, thiscall on the pawn, `RET`)
+**(RE-verified, Steam)**:
+
+1. Remember whether the inventory was already locked (`IsInventoryLocked` `0x001260E0`).
+2. If it was not, `BackupCurrentEquipment` (`0x00129F40`); if it was, `UnlockInventory`
+   (`0x001260D0`).
+3. `SelectGadget` (`0x0012E400`, one stack argument: a pointer to the category id `0x500B4A26`,
+   `RET 4`) selects the Watch's category; `GetGadgetFromCategory` (`0x00129DF0`) finds the gadget.
+4. Send the gadget the `SetWatchTimeControlMode` event with the bed's entity id.
+5. Signal the pawn's state machine `switch` (`0x6FE94B18`).
+6. `LockInventory` (`0x001260C0`). It runs even when `SelectGadget` failed.
+
+`RestoreBackupEquipment` is `0x0012B3A0`. A signal goes through `CGOStateMachineDriver::Signal`
+(`0x0029DA10`, the CRC passed by value, `RET 4`; the driver is the pawn's vtable `+0x78`).
+
+**What the Watch gadget is.** `gadgets.Equipped.Watch` (entity 331) is a `CGadget` with
+`iAnimationValue 24` and `CGadgetUseWatchStrategy` as its use strategy, with unlimited uses and its own
+turn sounds **(seen in data)**. The model is `graphics\objects\equipment\watch\watch.xbg` with the bones
+`Watch`, `Frame`, `ArrowHours`, `ArrowMinutes`, `Button`, `Ring` and `Am_Pm`; the hands pivot at
+`(0, -0.0212, 0)` and the dial faces `-y` **(read from the files)**. The gadget is **not inert**: any
+time it is equipped it shows the game's time on its hands. What only a bed gives it is the **control
+mode**, in which the dial takes input.
+
+| Strategy member | Server | Steam |
+|---|---|---|
+| `CGadgetUseWatchStrategy` vtable | | `0x00E9D638` |
+| `Update(float)` | `0x0890E3C0` | `0x0072DFD0` (calls `UpdateClock`, `RotateDial`, `UpdateDial` once the wielder is set) |
+| `OnEquip` | `0x0890D5D0` | `0x0072DE70` |
+| `OnUnequip` | `0x0890D1A0` | `0x0072D450` |
+| `OnEvent` | `0x0890DA20` | `0x0072E090` (`RET 4`, returns a bool) |
+| `UpdateClock` | `0x0890D450` | `0x0072DB20` |
+| `UpdateDial` | `0x0890E220` | `0x0072D7B0` |
+| `RotateDial(float)` | `0x0890CC00` | `0x0072D4F0` |
+
+`Update`, `OnUnequip` and `OnEvent` are not functions Ghidra defines on Steam; their addresses are the
+vtable's slots 4, 16 and 17 **(RE-verified, Steam)**.
+
+Fields (server offset, Steam offset **(RE-verified, Steam; server by shape)**): the gadget `+0x38` on
+both; the bed's entity id `+0x4C`, `+0x50` server and `+0x50`, `+0x54` Steam; the hour, minute and dial
+bone indices `+0x54`, `+0x58`, `+0x5C` server and `+0x58`, `+0x5C`, `+0x60` Steam; the animation
+parameter written to float slot `0x2F` `+0x60` and `+0x64`; the crank input (a signed speed, 0 when
+idle) `+0x64` and `+0x68`; the dial angle in radians `+0x68` and `+0x6C`; the hand position, 0 to
+1.9537, `+0x6C` and `+0x70`; the offset from now in radians, clamped 0 to 2π, `+0x70` and `+0x74`; the
+hour fraction `+0x74` and `+0x78`; the minute fraction `+0x78` and `+0x7C`; the **control mode** (1 when
+a bed set it) `+0x7C` and `+0x80`.
+
+**How it draws the clock.** `UpdateClock` takes the game's time and writes the hour hand as
+`(h % 12 + m / 60 + s / 3600) / 12` of a turn and the minute hand as `m / 60` of a turn, onto the
+hand bones. `UpdateDial` turns the dial bone about its local Y by the dial angle. `OnEquip` writes the
+animation integer `0x2C` (the `EquipmentVariation`, which is the control mode: 0 plain, 1 bed), signals
+the pawn `hold_watch` (`0x312CB89C`), and in control mode only pushes the stock **`watch` action map**
+(id `0x500B4A26`; it imports `common_basic`, `weapons`, `common_watch` and `system`) on the player's
+terminal and registers the dial's input listener; it then starts the dial at the current hour plus one
+hour (π/6 rad). In that map **A and D turn the dial** (`rotate_dial`), **E or the left button**
+sends `usegadget` and **Esc or the right button** sends `skip_sleep`; there is no walking. The listener
+(`CWatchInputListener::Execute`, `0x0072D140`) answers `rotate_dial` alone and writes the crank input.
+`RotateDial` adds the crank times 6 rad per second to the offset, so the dial covers 0 to 12 h, drives
+the animation parameter from the hand position, and signals `adjust_hand_on_watch` or
+`adjust_hand_on_watch_back` while the hand moves **(RE-verified, Steam; the 6 rad per second from the
+server)**. `OnUnequip` pops the map, unregisters the listener and clears the mode.
+
+**The state machine's part.** In `fcxequipment.gosm.xml` the weapon-switch states go to `EquipWatch` or
+`IdleWatch` on the `hold_watch` signal; `IdleWatch` plays the breathing layer and goes to
+`AdjustHandOnWatch` and back on `adjust_hand_on_watch(_back)`. In `bedroll.gosm.xml` the group
+`IdleWatchGroup` holds the idle and answers two inputs **(read from the files)**:
+
+- **`usegadget` -> `use_watch`** into `Sleep`: `FadeOut`, `Holster`, `Show time demo`, `Wakeup`,
+  `Savegame`, back to idle. Only the `FadeOut` state sends `use` to the gadget. The gadget's
+  `OnEvent` turns `use` into `WatchActivated`, with the dial angle over 2π, sent to the bed, then
+  restores the equipment unless the inventory is locked. `Show time demo` waits for the pawn to be
+  signalled `success`, which `WakeUp` sends.
+- **`skip_sleep`** into `NoSleep`: `FadeOutNoSleep` (0.1 s, no screen fade), `HolsterAbort`, back to
+  idle. Nothing in these states restores the equipment or unlocks the inventory when no bed was
+  used.
+
+**A watch raised without a bed locks up on `use`.** The pawn takes `use_watch` first, the gadget has no
+bed to send `WatchActivated` to, and `Show time demo` waits forever for a `success` nobody sends. In the
+mode without a bed the watch is only safe to leave with `skip_sleep` **(read from the files; the
+lock-up is derived, not run)**.
+
+**What the bed does with the dial.** `CBedroll::OnEvent` (`0x006C18C0` Steam, `0x08BA4CF0` server,
+`RET 4`; the Steam function is not one Ghidra defines, and starts `83 EC 7C 53 8B 9C 24 84 00 00 00`)
+handles `WatchActivated`, `ActivateSleep`, `WakeUp`, `Save` and `SaveFinished` by name. On
+`WatchActivated` it turns the angle into a wake hour, `round(angle / 2π * 12 * 60)` minutes, and pushes
+it forward by 12 h until it is ahead of the clock, so the longest sleep is 12 h. On use it asks
+`CFCXRegionManager::IsSafeHouseBedroll` (`0x0887EFA0` server) and, for a safehouse's bed, calls
+**`KillMercAroundSafeHouse`** (`0x0887ED70` server; Steam `CAIWorld` `0x0095B430`, `RET 4`) once. It
+kills every `CPawnAgent` of armies 0 and 1 (the armies at `world + 0xB0` and `+0xB4`) within **30 m** of
+the safehouse (the constant `30.0` at `0x00E9E37C`), through `CArmy::KillMercAroundPos` (`0x0092F830`).
+The agent list is at `army + 0x68`, count `+0x6C`; agents are skipped when `[agent+0x9E0]`, `[agent+0x69C]`
+or `[agent+0x208]` is set **(RE-verified, Steam; server for the bed's caller)**.
+
+**Sound.** The `ActivateSleep` branch of `CBedroll::OnEvent` starts the sleep (`StartSleeping`), plays
+the time-demo sound through the sound system (`GetSoundSystem` `0x006215B0`, `PlaySound` at its vtable
+`+0x9C`) and applies the mix preset (`CMixingManager::ApplyPreset` `0x006281F0`, manager `*(0x01648F3C)`,
+`RET 8`). The `Save` branch plays the stop sound `0x004E1F1F`, removes the preset (`RemovePreset`
+`0x00628370`) and clears the flag; **a sound here is stopped by playing its stop id**, there is no handle
+call **(RE-verified, Steam)**.
+
+**Nothing protects the sleeper.** No call in `UseBedroll`, `StartSleeping`, `UpdateSleep` or `WakeUp`
+sets invincibility, hides the player or silences the AI. Only the day clock runs fast; the world
+around the bed runs at normal speed **(RE-verified, server)**. The two flags that would protect a
+player are on the game profile ([cheat flags](../engine-internals/cheat-flags-and-economy.md#ignoreplayer-and-invincibility)).
+
+**The raise banks.** The Watch's first-person clips are in
+`graphics\characters\_common\animations\equipment\equipped_gadget\watch\`, prefix `1stge_uppb_`, one
+rig for all ten player sets **(seen in data)**:
+
+| Bank | Used by | Length | Keys |
+|---|---|---|---|
+| `draw_+000fw_watch_i1` | the raise, `EquippedWeapon` 24, `EquipmentVariation` 0 | 14 frames, 32 Hz | both arms |
+| `draw_+000fw_watchbedroll_i1` | the same with variation 1 | 27 frames, 31 Hz | both arms |
+| `holster_+000fw_watch_i1` | the lowering, `EquippedWeapon` 24 | 16 frames, 32 Hz | both arms |
+| `idle_+000fw_watch_i1` | the breathing layer, **for both variations** | 182 frames, 30 Hz | left arm and fingers, `R UpperArm`, `R Forearm`, `R Hand` |
+| `rotate_+000fw_watchbedroll_i1` | the `Pawn_Generic_Draw` layer in variation 1, scrubbed by the dial parameter (time source 47) | 27 frames, 31 Hz | the right arm only |
+| `transitionccw_` and `transitioncw_+000fw_watch_i1` | `AdjustHandOnWatch` and back | 19 and 25 frames, 31 Hz | the right arm only |
+| `agree_+000fw_watchbedroll_i1` | `Pawn_Generic_Gadget`, the confirm | 58 frames, 30 Hz | both arms |
+
+Every bank carries the participant `watch` on `L Hand`; all but the plain draw and the confirm carry it
+on `R Hand` too. The twist bones of the forearms are keyed in none of them. A layer that ships a file
+under a bank's own name replaces the bank, with no MOVE or dependency change **(seen in data)**.
+
 ### What persists
 
 A field marked "saved" reaches the save only if the entity itself is saved. A world-placed entity is

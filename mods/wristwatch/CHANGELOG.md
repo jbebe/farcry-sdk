@@ -1,0 +1,14 @@
+# Changelog
+
+Notable changes to Wristwatch, loosely following
+[Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+
+## [Unreleased]
+
+### Added
+- **A watch worn on the left wrist**: the game's own watch at half size on a leather strap, on every one of the player's arms, seated lower on the thinner wrists of Josip and of Flora, Michele and Nasreen. Its hands show the game's time.
+- **The Watch control raises the wrist** to read it and puts the held item away; pressed again, it lowers it. It does nothing at the wheel.
+- **The arms hold the wrist up to read the watch**, the forearm level across the view, and the right hand turns the worn watch's bezel; the bed raises the same view.
+- **Fast-forward from the watch**, a setting that is on by default: away from a bed, once a safe house is unlocked and no enemy is alerted, turn the dial up to twelve hours ahead and confirm. There is no healing and no save.
+- **While the clock runs fast**, at a bed too, enemies ignore you and nothing hurts you.
+- **A Watch control**, on 6 by default and rebindable in Options > Controls, named in every language the game ships.

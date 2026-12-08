@@ -51,7 +51,8 @@ reason is known, the linked page has it.
   lists the shared sites.
 - **Our other mods on the same file.** A layer file shipped whole replaces every other mod's copy:
   controls, `hud.mgb` and its dependency lists, `gamemodesconfig.xml`, particle libraries, the merc
-  brain, a MOVE graph. JackAll merges fragments of these; it does not merge `.gosm` files.
+  brain, a MOVE graph. JackAll merges fragments of these, `.gosm.xml` state machines included, one group,
+  state or track at a time by its `FullName` ([fragments](/jackall/fragments)).
 - **Shared namespaces.** Sound ids, `.spk` names and MOVE values are one space across all mods: see
   [Claimed MOVE values](./claimed-move-values.md).
 - **An older installer.** A layer written in a format JackAll changed, such as MOVE fragments in their
@@ -333,6 +334,10 @@ reason is known, the linked page has it.
   scene camera takes it that frame, so every pass drawn from it does too, the sky, grass and lens
   flare among them, and so does what another mod draws from the camera (a scope's second view, a
   picture over the frame placed by projection).
+- **Something worn or held by the player in first person**: the arms and the gun are drawn in the
+  near depth range, in front of the world, so an entity bound to the body is hidden behind the arm
+  unless its graphic component takes the player's near viewports and cast-shadow state, and gives
+  them back in a view from outside ([the two models](../engine-internals/first-person-aiming.md#the-two-models)).
 
 ## Menus and the map
 

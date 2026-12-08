@@ -118,10 +118,42 @@ depth-of-field override blocks (`+0x148`, `+0x164`, `+0x180`, `+0x19C`, `+0x1D8`
 `IsSunLight` (`+0x31`), `WindOverideEnable` (`+0x1D0`) and `RainEvaluator` (`+0x49C`, the raining
 flag, its timer and threshold).
 
-**Sleeping runs the clock fast.** `CBedroll::StartSleeping` (`0x08BA3BF0`) keeps the time scale and
-the hour to wake at, and `UpdateSleep` (`0x08BA3A40`) sets the time scale every frame from the bedroll
-archetype's `archTimeSpeedCurve`, by how much of the sleep is left. The clock therefore passes through
-every hour slept, so midnight counts its day and the storm hour runs on as in play.
+### Sleeping runs the clock fast
+
+`CBedroll::StartSleeping` (`0x08BA3BF0` server, `0x006C0DA0` Steam) keeps the time scale and
+the hour to wake at, and `UpdateSleep` (`0x08BA3A40` server; not located on Steam) sets the time scale
+every frame from the bedroll archetype's `archTimeSpeedCurve` (`Curves.Time.TimeElapseCurve`), by how
+much of the sleep is left. The clock therefore passes through every hour slept, so midnight counts its
+day and the storm hour runs on as in play **(RE-verified, server; `StartSleeping` matched on Steam by
+shape)**. The setter is `CDynamicEnvironmentManager::SetTimeScale` (`0x09156BB0` server, `0x00116DF0`
+Steam, `RET 4`), which ignores values below a small constant; `GetTimeScale` is `0x00116DE0` on Steam,
+and the manager is `*(0x00FE4174)` **(RE-verified, server and Steam)**.
+
+**The curve.** Its argument is the share of the sleep already done, `1 - remaining / total`, and its
+value is the time scale. The retail curve's knots **(seen in data)**:
+
+| Share done | Time scale |
+|---|---|
+| 0 | 996 |
+| 0.1009 | 6003 |
+| 0.8994 | 6003 |
+| 0.9696 | 1033 |
+| 0.9991 | 209 |
+
+Normal play runs at 6. The sleep ramps up over its first tenth, holds near 6000 and ramps down over its
+last tenth, so a slept hour takes about 0.9 s of real time and the 12 h maximum about 11 s (computed
+from the knots; not timed in game).
+
+**Waking.** `WakeUp` (`0x08BA2F20` server, `0x006C0FE0` Steam) turns the body's physics back on, takes
+the sleep screenshot, signals the pawn `success`, calls `Heal(true, false)`, sends the bed the
+`bedroll_used` event and restores the saved time scale **(RE-verified, server; the signal, the event
+and the restore also on Steam)**. The autosave that follows is the state machine's, not `CBedroll`'s
+([the bed and the watch](../modding/interactive-objects.md#the-bed-and-the-watch)).
+
+**What follows the clock in a sleep.** AI sight by hour, AI duty sets, `CTimeOfDayTriggerComponent` and
+the headlamps all see the hours pass. Domino's `Delay` does not: it counts game-update seconds
+(`CDominoDelayManager::Update`, `0x093BF270` server), not the clock. The rest of the world simulates at
+normal speed throughout; only the day clock runs fast **(RE-verified, server)**.
 
 ## The sun, the moon and the day-cycle scale
 

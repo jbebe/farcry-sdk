@@ -1,0 +1,253 @@
+// Raising and lowering the stock Watch gadget through the game's own inventory and state machine.
+#include "raise.h"
+
+#include "engine/entity.h"
+#include "engine/memory.h"
+#include "engine/player.h"
+#include "fcse_api.h"
+
+#include <atomic>
+#include <cstring>
+
+namespace {
+    using Wristwatch::Field;
+    namespace Player = Wristwatch::Player;
+    namespace Entity = Wristwatch::Entity;
+
+    using ViewFn = void(__fastcall*)(uint8_t* view);
+    using LockedFn = bool(__fastcall*)(uint8_t* view);
+    using SelectFn = bool(__fastcall*)(uint8_t* view, void* unused, const uint32_t* category);
+    using EquippedFn = void*(__fastcall*)(uint8_t* view);
+    using WielderFn = void*(__fastcall*)(uint8_t* gadget);
+    using EquipFn = void(__fastcall*)(uint8_t* strategy, void* unused);
+    using EventFn = bool(__fastcall*)(uint8_t* strategy, void* unused, const uint8_t* event);
+
+    FCSE::Relocation<LockedFn> g_isLocked{FCSE::Uplay(0x001260E0)};
+    FCSE::Relocation<ViewFn> g_backup{FCSE::Uplay(0x00129F40)};
+    FCSE::Relocation<ViewFn> g_unlock{FCSE::Uplay(0x001260D0)};
+    FCSE::Relocation<ViewFn> g_lock{FCSE::Uplay(0x001260C0)};
+    FCSE::Relocation<ViewFn> g_restore{FCSE::Uplay(0x0012B3A0)};
+    FCSE::Relocation<SelectFn> g_select{FCSE::Uplay(0x0012E400)};
+    FCSE::Relocation<EquippedFn> g_equipped{FCSE::Uplay(0x00129E20)};
+    // CEquipmentBase::GetWielder: the pawn holding the gadget, which is its strategy's +0x38.
+    FCSE::Relocation<WielderFn> g_getWielder{FCSE::Uplay(0x00156BA0)};
+    // CGadgetUseWatchStrategy's OnEquip, and its OnEvent: __thiscall with the event as its one stack argument.
+    FCSE::Relocation<EquipFn> g_equipSite{FCSE::Uplay(0x0072DE70)};
+    FCSE::Relocation<EventFn> g_eventSite{FCSE::Uplay(0x0072E090)};
+    EquipFn g_equip = nullptr;
+    EventFn g_event = nullptr;
+
+    constexpr uint32_t kWatch = FCSE::Crc32("watch");
+    constexpr uint32_t kSwitch = FCSE::Crc32("switch");
+    constexpr uint32_t kSkipSleep = FCSE::Crc32("skip_sleep");
+    constexpr uint32_t kUseGadget = FCSE::Crc32("usegadget");
+    // A signal no listener knows, which `usegadget` becomes while our raise is up.
+    constexpr uint32_t kTaken = FCSE::Crc32("Wristwatch.Taken");
+
+    // The strategy's gadget, the bedroll's id, and the mode that has the dial's action map pushed.
+    constexpr ptrdiff_t kStrategyGadget = 0x38;
+    constexpr ptrdiff_t kStrategyBedroll = 0x50;
+    constexpr ptrdiff_t kStrategyControlMode = 0x80;
+    constexpr uint32_t kNoId = 0xFFFFFFFFu;
+    // The gadget's handle of its entity, and a handle's entity.
+    constexpr ptrdiff_t kGadgetHandle = 0x08;
+    constexpr ptrdiff_t kHandleEntity = 0x0C;
+    // An event's name, a game std::string: its inline text or pointer, its size and its capacity.
+    constexpr ptrdiff_t kEventName = 0x0C;
+    constexpr ptrdiff_t kEventNameSize = 0x1C;
+    constexpr ptrdiff_t kEventNameCapacity = 0x20;
+    constexpr uint32_t kInlineCapacity = 16;
+
+    // Seconds the watch has to come up after the select, and between a lowering's signals.
+    constexpr float kRaiseWait = 5.0f;
+    constexpr float kLowerWait = 0.25f;
+
+    bool g_enabled = false;
+    bool g_wantDial = false;
+    // The watch strategy while it is wielded, and whether we raised it.
+    std::atomic<uint8_t*> g_strategy{nullptr};
+    std::atomic<bool> g_ours{false};
+    std::atomic<bool> g_confirm{false};
+    // On the game thread: a raise started and not yet up, and what to put back of the inventory.
+    bool g_pending = false;
+    bool g_lowering = false;
+    bool g_wasLocked = false;
+    bool g_backedUp = false;
+    float g_wait = 0.0f;
+    float g_lowerWait = 0.0f;
+
+    bool NamedEvent(const uint8_t* event, const char* name) {
+        uint8_t* object = const_cast<uint8_t*>(event);
+        const uint32_t size = Field<uint32_t>(object, kEventNameSize);
+        const char* text = Field<uint32_t>(object, kEventNameCapacity) < kInlineCapacity
+                               ? reinterpret_cast<const char*>(object + kEventName)
+                               : Field<const char*>(object, kEventName);
+        return size == std::strlen(name) && std::memcmp(text, name, size) == 0;
+    }
+
+    void Hide(uint8_t* gadget) {
+        uint8_t* handle = Field<uint8_t*>(gadget, kGadgetHandle);
+        uint8_t* entity = handle != nullptr ? Field<uint8_t*>(handle, kHandleEntity) : nullptr;
+        if (entity != nullptr) {
+            Entity::SetVisible(entity, false);
+        }
+    }
+
+    void __fastcall OnEquip(uint8_t* strategy, void* unused) {
+        // A bed sets the control mode before the watch comes up; every other raise is ours.
+        const bool ours = g_pending || Field<int32_t>(strategy, kStrategyControlMode) != 1;
+        g_pending = false;
+        if (ours && g_wantDial) {
+            Field<int32_t>(strategy, kStrategyControlMode) = 1;
+            Field<uint32_t>(strategy, kStrategyBedroll) = kNoId;
+            Field<uint32_t>(strategy, kStrategyBedroll + 4) = kNoId;
+        }
+        g_ours = ours;
+        g_strategy = strategy;
+        g_equip(strategy, unused);
+        if (uint8_t* gadget = Field<uint8_t*>(strategy, kStrategyGadget)) {
+            Hide(gadget);
+        }
+    }
+
+    bool __fastcall OnEvent(uint8_t* strategy, void* unused, const uint8_t* event) {
+        if (g_ours && strategy == g_strategy && (NamedEvent(event, "use") || NamedEvent(event, "WakeUp"))) {
+            return true;
+        }
+        return g_event(strategy, unused, event);
+    }
+
+    // Puts the inventory back as it was before our raise.
+    void PutBack(uint8_t* pawn) {
+        uint8_t* view = Player::InventoryView(pawn);
+        g_unlock(view);
+        if (g_backedUp) {
+            g_restore(view);
+        }
+        if (g_wasLocked) {
+            g_lock(view);
+        }
+        g_backedUp = false;
+        g_wasLocked = false;
+    }
+
+    void Clear() {
+        g_strategy = nullptr;
+        g_ours = false;
+        g_pending = false;
+        g_lowering = false;
+        g_backedUp = false;
+        g_wasLocked = false;
+        g_wait = 0.0f;
+        g_lowerWait = 0.0f;
+    }
+
+    bool Allowed(uint8_t* pawn) {
+        return Player::Alive(pawn) && !Player::InVehicle(pawn) && !Player::CameraLocked() &&
+               g_equipped(Player::InventoryView(pawn)) == nullptr;
+    }
+
+    void Start(uint8_t* pawn) {
+        uint8_t* view = Player::InventoryView(pawn);
+        g_wasLocked = g_isLocked(view);
+        if (g_wasLocked) {
+            g_unlock(view);
+        } else {
+            g_backup(view);
+            g_backedUp = true;
+        }
+        uint32_t category = kWatch;
+        g_pending = true;
+        g_wait = kRaiseWait;
+        if (!g_select(view, nullptr, &category)) {
+            PutBack(pawn);
+            Clear();
+            return;
+        }
+        Player::Signal(pawn, kSwitch);
+        g_lock(view);
+    }
+}
+
+namespace Wristwatch::Raise {
+
+bool Install() {
+    g_enabled = g_isLocked && g_backup && g_unlock && g_lock && g_restore && g_select && g_equipped && g_getWielder &&
+                g_equipSite && g_eventSite;
+    if (!g_enabled) {
+        FCSE::ApiPointer()->Log("raise: off, the inventory's or the watch strategy's calls were not found");
+        return false;
+    }
+    const FCSE_PluginAPI* api = FCSE::ApiPointer();
+    g_enabled = api->Hook(reinterpret_cast<void*>(g_equipSite.address()), reinterpret_cast<void*>(&OnEquip),
+                          reinterpret_cast<void**>(&g_equip)) &&
+                api->Hook(reinterpret_cast<void*>(g_eventSite.address()), reinterpret_cast<void*>(&OnEvent),
+                          reinterpret_cast<void**>(&g_event));
+    return g_enabled;
+}
+
+void Forget() { Clear(); }
+
+uint32_t Filter(uint32_t signal) {
+    if (signal == kUseGadget && g_ours) {
+        g_confirm = true;
+        return kTaken;
+    }
+    return signal;
+}
+
+bool TakeConfirm() { return g_confirm.exchange(false); }
+
+bool Up() { return g_strategy != nullptr; }
+
+bool Ours() { return g_ours; }
+
+const uint8_t* Strategy() { return g_strategy; }
+
+void SetDialWanted(bool wanted) { g_wantDial = wanted; }
+
+void Lower() {
+    if (g_ours && g_strategy != nullptr) {
+        g_lowering = true;
+    }
+}
+
+void Tick(float seconds, bool pressed) {
+    if (!g_enabled) {
+        return;
+    }
+    uint8_t* pawn = Player::Pawn();
+    if (pawn == nullptr) {
+        Clear();
+        return;
+    }
+    uint8_t* strategy = g_strategy;
+    if (strategy != nullptr) {
+        uint8_t* gadget = Field<uint8_t*>(strategy, kStrategyGadget);
+        if (gadget == nullptr || g_getWielder(gadget) == nullptr) {
+            if (g_ours) {
+                PutBack(pawn);
+            }
+            Clear();
+            return;
+        }
+        Hide(gadget);
+    } else if (g_pending && (g_wait -= seconds) <= 0.0f) {
+        PutBack(pawn);
+        Clear();
+    }
+
+    if (g_ours && g_strategy != nullptr) {
+        // The state machine takes the signal only once the watch is held still, so it is sent until it lands.
+        g_lowering = g_lowering || pressed || Player::InVehicle(pawn) || Player::CameraLocked();
+        g_lowerWait -= seconds;
+        if (g_lowering && g_lowerWait <= 0.0f) {
+            Player::Signal(pawn, kSkipSleep);
+            g_lowerWait = kLowerWait;
+        }
+    } else if (pressed && !g_pending && g_strategy == nullptr && Allowed(pawn)) {
+        Start(pawn);
+    }
+}
+
+}

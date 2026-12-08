@@ -1,0 +1,5 @@
+<oasisstrings>
+  <section name="Actions">
+    <string enum="toggle_watch" value="腕時計" />
+  </section>
+</oasisstrings>

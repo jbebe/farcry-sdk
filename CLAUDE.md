@@ -161,6 +161,10 @@ Each project's `README.md` covers what it is and how to build it.
 - `mods/tales-of-africa/` - a missions mod, working title: visual storytelling and small missions or
   riddles for a weapon or diamonds; data only so far, a note, photo and cassette read in Inventory
   Overhaul's notebook
+- `mods/wristwatch/` - a watch worn on the left wrist that shows the game's time, raised on its own
+  key, and able to fast-forward time away from a bed when it is safe; an FCSE plugin plus a data
+  layer: the stock watch remade for the wrist and its eight arm banks; design log in
+  `docs/docs/design/wristwatch.md`, unfinished (C++/CMake)
 - `tools/JackAll/` - JackAll, a mod manager for FC2 (C#)
 - `tools/vortex-farcry2/` - FC2 support extension for Vortex (TypeScript)
 - `tools/nexus-inbox/` - a bookmarklet that captures Nexus comments, bug reports and PMs from the open

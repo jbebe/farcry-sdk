@@ -75,6 +75,26 @@ strictly better than a pattern.
 
 Drowning and scripted destruction are separate paths again, and stay lethal.
 
+## IgnorePlayer and invincibility
+
+The profile's property block (`RegisterProperties`, Steam `0x00049AD0`) registers `IgnorePlayer`
+(`ai_IgnorePlayer` in the config's own name) at **`+0xD0`**, beside GodMode at `+0x94`, on the same
+object the other flags use **(RE-verified, Steam)**. On `FarCry2_server` the object is `CGameConfig`, with
+`ai_IgnorePlayer` at `+0xC0` and GodMode at `+0x84`. It is an `int32`, 1 to set and 0 to clear.
+
+What reads it, on the server build **(RE-verified, server)**:
+
+- `CSensorySystem::AddPawnsToKB` (`0x087045F0`) leaves the player out of an agent's visual knowledge
+  base, so no merc newly sees him.
+- `CSensoryStimProcessor::ProcessStim` (`0x08737D10`) drops stimuli from the player's actions.
+
+A merc already fighting keeps its target, and animals use their own scanner, so the flag does not
+quiet them **(inferred)**. The Steam read sites are not checked.
+
+Damage itself is refused in `CFCXCountersComponent::CanDoDamage` (`0x087E7250` server) while
+`IsInvincible` (`0x087F6CE0`) holds, which GodMode or a `SetInvincible` event sets **(RE-verified,
+server)**.
+
 ## Unlimited ammo also makes healing free
 
 Magazines and consumables come out of **one shared item decrementer** (Uplay `0x00145100`), which

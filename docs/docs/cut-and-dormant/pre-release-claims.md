@@ -580,8 +580,9 @@ gun sounds different is not traced.
 
 - **Compass: present, unused.** The world libraries keep `gadgets.Equipped.CompassMulti`,
   `CompassSingle` and `Compass_Vehicle`. Scubrah's Patch swaps the GPS for the compass.
-- **Watch:** the player raises it only at a bedroll, to choose when to wake. Scubrah's Patch puts the
-  raise on a key anywhere; it shows the watch and does not change the time.
+- **Watch:** the player raises it only at a bedroll, to choose when to wake
+  ([the bed and the watch](../modding/interactive-objects.md#the-bed-and-the-watch)). Scubrah's Patch
+  puts the raise on a key anywhere; it shows the watch and does not change the time.
 - **Grenades:** retail has `M67`, `UnstableM67`, `Molotov`, `Flare` and the launcher rounds; no
   stick-grenade archetype ships.
 - Vehicles nothing places are listed in [unused assets](./unused-assets.md).
