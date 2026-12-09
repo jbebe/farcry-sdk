@@ -19,6 +19,8 @@ LOD_METRIC = 15
 CLUSTER_FLAGS = 3018
 PALETTE_SLOTS = 48
 NO_BONE = 65535
+# Stock-watch z below which the frame's hang loop lies; the case and its lug stay above it.
+HOOK_Z = -0.06
 # The second UV set of a part that has none: the constant retail parts without one carry.
 BLANK_UV1 = [-1.0000305, 2.0000305]
 
@@ -60,7 +62,39 @@ rig = json.loads(files["model/rig.json"])
 strap = json.loads(open(STRAP).read())
 scale = strap["scale"]
 
+def drop_hang_loop(geometry):
+    """Removes the frame's D-shaped hang loop: the connected piece, welded by position, that reaches below HOOK_Z."""
+    points, faces = geometry["positions"], geometry["indices"]
+    place = {}
+    welded = [place.setdefault(tuple(round(points[3 * i + k], 5) for k in range(3)), len(place))
+              for i in range(geometry["vertex_count"])]
+    root = list(range(len(place)))
+
+    def find(a):
+        while root[a] != a:
+            root[a] = root[root[a]]
+            a = root[a]
+        return a
+
+    for i in range(0, len(faces), 3):
+        root[find(welded[faces[i]])] = find(welded[faces[i + 1]])
+        root[find(welded[faces[i + 1]])] = find(welded[faces[i + 2]])
+    low = {find(welded[i]) for i in range(geometry["vertex_count"]) if points[3 * i + 2] < HOOK_Z}
+    kept = [faces[i:i + 3] for i in range(0, len(faces), 3) if find(welded[faces[i]]) not in low]
+    used = sorted({v for face in kept for v in face})
+    renumber = {old: new for new, old in enumerate(used)}
+    for key, width in (("positions", 3), ("uvs", 2), ("uvs1", 2), ("normals", 3), ("tangents", 3),
+                       ("binormals", 3), ("colours", 4)):
+        old = geometry[key]
+        geometry[key] = [old[width * v + k] for v in used for k in range(width)]
+    geometry["indices"] = [renumber[v] for face in kept for v in face]
+    geometry["vertex_count"] = len(used)
+
+
 # The stock parts and nodes at the watch's size, about its root.
+frame_cluster = [g for g in mesh["lods"][0]["geometry"]
+                 if mesh["parts"][g["part"]]["name"] == "FRAME_LOD0" and g["cluster"] == 2][0]
+drop_hang_loop(frame_cluster)
 for node in mesh["nodes"]:
     node["translation"] = [c * scale for c in node["translation"]]
 for part in mesh["parts"]:
