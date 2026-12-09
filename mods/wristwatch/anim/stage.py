@@ -23,6 +23,16 @@ from mathutils.bvhtree import BVHTree  # noqa: E402
 from addon import convert, import_mab, import_xbg, sight  # noqa: E402
 from addon.import_mab import FIRST_FRAME, clip_for, timing  # noqa: E402
 
+# The banks the watch has, each by what it does to the arms, the mount the worn watch sits at and the
+# game folder the banks are in.
+BANKS = {
+    "draw_+000fw_watch_i1": "raise", "draw_+000fw_watchbedroll_i1": "raise", "holster_+000fw_watch_i1": "lower",
+    "idle_+000fw_watch_i1": "breathe", "rotate_+000fw_watchbedroll_i1": "hold",
+    "transitionccw_+000fw_watch_i1": "hold", "transitioncw_+000fw_watch_i1": "hold",
+    "agree_+000fw_watchbedroll_i1": "carry",
+}
+MOUNT = os.path.join(HERE, "..", "model", "mount.json")
+FOLDER = "graphics/characters/_common/animations/equipment/equipped_gadget/watch/"
 TWIST = "L D Forearm twist U"
 FINGERS = ["%s0%d" % (finger, joint) for finger in ("Index", "Middle", "Ring", "Pinky", "Thumb") for joint in (1, 2, 3)]
 ARM = ["Clavicle", "UpperArm", "Forearm", "Hand"]
@@ -91,6 +101,36 @@ def lm(fun, x0, lo=None, hi=None, iters=60):
     return x, cost
 
 
+def smooth(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def gaussian(rows, sigma, loop=False):
+    """Each column of `rows` (frames by values) smoothed over time, the ends held, or wrapped round for a
+    loop whose last frame is its first."""
+    rows = np.asarray(rows, float)
+    if sigma <= 0 or len(rows) < 3:
+        return rows
+    reach = int(math.ceil(3 * sigma))
+    kernel = np.exp(-0.5 * (np.arange(-reach, reach + 1) / sigma) ** 2)
+    kernel /= kernel.sum()
+    if loop:
+        cycle = rows[:-1]
+        padded = np.concatenate([cycle[-reach:], rows, cycle[1:reach + 1]])
+    else:
+        padded = np.concatenate([np.repeat(rows[:1], reach, 0), rows, np.repeat(rows[-1:], reach, 0)])
+    return np.stack([np.convolve(padded[:, i], kernel, mode="valid") for i in range(rows.shape[1])], axis=1)
+
+
+def close_loop(rows):
+    """`rows` (frames by values) with the drift from the first frame to the last taken out linearly, so the
+    last frame is the first."""
+    rows = np.asarray(rows, float)
+    ramp = np.linspace(0.0, 1.0, len(rows))[:, None]
+    return rows - ramp * (rows[-1] - rows[0])
+
+
 def side_of(group):
     if group and any(part in group for part in SIDE_PARTS) and group[:2] in ("L ", "R "):
         return group[0]
@@ -125,18 +165,20 @@ class Stage:
         self.twist_parent = self.arm.data.bones[TWIST].parent.name
         self.case_stock = self._case(self.held, [p for p in self.stock["parts"]])
         self.case_worn = self._case(self.watch, self.worn["parts"])
+        self.whole_worn = self._case(self.watch, self.worn["parts"], None)
         self._digit_groups()
         bpy.context.view_layer.update()
 
     def bank(self, name):
         return self.folder + "1stge_uppb_" + name + ".mab"
 
-    def _case(self, armature, parts):
-        """The bezel and ring as a BVH in the watch's own frame, with the Frame bone's rest."""
+    def _case(self, armature, parts, names=CASE_PARTS):
+        """The bezel and ring (or the parts named, or every part) as a BVH and a mesh in the watch's own
+        frame, with the Frame bone's rest."""
         depsgraph = bpy.context.evaluated_depsgraph_get()
         points, faces = [], []
         for obj in parts:
-            if not obj.name.startswith(CASE_PARTS):
+            if names and not obj.name.startswith(names):
                 continue
             ev = obj.evaluated_get(depsgraph)
             mesh = ev.to_mesh()
@@ -148,7 +190,7 @@ class Stage:
             ev.to_mesh_clear()
         frame = armature.data.bones["Frame"].matrix_local.copy()
         return {"bvh": BVHTree.FromPolygons(points, faces), "frame_rest": frame,
-                "points": np.array(points), "armature": armature}
+                "points": np.array(points), "faces": faces, "armature": armature}
 
     def _digit_groups(self):
         """For each arm part, each vertex's dominant group and its side, so a pose's mesh can be cut by hand."""
@@ -173,30 +215,38 @@ class Stage:
         arm = case["armature"]
         return arm.matrix_world @ arm.pose.bones["Frame"].matrix @ case["frame_rest"].inverted()
 
-    def arm_points(self):
-        """Evaluated arm vertices in the world: {group: [Vector]} and the triangles per side."""
+    def arm_points(self, pieces=None):
+        """Evaluated arm vertices in the world: {group: [Vector]}, and per piece the triangles wholly in it as
+        a BVH and its vertices. A piece is a label and a test on a vertex's dominant group; by default the
+        two sides' forearms, hands and fingers."""
+        pieces = pieces or {"L": lambda g: side_of(g) == "L", "R": lambda g: side_of(g) == "R"}
         depsgraph = bpy.context.evaluated_depsgraph_get()
         groups = {}
-        sides = {"L": ([], []), "R": ([], [])}
+        cut = {label: ([], []) for label in pieces}
         for obj, dominant, side in self.arm_parts:
             ev = obj.evaluated_get(depsgraph)
             mesh = ev.to_mesh()
             mesh.calc_loop_triangles()
             world = [ev.matrix_world @ v.co for v in mesh.vertices]
-            index = {}
+            member = {label: [bool(g) and test(g) for g in dominant] for label, test in pieces.items()}
+            index = {label: {} for label in pieces}
             for i, s in enumerate(side):
                 if s:
-                    index[i] = len(sides[s][0])
-                    sides[s][0].append(world[i])
                     groups.setdefault(dominant[i], []).append(world[i])
+                for label in pieces:
+                    if member[label][i]:
+                        index[label][i] = len(cut[label][0])
+                        cut[label][0].append(world[i])
             for t in mesh.loop_triangles:
                 a, b, c = t.vertices
-                if side[a] and side[a] == side[b] == side[c]:
-                    sides[side[a]][1].append((index[a], index[b], index[c]))
+                for label in pieces:
+                    m = member[label]
+                    if m[a] and m[b] and m[c]:
+                        cut[label][1].append((index[label][a], index[label][b], index[label][c]))
             ev.to_mesh_clear()
-        trees = {s: BVHTree.FromPolygons([tuple(v) for v in verts], tris) if tris else None
-                 for s, (verts, tris) in sides.items()}
-        return groups, trees, {s: v[0] for s, v in sides.items()}
+        trees = {label: BVHTree.FromPolygons([tuple(v) for v in verts], tris) if tris else None
+                 for label, (verts, tris) in cut.items()}
+        return groups, trees, {label: v[0] for label, v in cut.items()}
 
     def record(self):
         """Every pose bone's basis as it is now, evaluated."""
@@ -283,4 +333,14 @@ def gap(case_frame, case, points):
         if hit[0] is not None and hit[3] < best[0]:
             best = (hit[3], p, case_frame @ hit[0])
     return best
+
+
+def placed(case_frame, case):
+    """The case's mesh as a BVH where `case_frame` puts it in the world."""
+    return BVHTree.FromPolygons([tuple(case_frame @ Vector(p)) for p in case["points"]], case["faces"])
+
+
+def cuts(tree, other):
+    """How many triangle pairs of two world BVHs intersect."""
+    return len(tree.overlap(other)) if tree and other else 0
 

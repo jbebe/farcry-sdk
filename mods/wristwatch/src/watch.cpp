@@ -23,17 +23,18 @@ namespace {
     std::atomic<bool> g_fastForward{true};
 
     void Tick(float seconds) {
+        uint8_t* pawn = Wristwatch::Player::Pawn();
         if (Wristwatch::Player::Local() == nullptr) {
             g_pressed = false;
         } else {
             const bool pressed = g_pressed.exchange(false);
             if (pressed && !Wristwatch::Raise::Up()) {
-                Wristwatch::Raise::SetDialWanted(Wristwatch::Skip::DialAllowed(Wristwatch::Player::Pawn()));
+                Wristwatch::Raise::SetDialWanted(Wristwatch::Skip::DialAllowed(pawn));
             }
-            Wristwatch::Raise::Tick(seconds, pressed);
-            Wristwatch::Worn::Tick(seconds);
+            Wristwatch::Raise::Tick(seconds, pressed, pawn);
+            Wristwatch::Worn::Tick(seconds, pawn);
         }
-        Wristwatch::Skip::Tick(seconds);
+        Wristwatch::Skip::Tick(seconds, pawn);
         Wristwatch::Protect::Tick();
     }
 

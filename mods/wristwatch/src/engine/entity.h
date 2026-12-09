@@ -6,9 +6,8 @@
 
 namespace Wristwatch::Entity {
 
-// A skeleton's flags, the first set while it waits to be posed; the stock watch sets both when it turns its dial.
+// A skeleton's flags, and the value the stock watch sets in them when it turns its dial.
 inline constexpr ptrdiff_t kSkeletonFlags = 0x30;
-inline constexpr uint32_t kSkeletonDirty = 1;
 inline constexpr uint32_t kSkeletonTurned = 3;
 
 // False, and logged, when this build lacks one of the calls below.

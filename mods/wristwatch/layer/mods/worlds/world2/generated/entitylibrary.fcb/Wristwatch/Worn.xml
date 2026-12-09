@@ -35,8 +35,8 @@
                   <object index="2" meshName="ArrowMinutes" boneName="ArrowMinutes" bboxMin="-0.00247559,0.00083476,-0.0010287" bboxMax="0.00249125,0.00106389,0.0117247" />
                   <object index="3" meshName="Button" boneName="Button" bboxMin="-0.00164433,-0.00296122,-0.00277911" bboxMax="0.00137885,0.00296527,0.00295583" />
                   <object index="4" meshName="Ring" boneName="Ring" bboxMin="-0.0194846,-0.010258,-0.0194715" bboxMax="0.0194846,-0.00558925,0.0194923" />
-                  <object index="5" meshName="Strap" boneName="Strap" bboxMin="-0.0122921,0.00270134,-0.0398401" bboxMax="0.0141779,0.0664848,0.041095" />
-                  <resource fileName="graphics\objects\equipment\wristwatch\wristwatch.xbg" bboxMin="-0.023772,-0.0139636,-0.0398401" bboxMax="0.0212189,0.0664848,0.041095" />
+                  <object index="5" meshName="Strap" boneName="Strap" bboxMin="-0.0122922,0.000135826,-0.041145" bboxMax="0.0141778,0.0657341,0.0398556" />
+                  <resource fileName="graphics\objects\equipment\wristwatch\wristwatch.xbg" bboxMin="-0.023772,-0.0139636,-0.041145" bboxMax="0.0212189,0.0657341,0.0398556" />
                   <skeleton name="Watch" pos="0,0,0" rot="1,-0,-0,-0">
                     <bone name="Frame" pos="0,0,0" rot="1,0,0,0" />
                     <bone name="ArrowHours" pos="-1e-08,-0.0106139,-0" rot="1,0,0,0" />

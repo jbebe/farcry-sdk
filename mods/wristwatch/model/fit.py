@@ -1,9 +1,9 @@
 """How each first-person arm set takes the watch the strap was fitted to on Warren Clyde's arm: the
 distance from the forearm axis to the surface under the watch's centre, the mean radius of the
 surface round the strap's ring, how deep the fitted strap sinks into the surface, and any wristwear
-the arm's mesh carries. Writes fit.json and fit.md.
+the arm's mesh carries. Writes fit.json, fit.md and each arm's seat offset.
 
-    blender -b --python fit.py -- <strap.json> <clearance before.json> <clearance after.json> <fit.json> <fit.md>
+    blender -b --python fit.py -- <strap.json> <clearance before.json> <clearance after.json> <fit.json> <fit.md> <seats.json>
         <name>=<arm.fc2model> ...
 """
 import json
@@ -15,10 +15,9 @@ import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from arm import LIMIT, STATION, WEAR_SPAN, Arm, crossings, tree
+from arm import BASELINE, LIMIT, STATION, WEAR_SPAN, WORN, Arm, crossings, tree
 
-STRAP, BEFORE, AFTER, JSON_PATH, MARKDOWN, *ARMS = sys.argv[sys.argv.index("--") + 1:]
-BASELINE = "Warren Clyde"
+STRAP, BEFORE, AFTER, JSON_PATH, MARKDOWN, SEATS, *ARMS = sys.argv[sys.argv.index("--") + 1:]
 # The offset in millimetres within which the one fit serves.
 TOLERANCE = 3.0
 ANGLES, STRIPS = 72, 5
@@ -34,7 +33,7 @@ def measure(name, path, strap_points):
     centre, plane, surface_at, from_axis = arm.centre, arm.plane, arm.surface_at, arm.from_axis
     strap_width = float(np.ptp(strap_points @ np.array(along)))
     wear_trees = {key: tree([meshes[key]]) for key, _ in wear}
-    under_watch = crossings(arm.shell, centre + normal * LIMIT, -normal)
+    under_watch = crossings(arm.shell, centre + normal * (WORN * LIMIT), -normal * WORN)
     surface_centre = from_axis(under_watch[0])
 
     skin_ring, outer_ring, covers = [], [], []
@@ -69,7 +68,7 @@ def measure(name, path, strap_points):
     # Wristwear: how far it stands over the shell at the watch's centre, if it is there.
     worn = []
     for key, span in wear:
-        hits = crossings(wear_trees[key], centre + normal * LIMIT, -normal)
+        hits = crossings(wear_trees[key], centre + normal * (WORN * LIMIT), -normal * WORN)
         worn.append({"object": key, "material": materials[key], "vertices": len(meshes[key].vertices),
                      "from_wrist_mm": [round(s * 1000, 1) for s in span],
                      "over_surface_at_watch_mm": round((from_axis(hits[0]) - surface_centre) * 1000, 1) if hits else None})
@@ -146,6 +145,10 @@ for row in rows:
         row["verdict"]))
 with open(JSON_PATH, "w") as handle:
     json.dump(rows, handle, indent=1)
+# Each arm's seat in metres along the dial normal: none within the tolerance, else the difference to 0.1 mm.
+with open(SEATS, "w") as handle:
+    json.dump({r["name"]: 0.0 if abs(r["delta_centre_mm"]) <= TOLERANCE else round(r["delta_centre_mm"] / 1000, 4)
+               for r in rows}, handle, indent=1)
 HEADER = """# Wristwatch fit on each first-person arm
 
 Written by `fit.py` from the built watch and the ten arm meshes. The watch and its strap are fitted to Warren Clyde's
@@ -175,7 +178,7 @@ and 3.2 mm lower. The underside is more than 90 degrees from the dial normal.
 
 The constant poses are the rest pose and every third frame of the idles, aiming, walking, running and sprinting of a
 rifle, a pistol and the machete, and of the watch hold. They size the strap: `strap.py` pushes its inner face out
-by the worst depth plus 1 mm, at most 4.5 mm. Before is the strap fitted to the rest skin, after the strap pushed out.
+by the worst depth, at most 1.5 mm. Before is the strap fitted to the rest skin, after the strap pushed out.
 
 | Arm | Constant poses | Sinking before | Sinking after | Worst before | Worst after | Worst on the underside before | Worst on the underside after |
 |---|---|---|---|---|---|---|---|

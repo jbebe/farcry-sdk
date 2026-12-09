@@ -16,16 +16,16 @@ where its edge reaches the strap's near edge.
 
 | Arm | Axis to surface under the watch (mm) | Against Warren Clyde | Mean surface radius at the ring (mm) | Against Warren Clyde | Verdict |
 |---|---|---|---|---|---|
-| Andre | 33.3 | +0.0 | 32.2 | +0.0 | the one fit serves; its own wristwear ANDREHYPPOLITE.009 (167 vertices, 3 to 23 mm from the wrist) overlaps the strap along 6 of its 26 mm |
-| Frank | 33.3 | +0.0 | 32.2 | +0.0 | the one fit serves; its own wristwear FRANKBILDERS.007 (304 vertices, 17 to 38 mm from the wrist) overlaps the strap along 21 of its 26 mm |
-| Hakim | 33.3 | +0.0 | 32.2 | +0.0 | the one fit serves |
-| Josip | 28.5 | -4.8 | 30.4 | -1.8 | seat the watch -4.8 mm along the dial normal |
-| Marty | 33.8 | +0.5 | 32.0 | -0.2 | the one fit serves; a cuff over the back of the wrist ends 8 mm from the wrist, up to 3.0 mm over the baseline arm, 9 mm short of the strap's near edge; a cover stands up to 3.9 mm over the skin at +115 deg, on the underside |
-| Paul | 33.3 | +0.0 | 32.2 | +0.0 | the one fit serves |
-| Quarbani | 33.3 | +0.0 | 32.0 | -0.2 | the one fit serves; a cuff over the back of the wrist ends 8 mm from the wrist, up to 1.1 mm over the baseline arm, 9 mm short of the strap's near edge; a cover stands up to 6.1 mm over the skin at +110 deg, on the underside |
-| Warren Clyde | 33.3 | +0.0 | 32.2 | +0.0 | the one fit serves |
-| Xianyong | 33.3 | +0.0 | 32.2 | -0.0 | the one fit serves |
-| Warren (characters) | 30.1 | -3.2 | 35.5 | +3.3 | seat the watch -3.2 mm along the dial normal; its strap ring is +3.3 mm of radius off; the strap sinks up to 8.5 mm into the arm at -119 deg from the dial normal, on the underside (63 of 108 vertices); a cover stands up to 6.5 mm over the skin at -55 deg |
+| Andre | 25.0 | +0.0 | 32.2 | +0.0 | the one fit serves; its own wristwear ANDREHYPPOLITE.009 (167 vertices, 3 to 23 mm from the wrist) overlaps the strap along 6 of its 26 mm |
+| Frank | 25.0 | +0.0 | 32.2 | +0.0 | the one fit serves; its own wristwear FRANKBILDERS.007 (304 vertices, 17 to 38 mm from the wrist) overlaps the strap along 21 of its 26 mm |
+| Hakim | 25.0 | +0.0 | 32.2 | +0.0 | the one fit serves |
+| Josip | 24.7 | -0.3 | 30.4 | -1.8 | the one fit serves |
+| Marty | 24.9 | -0.1 | 32.0 | -0.2 | the one fit serves; the strap sinks up to 2.1 mm into the arm at -135 deg from the dial normal, on the underside (2 of 108 vertices); a cuff over the back of the wrist ends 8 mm from the wrist, up to 3.0 mm over the baseline arm, 9 mm short of the strap's near edge; a cover stands up to 3.9 mm over the skin at +115 deg, on the underside |
+| Paul | 25.0 | +0.0 | 32.2 | +0.0 | the one fit serves |
+| Quarbani | 24.8 | -0.2 | 32.0 | -0.2 | the one fit serves; the strap sinks up to 2.2 mm into the arm at -139 deg from the dial normal, on the underside (1 of 108 vertices); a cuff over the back of the wrist ends 8 mm from the wrist, up to 1.1 mm over the baseline arm, 9 mm short of the strap's near edge; a cover stands up to 6.1 mm over the skin at +110 deg, on the underside |
+| Warren Clyde | 25.0 | +0.0 | 32.2 | +0.0 | the one fit serves |
+| Xianyong | 25.0 | -0.0 | 32.2 | -0.0 | the one fit serves |
+| Warren (characters) | 30.9 | +5.9 | 35.5 | +3.3 | seat the watch +5.9 mm along the dial normal; its strap ring is +3.3 mm of radius off; the strap sinks up to 8.6 mm into the arm at -140 deg from the dial normal, on the underside (44 of 108 vertices); a cover stands up to 6.5 mm over the skin at -55 deg |
 
 ## The strap in motion
 
@@ -37,7 +37,7 @@ and 3.2 mm lower. The underside is more than 90 degrees from the dial normal.
 
 The constant poses are the rest pose and every third frame of the idles, aiming, walking, running and sprinting of a
 rifle, a pistol and the machete, and of the watch hold. They size the strap: `strap.py` pushes its inner face out
-by the worst depth plus 1 mm, at most 4.5 mm. Before is the strap fitted to the rest skin, after the strap pushed out.
+by the worst depth, at most 1.5 mm. Before is the strap fitted to the rest skin, after the strap pushed out.
 
 | Arm | Constant poses | Sinking before | Sinking after | Worst before | Worst after | Worst on the underside before | Worst on the underside after |
 |---|---|---|---|---|---|---|---|

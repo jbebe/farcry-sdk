@@ -4,7 +4,6 @@
 #include "engine/ai.h"
 #include "engine/clock.h"
 #include "engine/lua.h"
-#include "engine/memory.h"
 #include "engine/player.h"
 #include "engine/safehouse.h"
 #include "engine/sound.h"
@@ -14,20 +13,13 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 
 namespace {
-    using Wristwatch::Field;
     namespace Clock = Wristwatch::Clock;
     namespace Player = Wristwatch::Player;
     namespace Raise = Wristwatch::Raise;
 
-    // The strategy's dial offset, radians ahead of now, and its control mode.
-    constexpr ptrdiff_t kStrategyOffset = 0x74;
-    constexpr ptrdiff_t kStrategyControlMode = 0x80;
-
     constexpr float kAlertRadius = 200.0f;
-    constexpr float kTurn = 2.0f * std::numbers::pi_v<float>;
     constexpr float kMinutesInHalfDay = 720.0f;
     constexpr float kSecondsInDay = 86400.0f;
     // Real seconds a skip may take at most.
@@ -87,7 +79,7 @@ namespace {
         }
     }
 
-    void Start(float minutes) {
+    void Start(float minutes, uint8_t* pawn) {
         float scale = 0.0f;
         float now = 0.0f;
         if (!Clock::Scale(scale) || !Clock::Seconds(now) || !Wristwatch::Lua::Run(kLock)) {
@@ -97,7 +89,7 @@ namespace {
         g_total = g_toGo = minutes * 60.0f;
         g_elapsed = 0.0f;
         g_lastClock = now;
-        g_pawn = Player::Pawn();
+        g_pawn = pawn;
         g_running = true;
         Wristwatch::Sound::Play(kSoundStart, kSoundType);
         Wristwatch::Sound::ApplyPreset(kPreset);
@@ -106,13 +98,10 @@ namespace {
 
     // The minutes the dial is turned to, or 0 when the confirm is not one to act on.
     float DialMinutes(uint8_t* pawn) {
-        const uint8_t* strategy = Raise::Strategy();
-        if (strategy == nullptr || !Raise::Up() || !Raise::Ours() || !Player::Alive(pawn) ||
-            Field<int32_t>(const_cast<uint8_t*>(strategy), kStrategyControlMode) != 1) {
+        if (!Raise::Ours() || !Raise::DialOpen() || !Player::Alive(pawn)) {
             return 0.0f;
         }
-        const float offset = Field<float>(const_cast<uint8_t*>(strategy), kStrategyOffset);
-        return std::round(offset / kTurn * kMinutesInHalfDay);
+        return std::round(Raise::DialOffset() / Clock::kTurn * kMinutesInHalfDay);
     }
 
     bool Alerted(uint8_t* pawn) {
@@ -132,17 +121,16 @@ bool DialAllowed(uint8_t* pawn) {
     return g_enabled && pawn != nullptr && FastForward() && Safehouse::AnyUnlocked() && !Alerted(pawn);
 }
 
-void Tick(float seconds) {
+void Tick(float seconds, uint8_t* pawn) {
     const bool confirmed = Raise::TakeConfirm();
     if (!g_enabled) {
         return;
     }
-    uint8_t* pawn = Player::Pawn();
     if (!g_running) {
         if (confirmed && pawn != nullptr && !Alerted(pawn)) {
             const float minutes = DialMinutes(pawn);
             if (minutes >= 1.0f) {
-                Start(minutes);
+                Start(minutes, pawn);
             }
         }
         return;

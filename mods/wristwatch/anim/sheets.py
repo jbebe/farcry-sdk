@@ -1,4 +1,5 @@
-"""Contact sheets from review.py's renders: one per bank, captioned, and an overview of each bank's hold.
+"""Contact sheets from review.py's renders: one per bank, the overview of each bank's hold, the turning bank's
+five frames with a transition's re-grip, and the idle's last five frames running into its first five.
 
     python sheets.py <review folder>
 """
@@ -10,14 +11,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 FOLDER = sys.argv[1]
 CELL = (480, 270)
-COLUMNS = 4
-CAPTION = 62
-# The frame each bank is shown at in the overview: the hold, or where the clip comes closest to it.
-HOLD = {"draw_+000fw_watch_i1": "last", "draw_+000fw_watchbedroll_i1": "last", "holster_+000fw_watch_i1": "first",
-        "idle_+000fw_watch_i1": "middle", "rotate_+000fw_watchbedroll_i1": "first",
-        "transitionccw_+000fw_watch_i1": "first", "transitioncw_+000fw_watch_i1": "first",
-        "agree_+000fw_watchbedroll_i1": "first"}
+CAPTION = 44
+HOLD = {"draw_+000fw_watch_i1": -1, "draw_+000fw_watchbedroll_i1": -1, "holster_+000fw_watch_i1": 0,
+        "idle_+000fw_watch_i1": 90, "rotate_+000fw_watchbedroll_i1": 0, "transitionccw_+000fw_watch_i1": 0,
+        "transitioncw_+000fw_watch_i1": 0, "agree_+000fw_watchbedroll_i1": 0}
+TURNING = [("rotate_+000fw_watchbedroll_i1", f) for f in (0, 6, 13, 19, 26)] + [("transitioncw_+000fw_watch_i1", 16)]
+IDLE = "idle_+000fw_watch_i1"
 review = json.load(open(os.path.join(FOLDER, "review.json")))
+banks = review["banks"]
 try:
     font = ImageFont.truetype("arial.ttf", 14)
     big = ImageFont.truetype("arial.ttf", 18)
@@ -25,59 +26,49 @@ except OSError:
     font = big = ImageFont.load_default()
 
 
-def picture(bank, frame):
-    name = bank.split("_")[0] + "_" + bank.split("_")[2]
-    return Image.open(os.path.join(FOLDER, "%s_f%02d.png" % (name, frame))).convert("RGB").resize(CELL)
+def short(bank):
+    return bank.split("_")[0] + "_" + bank.split("_")[2]
 
 
-def worst(entries):
-    return max(entries, key=lambda e: max(e["right_in_left_mm"], e["left_in_right_mm"], e["right_in_case_mm"]))
+def cell(bank, f):
+    """A frame's picture, its two caption lines and whether the arms meet or a right digit cuts the watch."""
+    entry = banks[bank][str(f)]
+    image = Image.open(os.path.join(FOLDER, "%s_f%03d.png" % (short(bank), f))).convert("RGB").resize(CELL)
+    gaps, arms = entry["gap_mm"], entry["overlaps"]["left hand"] + entry["overlaps"]["left forearm"]
+    return image, [
+        "%s frame %d (f%02d)  L/R cuts %d, R digits/watch cuts %d" % (short(bank), f + 1, f, arms, entry["into_watch"]),
+        "R tip to rim: thumb %.1f, index %.1f, middle %.1f mm" % (gaps["Thumb"], gaps["Index"], gaps["Middle"])], \
+        arms + entry["into_watch"] > 0
 
 
-def caption(entry):
-    gaps = entry["gap_mm"]
-    return ["f%02d  hands overlap %d tris, R in L %.1f mm, L in R %.1f mm" % (
-                entry["frame"], entry["overlaps"], entry["right_in_left_mm"], entry["left_in_right_mm"]),
-            "R digits in watch case %.1f mm   gap to bezel: thumb %.1f mm, index %.1f mm" % (
-                entry["right_in_case_mm"], gaps["Thumb"], gaps["Index"])]
-
-
-for bank, entries in review.items():
-    if bank not in HOLD:
-        continue
-    rows = (len(entries) + COLUMNS - 1) // COLUMNS
-    top = 70
-    sheet = Image.new("RGB", (CELL[0] * COLUMNS, top + rows * (CELL[1] + CAPTION)), (28, 28, 34))
-    draw = ImageDraw.Draw(sheet)
-    bad = worst(entries)
-    depth = max(bad["right_in_left_mm"], bad["left_in_right_mm"], bad["right_in_case_mm"])
-    draw.text((8, 6), bank, font=big, fill=(255, 255, 255))
-    draw.text((8, 32), "worst remaining intersection: frame %d, %.1f mm deep (R in L %.1f, L in R %.1f, R in case %.1f), "
-              "%d overlapping triangles; red border marks it" % (
-                  bad["frame"], depth, bad["right_in_left_mm"], bad["left_in_right_mm"], bad["right_in_case_mm"],
-                  bad["overlaps"]), font=font, fill=(255, 200, 120))
-    for i, entry in enumerate(entries):
-        x, y = (i % COLUMNS) * CELL[0], top + (i // COLUMNS) * (CELL[1] + CAPTION)
-        sheet.paste(picture(bank, entry["frame"]), (x, y))
-        if entry is bad and depth > 0:
+def sheet(title, cells, columns, name):
+    rows = (len(cells) + columns - 1) // columns
+    top = 36
+    out = Image.new("RGB", (CELL[0] * columns, top + rows * (CELL[1] + CAPTION)), (28, 28, 34))
+    draw = ImageDraw.Draw(out)
+    draw.text((8, 8), title, font=big, fill=(255, 255, 255))
+    for i, (image, lines, bad) in enumerate(cells):
+        x, y = (i % columns) * CELL[0], top + (i // columns) * (CELL[1] + CAPTION)
+        out.paste(image, (x, y))
+        if bad:
             draw.rectangle([x, y, x + CELL[0] - 1, y + CELL[1] - 1], outline=(230, 40, 40), width=4)
-        for line, text in enumerate(caption(entry)):
-            draw.text((x + 6, y + CELL[1] + 4 + line * 18), text, font=font, fill=(235, 235, 235))
-    sheet.save(os.path.join(FOLDER, "sheet_%s_%s.png" % (bank.split("_")[0], bank.split("_")[2])))
+        for n, text in enumerate(lines):
+            draw.text((x + 6, y + CELL[1] + 4 + n * 18), text, font=font, fill=(235, 235, 235))
+    out.save(os.path.join(FOLDER, name))
 
-picks = []
-for bank, entries in review.items():
-    if bank not in HOLD:
-        continue
-    where = HOLD[bank]
-    entry = entries[0] if where == "first" else entries[-1] if where == "last" else entries[len(entries) // 2]
-    picks.append((bank, entry))
-sheet = Image.new("RGB", (CELL[0] * 4, 2 * (CELL[1] + 30)), (28, 28, 34))
-draw = ImageDraw.Draw(sheet)
-for i, (bank, entry) in enumerate(picks):
-    x, y = (i % 4) * CELL[0], (i // 4) * (CELL[1] + 30)
-    sheet.paste(picture(bank, entry["frame"]), (x, y))
-    draw.text((x + 6, y + CELL[1] + 6), "%s f%02d" % (bank.replace("_+000fw", "").replace("_i1", ""), entry["frame"]),
-              font=font, fill=(235, 235, 235))
-sheet.save(os.path.join(FOLDER, "sheet_overview.png"))
+
+for bank, entries in banks.items():
+    sheet("%s (red: the arms meet, or a right digit is inside the watch)" % bank,
+          [cell(bank, int(f)) for f in sorted(entries, key=int)], 4, "sheet_%s.png" % short(bank))
+cells = []
+for bank, entries in banks.items():
+    last = max(int(f) for f in entries)
+    cells.append(cell(bank, HOLD[bank] % (last + 1)))
+sheet("Each bank at its hold", cells, 4, "sheet_overview.png")
+sheet("The turning bank's frames 1, 7, 14, 20, 27 and a transition's re-grip", [cell(b, f) for b, f in TURNING], 3,
+      "sheet_turning.png")
+last = max(int(f) for f in banks[IDLE])
+seam = list(range(last - 4, last + 1)) + list(range(5))
+sheet("The idle loop's seam: its last five frames, then its first five", [cell(IDLE, f) for f in seam], len(seam),
+      "sheet_idle_seam.png")
 print("sheets written")

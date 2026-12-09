@@ -35,6 +35,9 @@ namespace {
     constexpr ptrdiff_t kEntityPosition = 0x60;
     constexpr ptrdiff_t kPawnData = 0x10;
     constexpr ptrdiff_t kDataInventoryView = 0x4F0;
+    // The pawn's effective stance in its data, and the stance swimming forces.
+    constexpr ptrdiff_t kDataEffectiveStance = 0x374;
+    constexpr int32_t kSwimmingStance = 2;
     constexpr ptrdiff_t kSceneCameraManager = 0xB8;
     constexpr ptrdiff_t kManagerLocked = 0x14;
     // The counters' health, a counter of what is left and what there can be at most.
@@ -88,6 +91,11 @@ bool Alive(uint8_t* pawn) {
 }
 
 bool InVehicle(uint8_t* pawn) { return g_currentVehicle(pawn) != nullptr; }
+
+bool Swimming(uint8_t* pawn) {
+    uint8_t* data = Field<uint8_t*>(pawn, kPawnData);
+    return data != nullptr && Field<int32_t>(data, kDataEffectiveStance) == kSwimmingStance;
+}
 
 bool CameraLocked() {
     uint8_t* terminal = g_localPlayer();

@@ -6,7 +6,7 @@
 .DESCRIPTION
     The scripts beside this one do the work, each saying what it makes. Reads the game's models from the
     install and the retail library and material files from the extracted game under tmp\; writes
-    layer\mods, mount.json and fit.md. With -Renders it also writes check renders of the built files.
+    layer\mods, mount.json, fit.md, seats.json and the plugin's src\fit.h. With -Renders it also writes check renders of the built files.
 #>
 param(
     [string]$Game = 'C:\Games\Far Cry 2',
@@ -15,12 +15,8 @@ param(
 )
 $ErrorActionPreference = "Stop"
 
-# The gitignored tmp\ and the built JackAll are in the main working tree, also when this runs from a worktree.
-$Repo = Resolve-Path "$PSScriptRoot\..\..\.."
-$MainTree = Split-Path -Parent (git -C $Repo rev-parse --path-format=absolute --git-common-dir)
+. "$PSScriptRoot\..\build-common.ps1"
 $Retail = Join-Path $MainTree "tmp\gamefiles"
-$CliPath = "tools\JackAll\src\JackAll.Cli\bin\Release\net10.0\jackall-cli.exe"
-$Cli = @($Repo, $MainTree | ForEach-Object { Join-Path $_ $CliPath } | Where-Object { Test-Path $_ })[0]
 $Layer = "$PSScriptRoot\..\layer\mods"
 $Work = "$PSScriptRoot\out\model"
 $ModelFolder = "graphics\objects\equipment\wristwatch"
@@ -47,26 +43,7 @@ $Libraries = [ordered]@{
     'testrange' = "$Retail\patch\worlds\tmpla\generated\entitylibrary.fcb"
 }
 
-# Runs a program and returns its output, throwing when it fails. The CLI reports progress on stderr,
-# which Windows PowerShell would otherwise stop the script on.
-function Exec([string]$program) {
-    $ErrorActionPreference = "Continue"
-    $output = & $program @args 2>&1 | ForEach-Object { "$_" }
-    if ($LASTEXITCODE -ne 0) {
-        $output | Select-Object -Last 20 | Write-Host
-        throw "$(Split-Path -Leaf $program) $($args[0]) failed"
-    }
-    $output
-}
-
-# Runs a Blender script, which exits 0 when it fails, so only the file it writes last tells.
-function Invoke-Blender([string]$script, [string]$expected, [string[]]$arguments) {
-    if (Test-Path $expected) { Remove-Item $expected }
-    $log = "$Work\$([IO.Path]::GetFileNameWithoutExtension($script)).log"
-    Exec $Blender --factory-startup -b --python "$PSScriptRoot\$script" '--' @arguments | Out-File $log -Encoding utf8
-    if (-not (Test-Path $expected)) { throw "$script failed, see $log" }
-    Get-Content $log | Select-String "^(strap|fit|.*dial centre)" | ForEach-Object { $_.Line }
-}
+$Show = "^(strap|fit|.*dial centre)"
 
 if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
 New-Item -ItemType Directory -Force "$Work\arms" | Out-Null
@@ -90,8 +67,8 @@ $warren = "$Work\arms\WarrenClyde.fc2model"
 
 # The strap's fit on Warren Clyde's wrist, pushed out by the clearance.json that clearance.py measured on the fit
 # without the push; then the model: the stock watch with the strap's material added and the strap added as a part.
-Invoke-Blender strap.py "$Work\strap.json" ("$Work\watch.fc2model", $warren, "$Work\arms\reuben.fc2model", "$Work\strap.json",
-    "$PSScriptRoot\clearance.json")
+Invoke-Blender "$PSScriptRoot\strap.py" "$Work\strap.json" ("$Work\watch.fc2model", $warren, "$Work\arms\reuben.fc2model",
+    "$Work\strap.json", "$PSScriptRoot\clearance.json") $Show
 Exec $Cli fc2model add-material "$Work\watch.fc2model" $StrapMaterial --from $StrapSource --name WRISTWATCH_STRAP | Out-Null
 Exec python "$PSScriptRoot\model.py" "$Work\watch.fc2model" "$Work\strap.json" $StrapMaterial "$Work\wristwatch.fc2model" `
     "$Work\places.json"
@@ -101,10 +78,12 @@ foreach ($file in "wristwatch.xbg", "wristwatch_ref.skeleton", "wristwatch_strap
     Copy-Item "$Work\extract\mods\$ModelFolder\$file" "$Layer\$ModelFolder\$file"
 }
 
-# Where the watch sits on the arm, and how each arm takes it.
+# Where the watch sits on the arm, how each arm takes it, and the header the plugin reads both from.
 Exec python "$PSScriptRoot\mount.py" $warren "$Work\wristwatch.fc2model" "$Work\strap.json" "$PSScriptRoot\mount.json"
-Invoke-Blender fit.py "$PSScriptRoot\fit.md" ("$Work\strap.json", "$PSScriptRoot\clearance.json", "$PSScriptRoot\clearance-after.json", "$Work\fit.json",
-    "$PSScriptRoot\fit.md" + $armPacks)
+Invoke-Blender "$PSScriptRoot\fit.py" "$PSScriptRoot\fit.md" ("$Work\strap.json", "$PSScriptRoot\clearance.json",
+    "$PSScriptRoot\clearance-after.json", "$Work\fit.json", "$PSScriptRoot\fit.md", "$PSScriptRoot\seats.json" + $armPacks) $Show
+Exec python "$PSScriptRoot\fit_header.py" "$PSScriptRoot\mount.json" "$PSScriptRoot\seats.json" "$PSScriptRoot\strap_shift.json" "$PSScriptRoot\..\src\fit.h" `
+    @($Arms.Keys | ForEach-Object { "$_=$($Arms[$_])" })
 
 # The archetype in each library.
 foreach ($world in $Libraries.Keys) {
@@ -123,6 +102,6 @@ if ($Renders) {
     Exec $Cli fc2model export $roundTrip -g $Game -o "$Work\built.fc2model" | Out-Null
     Exec python "$PSScriptRoot\roundtrip.py" "$Work\built.fc2model" "$Work\arms\reuben.fc2model" "$Work\roundtrip.fc2model"
     $shown = $armPacks | Where-Object { $_ -match '^(Warren Clyde|Quarbani|Marty)=' }
-    Invoke-Blender render.py "$Renders\render.log" ("$Work\roundtrip.fc2model", "$PSScriptRoot\mount.json",
-        "$Work\strap.json", $Renders + $shown)
+    Invoke-Blender "$PSScriptRoot\render.py" "$Renders\render.log" ("$Work\roundtrip.fc2model", "$PSScriptRoot\mount.json",
+        "$Work\strap.json", $Renders + $shown) $Show
 }

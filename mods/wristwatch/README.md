@@ -1,15 +1,28 @@
 # Wristwatch
 
 Unfinished. A watch worn on the left wrist that shows the game's time, raised on its own key, and
-able to fast-forward time. Only the key, the plugin's skeleton and its setting exist so far; the
-features are listed in [STATUS.md](STATUS.md).
+able to fast-forward time. The features and what is still to be tried in game are in
+[STATUS.md](STATUS.md); the design log is `docs/docs/design/wristwatch.md`.
 
-Planned: the stock watch at half size on Reuben's leather strap, sunk into the left wrist; hands
-that show the game's time; the new **Watch** control (6 by default, rebindable in Options >
-Controls) raising the wrist and putting the held item away, nothing at the wheel; left-arm clips in
-the elbow-out pose; the bed raising the same view; fast-forward outdoors from the dial, and the AI
-ignoring the player while the clock runs fast. Everything that can be data is data in `layer\`; the
-FCSE plugin in `src\` does only what data cannot reach.
+- The game's own watch at half size on Reuben's leather strap, worn on the inside of the left wrist of every
+  character, seated per character, its hands turned from the game's clock.
+- The **Watch** control (6 by default, rebindable in Options > Controls) raises the wrist and puts
+  the held item away; pressed again it lowers it. Nothing at the wheel, on a ladder, a mounted gun or
+  the hang glider, or in water.
+- The eight stock watch banks remade on the left arm only: it brings the worn watch to where the stock
+  watch is held, palm to the eye, and the right hand's turning stays the game's own. The bed raises
+  the same view.
+- Fast-forward from the dial away from a bed, once a safe house is unlocked and no merc is alerted:
+  the stock sleep's curve, no heal and no save. While the clock runs fast, at a bed too, the AI
+  ignores the player and nothing hurts them.
+
+Everything that can be data is data in `layer\`; the FCSE plugin in `src\` does only what data cannot
+reach.
+
+## Compatibility
+
+Scubrah's Patch's watch-on-a-key feature replaces the same plain-raise bank and binds 6 to its own
+watch control; install one or the other.
 
 ## Settings
 
@@ -23,13 +36,14 @@ On the plugin's page in the Mod Configuration Menu, stored under `[Wristwatch]` 
 
 ```
 src\                         the FCSE plugin
+  fit.h                      the watch's mount and arm seats, written by the model build
   watch.cpp                  the Watch press, spent once a frame
   worn.cpp                   the watch entity on the left forearm, its hands set from the game's clock
   raise.cpp                  raising and lowering the stock Watch gadget through the inventory
   skip.cpp                   the dial's confirm: runs the day's clock fast to the dialled time
   protect.cpp                the player ignored and unhurt while the clock runs fast
   engine\                    the game's own seams: the frame, the signal dispatcher, the local player and
-                             its pawn, entities and skeletons, spawning, posing, the clock and its scale,
+                             its pawn, entities and skeletons, spawning, the clock and its scale,
                              world unload, safehouses, the AI's alerts, the game profile, Lua, sound
 layer\mods\
   config\                    the toggle_watch control and its binding on foot and in the dial's map

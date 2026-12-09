@@ -6,6 +6,7 @@
 #include "engine/player.h"
 #include "fcse_api.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstring>
 
@@ -41,17 +42,20 @@ namespace {
     constexpr uint32_t kSwitch = FCSE::Crc32("switch");
     constexpr uint32_t kSkipSleep = FCSE::Crc32("skip_sleep");
     constexpr uint32_t kUseGadget = FCSE::Crc32("usegadget");
+    constexpr uint32_t kQuickSave = FCSE::Crc32("quicksave");
     // A signal no listener knows, which `usegadget` becomes while our raise is up.
     constexpr uint32_t kTaken = FCSE::Crc32("Wristwatch.Taken");
 
-    // The strategy's gadget, the bedroll's id, and the mode that has the dial's action map pushed.
+    // The strategy's gadget, the bedroll's id, the dial's angle and its offset ahead of now, and the mode that has
+    // the dial's action map pushed.
     constexpr ptrdiff_t kStrategyGadget = 0x38;
     constexpr ptrdiff_t kStrategyBedroll = 0x50;
+    constexpr ptrdiff_t kStrategyDialAngle = 0x6C;
+    constexpr ptrdiff_t kStrategyDialOffset = 0x74;
     constexpr ptrdiff_t kStrategyControlMode = 0x80;
     constexpr uint32_t kNoId = 0xFFFFFFFFu;
-    // The gadget's handle of its entity, and a handle's entity.
+    // The gadget's handle of its entity.
     constexpr ptrdiff_t kGadgetHandle = 0x08;
-    constexpr ptrdiff_t kHandleEntity = 0x0C;
     // An event's name, a game std::string: its inline text or pointer, its size and its capacity.
     constexpr ptrdiff_t kEventName = 0x0C;
     constexpr ptrdiff_t kEventNameSize = 0x1C;
@@ -70,11 +74,11 @@ namespace {
     std::atomic<bool> g_confirm{false};
     // On the game thread: a raise started and not yet up, and what to put back of the inventory.
     bool g_pending = false;
-    bool g_lowering = false;
     bool g_wasLocked = false;
     bool g_backedUp = false;
     float g_wait = 0.0f;
-    float g_lowerWait = 0.0f;
+    // Seconds to the next lowering signal, negative while not lowering.
+    float g_lowerIn = -1.0f;
 
     bool NamedEvent(const uint8_t* event, const char* name) {
         uint8_t* object = const_cast<uint8_t*>(event);
@@ -86,15 +90,14 @@ namespace {
     }
 
     void Hide(uint8_t* gadget) {
-        uint8_t* handle = Field<uint8_t*>(gadget, kGadgetHandle);
-        uint8_t* entity = handle != nullptr ? Field<uint8_t*>(handle, kHandleEntity) : nullptr;
+        uint8_t* entity = Entity::OfHandle(Field<uint8_t*>(gadget, kGadgetHandle));
         if (entity != nullptr) {
             Entity::SetVisible(entity, false);
         }
     }
 
     void __fastcall OnEquip(uint8_t* strategy, void* unused) {
-        // A bed sets the control mode before the watch comes up; every other raise is ours.
+        // Whether this raise is ours rather than a bed's.
         const bool ours = g_pending || Field<int32_t>(strategy, kStrategyControlMode) != 1;
         g_pending = false;
         if (ours && g_wantDial) {
@@ -135,16 +138,15 @@ namespace {
         g_strategy = nullptr;
         g_ours = false;
         g_pending = false;
-        g_lowering = false;
         g_backedUp = false;
         g_wasLocked = false;
         g_wait = 0.0f;
-        g_lowerWait = 0.0f;
+        g_lowerIn = -1.0f;
     }
 
     bool Allowed(uint8_t* pawn) {
-        return Player::Alive(pawn) && !Player::InVehicle(pawn) && !Player::CameraLocked() &&
-               g_equipped(Player::InventoryView(pawn)) == nullptr;
+        return Player::Alive(pawn) && !Player::InVehicle(pawn) && !Player::Swimming(pawn) &&
+               !Player::CameraLocked() && g_equipped(Player::InventoryView(pawn)) == nullptr;
     }
 
     void Start(uint8_t* pawn) {
@@ -193,6 +195,9 @@ uint32_t Filter(uint32_t signal) {
         g_confirm = true;
         return kTaken;
     }
+    if (signal == kQuickSave && g_ours) {
+        return kTaken;
+    }
     return signal;
 }
 
@@ -202,21 +207,27 @@ bool Up() { return g_strategy != nullptr; }
 
 bool Ours() { return g_ours; }
 
-const uint8_t* Strategy() { return g_strategy; }
+bool DialOpen() {
+    uint8_t* strategy = g_strategy;
+    return strategy != nullptr && Field<int32_t>(strategy, kStrategyControlMode) == 1;
+}
+
+float DialAngle() { return Field<float>(g_strategy.load(), kStrategyDialAngle); }
+
+float DialOffset() { return Field<float>(g_strategy.load(), kStrategyDialOffset); }
 
 void SetDialWanted(bool wanted) { g_wantDial = wanted; }
 
 void Lower() {
     if (g_ours && g_strategy != nullptr) {
-        g_lowering = true;
+        g_lowerIn = std::max(g_lowerIn, 0.0f);
     }
 }
 
-void Tick(float seconds, bool pressed) {
+void Tick(float seconds, bool pressed, uint8_t* pawn) {
     if (!g_enabled) {
         return;
     }
-    uint8_t* pawn = Player::Pawn();
     if (pawn == nullptr) {
         Clear();
         return;
@@ -238,12 +249,16 @@ void Tick(float seconds, bool pressed) {
     }
 
     if (g_ours && g_strategy != nullptr) {
-        // The state machine takes the signal only once the watch is held still, so it is sent until it lands.
-        g_lowering = g_lowering || pressed || Player::InVehicle(pawn) || Player::CameraLocked();
-        g_lowerWait -= seconds;
-        if (g_lowering && g_lowerWait <= 0.0f) {
-            Player::Signal(pawn, kSkipSleep);
-            g_lowerWait = kLowerWait;
+        // While lowering, sends skip_sleep every kLowerWait seconds.
+        if (pressed || Player::InVehicle(pawn) || Player::Swimming(pawn) || Player::CameraLocked()) {
+            Lower();
+        }
+        if (g_lowerIn >= 0.0f) {
+            g_lowerIn = std::max(g_lowerIn - seconds, 0.0f);
+            if (g_lowerIn == 0.0f) {
+                Player::Signal(pawn, kSkipSleep);
+                g_lowerIn = kLowerWait;
+            }
         }
     } else if (pressed && !g_pending && g_strategy == nullptr && Allowed(pawn)) {
         Start(pawn);

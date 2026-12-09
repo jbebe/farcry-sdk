@@ -1,12 +1,13 @@
 <#
 .SYNOPSIS
-    Builds the eight watch banks for a watch worn on the left wrist into the layer.
+    Builds the eight watch banks for a watch worn on the inside of the left wrist into the layer.
 
 .DESCRIPTION
     The scripts beside this one do the work, each saying what it makes. Reads the stock watch, its banks
     and Warren Clyde's arms from the install, and the worn watch from the layer; writes the banks under
-    their stock names into layer\mods. Also writes out\idle_leftonly, the idle without the right arm,
-    which is not part of the layer. With -Renders it also writes review renders and contact sheets there.
+    their stock names into layer\mods: the left arm brings the worn watch to the stock watch's place, the
+    right thumb and index tips move from the stock bezel onto the worn one's rim, the rest of the right arm
+    stays stock. With -Renders it also writes review renders and contact sheets there.
 #>
 param(
     [string]$Game = 'C:\Games\Far Cry 2',
@@ -15,11 +16,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 
-# The gitignored tmp\ and the built JackAll are in the main working tree, also when this runs from a worktree.
-$Repo = Resolve-Path "$PSScriptRoot\..\..\.."
-$MainTree = Split-Path -Parent (git -C $Repo rev-parse --path-format=absolute --git-common-dir)
-$CliPath = "tools\JackAll\src\JackAll.Cli\bin\Release\net10.0\jackall-cli.exe"
-$Cli = @($Repo, $MainTree | ForEach-Object { Join-Path $_ $CliPath } | Where-Object { Test-Path $_ })[0]
+. "$PSScriptRoot\..\build-common.ps1"
 $Layer = "$PSScriptRoot\..\layer\mods"
 $Work = "$PSScriptRoot\out"
 $Folder = "graphics\characters\_common\animations\equipment\equipped_gadget\watch"
@@ -29,29 +26,7 @@ $Banks = "draw_+000fw_watch_i1", "draw_+000fw_watchbedroll_i1", "holster_+000fw_
     "agree_+000fw_watchbedroll_i1"
 $Rig = "graphics/characters/_common/pelvis_ref.skeleton"
 
-# Runs a program and returns its output, throwing when it fails. The CLI reports progress on stderr,
-# which Windows PowerShell would otherwise stop the script on.
-function Exec([string]$program) {
-    $ErrorActionPreference = "Continue"
-    $output = & $program @args 2>&1 | ForEach-Object { "$_" }
-    if ($LASTEXITCODE -ne 0) {
-        $output | Select-Object -Last 20 | Write-Host
-        throw "$(Split-Path -Leaf $program) $($args[0]) failed"
-    }
-    $output
-}
-
-# Runs a Blender script, which exits 0 when it fails, so only the file it writes last tells.
-function Invoke-Blender([string]$script, [string]$expected, [string[]]$arguments) {
-    if (Test-Path $expected) { Remove-Item $expected }
-    $log = "$Work\$([IO.Path]::GetFileNameWithoutExtension($script)).log"
-    Exec $Blender --factory-startup -b --python "$PSScriptRoot\$script" '--' @arguments | Out-File $log -Encoding utf8
-    if ((Select-String -Path $log -Pattern "Traceback" -Quiet) -or -not (Test-Path $expected)) {
-        throw "$script failed, see $log"
-    }
-    Get-Content $log | Select-String "^(hold|draw|holster|idle|rotate|transition|agree|dropped|twist|wrote)" |
-        ForEach-Object { $_.Line }
-}
+$Show = "^(hold|wrist|draw|holster|idle|rotate|transition|agree|stock run|wrote)"
 
 if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
 New-Item -ItemType Directory -Force $Work | Out-Null
@@ -68,7 +43,8 @@ if (-not (Test-Path $Worn)) {
 }
 
 # The banks, in a copy of Warren's pack, and the same banks as the layer's files.
-Invoke-Blender bake.py "$Work\arms.fc2model" ("$Work\avatar.fc2model", "$Work\stock.fc2model", $Worn, "$Work\arms.fc2model", "$Work\bake.json")
+Invoke-Blender "$PSScriptRoot\bake.py" "$Work\arms.fc2model" ("$Work\avatar.fc2model", "$Work\stock.fc2model", $Worn,
+    "$Work\arms.fc2model", "$Work\bake.json") $Show
 Exec $Cli fc2model extract "$Work\arms.fc2model" -o "$Work\extract" --all | Out-Null
 New-Item -ItemType Directory -Force "$Layer\$Folder" | Out-Null
 foreach ($bank in $Banks) {
@@ -77,16 +53,8 @@ foreach ($bank in $Banks) {
     Copy-Item $found.FullName "$Layer\$Folder\$Prefix$bank.mab"
 }
 
-# The idle without the right arm, for a later test of the layering.
-$idle = "$($Folder -replace '\\','/')/${Prefix}idle_+000fw_watch_i1.mab"
-New-Item -ItemType Directory -Force "$Work\idle_leftonly" | Out-Null
-Invoke-Blender leftonly.py "$Work\idle_leftonly\arms.fc2model" ("$Work\arms.fc2model", "$Work\idle_leftonly\arms.fc2model", $idle)
-Exec $Cli fc2model extract "$Work\idle_leftonly\arms.fc2model" -o "$Work\idle_leftonly\extract" --all | Out-Null
-$found = Get-ChildItem -Recurse "$Work\idle_leftonly\extract" -Filter "${Prefix}idle_+000fw_watch_i1.mab" | Select-Object -First 1
-Copy-Item $found.FullName "$Work\idle_leftonly\${Prefix}idle_+000fw_watch_i1.mab"
-
 if ($Renders) {
     New-Item -ItemType Directory -Force $Renders | Out-Null
-    Invoke-Blender review.py "$Renders\review.json" ("$Work\arms.fc2model", "$Work\stock.fc2model", $Worn, $Renders)
+    Invoke-Blender "$PSScriptRoot\review.py" "$Renders\review.json" ("$Work\arms.fc2model", "$Work\stock.fc2model", $Worn, $Renders) $Show
     Exec python "$PSScriptRoot\sheets.py" $Renders
 }

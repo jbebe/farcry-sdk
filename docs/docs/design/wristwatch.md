@@ -53,6 +53,22 @@ All dated 2026-12-08.
   the watch's own hold. A little clipping in a rare clip, a reload, an unjam or an idle fidget, is
   acceptable.
 
+Dated 2026-12-09, replacing the wrist and the hold above:
+
+- **The watch is worn on the inside of the wrist**, as soldiers wear it: the watch and strap turned
+  180 degrees round the arm, 12 o'clock toward the thumb, the strap's opening under the case.
+- **The raised hold brings the forearm up from below**, leaning in about 40 degrees from upright,
+  elbow low by the body, palm turned to the eye; the dial reads tilted, 12 o'clock to the upper left.
+  An upright forearm would put the dial on its side, since the strap runs round the wrist.
+- **The right hand stays stock.** The left arm brings the worn watch's dial to where the stock watch's
+  dial is in every frame, so the right arm, the stock watch hidden in the hand and the game's pull on
+  the right hand are all the game's own. The stock hand carried over onto the worn watch, shrunk to its
+  bezel and lifted clear, jerked in game as the pull fought it; a right hand made for the new hold was
+  tried and stopped. The dial's turn about its face stays 43 degrees off the stock one: matching it
+  would need the elbow past the arm's reach.
+- **The one derived model stays.** The stock watch could be used unchanged and scaled in game, but the
+  strap exists only as part of Reuben's arm mesh, so a cut-out model is needed either way.
+
 ## What the pose study found
 
 A study scene fitted the watch to every first-person arm and posed the arms with IK:
@@ -79,12 +95,10 @@ A study scene fitted the watch to every first-person arm and posed the arms with
   the case. The hands are written from the game's clock with the stock formula; the bezel ring follows
   the stock dial angle only while the dial is open.
 - **The eight stock banks are replaced in place**, under their stock names, so no MOVE or dependency
-  entry changes and no MOVE value is claimed. The left arm holds the pose; the right arm's clips are the
-  stock ones re-aimed at the worn watch. The idle bank is one bank for both modes and keys both arms,
-  the right hand on the worn watch's bezel as the stock one is on its own; a variant keying the left
-  arm alone is built for a test of the layering and not shipped.
-- **The hidden watch's clips move onto the worn watch**, because the right hand's IK path is bound to
-  the participant `watch`, and it must land on the visible one.
+  entry changes and no MOVE value is claimed. Only the left arm's tracks change: each frame it puts the
+  worn watch's dial on the stock watch's dial. The right arm's tracks and the reference clip stay
+  stock, and the hidden watch's own clip is rewritten only so it stays at its stock place in the world
+  while the left hand moves, since the right hand's IK path is bound to the participant `watch`.
 - **The hold has zero wrist roll.** The forearm's twist bones are constrained, and where the engine
   evaluates that constraint nobody has traced
   ([sixteen bones are solved](../file-formats/skeleton.md#sixteen-bones-are-solved-not-animated)), so
@@ -100,7 +114,8 @@ A study scene fitted the watch to every first-person arm and posed the arms with
   something fails.
 - **Protection is one rule:** while the time scale is above 100 (normal is 6) the plugin sets
   `ai_IgnorePlayer` and god mode, and puts back what it found when the scale drops. It reaches the
-  stock sleep without a hook on the bed.
+  stock sleep without a hook on the bed, and DevTools' time-scale setting above 100 too, which is
+  kept: it is a developer tool (2026-12-09).
 
 ## Not yet seen in game
 
@@ -120,8 +135,6 @@ A study scene fitted the watch to every first-person arm and posed the arms with
 - **Arms the one fit does not serve:** Josip's wrist is 4.8 mm thinner, and the arm Flora, Michele
   and Nasreen share is 3.2 mm thinner with a strap ring too small for it; Andre's cord and Frank's
   wristband lie under the strap (`mods/wristwatch/model/fit.md`).
-- **A time-scale slider in DevTools above 100** switches the protection on, since the rule reads the
-  scale.
 - **Collisions** with Inventory Overhaul (the equipment backup with two guns, the key ignored with the
   notebook up), Map Overhaul (the key ignored with the map up; the watch under the sheet), Aiming
   Overhaul (Q and E lean on foot, turn the dial in the watch's map), Third Person, Combat Overhaul and

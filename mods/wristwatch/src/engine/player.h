@@ -20,6 +20,8 @@ bool Position(uint8_t* pawn, float out[3]);
 
 bool Alive(uint8_t* pawn);
 bool InVehicle(uint8_t* pawn);
+// Whether the pawn is swimming.
+bool Swimming(uint8_t* pawn);
 // Whether a cutscene owns the camera.
 bool CameraLocked();
 // The pawn's inventory view, which the inventory calls take.

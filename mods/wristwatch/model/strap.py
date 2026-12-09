@@ -23,10 +23,12 @@ from mathutils.bvhtree import BVHTree
 
 from addon import import_xbg
 
+sys.path.insert(0, HERE)
+from arm import BINS, STATION, WORN, evaluated
+
 WATCH, WARREN, REUBEN, TARGET, *CLEARANCE = sys.argv[sys.argv.index("--") + 1:]
-# The watch's size, as a share of the stock one, and its station on the forearm in metres from the wrist.
+# The watch's size, as a share of the stock one.
 SCALE = 0.5
-STATION = 0.008 + 0.044 * SCALE
 # The cluster of Warren's arm mesh holding his skin, and of Reuben's the watch glass and strap.
 ARM_OBJECT, STRAP_OBJECT = 1, 13
 # How far the strap's outer face is from the skin, as a share of the polar fit's thickness, and the
@@ -39,17 +41,23 @@ CASE_DEPTH = 0.055 * SCALE
 CASE_CLEARANCE = 0.0056
 
 # The strap's inner face is pushed out where clearance.py found it sinking into the skin of any arm in the
-# constant poses: by the worst depth plus the first number, at most the second, spread this many
-# 5 degree bins either side and faded out toward the case over this angle.
-CLEARANCE_GAP, MAX_PUSH = 0.0, 0.0015
+# constant poses: by the worst depth, at most MAX_PUSH, spread this many 5 degree bins either side and
+# faded out toward the case over this angle.
+MAX_PUSH = 0.0015
 SPREAD_BINS, FADE = 4, math.radians(10)
+# The angle round the arm of the side the watch is worn on: 0 is the back of the wrist, pi the inside.
+WORN_ANGLE = 0.0 if WORN > 0 else math.pi
 
 
-def evaluated_mesh(obj):
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph))
-    mesh.transform(obj.matrix_world)
-    return mesh
+def from_worn_side(angle, sign):
+    """The angle's distance round the arm from the worn side, positive toward the watch's 12 o'clock."""
+    return sign * ((angle - WORN_ANGLE + np.pi) % (2 * np.pi) - np.pi)
+
+
+def drop_faces(maker, faces):
+    """Deletes the faces, then the vertices left with none."""
+    bmesh.ops.delete(maker, geom=faces, context="FACES")
+    bmesh.ops.delete(maker, geom=[v for v in maker.verts if not v.link_faces], context="VERTS")
 
 
 def circle_fit(x, y):
@@ -58,7 +66,7 @@ def circle_fit(x, y):
     return solution[0], solution[1]
 
 
-def bins_fill(theta, values, count=72):
+def bins_fill(theta, values, count=BINS):
     """The smallest value in each angular bin, gaps interpolated around the circle and smoothed."""
     edges = np.linspace(-np.pi, np.pi, count + 1)
     index = np.clip(np.digitize(theta, edges) - 1, 0, count - 1)
@@ -77,7 +85,15 @@ def bins_fill(theta, values, count=72):
     return centres, full
 
 
-def empty_arcs(angles, polys, merge_deg=0.0):
+def circular_runs(flags):
+    """The runs of True in a circular bool array with a False in it, as (first, past the last) in the
+    array rolled to start at its first False, and by how much it was rolled."""
+    start = int(np.argmin(flags))
+    edges = np.diff(np.r_[False, np.roll(flags, -start), False].astype(int))
+    return start, list(zip(np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)))
+
+
+def empty_arcs(angles, polys, merge_deg):
     """The arcs round the axis no face covers, as (centre, width) in degrees, widest first; arcs
     separated by less than merge_deg of coverage count as one."""
     covered = np.zeros(3600, bool)
@@ -90,51 +106,29 @@ def empty_arcs(angles, polys, merge_deg=0.0):
         return []
     for _ in range(2):
         # Close the covered stretches shorter than merge_deg lying between empty ones.
-        k0 = int(np.argmin(covered))
-        rolled = np.roll(covered, -k0)
-        runs, start = [], None
-        for k in range(3600):
-            if rolled[k] and start is None:
-                start = k
-            if (not rolled[k] or k == 3599) and start is not None:
-                runs.append((start, k if not rolled[k] else 3600))
-                start = None
+        start, runs = circular_runs(covered)
+        rolled = np.roll(covered, -start)
         for lo, hi in runs:
-            if hi - lo < merge_deg * 10 and lo > 0 and hi < 3600:
+            if hi - lo < merge_deg * 10 and hi < 3600:
                 rolled[lo:hi] = False
-        covered = np.roll(rolled, k0)
-    k0 = int(np.argmax(covered))
-    rolled = np.roll(~covered, -k0)
-    arcs, start = [], None
-    for k in range(3600):
-        if rolled[k] and start is None:
-            start = k
-        if (not rolled[k] or k == 3599) and start is not None:
-            end = k if not rolled[k] else 3600
-            # Index i is the angle i / 10 - 180 degrees.
-            centre = ((start + end) / 2 + k0) / 10 - 180
-            arcs.append(((centre + 180) % 360 - 180, (end - start) / 10))
-            start = None
+        covered = np.roll(rolled, start)
+    start, gaps = circular_runs(~covered)
+    # Index i is the angle i / 10 - 180 degrees.
+    arcs = [((((lo + hi) / 2 + start) / 10 - 180 + 180) % 360 - 180, (hi - lo) / 10) for lo, hi in gaps]
     return sorted(arcs, key=lambda r: -r[1])
-
-
-def report_arcs(stage, angles, polys, merge_deg=0.0):
-    for centre, width in empty_arcs(angles, polys, merge_deg)[:5]:
-        print("strap: %s: empty arc %.0f deg wide, centred %+.0f deg" % (stage, width, centre))
 
 
 def refit(points, polys, frame):
     """The ring's points wound onto the arm's surface: each keeps its angle and its place along the
     arm, and sits at the skin's radius there plus the ring's own thickness. The ring is rotated
     so its axis is the arm's, and has no case; the gap where Reuben's case was is turned to the
-    back of the wrist, under ours."""
+    side the watch is worn on, under ours."""
     n, t, d, centre, bvh = frame["n"], frame["t"], frame["d"], frame["centre"], frame["bvh"]
     across_n, across_t, along = points @ n, points @ t, points @ d
     cx, cy = circle_fit(across_n, across_t)
     x, y = across_n - cx, across_t - cy
     theta, radius = np.arctan2(y, x), np.hypot(x, y)
-    centres, ring = bins_fill(theta, radius)
-    shift = -math.radians(empty_arcs(theta, polys, 15.0)[0][0])
+    shift = WORN_ANGLE - math.radians(empty_arcs(theta, polys, 15.0)[0][0])
     theta = (theta + shift + np.pi) % (2 * np.pi) - np.pi
     centres, ring = bins_fill(theta, radius)
     ring_at = np.interp(theta, np.r_[centres - 2 * np.pi, centres, centres + 2 * np.pi], np.r_[ring, ring, ring])
@@ -170,7 +164,7 @@ thumb_to_pinky = (armature.matrix_world @ armature.data.bones["L Pinky01"].head_
                   - armature.matrix_world @ armature.data.bones["L Thumb01"].head_local)
 pinky_side = across if thumb_to_pinky.dot(across) > 0 else -across
 
-arm_mesh = evaluated_mesh(warren["parts"][ARM_OBJECT])
+arm_mesh = evaluated(warren["parts"][ARM_OBJECT])
 arm_points = np.array([v.co[:] for v in arm_mesh.vertices])
 arm_bvh = BVHTree.FromPolygons([v.co[:] for v in arm_mesh.vertices], [p.vertices[:] for p in arm_mesh.polygons])
 
@@ -189,17 +183,14 @@ frame = dict(n=np.array(normal), t=np.array(across), d=np.array(along_arm),
              centre=np.array(station_point + normal * middle[0] + across * middle[1]), bvh=arm_bvh)
 
 # Reuben's strap: the watch glass and strap cluster of his arm without the faces that make his case.
-ring = evaluated_mesh(reuben["parts"][STRAP_OBJECT])
+ring = evaluated(reuben["parts"][STRAP_OBJECT])
 maker = bmesh.new()
 maker.from_mesh(ring)
 uv_layer = maker.loops.layers.uv.verify()
 case = [f for f in maker.faces
         if sum(l[uv_layer].uv[0] for l in f.loops) / len(f.loops) > 0.5
         and sum(l[uv_layer].uv[1] for l in f.loops) / len(f.loops) < 0.5]
-whole_points = np.array([v.co[:] for v in ring.vertices])
-whole_polys = [p.vertices[:] for p in ring.polygons]
-bmesh.ops.delete(maker, geom=case, context="FACES")
-bmesh.ops.delete(maker, geom=[v for v in maker.verts if not v.link_faces], context="VERTS")
+drop_faces(maker, case)
 maker.to_mesh(ring)
 maker.free()
 polys = [p.vertices[:] for p in ring.polygons]
@@ -214,26 +205,21 @@ sine, cosine = np.linalg.norm(tilt), axis @ np.array(along_arm)
 cross_matrix = np.array([[0, -tilt[2], tilt[1]], [tilt[2], 0, -tilt[0]], [-tilt[1], tilt[0], 0]])
 turn = np.eye(3) + cross_matrix + cross_matrix @ cross_matrix * ((1 - cosine) / sine ** 2) if sine > 1e-9 else np.eye(3)
 turned = (points - centroid) @ turn.T
-# Where the openings are in Reuben's ring as cut, before the refit: with his case, without it.
-cx, cy = circle_fit(turned @ frame["n"], turned @ frame["t"])
-for stage, cloud, faces in (("source", (whole_points - centroid) @ turn.T, whole_polys), ("case removed", turned, polys)):
-    report_arcs(stage, np.arctan2(cloud @ frame["t"] - cy, cloud @ frame["n"] - cx), faces)
 fitted, theta, thickness, skin_radius = refit(turned, polys, frame)
 
-# The faces under the case are dropped: those wholly within its width and depth, round the pinky side.
+# The faces under the case are dropped: those wholly within its width and depth, round the worn side.
 sign = 1.0 if float(np.dot(np.array(pinky_side), frame["t"])) > 0 else -1.0
 semi_axes = (plane.max(0) - plane.min(0)) / 2
 outer_radius = float(semi_axes.mean()) + CASE_CLEARANCE
 for vertex, place in zip(ring.vertices, fitted):
     vertex.co = Vector(place)
 angle_plus, angle_minus = CASE_HALF_WIDTH / outer_radius, -CASE_DEPTH / outer_radius
-signed = sign * theta
+signed = from_worn_side(theta, sign)
 maker = bmesh.new()
 maker.from_mesh(ring)
 maker.verts.index_update()
 under = [f for f in maker.faces if all(angle_minus < signed[v.index] < angle_plus for v in f.verts)]
-bmesh.ops.delete(maker, geom=under, context="FACES")
-bmesh.ops.delete(maker, geom=[v for v in maker.verts if not v.link_faces], context="VERTS")
+drop_faces(maker, under)
 maker.to_mesh(ring)
 maker.free()
 
@@ -241,26 +227,19 @@ maker.free()
 # its thickness. The push is a function of the angle round the arm alone.
 pushed = 0.0
 if CLEARANCE:
-    depths = json.load(open(CLEARANCE[0]))["arms"]
-    worst = np.max([a["vertex_depth_m"] for a in depths.values()], axis=0)
-    measured = np.array(json.load(open(CLEARANCE[0]))["strap_angles_rad"])
-    if len(worst) != len(measured):
-        raise ValueError("clearance.json holds no angles for its depths")
+    with open(CLEARANCE[0]) as handle:
+        worst = np.array(json.load(handle)["worst_depth_m_by_bin"])
     places = np.array([v.co[:] for v in ring.vertices]) - np.array(frame["centre"])
     angle = np.arctan2(places @ frame["t"], places @ frame["n"])
-    bins = 72
-    # The depths were measured on a strap of other vertices; they carry over by their angle round the arm.
-    where = np.minimum(((measured + np.pi) / (2 * np.pi) * bins).astype(int), bins - 1)
-    need = np.zeros(bins)
-    for b, w in zip(where, np.clip(worst + CLEARANCE_GAP, 0.0, MAX_PUSH)):
-        need[b] = max(need[b], w)
+    need = np.clip(worst, 0.0, MAX_PUSH)
     reach = np.arange(-SPREAD_BINS, SPREAD_BINS + 1)
     wide = np.max([np.roll(need, k) for k in reach], axis=0)
     kernel = 0.5 * (1 + np.cos(np.pi * np.arange(-SPREAD_BINS + 1, SPREAD_BINS) / SPREAD_BINS))
     soft = sum(w * np.roll(wide, -k) for k, w in zip(range(-SPREAD_BINS + 1, SPREAD_BINS), kernel)) / kernel.sum()
-    centres = (np.arange(bins) + 0.5) * 2 * np.pi / bins - np.pi
+    centres = (np.arange(BINS) + 0.5) * 2 * np.pi / BINS - np.pi
     push = np.interp(angle, np.r_[centres - 2 * np.pi, centres, centres + 2 * np.pi], np.r_[soft, soft, soft])
-    gap_edge = np.maximum(np.maximum(angle_minus - sign * angle, sign * angle - angle_plus), 0.0)
+    off_worn = from_worn_side(angle, sign)
+    gap_edge = np.maximum(np.maximum(angle_minus - off_worn, off_worn - angle_plus), 0.0)
     fade = np.clip(gap_edge / FADE, 0.0, 1.0)
     push *= fade * fade * (3 - 2 * fade)
     direction = np.outer(np.cos(angle), frame["n"]) + np.outer(np.sin(angle), frame["t"])
@@ -269,21 +248,25 @@ if CLEARANCE:
     pushed = float(push.max())
 
 places = np.array([v.co[:] for v in ring.vertices]) - np.array(frame["centre"])
-report_arcs("final", np.arctan2(places @ frame["t"], places @ frame["n"]), [p.vertices[:] for p in ring.polygons])
+openings = empty_arcs(np.arctan2(places @ frame["t"], places @ frame["n"]), [p.vertices[:] for p in ring.polygons], 0.0)
+if openings:
+    print("strap: largest opening %.0f deg wide, centred %+.0f deg" % (openings[0][1], openings[0][0]))
 
-# The watch's place: its dial to the back of the wrist, 12 o'clock toward the pinky, sunk until the
-# strap runs into the case.
-hit = arm_bvh.ray_cast(Vector(frame["centre"]) + normal * 0.15, -normal, 0.3)
+# The watch's place: its dial outward on the worn side, 12 o'clock toward the pinky on the back and the
+# thumb on the inside, sunk until the strap runs into the case.
+outward = normal * WORN
+twelve = pinky_side * WORN
+hit = arm_bvh.ray_cast(Vector(frame["centre"]) + outward * 0.15, -outward, 0.3)
 skin_point = Vector(hit[0])
-y_axis = -normal
-x_axis = y_axis.cross(pinky_side)
-placement = Matrix((x_axis, y_axis, pinky_side)).transposed().to_4x4()
+y_axis = -outward
+x_axis = y_axis.cross(twelve)
+placement = Matrix((x_axis, y_axis, twelve)).transposed().to_4x4()
 bpy.context.view_layer.update()
 frame_points = [o.matrix_world @ p.co for o in watch["parts"] if o.name.startswith("FRAME_LOD0")
                 for p in o.data.vertices]
 frame_heights = [p.y for p in frame_points if p.z < -0.055]
 sunk = 0.5 * (min(frame_heights) + max(frame_heights))
-position = skin_point + normal * (sunk * SCALE + thickness)
+position = skin_point + outward * (sunk * SCALE + thickness)
 placement.translation = position
 
 ring.calc_loop_triangles()

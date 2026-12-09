@@ -20,11 +20,12 @@ from mathutils.bvhtree import BVHTree
 
 from addon import convert, import_xbg
 
+sys.path.insert(0, HERE)
+from arm import WATCH_BONE, WORN
+
 WATCH, MOUNT, STRAP, OUT, *ARMS = sys.argv[sys.argv.index("--") + 1:]
-BONE = "L D Forearm twist U"
 # The minute the hands are set to, and where the camera stands, in metres from the watch.
 HOUR, MINUTE = 10, 10
-STATION = 0.03
 
 
 def look(camera, eye, target, up):
@@ -83,14 +84,7 @@ def set_time(armature):
     bpy.context.view_layer.update()
 
 
-def evaluated(obj):
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph))
-    mesh.transform(obj.matrix_world)
-    return mesh
-
-
-mount = json.load(open(MOUNT))["bones"][BONE]
+mount = json.load(open(MOUNT))["bones"][WATCH_BONE]
 study = json.load(open(STRAP))["placement"]
 log = []
 os.makedirs(OUT, exist_ok=True)
@@ -106,14 +100,14 @@ for item in ARMS:
     set_time(watch["armature"])
 
     armature = arm["armature"]
-    bone = armature.data.bones[BONE]
+    bone = armature.data.bones[WATCH_BONE]
     bind = armature.matrix_world @ convert.node_frame(bone.matrix_local)
     placed = bind @ Matrix(mount["mount"])
     watch["armature"].matrix_world = placed
     bpy.context.view_layer.update()
 
     # The dial's centre through Blender's chain against where the study put it.
-    pivot = Vector(json.load(open(MOUNT))["bones"][BONE]["self_check"]["dial_centre_in_watch"])
+    pivot = Vector(json.load(open(MOUNT))["bones"][WATCH_BONE]["self_check"]["dial_centre_in_watch"])
     study_dial = Matrix(study) @ pivot
     log.append("%s: dial centre %.3f mm from the study's, bone bind %.2e from mount.json's" % (
         name, ((placed @ pivot) - study_dial).length * 1000,
@@ -129,13 +123,20 @@ for item in ARMS:
              - armature.matrix_world @ armature.data.bones["L Thumb01"].head_local)
     across = along.cross(normal)
     pinky_side = across if pinky.dot(across) > 0 else -across
-    target = placed.translation + normal * 0.009
+    outward = normal * WORN
+    target = placed.translation + outward * 0.009
 
     close = camera_at("close", lens=50)
-    look(close, target + normal * 0.20 + pinky_side * 0.07 - along * 0.09, target, along)
+    look(close, target + outward * 0.20 + pinky_side * 0.07 - along * 0.09, target, along)
     eye = camera_at("eye", fov=75)
-    look(eye, wrist - along * 0.14 + normal * 0.20, wrist + along * 0.04, along)
-    for view, camera in (("close", close), ("eye", eye)):
+    look(eye, wrist - along * 0.14 + outward * 0.20, wrist + along * 0.04, along)
+    views = [("close", close), ("eye", eye)]
+    # The arm seen from the opposite side, from the thumb and from the little finger.
+    for view, way in (("opposite", -outward), ("thumb", -pinky_side), ("pinky", pinky_side)):
+        camera = camera_at(view, lens=50)
+        look(camera, target + way * 0.17 - along * 0.03, target, along)
+        views.append((view, camera))
+    for view, camera in views:
         scene.camera = camera
         scene.render.filepath = os.path.join(OUT, "%s_%s.png" % (name.lower().replace(" ", ""), view))
         bpy.ops.render.render(write_still=True)

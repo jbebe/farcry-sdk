@@ -7,8 +7,13 @@ one strap.py found in that model's space. Writes mount.json.
 """
 import json
 import math
+import os
 import sys
 import zipfile
+
+# The add-on's plain-Python matrix helpers, which need no Blender.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools", "BlenderFC2", "addon"))
+from transform import apply, multiply, trs_matrix
 
 ARM, WATCH, STRAP, TARGET = sys.argv[1:5]
 FOREARM, HAND = "L D Forearm twist U", "L Hand"
@@ -20,29 +25,17 @@ def identity():
     return [[1.0 if r == c else 0.0 for c in range(4)] for r in range(4)]
 
 
-def multiply(a, b):
-    return [[sum(a[r][k] * b[k][c] for k in range(4)) for c in range(4)] for r in range(4)]
-
-
 def transform(quaternion, translation):
     """The 4x4 of a rotation given as x, y, z, w and an offset, acting on column vectors."""
     # The file's quaternions are rounded, so scale each to unit length for a matrix that stays a rotation.
     size = math.sqrt(sum(c * c for c in quaternion))
-    x, y, z, w = (c / size for c in quaternion)
-    return [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), translation[0]],
-            [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x), translation[1]],
-            [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y), translation[2]],
-            [0.0, 0.0, 0.0, 1.0]]
+    return trs_matrix([c / size for c in quaternion], translation)
 
 
 def rigid_inverse(m):
     rotation = [[m[c][r] for c in range(3)] for r in range(3)]
     offset = [-sum(rotation[r][c] * m[c][3] for c in range(3)) for r in range(3)]
     return [rotation[r] + [offset[r]] for r in range(3)] + [[0.0, 0.0, 0.0, 1.0]]
-
-
-def apply(m, point):
-    return [sum(m[r][c] * point[c] for c in range(3)) + m[r][3] for r in range(3)]
 
 
 def quaternion_of(m):

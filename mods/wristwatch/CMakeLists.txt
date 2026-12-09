@@ -28,7 +28,6 @@ add_library(Wristwatch SHARED
   "src/engine/frame.cpp"
   "src/engine/input.cpp"
   "src/engine/player.cpp"
-  "src/engine/pose.cpp"
   "src/engine/spawn.cpp"
   "src/engine/world.cpp"
 )

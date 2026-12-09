@@ -16,6 +16,15 @@ from mathutils.bvhtree import BVHTree
 
 from addon import import_xbg
 
+# The arm the watch is fitted to, and the forearm bone it rides.
+BASELINE = "Warren Clyde"
+WATCH_BONE = "L D Forearm twist U"
+# The side of the wrist the watch is worn on, along the arm's normal: -1 the inside (the palm side), 1 the back.
+WORN = -1
+# The parts of a bone's name that put it on the arm side.
+SIDE_PARTS = ("Forearm", "Hand", "Index", "Middle", "Ring", "Pinky", "Thumb")
+# The bins of 5 degrees round the arm that the clearance is measured and the strap pushed out by.
+BINS = 72
 # The watch's station on the forearm in metres from the wrist, and how far along the forearm from it an
 # object counts as reaching it.
 STATION = 0.03

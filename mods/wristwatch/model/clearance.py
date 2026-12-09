@@ -18,7 +18,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from arm import Arm, crossings, evaluated
+from arm import BASELINE, BINS, SIDE_PARTS, WATCH_BONE, Arm, crossings, evaluated
 
 import bpy
 from mathutils import Vector
@@ -31,17 +31,14 @@ from addon.pack import Pack, stem
 STRAP, TARGET, *ITEMS = sys.argv[sys.argv.index("--") + 1:]
 ARMS = [item.split("=", 1) for item in ITEMS if "=" in item]
 PACKS = [item for item in ITEMS if "=" not in item]
-BASELINE = "Warren Clyde"
-# The bone the strap is bound to, and each forearm twist bone's share of the hand's roll about the forearm.
-TWIST = "L D Forearm twist U"
-SHARES = {"L D Forearm twist U": 1.0, "L M Forearm twist": 0.75, "L U Forearm twist D": 0.5, "L B Forearm twist": 0.25}
+# Each forearm twist bone's share of the hand's roll about the forearm.
+SHARES = {WATCH_BONE: 1.0, "L M Forearm twist": 0.75, "L U Forearm twist D": 0.5, "L B Forearm twist": 0.25}
 FOREARM, HAND = "L Forearm", "L Hand"
 # Every STEP-th frame of a bank is measured, and its last. Aim offsets are blended onto other banks, not posed.
 STEP = 3
 SKIPPED = ("aimoffset", "aimironoffset")
 # A skin crossing farther than this beyond a strap vertex is another part of the body, not the skin under it.
 WINDOW = 0.02
-SIDE_PARTS = ("Forearm", "Hand", "Index", "Middle", "Ring", "Pinky", "Thumb")
 # The poses seen constantly - the idles, aiming, walking, running and the watch hold - which size the strap's
 # clearance; every other clip is an extreme one, measured and reported apart.
 CONSTANT = re.compile(r"^(rest$|(idle|wsafeidle|idleready|aimcycle|aimcyclec|aimironcycle|walk|walkc|walkcrh|walkiron|"
@@ -145,7 +142,8 @@ points = np.array(strap["positions"])
 reference = Arm(dict(ARMS)[BASELINE])
 centre, along, normal, across = (np.array(v) for v in (reference.centre, reference.along, reference.normal, reference.across))
 offset = points - centre
-angles = np.degrees(np.arctan2(offset @ across, offset @ normal))
+round_arm = np.arctan2(offset @ across, offset @ normal)
+angles = np.degrees(round_arm)
 underside = np.abs(angles) > 90
 report = {}
 for name, path in ARMS:
@@ -166,7 +164,7 @@ for name, path in ARMS:
         count += 1
         shell = skin.skinned(matrices)
         bvh = BVHTree.FromPolygons([tuple(p) for p in shell], [tuple(t) for t in skin.tris])
-        carry = skin.world @ matrices[TWIST] @ np.linalg.inv(skin.world)
+        carry = skin.world @ matrices[WATCH_BONE] @ np.linalg.inv(skin.world)
         place = (points + SEATS.get(name, 0.0) * normal) @ carry[:3, :3].T + carry[:3, 3]
         origin0 = carry[:3, :3] @ centre + carry[:3, 3]
         axis = carry[:3, :3] @ along
@@ -205,6 +203,10 @@ for name, path in ARMS:
     print("clearance: %s constant poses worst %.2f mm at %+d deg in %s; extreme clips worst %.2f mm in %s" % (
         name, report[name]["worst_mm"], report[name]["worst_at_deg"], report[name]["worst_pose"],
         report[name]["extreme"]["worst_mm"], report[name]["extreme"]["worst_pose"]), flush=True)
+# The worst depth over every arm in each bin of angle round the arm, the table strap.py pushes the strap out by.
+table = np.full(BINS, -WINDOW)
+np.maximum.at(table, np.minimum(((round_arm + np.pi) / (2 * np.pi) * BINS).astype(int), BINS - 1),
+              np.max([r["vertex_depth_m"] for r in report.values()], axis=0))
 with open(TARGET, "w") as handle:
-    json.dump({"arms": report}, handle, indent=1)
+    json.dump({"arms": report, "worst_depth_m_by_bin": [float(d) for d in table]}, handle, indent=1)
 print("clearance: %d arms" % len(report), flush=True)

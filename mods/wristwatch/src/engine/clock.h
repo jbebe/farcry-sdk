@@ -1,7 +1,12 @@
 // The game's clock.
 #pragma once
 
+#include <numbers>
+
 namespace Wristwatch::Clock {
+
+// One full turn, radians.
+inline constexpr float kTurn = 2.0f * std::numbers::pi_v<float>;
 
 // False, and logged, when this build lacks the environment manager.
 bool Install();

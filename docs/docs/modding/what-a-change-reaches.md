@@ -135,6 +135,9 @@ reason is known, the linked page has it.
   [Presentation and input](../engine-internals/presentation-and-input.md).
 - **One press per map.** A key bound in two active maps arrives twice, so a toggle reads the key's
   level, not its presses.
+- **Where an on-foot control is dead.** The maps of a ladder, the hang glider, a mounted gun, a downed
+  buddy and a malaria attack do not import `common_gameplay`, so a control bound there does nothing
+  in them; swimming keeps the on-foot map, so it still fires in water (seen in data).
 - **Fixed keys.** E and Q for the machete finish and the watch cannot be rebound. Moving the use key
   moves leaving vehicles and mounted guns and healing a downed buddy with it.
 - **The pause menu** listens before the game and keeps keys such as Tab for itself.
@@ -157,6 +160,11 @@ reason is known, the linked page has it.
   multiplayer twin, the shop's and Mike's rusty variants, `.Persistent` copies, the DLC copies, its
   MOVE branches, depload entries and sound banks. Anything found by name misses some of them.
 - **Sharing a rig.** A gun given another gun's animation set takes clips from the donor.
+- **A gadget's banks replaced by path** reach every use of that gadget: the watch's eight banks play
+  for a bed's sleep as well as for a mod's own raise.
+- **A gadget raised by a plugin and then saved.** A quicksave or the pause menu's save keeps the
+  inventory's lock and the equipped gadget, while the plugin's own state of that raise is gone after
+  the load.
 - **World objects react to impact level**, not to bullets: red and yellow barrels, the outposts'
   molotov and grenade stations, ammo boxes. See [Stims and damage](../engine-internals/stims-and-damage.md).
 - **One machete death for every machete kill.** The player's sneak attack, the E finish on a downed
@@ -306,6 +314,11 @@ reason is known, the linked page has it.
 - **Zoom and the gun in frame.** A screen effect sized for the plain view is wrong through a scope,
   and the first-person gun is nearer than anything else.
 - **A new game's first day** opens on a fixed sky.
+- **The clock run fast.** A bed's sleep, a mod's own skip and DevTools' time-scale setting all raise
+  the day clock's time scale above the normal 6, so a rule keyed on the scale reaches all three; and
+  hours of weather, AI duty sets and time-of-day triggers pass in seconds while the world runs at its
+  normal speed (read from code). See
+  [Sleeping runs the clock fast](../engine-internals/time-of-day-and-lighting.md#sleeping-runs-the-clock-fast).
 
 ## Sound
 
