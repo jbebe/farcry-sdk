@@ -1,5 +1,6 @@
-# Denies shell calls that go wrong on this machine: perl anywhere, python in Bash, and native text
-# tools run from PowerShell with a double quote, which Windows PowerShell 5.1 strips from arguments.
+# Denies shell calls that go wrong on this machine: perl anywhere, python in Bash, native text tools
+# run from PowerShell with a double quote, which Windows PowerShell 5.1 strips from arguments, and
+# .NET file calls on a relative path, which resolve against the start folder and ignore cd.
 # Registered on PreToolUse with matcher Bash|PowerShell.
 
 $ErrorActionPreference = 'Stop'
@@ -25,6 +26,9 @@ if (Get-Calls 'perl[0-9.]*') {
 }
 elseif ($tool -eq 'Bash' -and (Get-Calls 'python[0-9.]*|py|pip[0-9.]*')) {
     $reason = 'Python is blocked in Bash. Use the PowerShell tool instead.'
+}
+elseif ($tool -eq 'PowerShell' -and $command -match '\[(System\.)?IO\.(File|Directory)\]::\w+\(\s*[''"](?![a-z]:[\\/]|[\\/]|\$)') {
+    $reason = '[IO.File]/[IO.Directory] resolve relative paths against the session start folder, not the cd location. Use a full path ("$PWD\name") or Get-Content/Set-Content.'
 }
 elseif ($tool -eq 'PowerShell') {
     foreach ($m in Get-Calls 'sed|awk|gawk|grep|egrep|fgrep|cut|tr|xargs|jq') {
