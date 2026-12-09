@@ -5,13 +5,13 @@ Stage: unfinished
 
 ## Features
 
-- [in progress] The stock watch at half size on Reuben's leather strap, sunk into the left wrist and worn at all times, the strap's one opening under the case and its radius 0.35 mm closer than first built - user 2026-12-08: strap, size and sink picked from renders; on Josip after the fit rounds, "it seems to be okay"
-- [in progress] Worn on the inside of the wrist, as soldiers wear it: the watch and strap turned 180 degrees round the arm; the raised hold brings the forearm up from below, leaning in about 40 degrees, palm to the eye; the right hand the stock one carried over onto the worn watch (a right hand made for the hold was tried and stopped, user: "use the original right hand animation") - user 2026-12-09, hold P4b picked from renders; the one derived model kept; the model on the inner wrist, from renders: "the renders look very good"; in game "the watch and its position is good", but the carried-over right hand jerks: the left arm now brings the worn watch to the stock watch's place so the right hand stays stock - "The anim of the right hand is good"; next: the idle's loop seam on the left arm, then the right thumb and index onto the bezel
+- [done] The stock watch at half size on Reuben's leather strap, sunk into the wrist and worn at all times, the strap's one opening under the case - user 2026-12-08: strap, size and sink picked from renders; 2026-12-09 in game: "the watch and its position is good"
+- [done] Worn on the inside of the wrist, as soldiers wear it: the watch and strap turned 180 degrees round the arm, 12 o'clock toward the thumb; the one derived model kept - user 2026-12-09: "the renders look very good", in game "the watch and its position is good"
 - [done] The strap shifted 3 mm toward the watch on Warren Clyde's, Marty's, Andre's, Frank's, Paul's and Xianyong's arms - user 2026-12-09 from in-game shots of every arm in the G3 idle (tmp\derived\wristwatch-study\g3\): "now perfect"
-- [done] Its own seat per character, by the arm model worn: Josip's 4.8 mm lower (applied in game) and the arm Flora, Michele and Nasreen share 3.2 mm lower with a strap ring too small for it; Andre's cord and Frank's wristband lie under the strap - measured in model\fit.md; only Josip seen
+- [done] Its own seat per character, by the arm model worn, measured on the inside of the wrist (model\fit.md): the base fit for nine arms, the arm Flora, Michele and Nasreen share 5.9 mm out; every arm seen in game in the G3 idle (tmp\derived\wristwatch-study\g3\) - user 2026-12-09: six needed the strap shift above, the rest as they are
 - [in progress] Its hands show the game's time
 - [in progress] A rebindable key, 6, raises the wrist to read it and puts the held item away; a toggle, and nothing at the wheel
-- [in progress] Our own left-arm clips, the right hand's turning carried over from the stock clips onto the worn watch - user 2026-12-08: the elbow-out pose picked from renders; 2026-12-09: replaced by the hold from below for the inner wrist
+- [done] The arm clips: the left arm brings the worn watch to where the stock watch is held, raised from below with the palm to the eye, its idle looping without a seam; the right arm the game's own, only its thumb and index closed onto the worn bezel (a carried-over right hand jerked in game, one made for the hold was stopped) - user 2026-12-09: "The anim of the right hand is good", then "everything works now"
 - [in progress] The bed raises the same wrist view; the palm-held watch never shows
 - [in progress] Fast-forward outdoors from the dial, a setting: once a safehouse is unlocked, on foot, where the map could be raised, with no enemies alerted; the player's own view, no heal and no autosave
 - [in progress] While the clock runs fast, at a bed too, the AI ignores the player and nothing hurts them
@@ -26,7 +26,6 @@ Stage: unfinished
 - steps the same, with an objective running: a skip, then the controls and the pause menu work - nothing
 - steps a safe house: 6 inside it; then the bed: the same wrist view, the bezel turning with A and D, no watch in the palm; the sleep heals and saves as stock - nothing
 - steps a save made with the mod: load it without the mod, and a save made without it loaded with the mod - nothing
-- steps each character, at least Warren Clyde, Flora, Andre and Marty: the watch sits on the wrist, the strap round it - Josip only
 - steps with Inventory, Aiming and Third Person Overhaul installed: 6 with a second gun, with the notebook open and mid-lean; the outside view shows the watch on the body - nothing
 
 
