@@ -6,7 +6,7 @@ Stage: unfinished
 ## Features
 
 - [done] The stock watch at half size on Reuben's leather strap, sunk into the wrist and worn at all times, the strap's one opening under the case - user 2026-12-08: strap, size and sink picked from renders; 2026-12-09 in game: "the watch and its position is good"
-- [done] The watch without its hang loop, a watch shape only - user 2026-12-09, from renders
+- [done] The watch without its hang loop, a watch shape only - user 2026-12-09: "perfect"
 - [done] Worn on the inside of the wrist, as soldiers wear it: the watch and strap turned 180 degrees round the arm, 12 o'clock toward the thumb; the one derived model kept - user 2026-12-09: "the renders look very good", in game "the watch and its position is good"
 - [done] The strap shifted 3 mm toward the watch on Warren Clyde's, Marty's, Andre's, Frank's, Paul's and Xianyong's arms - user 2026-12-09 from in-game shots of every arm in the G3 idle (tmp\derived\wristwatch-study\g3\): "now perfect"
 - [done] Its own seat per character, by the arm model worn, measured on the inside of the wrist (model\fit.md): the base fit for nine arms, the arm Flora, Michele and Nasreen share 5.9 mm out; every arm seen in game in the G3 idle (tmp\derived\wristwatch-study\g3\) - user 2026-12-09: six needed the strap shift above, the rest as they are
