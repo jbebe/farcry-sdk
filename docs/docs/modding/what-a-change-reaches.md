@@ -114,6 +114,10 @@ reason is known, the linked page has it.
   crouch-walk.
 - **Other states that take the input or the view**: a malaria attack, a buddy rescue, the player's
   death, sleeping.
+- **A cheat flag held for a while.** GodMode and IgnorePlayer are fields of the game profile, not of
+  the player, and a profile reload writes the file's values back over them. A mod that holds one
+  restores it on every way out of its window: a load, a world change, a death, a quit. See
+  [Cheat flags and economy](../engine-internals/cheat-flags-and-economy.md).
 - **The weapon's safe mode** (the tutorial and two missions, and a door): the game lowers the gun and
   refuses fire and aim, so an offset of a mod's own adds to its lowering, and one that waits for fire
   or aim waits through it.
