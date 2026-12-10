@@ -38,8 +38,8 @@ In the **Mod Configuration** menu, and under `[OutpostOverhaul]` in `bin\fcse.in
 ## Requirements
 
 - **FCSE 1.5.0 or later**, on Far Cry 2 1.03 (Steam or GOG).
-- **JackAll or the Vortex extension**, to install it. JackAll warns that the test range's files were
-  left out; they are for DevTools' test range and are not needed to play.
+- **JackAll 1.7.0 or the Vortex extension 0.6.0, or later**, to install it. Older versions can't
+  merge the patrols' brain.
 
 ## With other mods
 

@@ -1,0 +1,96 @@
+name: Outpost Overhaul release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # Nexus Mods identifiers for the Outpost Overhaul mod page. NEXUS_MOD_ID is the internal ID that
+  # v3/games/farcry2/mods/{id in the page URL} answers with, not the ID in the URL; the file ID is
+  # on the mod's Files tab under "API Info". An empty file ID skips the upload.
+  NEXUS_MOD_ID: '6317896892824'
+  NEXUS_FILE_OUTPOST_OVERHAUL: '8565507'
+
+jobs:
+  release:
+    # A 32-bit MSVC/CMake build (Far Cry 2 is a 32-bit process) - see mods/outpost-overhaul/build.ps1,
+    # which this reuses as-is. It includes tools/FCSE/include, which is why the whole repository is
+    # checked out rather than this folder alone.
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: mods/outpost-overhaul
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # History without file contents: what the release requires on Nexus is read from tags.
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Prepare the release
+        id: release
+        uses: ./.github/actions/prepare-release
+        with:
+          directory: mods/outpost-overhaul
+          tag_prefix: outpost-overhaul
+
+      - name: Check that what it requires is on Nexus Mods
+        shell: pwsh
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: python ${{ github.workspace }}/scripts/nexus_requires.py verify outpost-overhaul
+
+      - name: Build OutpostOverhaul.dll
+        shell: pwsh
+        # build.ps1 stages the DLL into layer\plugins\outpost-overhaul\.
+        run: .\build.ps1 -Config release
+
+      - name: Stage release contents
+        shell: pwsh
+        # A JackAll layer, which both installers read as-is: mods\ is the game data and plugins\ is
+        # what JackAll deploys into bin\plugins. README-release.md rather than README.md, which links
+        # to the docs by relative path, dead once the file is alone inside a zip.
+        run: |
+          if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'PowerShell 7+ is required - older Compress-Archive writes backslash entry paths, which no installer reads.' }
+          Copy-Item "layer" "stage" -Recurse
+          # The test range's copies are for DevTools' range world, which a player's game does not have.
+          if (Test-Path "stage\mods\worlds\testrange") { Remove-Item "stage\mods\worlds\testrange" -Recurse -Force }
+          Copy-Item "README-release.md" "stage\README.md"
+          if (-not (Test-Path "stage\plugins\outpost-overhaul\OutpostOverhaul.dll")) { throw 'OutpostOverhaul.dll was not staged - the zip would not be a layer.' }
+
+      - name: Zip release artifact
+        shell: pwsh
+        run: Compress-Archive -Path "stage\*" -DestinationPath "outpost-overhaul-${{ steps.release.outputs.version }}.zip"
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ steps.release.outputs.tag }}" "outpost-overhaul-${{ steps.release.outputs.version }}.zip" --title "Outpost Overhaul ${{ steps.release.outputs.version }}" --target "${{ github.sha }}" --notes-file "${{ steps.release.outputs.notes_file }}"
+
+      - name: Upload Outpost Overhaul to Nexus Mods
+        uses: ./.github/actions/nexus-upload
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          mod_id: ${{ env.NEXUS_MOD_ID }}
+          file_id: ${{ env.NEXUS_FILE_OUTPOST_OVERHAUL }}
+          filename: mods/outpost-overhaul/outpost-overhaul-${{ steps.release.outputs.version }}.zip
+          version: ${{ steps.release.outputs.version }}
+          display_name: Outpost Overhaul
+          changelog: ${{ steps.release.outputs.nexus }}
+          update_mod_version: 'true'
+
+      - name: Set what it requires on Nexus Mods
+        shell: pwsh
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: python ${{ github.workspace }}/scripts/nexus_requires.py send outpost-overhaul ${{ steps.release.outputs.version }}
+
+      - name: Update the Nexus Mods page
+        shell: pwsh
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        # The page's summary and description from assets\, going out with the version they describe.
+        run: ${{ github.workspace }}/scripts/nexus-page.ps1 -Project mods/outpost-overhaul

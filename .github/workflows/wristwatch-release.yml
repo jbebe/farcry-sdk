@@ -1,0 +1,96 @@
+name: Wristwatch release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # Nexus Mods identifiers for the Wristwatch mod page. NEXUS_MOD_ID is the internal ID that
+  # v3/games/farcry2/mods/{id in the page URL} answers with, not the ID in the URL; the file ID is
+  # on the mod's Files tab under "API Info". An empty file ID skips the upload.
+  NEXUS_MOD_ID: '6317896892823'
+  NEXUS_FILE_WRISTWATCH: '8565504'
+
+jobs:
+  release:
+    # A 32-bit MSVC/CMake build (Far Cry 2 is a 32-bit process) - see mods/wristwatch/build.ps1,
+    # which this reuses as-is. It includes tools/FCSE/include, which is why the whole repository is
+    # checked out rather than this folder alone.
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: mods/wristwatch
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # History without file contents: what the release requires on Nexus is read from tags.
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Prepare the release
+        id: release
+        uses: ./.github/actions/prepare-release
+        with:
+          directory: mods/wristwatch
+          tag_prefix: wristwatch
+
+      - name: Check that what it requires is on Nexus Mods
+        shell: pwsh
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: python ${{ github.workspace }}/scripts/nexus_requires.py verify wristwatch
+
+      - name: Build Wristwatch.dll
+        shell: pwsh
+        # build.ps1 stages the DLL into layer\plugins\wristwatch\.
+        run: .\build.ps1 -Config release
+
+      - name: Stage release contents
+        shell: pwsh
+        # A JackAll layer, which both installers read as-is: mods\ is the game data and plugins\ is
+        # what JackAll deploys into bin\plugins. README-release.md rather than README.md, which links
+        # to the docs by relative path, dead once the file is alone inside a zip.
+        run: |
+          if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'PowerShell 7+ is required - older Compress-Archive writes backslash entry paths, which no installer reads.' }
+          Copy-Item "layer" "stage" -Recurse
+          # The test range's copies are for DevTools' range world, which a player's game does not have.
+          if (Test-Path "stage\mods\worlds\testrange") { Remove-Item "stage\mods\worlds\testrange" -Recurse -Force }
+          Copy-Item "README-release.md" "stage\README.md"
+          if (-not (Test-Path "stage\plugins\wristwatch\Wristwatch.dll")) { throw 'Wristwatch.dll was not staged - the zip would not be a layer.' }
+
+      - name: Zip release artifact
+        shell: pwsh
+        run: Compress-Archive -Path "stage\*" -DestinationPath "wristwatch-${{ steps.release.outputs.version }}.zip"
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ steps.release.outputs.tag }}" "wristwatch-${{ steps.release.outputs.version }}.zip" --title "Wristwatch ${{ steps.release.outputs.version }}" --target "${{ github.sha }}" --notes-file "${{ steps.release.outputs.notes_file }}"
+
+      - name: Upload Wristwatch to Nexus Mods
+        uses: ./.github/actions/nexus-upload
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          mod_id: ${{ env.NEXUS_MOD_ID }}
+          file_id: ${{ env.NEXUS_FILE_WRISTWATCH }}
+          filename: mods/wristwatch/wristwatch-${{ steps.release.outputs.version }}.zip
+          version: ${{ steps.release.outputs.version }}
+          display_name: Wristwatch
+          changelog: ${{ steps.release.outputs.nexus }}
+          update_mod_version: 'true'
+
+      - name: Set what it requires on Nexus Mods
+        shell: pwsh
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: python ${{ github.workspace }}/scripts/nexus_requires.py send wristwatch ${{ steps.release.outputs.version }}
+
+      - name: Update the Nexus Mods page
+        shell: pwsh
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        # The page's summary and description from assets\, going out with the version they describe.
+        run: ${{ github.workspace }}/scripts/nexus-page.ps1 -Project mods/wristwatch
