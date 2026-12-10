@@ -23,7 +23,7 @@ Stage: unfinished
 ## Approvals
 
 - played: 6bd62817 2026-12-10 - "now it works alright" (the watch switching with the weapons and the map, Esc to the pause menu; on copy #3 with Inventory, Aiming, Third Person and Combat Overhaul); the test card's other nine lines cleared on the user's word that all five features work
-- page text: 431ee09c 2026-12-10 - nexus-description.bbcode, nexus-summary.txt and README-release.md read: "yes"
+- page text: 578d9d68 2026-12-10 - nexus-description.bbcode, nexus-summary.txt and README-release.md with the limits said as what you cannot do, in Reading the watch: approved
 
 
 ## Checks
