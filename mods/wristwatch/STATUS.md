@@ -37,7 +37,7 @@ Stage: unfinished
 
 ## Checks
 
-- reach: 0e5d74a9 2026-12-10 - since 82aa8fbb; the switching fix's own passes over 6ec71d2f~1..c428bab3 (fd7c7380 its fix) and c0574c01..0e5d74a9, the UFCP merge settled by JackAll's Two_mods_adding_to_one_group_both_land
+- reach: 0e5d74a9 2026-12-10 - since 82aa8fbb - the switching fix's own passes over 6ec71d2f~1..c428bab3 (fd7c7380 its fix) and c0574c01..0e5d74a9, the UFCP merge settled by JackAll's Two_mods_adding_to_one_group_both_land
 - simplify: 0e5d74a9 2026-12-10 - since f44434dd; 75823bfa..2254158d on top of the 2026-12-08 pass, the banks baking byte-identical before and after; d5147d0a is the banks rebaked, no code; c428bab3 the switching fix's pass; 0e5d74a9 reviewed inline, a stock group copied whole for the merge and a four-line filter
 
 
