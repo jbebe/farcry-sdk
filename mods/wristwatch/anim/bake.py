@@ -1,11 +1,7 @@
 """The eight watch banks remade for a watch worn on the inside of the left wrist.
 
-The left arm brings the worn watch's dial onto the stock watch's dial in every frame (left.py); the hand lies
-open, bent at the wrist to clear the right hand. The right thumb and index tips are brought from the stock
-bezel onto the worn one's rim (right.py). The right arm and hand, its other fingers, the camera and every
-other bone keep their stock tracks, and the hidden stock watch's own clip is rewritten so the watch stays
-where the stock bank has it, so the right hand's IK path aims where it always did; its reference clip stays
-stock. A bank the game loops is made to loop: its last frame is its first.
+The left arm brings the worn watch's dial onto the stock watch's dial (left.py) and the right thumb and index
+tips onto the worn rim (right.py); every other bone keeps its stock track.
 
     blender -b --python bake.py -- <avatar.fc2model> <stock.fc2model> <worn.fc2model> <out.fc2model> <log.json>
         [<bank> ...]
@@ -46,22 +42,6 @@ NUDGE_HELD, NUDGE_EASE = 1, 3
 SETTLE, SETTLE_SIGMA = 4, 1.5
 # A bone that turns less than this is written still; the writer's own threshold holds a breathing arm still.
 export_mab.STILL_ROTATION = 1e-9
-# A vertex's dominant group: the left hand with its fingers, the left forearm, the right forearm, hand and
-# fingers, and the right thumb and index.
-PIECES = {"left hand": lambda g: g.startswith("L ") and (g == "L Hand" or g[2:] in FINGERS),
-          "left forearm": lambda g: g.startswith("L ") and "Forearm" in g,
-          "right": lambda g: side_of(g) == "R", "right digits": lambda g: g in RIGHT_FINGER_BONES}
-
-
-def apply(rec, over):
-    """Pose the arm as `rec` (every bone's basis) with `over` ({bone: quaternion}) on top."""
-    for name, (location, rotation) in rec.items():
-        pb = stage.arm.pose.bones[name]
-        pb.location = location
-        pb.rotation_quaternion = rotation
-    for name, q in over.items():
-        stage.arm.pose.bones[name].rotation_quaternion = q
-    bpy.context.view_layer.update()
 
 
 def travel_fraction(points):
@@ -103,9 +83,7 @@ def solve_arm(frames, kind, hold, loop):
         steady = x if before is None else x + (prior - before)
         x, _cost, miss = left.solve(d["spine"], left.target(d["watch"]), prior, steady, steady, TURN * weights[f])
         params[f], misses[f], before = x, miss, prior
-    # Where the arm had to change its configuration within a frame, the change is spread over the frames
-    # around it: the path smoothed, and every frame solved again near it. A loop's path drifts through the
-    # arm's spare freedom; the drift is taken out first and the path smoothed round the wrap.
+    # The path smoothed (round the wrap for a loop) and every frame solved again near it.
     for _ in range(SETTLE):
         path = gaussian(close_loop(params) if loop else params, SETTLE_SIGMA, loop)
         for f, d in enumerate(frames):
@@ -135,9 +113,7 @@ def hand_pose(d, p, wrist):
 
 def clearance(trees):
     """Overlapping triangle pairs of the left hand and of the left forearm with the right side."""
-    right = trees["right"]
-    return {piece: len(trees[piece].overlap(right)) if trees[piece] and right else 0
-            for piece in ("left hand", "left forearm")}
+    return {piece: cuts(trees[piece], trees["right"]) for piece in ("left hand", "left forearm")}
 
 
 def choose_wrist(cases):
@@ -148,7 +124,7 @@ def choose_wrist(cases):
         for r in DEVIATIONS:
             hits = 0
             for d, p, right_bases in cases:
-                apply(d["rec"], left.basis(p, math.radians(e), math.radians(r), left.open_fingers()) | right_bases)
+                stage.apply(d["rec"], left.basis(p, math.radians(e), math.radians(r), left.open_fingers()) | right_bases)
                 _g, trees, _v = stage.arm_points(PIECES)
                 hits += clearance(trees)["left hand"]
             tried[(e, r)] = hits
@@ -166,8 +142,8 @@ def clear_hand(frames, final, right_bases, loop):
         base = left.wrist_of(final[f]["L Hand"])
         best = None
         for e, r, shape in NUDGES:
-            apply(d["rec"], final[f] | shapes[shape] | right_bases[f]
-                  | {"L Hand": left.hand(base[0] + math.radians(e), base[1] + math.radians(r))})
+            stage.apply(d["rec"], final[f] | shapes[shape] | right_bases[f]
+                        | {"L Hand": left.hand(base[0] + math.radians(e), base[1] + math.radians(r))})
             _g, trees, _v = stage.arm_points(PIECES)
             hits = clearance(trees)["left hand"]
             if best is None or hits < best[0]:
@@ -177,10 +153,7 @@ def clear_hand(frames, final, right_bases, loop):
         nudges.append(best[1])
 
     def reach(g, f):
-        apart = abs(g - f)
-        if loop:
-            apart = min(apart, len(frames) - 1 - apart)
-        return 1.0 if apart <= NUDGE_HELD else smooth(1.0 - (apart - NUDGE_HELD) / (NUDGE_EASE + 1.0))
+        return hold_ease(g, f, len(frames), loop, NUDGE_HELD, NUDGE_EASE)
 
     for g in range(len(frames)):
         spread = [(reach(g, f) * math.radians(n[0]), reach(g, f) * math.radians(n[1])) for f, n in enumerate(nudges)]
@@ -274,10 +247,11 @@ def readback(path, frames, solved_watch, written):
                 keep("ik_hand", *apart(d["watch"] @ root_at(clip, f), d["right"]["R Hand"]))
             else:
                 keep("hidden", *apart(node(stage.arm, "L Hand") @ root_at(clip, f), d["watch"]))
-    stock_clip = clip_for(stage.stock["pack"].clip(path), pack.rig())
+    stock_bank = stage.stock["pack"].clip(path)
+    stock_clip = clip_for(stock_bank, pack.rig())
     worst["changed_untouched_bones"] = kept_entries(stock_clip, clip_for(bank, pack.rig()), written)
     worst["reference_clip_stock"] = all(
-        bank["clips"][r["clip"]] == stage.stock["pack"].clip(path)["clips"][r["clip"]] for r in records if r.get("reference"))
+        bank["clips"][r["clip"]] == stock_bank["clips"][r["clip"]] for r in records if r.get("reference"))
     return worst
 
 
@@ -291,7 +265,6 @@ def bake(bank, wrist):
     for f, d in enumerate(frames):
         bend, fingers = hand_pose(d, weights[f], wrist)
         final.append(left.basis(params[f], bend[0], bend[1], fingers))
-    # A bend eased over a frame's neighbours can put the hand into the right one there; so again, until none.
     nudged = 0
     for _ in range(NUDGE_PASSES):
         found = clear_hand(frames, final, right_bases, bank in LOOPING)
@@ -299,19 +272,17 @@ def bake(bank, wrist):
         if not found:
             break
     for f, d in enumerate(frames):
-        apply(d["rec"], final[f] | right_bases[f])
-        groups, trees, _v = stage.arm_points(PIECES)
+        stage.apply(d["rec"], final[f] | right_bases[f])
         stage.place_worn()
         worn.append(stage.watch.matrix_world.copy())
         roots.append(node(stage.arm, "L Hand").inverted() @ d["watch"])
-        case = stage.case_frame(stage.case_worn)
+        overlaps, gaps, into_watch, _t, _v = stage.measure_arm(DIGITS)
         mm, tilt, turn = misses[f]
         report.append({"miss_mm": mm * 1000, "tilt_deg": math.degrees(tilt), "turn_deg": math.degrees(turn),
                        "hold": weights[f], "wrist_deg": [math.degrees(x) for x in left.wrist_of(final[f]["L Hand"])],
-                       "joints": left.joints(params[f]), "overlaps": clearance(trees),
+                       "joints": left.joints(params[f]), "overlaps": overlaps,
                        "stock_gap_mm": {k: v * 1000 for k, v in d["stock_gap"].items()},
-                       "gap_mm": {k: 1000 * gap(case, stage.case_worn, groups["R %s03" % k])[0] for k in DIGITS},
-                       "into_watch": cuts(trees["right digits"], placed(case, stage.whole_worn))})
+                       "gap_mm": gaps, "into_watch": into_watch})
     names = LEFT_BONES + RIGHT_FINGER_BONES
     action = bpy.data.actions.new(stem(path) + "_baked")
     action[import_mab.PROP_BANK] = path
@@ -380,7 +351,7 @@ for bank in ONLY:
     for f, d in enumerate(frames):
         bend, fingers = hand_pose(d, weights[f], (0.0, 0.0))
         plain.append(left.basis(params[f], bend[0], bend[1], fingers))
-    solved[bank] = (frames, params, misses, right.bake(frames, plain, apply, bank in LOOPING))
+    solved[bank] = (frames, params, misses, right.bake(frames, plain, bank in LOOPING))
 
 # The wrist's bend for the hold, judged over every bank's frames in the hold against the right hand as baked.
 cases = []

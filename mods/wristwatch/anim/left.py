@@ -12,26 +12,21 @@ from stage import *  # noqa: F401,F403
 
 # The stock dial's centre in the stock watch's frame; the worn watch is the stock one at half size about its root.
 STOCK_DIAL = Vector((0.0, -0.0212, 0.0))
-# Residual weights: per millimetre of the dial centre, per degree of the face's tilt and of its turn about
-# the face, per degree each joint moves from the stock arm's pose in that frame (the clavicle dearer), and
-# per degree it strays from the previous frame's solution moved as the stock arm moves.
+# Residual weights: per mm of dial centre, per degree of face tilt and turn, per degree off the stock pose
+# and off the previous frame.
 POSITION, FACE, TURN = 10.0, 10.0, 0.1
 PRIOR = np.r_[[0.1] * 3, [0.03] * 5]
 STEADY = 1.0
-# The joints' range, in degrees: the clavicle's elevation and protraction either way and its roll about
-# itself; the elbow's flexion; the forearm's pronation from the rest's full supination, which no stock bank
-# leaves; the upper arm's roll about itself; the wrist's extension, flexion and its deviation to the thumb
-# and to the little finger.
+# The limited joints' range in degrees: clavicle, elbow, forearm pronation, upper arm roll.
 CLAVICLE, CLAVICLE_ROLL = 15.0, 10.0
 ELBOW = (5.0, 145.0)
 PRONATION = 150.0
 HUMERAL_ROLL = 70.0
-EXTENSION, FLEXION, RADIAL, ULNAR = 70.0, 60.0, 20.0, 35.0
 # The open hand: each finger's three joint curls in degrees, slight, as a hand hangs relaxed.
 FINGER_CURL = {"Index": (8, 12, 6), "Middle": (10, 14, 8), "Ring": (12, 16, 9), "Pinky": (14, 18, 10),
                "Thumb": (5, 8, 6)}
 LEFT_BONES = ["L " + name for name in ARM] + ["L " + name for name in FINGERS]
-# The elbow hinges about the forearm bone's -z, which every stock left-arm pose fits exactly.
+# The elbow hinges about the forearm bone's -z.
 HINGE = Vector((0.0, 0.0, -1.0))
 ALONG = Vector((0.0, 1.0, 0.0))
 
@@ -82,11 +77,10 @@ class Left:
 
     def _turn(self, roll):
         """The palm's turn toward pronation, about the forearm, at an elbow bent 90 degrees from rest."""
-        bent = (Matrix.Rotation(math.pi / 2, 3, HINGE) @ Matrix.Rotation(roll, 3, ALONG))
+        bent = Matrix.Rotation(math.pi / 2, 3, HINGE) @ Matrix.Rotation(roll, 3, ALONG)
         palm = bent @ self.offset @ self.palm_hand
-        hinge = HINGE
         along = bent @ ALONG
-        return math.atan2(palm.dot(along.cross(hinge)), palm.dot(hinge))
+        return math.atan2(palm.dot(along.cross(HINGE)), palm.dot(HINGE))
 
     def forearm_basis(self, hinge, roll):
         return Matrix.Rotation(hinge, 3, HINGE) @ Matrix.Rotation(self.pronate * roll, 3, ALONG)
@@ -112,8 +106,13 @@ class Left:
     def miss(self, frame, target):
         """How far the worn watch at `frame` is from `target`: the dial centre in metres, the face's tilt and
         its turn about the face in radians, signed."""
-        apart = matrix_to_rotvec(target.to_3x3().normalized().transposed() @ frame.to_3x3().normalized())
-        return ((frame @ self.s.dial) - (target @ self.s.dial)).length, math.hypot(apart[0], apart[2]), apart[1]
+        pos, apart = self.offset_of(frame, target)
+        return pos.length, math.hypot(apart[0], apart[2]), apart[1]
+
+    def offset_of(self, frame, target):
+        """The dial centre's offset from `target`'s, and the rotation vector of the face's turn from it."""
+        pos = (frame @ self.s.dial) - (target @ self.s.dial)
+        return pos, matrix_to_rotvec(target.to_3x3().normalized().transposed() @ frame.to_3x3().normalized())
 
     def joints(self, p):
         """The anatomical angles of a pose in degrees: clavicle elevation, protraction (forward) and roll, the
@@ -137,9 +136,8 @@ class Left:
         def residual(p):
             _c, _u, forearm = self.fk(spine, p)
             frame = self.watch_frame(forearm)
-            pos = (frame @ self.s.dial) - (target @ self.s.dial)
-            apart = matrix_to_rotvec(target.to_3x3().normalized().transposed() @ frame.to_3x3().normalized())
-            j = self.joints(p)
+            pos, apart = self.offset_of(frame, target)
+            j =self.joints(p)
             limits = [penalty(j["clavicle_elevation"], -CLAVICLE, CLAVICLE),
                       penalty(j["clavicle_protraction"], -CLAVICLE, CLAVICLE),
                       penalty(j["clavicle_roll"], -CLAVICLE_ROLL, CLAVICLE_ROLL),
@@ -208,11 +206,3 @@ class Left:
                "L Hand": self.hand(extension, deviation)}
         out.update(fingers)
         return out
-
-    def hand_vs_forearm(self, forearm, hand):
-        """The hand's turn from its rest against the forearm's, from their posed bone matrices: the roll about
-        the forearm's own axis and the bend away from it, in degrees."""
-        turn = (forearm.to_3x3().inverted() @ hand.to_3x3() @ self.offset.inverted()).to_quaternion()
-        twist = 2.0 * math.atan2(turn.y, turn.w)
-        swing = turn @ Quaternion((0, 1, 0), twist).inverted()
-        return math.degrees(twist), math.degrees(swing.angle)

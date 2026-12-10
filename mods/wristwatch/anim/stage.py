@@ -38,6 +38,7 @@ FINGERS = ["%s0%d" % (finger, joint) for finger in ("Index", "Middle", "Ring", "
 ARM = ["Clavicle", "UpperArm", "Forearm", "Hand"]
 SIDE_PARTS = ("Forearm", "Hand", "Index", "Middle", "Ring", "Pinky", "Thumb")
 CASE_PARTS = ("FRAME_LOD0", "RING_LOD0")
+RIGHT_FINGER_BONES = ["R %s0%d" % (digit, joint) for digit in ("Thumb", "Index") for joint in (1, 2, 3)]
 
 
 def rigid(m):
@@ -127,10 +128,26 @@ def close_loop(rows):
     return rows - ramp * (rows[-1] - rows[0])
 
 
+def hold_ease(g, f, count, loop, hold, ease):
+    """How much of frame f's hold-back frame g keeps: all within `hold` frames, then eased out over `ease`
+    more (round the wrap for a loop)."""
+    apart = abs(g - f)
+    if loop:
+        apart = min(apart, count - 1 - apart)
+    return smooth(1.0 - (apart - hold) / (ease + 1.0))
+
+
 def side_of(group):
     if group and any(part in group for part in SIDE_PARTS) and group[:2] in ("L ", "R "):
         return group[0]
     return None
+
+
+# A vertex's dominant group: the left hand with its fingers, the left forearm, the right side, and the right
+# thumb and index.
+PIECES = {"left hand": lambda g: g.startswith("L ") and (g == "L Hand" or g[2:] in FINGERS),
+          "left forearm": lambda g: g.startswith("L ") and "Forearm" in g,
+          "right": lambda g: side_of(g) == "R", "right digits": lambda g: g in RIGHT_FINGER_BONES}
 
 
 class Stage:
@@ -248,6 +265,26 @@ class Stage:
         """Every pose bone's basis as it is now, evaluated."""
         ev = self.arm.evaluated_get(bpy.context.evaluated_depsgraph_get())
         return {pb.name: (pb.location.copy(), pb.rotation_quaternion.copy()) for pb in ev.pose.bones}
+
+    def apply(self, rec, over):
+        """Pose the arm as `rec` (every bone's basis) with `over` ({bone: quaternion}) on top."""
+        for name, (location, rotation) in rec.items():
+            pb = self.arm.pose.bones[name]
+            pb.location = location
+            pb.rotation_quaternion = rotation
+        for name, q in over.items():
+            self.arm.pose.bones[name].rotation_quaternion = q
+        bpy.context.view_layer.update()
+
+    def measure_arm(self, digits):
+        """The left hand's and forearm's triangle overlaps with the right side, each digit's tip gap to the
+        worn case in millimetres, the right thumb and index's cuts into the worn watch, and the pieces'
+        trees and vertices."""
+        groups, trees, verts = self.arm_points(PIECES)
+        frame = self.case_frame(self.case_worn)
+        overlaps = {p: cuts(trees[p], trees["right"]) for p in ("left hand", "left forearm")}
+        gaps = {d: 1000 * gap(frame, self.case_worn, groups["R %s03" % d])[0] for d in digits}
+        return overlaps, gaps, cuts(trees["right digits"], placed(frame, self.whole_worn)), trees, verts
 
     def frame(self, f):
         self.scene.frame_set(f + FIRST_FRAME)

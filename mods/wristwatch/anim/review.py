@@ -21,12 +21,7 @@ ALSO = {"rotate_+000fw_watchbedroll_i1": (0, 6, 13, 19, 26), "transitioncw_+000f
         "idle_+000fw_watch_i1": (0, 1, 2, 3, 4, -5, -4, -3, -2, -1, 90),
         "draw_+000fw_watch_i1": (-1,), "draw_+000fw_watchbedroll_i1": (-1,)}
 DIGITS = ("Thumb", "Index", "Middle")
-PIECES = {"left hand": lambda g: g.startswith("L ") and (g == "L Hand" or g[2:] in FINGERS),
-          "left forearm": lambda g: g.startswith("L ") and "Forearm" in g,
-          "right": lambda g: side_of(g) == "R",
-          "right digits": lambda g: g[:2] == "R " and g[2:-2] in ("Thumb", "Index") and g[2:] in FINGERS}
-# How deep under a surface a point is still taken for inside it, in metres; the pieces are open tubes, so
-# deeper is the far wall's side.
+# How deep under a surface a point is still taken for inside it, in metres.
 SKIN = 0.02
 
 
@@ -47,13 +42,11 @@ def short(bank):
 def measure():
     """Where the left arm meets the right hand, each digit's gap to the worn case, and where the right thumb
     and index cut into the worn watch."""
-    groups, trees, verts = stage.arm_points(PIECES)
-    frame = stage.case_frame(stage.case_worn)
-    return {"overlaps": {p: cuts(trees[p], trees["right"]) for p in ("left hand", "left forearm")},
+    overlaps, gaps, into_watch, trees, verts = stage.measure_arm(DIGITS)
+    return {"overlaps": overlaps,
             "right_in_left_mm": max(depth(trees[p], verts["right"][::3]) for p in ("left hand", "left forearm")),
             "left_in_right_mm": depth(trees["right"], verts["left hand"][::3] + verts["left forearm"][::3]),
-            "into_watch": cuts(trees["right digits"], placed(frame, stage.whole_worn)),
-            "gap_mm": {d: 1000 * gap(frame, stage.case_worn, groups["R %s03" % d])[0] for d in DIGITS}}
+            "into_watch": into_watch, "gap_mm": gaps}
 
 
 os.makedirs(OUT, exist_ok=True)
