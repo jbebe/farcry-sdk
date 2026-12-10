@@ -32,8 +32,12 @@ All dated 2026-12-08.
   view and the dial upright in the middle, the elbow out. Pressed again it lowers. It switches like
   any held item: 6 swaps the map or another gadget for the watch, and a weapon's or the map's key
   puts the watch away for that item, the dial open or not (2026-12-10, the user: it "doesn't work
-  like the other equipments like map and weapons"). The inventory stays locked through the raise only
-  where it was locked already, and only the plugin's own lowering puts the backed-up item back.
+  like the other equipments like map and weapons"). The watch's idle state joins `weapons.gosm.xml`'s
+  `AllowWeaponSwitch` group, which it was never in; the inventory stays locked through the raise only
+  until the watch is up, and where it was locked already; only the plugin's own lowering puts the
+  backed-up item back. Esc opens the pause menu, not the bed's cancel (the user, the same day: "esc
+  should not cancel the watch view, it should bring up the pause menu"); at a bed it still ends the
+  dial.
 - **At the wheel the key does nothing.** The watch is still worn and seen.
 - **The bed uses the same view.** The palm-held watch never shows; the bed's turning of the dial is the
   worn watch seen from the raised wrist, with the right hand turning it.

@@ -163,7 +163,9 @@ server)**. `OnUnequip` pops the map, unregisters the listener and clears the mod
 
 **The state machine's part.** In `fcxequipment.gosm.xml` the weapon-switch states go to `EquipWatch` or
 `IdleWatch` on the `hold_watch` signal; `IdleWatch` plays the breathing layer and goes to
-`AdjustHandOnWatch` and back on `adjust_hand_on_watch(_back)`. In `bedroll.gosm.xml` the group
+`AdjustHandOnWatch` and back on `adjust_hand_on_watch(_back)`. `IdleWatch` is in no group of
+`weapons.gosm.xml`, `AllowWeaponSwitch` among them, so a weapon's or the map's key does nothing while
+the watch is held, though the `watch` action map binds them through its `weapons` import. In `bedroll.gosm.xml` the group
 `IdleWatchGroup` holds the idle and answers two inputs **(read from the files)**:
 
 - **`usegadget` -> `use_watch`** into `Sleep`: `FadeOut`, `Holster`, `Show time demo`, `Wakeup`,

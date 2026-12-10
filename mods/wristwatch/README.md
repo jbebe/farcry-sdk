@@ -8,9 +8,11 @@ able to fast-forward time. The features and what is still to be tried in game ar
   character, seated per character, its hands turned from the game's clock.
 - The **Watch** control (6 by default, rebindable in Options > Controls) raises the wrist and puts
   the held item away, a gun or a gadget such as the map; pressed again it lowers it. A weapon's or the
-  map's key puts the watch away for that item, with the dial open too: the inventory is locked during
-  the raise only where it was locked already. Nothing at the wheel, on a ladder, a mounted gun or the
-  hang glider, or in water.
+  map's key puts the watch away for that item, with the dial open too: the watch's idle joins the
+  states `AllowWeaponSwitch` switches from, and the inventory is locked during the raise only until
+  the watch is up, and where it was locked already. Esc opens the pause menu; at a bed it ends the
+  dial, as in the stock game. Nothing at the wheel, on a ladder, a mounted gun or the hang glider, or
+  in water.
 - The eight stock watch banks remade on the left arm only: it brings the worn watch to where the stock
   watch is held, palm to the eye, and the right hand's turning stays the game's own. The bed raises
   the same view.
@@ -48,7 +50,9 @@ src\                         the FCSE plugin
                              its pawn, entities and skeletons, spawning, the clock and its scale,
                              world unload, safehouses, the AI's alerts, the game profile, Lua, sound
 layer\mods\
-  config\                    the toggle_watch control and its binding on foot and in the dial's map
+  config\                    the toggle_watch control and its binding on foot and in the dial's map, and
+                             Esc in the dial's map opening the pause menu
+  scripts\                   the watch's idle among the states a weapon's or the map's key switches from
   languages\                 the control's label, in every language
 layer\plugins\wristwatch\    the built plugin, staged here by build.ps1
 ```

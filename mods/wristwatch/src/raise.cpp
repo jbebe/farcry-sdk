@@ -41,6 +41,7 @@ namespace {
     constexpr uint32_t kSkipSleep = FCSE::Crc32("skip_sleep");
     constexpr uint32_t kUseGadget = FCSE::Crc32("usegadget");
     constexpr uint32_t kQuickSave = FCSE::Crc32("quicksave");
+    constexpr uint32_t kPauseMenu = FCSE::Crc32("show_pausemenu");
     // A signal no listener knows, which `usegadget` becomes while our raise is up.
     constexpr uint32_t kTaken = FCSE::Crc32("Wristwatch.Taken");
 
@@ -205,6 +206,10 @@ uint32_t Filter(uint32_t signal) {
     }
     if (signal == kQuickSave && g_ours) {
         return kTaken;
+    }
+    // At a bed the watch view's Esc ends the dial, as in the stock game.
+    if (signal == kPauseMenu && g_strategy != nullptr && !g_ours) {
+        return kSkipSleep;
     }
     return signal;
 }

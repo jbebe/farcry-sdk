@@ -1,0 +1,3 @@
+<State FullName="::Pawn Weapons/External States/FCXEquipment/Watch/States/xIdleWatch" Type="CGOExternalState">
+	<Parameter Name="refState" Value="::FCXEquipment/Watch/States/IdleWatch" />
+</State>

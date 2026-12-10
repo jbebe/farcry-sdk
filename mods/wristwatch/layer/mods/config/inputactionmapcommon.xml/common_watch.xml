@@ -8,7 +8,7 @@
 	<Binding input="kb:turn_dial" action="press" signal="rotate_dial" />
 	<Binding input="kb:turn_dial" action="release" signal="rotate_dial" />
 	<Binding input="kb:e" action="press" signal="usegadget" />
-	<Binding input="kb:escape" action="press" signal="skip_sleep" />
+	<Binding input="kb:escape" action="release" signal="show_pausemenu" />
 	<Binding input="mouse:lb" action="press" signal="usegadget" />
 	<Binding input="mouse:rb" action="press" signal="skip_sleep" />
 	<Binding input="kb:6" action="press" signal="toggle_watch" />
@@ -19,4 +19,5 @@
 	<Binding input="pad:b" action="press" signal="skip_sleep" />
 	<Binding input="pad:y" action="press" signal="skip_sleep" />
 	<Binding input="pad:back" action="press" signal="" />
+	<Binding input="pad:start" action="release" signal="show_pausemenu" />
 </ActionMap>

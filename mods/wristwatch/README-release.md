@@ -10,8 +10,8 @@ fast-forward time away from a bed.
   game's time.
 - **A Watch control**, on 6 by default and rebindable in Options > Controls, under Misc. It raises
   the wrist to read the watch and puts the held item away, a gun or the map; pressed again, it
-  lowers it. A weapon's or the map's key puts the watch away for that item. It does nothing at the
-  wheel or in water, and a quicksave waits until the watch is lowered.
+  lowers it. A weapon's or the map's key puts the watch away for that item, and Esc opens the pause
+  menu. It does nothing at the wheel or in water, and a quicksave waits until the watch is lowered.
 - **The arm comes up from below**, the palm turned to the eye, and the right hand turns the worn
   watch's bezel. The bed raises the same view.
 - **Fast-forward from the watch**: away from a bed, once a safe house is unlocked and no enemy is
@@ -30,7 +30,8 @@ In **Options > Mod Configuration Menu**, and under `[Wristwatch]` in `bin\fcse.i
 ## Requirements
 
 - **FCSE 1.5.0 or later**, on Far Cry 2 1.03 (Steam or GOG).
-- **JackAll 1.4.0 or the Vortex extension 0.4.0, or later**, to install it.
+- **JackAll 1.9.0 or the Vortex extension 0.8.0, or later**, to install it. Older versions can't
+  merge the weapon switching into the game's state machine.
 
 ## Installing
 
