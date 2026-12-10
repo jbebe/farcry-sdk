@@ -23,10 +23,9 @@ WATCHDOG = 450.0
 MARKER = 2099100000000000500
 GUARDS = [MARKER + n for n in range(1, 5)]
 POST = (416.0, 160.0)
-# The two ghost patrols on the range's road loop, and the loop's path.
+# The two ghost patrols on the range's road loop.
 JEEP = MARKER + 11
 ROVER = MARKER + 12
-LOOP = MARKER + 10
 # The player's start of the Range tab's guard post, 20 m south of it; a spot 65 m south, outside the
 # 50 m the plugin counts as near; and the far side of the range, where the post's sector is unloaded.
 NEAR = (416.0, 140.0, 16.5)
