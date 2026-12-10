@@ -41,12 +41,6 @@ namespace {
     constexpr uint32_t kSkipSleep = FCSE::Crc32("skip_sleep");
     constexpr uint32_t kUseGadget = FCSE::Crc32("usegadget");
     constexpr uint32_t kQuickSave = FCSE::Crc32("quicksave");
-    // The weapon and gadget signals the dial's action map adds to the bed's.
-    constexpr uint32_t kSelects[] = {
-        FCSE::Crc32("select_hand_to_hand_weapon"), FCSE::Crc32("select_secondary_weapon"),
-        FCSE::Crc32("select_primary_weapon"),      FCSE::Crc32("select_special_weapon"),
-        FCSE::Crc32("select_previous_weapon"),     FCSE::Crc32("select_next_weapon"),
-        FCSE::Crc32("cycleweapon"),                FCSE::Crc32("toggle_gadget")};
     // A signal no listener knows, which `usegadget` becomes while our raise is up.
     constexpr uint32_t kTaken = FCSE::Crc32("Wristwatch.Taken");
 
@@ -124,11 +118,11 @@ namespace {
         return g_event(strategy, unused, event);
     }
 
-    // Puts the inventory back as it was before our raise, its equipment too when `restore`.
-    void PutBack(uint8_t* pawn, bool restore) {
+    // Puts the inventory back as it was before our raise.
+    void PutBack(uint8_t* pawn) {
         uint8_t* view = Player::InventoryView(pawn);
         g_unlock(view);
-        if (restore && g_backedUp) {
+        if (g_backedUp) {
             g_restore(view);
         }
         if (g_wasLocked) {
@@ -148,10 +142,12 @@ namespace {
         g_lowerIn = -1.0f;
     }
 
-    bool Allowed(uint8_t* pawn) {
-        return Player::Alive(pawn) && !Player::InVehicle(pawn) && !Player::Swimming(pawn) &&
-               !Player::CameraLocked();
+    // Where the watch cannot be up: at the wheel, swimming, or with the camera taken.
+    bool Blocked(uint8_t* pawn) {
+        return Player::InVehicle(pawn) || Player::Swimming(pawn) || Player::CameraLocked();
     }
+
+    bool Allowed(uint8_t* pawn) { return Player::Alive(pawn) && !Blocked(pawn); }
 
     void Start(uint8_t* pawn) {
         uint8_t* view = Player::InventoryView(pawn);
@@ -166,7 +162,7 @@ namespace {
         g_pending = true;
         g_wait = kRaiseWait;
         if (!g_select(view, nullptr, &category)) {
-            PutBack(pawn, true);
+            PutBack(pawn);
             Clear();
             return;
         }
@@ -202,10 +198,6 @@ uint32_t Filter(uint32_t signal) {
         return kTaken;
     }
     if (signal == kQuickSave && g_ours) {
-        return kTaken;
-    }
-    const bool select = std::find(std::begin(kSelects), std::end(kSelects), signal) != std::end(kSelects);
-    if (select && g_strategy != nullptr && !g_ours) {
         return kTaken;
     }
     return signal;
@@ -244,21 +236,24 @@ void Tick(float seconds, bool pressed, uint8_t* pawn) {
     }
     uint8_t* strategy = g_strategy;
     if (strategy != nullptr) {
-        if (pressed || Player::InVehicle(pawn) || Player::Swimming(pawn) || Player::CameraLocked()) {
+        if (pressed || Blocked(pawn)) {
             Lower();
         }
         uint8_t* gadget = Field<uint8_t*>(strategy, kStrategyGadget);
         if (gadget == nullptr || g_getWielder(gadget) == nullptr) {
-            // An item the player switched to keeps the hand; only our own lowering puts back what was held.
+            // Puts back the held item only when our own lowering ended the raise.
+            if (g_lowerIn < 0.0f) {
+                g_backedUp = false;
+            }
             if (g_ours) {
-                PutBack(pawn, g_lowerIn >= 0.0f);
+                PutBack(pawn);
             }
             Clear();
             return;
         }
         Hide(gadget);
     } else if (g_pending && (g_wait -= seconds) <= 0.0f) {
-        PutBack(pawn, true);
+        PutBack(pawn);
         Clear();
     }
 
