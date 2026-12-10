@@ -20,7 +20,7 @@ Stage: unfinished
 
 ## To validate
 
-- range Guard post arena: kill the four guards by any means and step within 50 m: the post's map icon turns from red to the game's own, and the game's banner at the top reads "1/57 Guard Posts on your side" with the guard post's icon and the banner's own sound; in Hungarian "1/57 Å‘rposzt Ã¡ll az oldaladon" - the icon and the English banner in fc2drive's screenshots, the sound unheard, the ten translations mine and unread by a speaker
+- range Guard post arena: kill the four guards by any means and step within 50 m: the post's map icon turns from red to the game's own, and the game's banner at the top reads "1/57 Guard Posts on your side" with the guard post's icon and the banner's own sound; in Hungarian "1/57 őrposzt áll az oldaladon" - the icon and the English banner in fc2drive's screenshots, the sound unheard, the ten translations mine and unread by a speaker
 - range Guard post arena: leave until the post unloads and come back: the guards are there, rifles slung, with no buddy marker over them, and do not attack when you walk among them, bump one, fire beside them, wound one, drive a car in or sit at their mounted gun; save there and load: the same - on foot under fc2drive, the car and the gun nothing
 - range Guard post arena: kill a friendly guard, with a gun, a grenade or a car: the icon turns red and the other guards attack - a gun under fc2drive, the rest nothing
 - range Guard post arena: wait by the road: a patrol car has every seat crewed and passes the post, hostile or yours, with no fight; its crew gets out for you, a gunner staying on his gun; a patrol on foot walks the loop - fc2drive only
