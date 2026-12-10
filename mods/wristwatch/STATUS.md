@@ -37,8 +37,8 @@ Stage: unfinished
 
 ## Checks
 
-- reach: 417a4648 2026-12-10 - since 82aa8fbb
-- simplify: 2254158d 2026-12-10 - since f44434dd; 75823bfa..2254158d on top of the 2026-12-08 pass, the banks baking byte-identical before and after
+- reach: d5147d0a 2026-12-10 - since 82aa8fbb
+- simplify: d5147d0a 2026-12-10 - since f44434dd; 75823bfa..2254158d on top of the 2026-12-08 pass, the banks baking byte-identical before and after; d5147d0a is the banks rebaked, no code
 
 
 ## Release order
