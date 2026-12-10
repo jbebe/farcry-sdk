@@ -11,7 +11,8 @@ fast-forward time away from a bed.
 - **A Watch control**, on 6 by default and rebindable in Options > Controls, under Misc. It raises
   the wrist to read the watch and puts the held item away, a gun or the map; pressed again, it
   lowers it. A weapon's or the map's key puts the watch away for that item, and Esc opens the pause
-  menu. It does nothing at the wheel or in water, and a quicksave waits until the watch is lowered.
+  menu. You cannot equip it in a vehicle or while swimming, and you cannot quicksave while it is
+  raised.
 - **The arm comes up from below**, the palm turned to the eye, and the right hand turns the worn
   watch's bezel. The bed raises the same view.
 - **Fast-forward from the watch**: away from a bed, once a safe house is unlocked and no enemy is

@@ -11,8 +11,8 @@ able to fast-forward time. The features and what is still to be tried in game ar
   map's key puts the watch away for that item, with the dial open too: the watch's idle joins the
   states `AllowWeaponSwitch` switches from, and the inventory is locked during the raise only until
   the watch is up, and where it was locked already. Esc opens the pause menu; at a bed it ends the
-  dial, as in the stock game. Nothing at the wheel, on a ladder, a mounted gun or the hang glider, or
-  in water.
+  dial, as in the stock game. It cannot be raised in a vehicle, on a ladder, a mounted gun or the hang
+  glider, or while swimming.
 - The eight stock watch banks remade on the left arm only: it brings the worn watch to where the stock
   watch is held, palm to the eye, and the right hand's turning stays the game's own. The bed raises
   the same view.
