@@ -49,10 +49,6 @@ def node(obj, name):
     return obj.matrix_world @ convert.node_frame(obj.pose.bones[name].matrix)
 
 
-def to_np(v):
-    return np.array([v[0], v[1], v[2]], float)
-
-
 def rotvec_to_matrix(v):
     angle = float(np.linalg.norm(v))
     if angle < 1e-12:
@@ -317,10 +313,6 @@ class Stage:
     def view(self, point):
         co = world_to_camera_view(self.scene, self.eye, point)
         return co.x, co.y, co.z
-
-
-def stem_of(path):
-    return os.path.splitext(os.path.basename(path))[0].lower()
 
 
 def gap(case_frame, case, points):
