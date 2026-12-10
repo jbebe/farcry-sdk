@@ -38,8 +38,8 @@ Stage: unfinished
 
 ## Checks
 
-- reach: d5147d0a 2026-12-10 - since 82aa8fbb
-- simplify: d5147d0a 2026-12-10 - since f44434dd; 75823bfa..2254158d on top of the 2026-12-08 pass, the banks baking byte-identical before and after; d5147d0a is the banks rebaked, no code
+- reach: fd7c7380 2026-12-10 - since 82aa8fbb; the switching fix's own pass over 6ec71d2f~1..c428bab3, fd7c7380 its fix
+- simplify: fd7c7380 2026-12-10 - since f44434dd; 75823bfa..2254158d on top of the 2026-12-08 pass, the banks baking byte-identical before and after; d5147d0a is the banks rebaked, no code; c428bab3 the switching fix's pass
 
 
 ## Release order
