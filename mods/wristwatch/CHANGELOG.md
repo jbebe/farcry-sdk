@@ -7,7 +7,7 @@ Notable changes to Wristwatch, loosely following
 
 ### Added
 - **A watch worn on the inside of the left wrist**, as soldiers wear it: the game's own watch at half size, without its hang loop, on a leather strap, on every one of the player's arms, seated to each. Its hands show the game's time.
-- **The Watch control raises the wrist** to read it and puts the held item away; pressed again, it lowers it, and a quicksave waits until it is lowered. It does nothing at the wheel or in water.
+- **The Watch control raises the wrist** to read it and puts the held item away, a gun or the map; pressed again, it lowers it, and a quicksave waits until it is lowered. A weapon's or the map's key puts the watch away for that item, as between any two items you hold. It does nothing at the wheel or in water.
 - **The arm comes up from below to read the watch**, the palm turned to the eye, and the right hand turns the worn watch's bezel; the bed raises the same view.
 - **Fast-forward from the watch**, a setting that is on by default: away from a bed, once a safe house is unlocked and no enemy is alerted, turn the dial up to twelve hours ahead and confirm. There is no healing and no save.
 - **While the clock runs fast**, at a bed too, enemies ignore you and nothing hurts you.

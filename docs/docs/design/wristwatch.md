@@ -29,7 +29,11 @@ All dated 2026-12-08.
   minute.
 - **A new rebindable key, a toggle like the map's**, on `6` by default, free in the stock game and in
   our mods. It puts the held item away and raises the left wrist, the forearm level across the
-  view and the dial upright in the middle, the elbow out. Pressed again it lowers.
+  view and the dial upright in the middle, the elbow out. Pressed again it lowers. It switches like
+  any held item: 6 swaps the map or another gadget for the watch, and a weapon's or the map's key
+  puts the watch away for that item, the dial open or not (2026-12-10, the user: it "doesn't work
+  like the other equipments like map and weapons"). The inventory stays locked through the raise only
+  where it was locked already, and only the plugin's own lowering puts the backed-up item back.
 - **At the wheel the key does nothing.** The watch is still worn and seen.
 - **The bed uses the same view.** The palm-held watch never shows; the bed's turning of the dial is the
   worn watch seen from the raised wrist, with the right hand turning it.
@@ -135,7 +139,8 @@ A study scene fitted the watch to every first-person arm and posed the arms with
 - **Arms the one fit does not serve:** Josip's wrist is 4.8 mm thinner, and the arm Flora, Michele
   and Nasreen share is 3.2 mm thinner with a strap ring too small for it; Andre's cord and Frank's
   wristband lie under the strap (`mods/wristwatch/model/fit.md`).
-- **Collisions** with Inventory Overhaul (the equipment backup with two guns, the key ignored with the
-  notebook up), Map Overhaul (the key ignored with the map up; the watch under the sheet), Aiming
+- **Collisions** with Inventory Overhaul (the equipment backup with two guns, the notebook swapped
+  for the watch as the map is), Map Overhaul (the sheet swapped for the watch; the watch under the
+  sheet), Aiming
   Overhaul (Q and E lean on foot, turn the dial in the watch's map), Third Person, Combat Overhaul and
   Scubrah's Patch (which replaces the plain raise bank and edits `bedroll.gosm.xml`).

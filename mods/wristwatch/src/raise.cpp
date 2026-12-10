@@ -18,7 +18,6 @@ namespace {
     using ViewFn = void(__fastcall*)(uint8_t* view);
     using LockedFn = bool(__fastcall*)(uint8_t* view);
     using SelectFn = bool(__fastcall*)(uint8_t* view, void* unused, const uint32_t* category);
-    using EquippedFn = void*(__fastcall*)(uint8_t* view);
     using WielderFn = void*(__fastcall*)(uint8_t* gadget);
     using EquipFn = void(__fastcall*)(uint8_t* strategy, void* unused);
     using EventFn = bool(__fastcall*)(uint8_t* strategy, void* unused, const uint8_t* event);
@@ -29,7 +28,6 @@ namespace {
     FCSE::Relocation<ViewFn> g_lock{FCSE::Uplay(0x001260C0)};
     FCSE::Relocation<ViewFn> g_restore{FCSE::Uplay(0x0012B3A0)};
     FCSE::Relocation<SelectFn> g_select{FCSE::Uplay(0x0012E400)};
-    FCSE::Relocation<EquippedFn> g_equipped{FCSE::Uplay(0x00129E20)};
     // CEquipmentBase::GetWielder: the pawn holding the gadget, which is its strategy's +0x38.
     FCSE::Relocation<WielderFn> g_getWielder{FCSE::Uplay(0x00156BA0)};
     // CGadgetUseWatchStrategy's OnEquip, and its OnEvent: __thiscall with the event as its one stack argument.
@@ -43,6 +41,12 @@ namespace {
     constexpr uint32_t kSkipSleep = FCSE::Crc32("skip_sleep");
     constexpr uint32_t kUseGadget = FCSE::Crc32("usegadget");
     constexpr uint32_t kQuickSave = FCSE::Crc32("quicksave");
+    // The weapon and gadget signals the dial's action map adds to the bed's.
+    constexpr uint32_t kSelects[] = {
+        FCSE::Crc32("select_hand_to_hand_weapon"), FCSE::Crc32("select_secondary_weapon"),
+        FCSE::Crc32("select_primary_weapon"),      FCSE::Crc32("select_special_weapon"),
+        FCSE::Crc32("select_previous_weapon"),     FCSE::Crc32("select_next_weapon"),
+        FCSE::Crc32("cycleweapon"),                FCSE::Crc32("toggle_gadget")};
     // A signal no listener knows, which `usegadget` becomes while our raise is up.
     constexpr uint32_t kTaken = FCSE::Crc32("Wristwatch.Taken");
 
@@ -120,11 +124,11 @@ namespace {
         return g_event(strategy, unused, event);
     }
 
-    // Puts the inventory back as it was before our raise.
-    void PutBack(uint8_t* pawn) {
+    // Puts the inventory back as it was before our raise, its equipment too when `restore`.
+    void PutBack(uint8_t* pawn, bool restore) {
         uint8_t* view = Player::InventoryView(pawn);
         g_unlock(view);
-        if (g_backedUp) {
+        if (restore && g_backedUp) {
             g_restore(view);
         }
         if (g_wasLocked) {
@@ -146,7 +150,7 @@ namespace {
 
     bool Allowed(uint8_t* pawn) {
         return Player::Alive(pawn) && !Player::InVehicle(pawn) && !Player::Swimming(pawn) &&
-               !Player::CameraLocked() && g_equipped(Player::InventoryView(pawn)) == nullptr;
+               !Player::CameraLocked();
     }
 
     void Start(uint8_t* pawn) {
@@ -162,20 +166,22 @@ namespace {
         g_pending = true;
         g_wait = kRaiseWait;
         if (!g_select(view, nullptr, &category)) {
-            PutBack(pawn);
+            PutBack(pawn, true);
             Clear();
             return;
         }
         Player::Signal(pawn, kSwitch);
-        g_lock(view);
+        if (g_wasLocked) {
+            g_lock(view);
+        }
     }
 }
 
 namespace Wristwatch::Raise {
 
 bool Install() {
-    g_enabled = g_isLocked && g_backup && g_unlock && g_lock && g_restore && g_select && g_equipped && g_getWielder &&
-                g_equipSite && g_eventSite;
+    g_enabled = g_isLocked && g_backup && g_unlock && g_lock && g_restore && g_select && g_getWielder && g_equipSite &&
+                g_eventSite;
     if (!g_enabled) {
         FCSE::ApiPointer()->Log("raise: off, the inventory's or the watch strategy's calls were not found");
         return false;
@@ -196,6 +202,10 @@ uint32_t Filter(uint32_t signal) {
         return kTaken;
     }
     if (signal == kQuickSave && g_ours) {
+        return kTaken;
+    }
+    const bool select = std::find(std::begin(kSelects), std::end(kSelects), signal) != std::end(kSelects);
+    if (select && g_strategy != nullptr && !g_ours) {
         return kTaken;
     }
     return signal;
@@ -234,25 +244,26 @@ void Tick(float seconds, bool pressed, uint8_t* pawn) {
     }
     uint8_t* strategy = g_strategy;
     if (strategy != nullptr) {
+        if (pressed || Player::InVehicle(pawn) || Player::Swimming(pawn) || Player::CameraLocked()) {
+            Lower();
+        }
         uint8_t* gadget = Field<uint8_t*>(strategy, kStrategyGadget);
         if (gadget == nullptr || g_getWielder(gadget) == nullptr) {
+            // An item the player switched to keeps the hand; only our own lowering puts back what was held.
             if (g_ours) {
-                PutBack(pawn);
+                PutBack(pawn, g_lowerIn >= 0.0f);
             }
             Clear();
             return;
         }
         Hide(gadget);
     } else if (g_pending && (g_wait -= seconds) <= 0.0f) {
-        PutBack(pawn);
+        PutBack(pawn, true);
         Clear();
     }
 
     if (g_ours && g_strategy != nullptr) {
         // While lowering, sends skip_sleep every kLowerWait seconds.
-        if (pressed || Player::InVehicle(pawn) || Player::Swimming(pawn) || Player::CameraLocked()) {
-            Lower();
-        }
         if (g_lowerIn >= 0.0f) {
             g_lowerIn = std::max(g_lowerIn - seconds, 0.0f);
             if (g_lowerIn == 0.0f) {

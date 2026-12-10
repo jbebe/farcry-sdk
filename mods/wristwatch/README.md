@@ -7,8 +7,10 @@ able to fast-forward time. The features and what is still to be tried in game ar
 - The game's own watch at half size on Reuben's leather strap, worn on the inside of the left wrist of every
   character, seated per character, its hands turned from the game's clock.
 - The **Watch** control (6 by default, rebindable in Options > Controls) raises the wrist and puts
-  the held item away; pressed again it lowers it. Nothing at the wheel, on a ladder, a mounted gun or
-  the hang glider, or in water.
+  the held item away, a gun or a gadget such as the map; pressed again it lowers it. A weapon's or the
+  map's key puts the watch away for that item, the dial's action map carrying those keys too; the
+  inventory is locked during the raise only where it was locked already. Nothing at the wheel, on a
+  ladder, a mounted gun or the hang glider, or in water.
 - The eight stock watch banks remade on the left arm only: it brings the worn watch to where the stock
   watch is held, palm to the eye, and the right hand's turning stays the game's own. The bed raises
   the same view.

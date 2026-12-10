@@ -1,5 +1,7 @@
 <ActionMap name="common_watch">
 	<import actionmap="common_watch_remap" optional="" />
+	<import actionmap="common_weapons_remap" optional="" />
+	<import actionmap="common_gadget_remap" optional="" />
 	<!--Keyboard-->
 	<CompoundInput name="turn_dial" device="kb">
 		<Input input="d" axis="0" source_sensitivity=".25" />
@@ -12,6 +14,15 @@
 	<Binding input="mouse:lb" action="press" signal="usegadget" />
 	<Binding input="mouse:rb" action="press" signal="skip_sleep" />
 	<Binding input="kb:6" action="press" signal="toggle_watch" />
+	<Binding input="kb:1" action="press" signal="select_hand_to_hand_weapon" />
+	<Binding input="kb:2" action="press" signal="select_secondary_weapon" />
+	<Binding input="kb:3" action="press" signal="select_primary_weapon" />
+	<Binding input="kb:4" action="press" signal="select_special_weapon" />
+	<Binding input="kb:-" action="press" signal="select_previous_weapon" />
+	<Binding input="kb:=" action="press" signal="select_next_weapon" />
+	<Binding input="mouse:wheel" action="update" signal="cycleweapon" />
+	<Binding input="kb:5" action="press" signal="toggle_gadget" />
+	<NoResend input="kb:5" />
 	<!--Gamepad-->
 	<Binding input="pad:left_thumb_leftright" action="update" signal="rotate_dial" />
 	<Binding input="pad:left_trigger" action="press" signal="usegadget" />
@@ -19,4 +30,8 @@
 	<Binding input="pad:b" action="press" signal="skip_sleep" />
 	<Binding input="pad:y" action="press" signal="skip_sleep" />
 	<Binding input="pad:back" action="press" signal="" />
+	<Binding input="pad:left" action="press" signal="select_primary_weapon" />
+	<Binding input="pad:right" action="press" signal="select_secondary_weapon" />
+	<Binding input="pad:up" action="press" signal="select_hand_to_hand_weapon" />
+	<Binding input="pad:down" action="press" signal="select_special_weapon" />
 </ActionMap>

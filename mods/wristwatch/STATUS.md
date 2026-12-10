@@ -11,7 +11,7 @@ Stage: unfinished
 - [done] The strap shifted 3 mm toward the watch on Warren Clyde's, Marty's, Andre's, Frank's, Paul's and Xianyong's arms - user 2026-12-09 from in-game shots of every arm in the G3 idle (tmp\derived\wristwatch-study\g3\): "now perfect"
 - [done] Its own seat per character, by the arm model worn, measured on the inside of the wrist (model\fit.md): the base fit for nine arms, the arm Flora, Michele and Nasreen share 5.9 mm out; every arm seen in game in the G3 idle (tmp\derived\wristwatch-study\g3\) - user 2026-12-09: six needed the strap shift above, the rest as they are
 - [in progress] Its hands show the game's time
-- [in progress] A rebindable key, 6, raises the wrist to read it and puts the held item away; a toggle, and nothing at the wheel
+- [in progress] A rebindable key, 6, raises the wrist to read it and puts the held item away, a gun or a gadget such as the map; a toggle, and a weapon's or the map's key puts the watch away for that item, as between any two held items; nothing at the wheel - user 2026-12-10: "doesn't work like the other equipments like map and weapons"
 - [done] The arm clips: the left arm brings the worn watch to where the stock watch is held, raised from below with the palm to the eye, its idle looping without a seam; the right arm the game's own, only its thumb and index closed onto the worn bezel (a carried-over right hand jerked in game, one made for the hold was stopped) - user 2026-12-09: "The anim of the right hand is good", then "everything works now"
 - [in progress] The bed raises the same wrist view; the palm-held watch never shows
 - [in progress] Fast-forward outdoors from the dial, a setting: once a safehouse is unlocked, on foot, where the map could be raised, with no enemies alerted; the player's own view, no heal and no autosave
@@ -20,6 +20,7 @@ Stage: unfinished
 ## To validate
 
 - steps a save past the first safe house, outdoors: the watch on the wrist with a gun in hand, the hands at the game's time; walk, sprint, heal, open a door, get into a car and out, ride a bus: the watch stays on the wrist and the strap out of the skin - seen on Josip only; the hands "I think they did"
+- steps the same: with the map out, 6 swaps it for the watch; with the watch up, with and without the dial, 1 to 4 and 5 put it away for that weapon or the map, and 6 again brings the watch back; at a bed 1 to 4 and 5 do nothing - nothing
 - steps the same: 6 raises the wrist and puts the gun away, 6 lowers it and the gun comes back; 6 during a reload, a jam, aiming down the sights and sprinting; in water 6 does nothing; with the watch up, step onto a ladder and to a mounted gun: it lowers and the gun comes back - the raise and the dial seen; the lowering and the gun's return not reported
 - steps the same: dial with A and D, confirm with E: the clock runs to the time chosen, the watch lowers, the gun returns; Esc, F5 and F9 do nothing during the run, and F5 with the watch raised does nothing; the hands and the bezel turn, the right thumb and index on the bezel as before the rebake against the watch without its hang loop - the bezel turned ("the bezel now works") before the clean-up took out the pose hooks, to be seen again; the skip not reported
 - steps the same, mercs near but unaware: a 2 h skip; they do not notice or hurt you, and act normally afterwards; again with Combat Overhaul installed - nothing
@@ -27,7 +28,7 @@ Stage: unfinished
 - steps the same, with an objective running: a skip, then the controls and the pause menu work - nothing
 - steps a safe house: 6 inside it; then the bed: the same wrist view, the bezel turning with A and D, no watch in the palm; E wakes you, and the sleep heals and saves as stock; quit, restart and load that autosave: enemies see you and bullets hurt - nothing
 - steps a save made with the mod: load it without the mod, and a save made without it loaded with the mod - nothing
-- steps with Inventory, Aiming and Third Person Overhaul installed: 6 with a second gun, with the notebook open and mid-lean, and use stays on Aiming Overhaul's F; the outside view shows the watch seated on the body's wrist, not sunk or floating - nothing
+- steps with Inventory, Aiming and Third Person Overhaul installed: 6 with a second gun, with the notebook open (it swaps the notebook for the watch) and mid-lean, and use stays on Aiming Overhaul's F; the outside view shows the watch seated on the body's wrist, not sunk or floating - nothing
 
 
 ## Approvals
