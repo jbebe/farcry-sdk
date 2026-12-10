@@ -20,7 +20,7 @@ Stage: unfinished
 ## To validate
 
 - steps a save past the first safe house, outdoors: the watch on the wrist with a gun in hand, the hands at the game's time; walk, sprint, heal, open a door, get into a car and out, ride a bus: the watch stays on the wrist and the strap out of the skin - seen on Josip only; the hands "I think they did"
-- steps the same: with the map out, 6 swaps it for the watch, and 6 again brings the map back; with the watch up and the dial closed, 1 to 4 and 5 put it away for that weapon or the map; again with the dial open: afterwards W walks and A and D strafe, the dial's keys gone; pick up a gun from the ground with the watch up: you hold that gun; in a safe house 1 to 4 do nothing with the watch up, as in the stock game; Esc with the watch up opens the pause menu, and Resume brings you back to the watch; at a bed Esc still ends the dial - the first build ignored the keys (the watch's idle was in no switch group): "nothing really changed"
+- steps the same: with the map out, 6 swaps it for the watch, and 6 again brings the map back; with the watch up and the dial closed, 1 to 4 and 5 put it away for that weapon or the map; again with the dial open: afterwards W walks and A and D strafe, the dial's keys gone; pick up a gun from the ground with the watch up: you hold that gun; in a safe house 1 to 4 do nothing with the watch up, as in the stock game; Esc with the watch up opens the pause menu once, and Resume brings you back to the watch; at a bed Esc ends the dial with no pause menu, and 1 to 4 do nothing there - the first build ignored the keys (the watch's idle was in no switch group): "nothing really changed"
 - steps the same: 6 raises the wrist and puts the gun away, 6 lowers it and the gun comes back; 6 during a reload, a jam, aiming down the sights and sprinting; in water 6 does nothing; with the watch up, step onto a ladder and to a mounted gun: it lowers and the gun comes back - the raise and the dial seen; the lowering and the gun's return not reported
 - steps the same: dial with A and D, confirm with E: the clock runs to the time chosen, the watch lowers, the gun returns; Esc, F5 and F9 do nothing during the run, and F5 with the watch raised does nothing; the hands and the bezel turn, the right thumb and index on the bezel as before the rebake against the watch without its hang loop - the bezel turned ("the bezel now works") before the clean-up took out the pose hooks, to be seen again; the skip not reported
 - steps the same, mercs near but unaware: a 2 h skip; they do not notice or hurt you, and act normally afterwards; again with Combat Overhaul installed - nothing
@@ -38,8 +38,8 @@ Stage: unfinished
 
 ## Checks
 
-- reach: fd7c7380 2026-12-10 - since 82aa8fbb; the switching fix's own pass over 6ec71d2f~1..c428bab3, fd7c7380 its fix
-- simplify: fd7c7380 2026-12-10 - since f44434dd; 75823bfa..2254158d on top of the 2026-12-08 pass, the banks baking byte-identical before and after; d5147d0a is the banks rebaked, no code; c428bab3 the switching fix's pass
+- reach: 0e5d74a9 2026-12-10 - since 82aa8fbb; the switching fix's own passes over 6ec71d2f~1..c428bab3 (fd7c7380 its fix) and c0574c01..0e5d74a9, the UFCP merge settled by JackAll's Two_mods_adding_to_one_group_both_land
+- simplify: 0e5d74a9 2026-12-10 - since f44434dd; 75823bfa..2254158d on top of the 2026-12-08 pass, the banks baking byte-identical before and after; d5147d0a is the banks rebaked, no code; c428bab3 the switching fix's pass; 0e5d74a9 reviewed inline, a stock group copied whole for the merge and a four-line filter
 
 
 ## Release order
