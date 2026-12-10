@@ -32,7 +32,7 @@ Stage: unfinished
 
 ## Approvals
 
-- played: 0470190e 2026-12-09 - "everything works now" (the watch on the inner wrist, the hold from below, the stock right hand with the thumb and index on the bezel, the idle's seam; on Josip)
+- played: cc7d63b3 2026-12-10 - ticked "Played" in the release tracker after a run on copy #3 with Inventory, Aiming, Third Person and Combat Overhaul, the arm banks rebaked
 
 
 ## Checks
