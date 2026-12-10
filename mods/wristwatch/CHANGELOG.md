@@ -3,7 +3,7 @@
 Notable changes to Wristwatch, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-10
 
 ### Added
 - **A watch worn on the inside of the left wrist**, as soldiers wear it: the game's own watch at half size, without its hang loop, on a leather strap, on every one of the player's arms, seated to each. Its hands show the game's time.
