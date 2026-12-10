@@ -118,7 +118,8 @@ An exception is one more paragraph: a file to remove first, a by-hand copy.
 - Exact about what happens: shots leave the barrel, not the eye.
 - Second person, present tense, in the player's words: what you see, hear, press, carry.
 - A restriction says what you cannot do, in plain, formal words: "You cannot equip it in a vehicle or
-  while swimming", not "It does nothing at the wheel or in water". The same holds in
+  while swimming", not "It does nothing at the wheel or in water". It goes in the feature's own
+  bullet, not in Settings and controls. The wording holds in
   `README-release.md` and the changelog, which players read too.
 - Say what it does, never how good it is: no real, realistic, proper, better, serious, immersive. A
   design aim stated as a fact is fine: "each gun hits as hard as its real cartridge".
