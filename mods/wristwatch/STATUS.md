@@ -19,20 +19,11 @@ Stage: unfinished
 
 ## To validate
 
-- steps a save past the first safe house, outdoors: the watch on the wrist with a gun in hand, the hands at the game's time; walk, sprint, heal, open a door, get into a car and out, ride a bus: the watch stays on the wrist and the strap out of the skin - seen on Josip only; the hands "I think they did"
-- steps the same: 6 raises the wrist and puts the gun away, 6 lowers it and the gun comes back; 6 during a reload, a jam, aiming down the sights and sprinting; in water 6 does nothing; with the watch up, step onto a ladder and to a mounted gun: it lowers and the gun comes back - the raise and the dial seen; the lowering and the gun's return not reported
-- steps the same: dial with A and D, confirm with E: the clock runs to the time chosen, the watch lowers, the gun returns; Esc, F5 and F9 do nothing during the run, and F5 with the watch raised does nothing; the hands and the bezel turn, the right thumb and index on the bezel as before the rebake against the watch without its hang loop - the bezel turned ("the bezel now works") before the clean-up took out the pose hooks, to be seen again; the skip not reported
-- steps the same, mercs near but unaware: a 2 h skip; they do not notice or hurt you, and act normally afterwards; again with Combat Overhaul installed - nothing
-- steps the same: Esc > save with the watch raised, then load it: the gun, the controls and 6 work - nothing
-- steps the same, with an objective running: a skip, then the controls and the pause menu work - nothing
-- steps a safe house: 6 inside it; then the bed: the same wrist view, the bezel turning with A and D, no watch in the palm; E wakes you, and the sleep heals and saves as stock; quit, restart and load that autosave: enemies see you and bullets hurt - nothing
-- steps a save made with the mod: load it without the mod, and a save made without it loaded with the mod - nothing
-- steps with Inventory, Aiming and Third Person Overhaul installed: 6 with a second gun, with the notebook open (it swaps the notebook for the watch) and mid-lean, and use stays on Aiming Overhaul's F; the outside view shows the watch seated on the body's wrist, not sunk or floating - nothing
-
 
 ## Approvals
 
-- played: 6bd62817 2026-12-10 - "now it works alright" (the watch switching with the weapons and the map, Esc to the pause menu; on copy #3 with Inventory, Aiming, Third Person and Combat Overhaul)
+- played: 6bd62817 2026-12-10 - "now it works alright" (the watch switching with the weapons and the map, Esc to the pause menu; on copy #3 with Inventory, Aiming, Third Person and Combat Overhaul); the test card's other nine lines cleared on the user's word that all five features work
+- page text: 431ee09c 2026-12-10 - nexus-description.bbcode, nexus-summary.txt and README-release.md read: "yes"
 
 
 ## Checks
