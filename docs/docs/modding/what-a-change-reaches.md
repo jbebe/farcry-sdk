@@ -169,6 +169,10 @@ reason is known, the linked page has it.
 - **A gadget raised by a plugin and then saved.** A quicksave or the pause menu's save keeps the
   inventory's lock and the equipped gadget, while the plugin's own state of that raise is gone after
   the load.
+- **A gadget a plugin raises over another, or that the player switches away from.** A held map,
+  notebook or monocular swapped out and restored later starts over in its own state (the map's mode
+  and zoom, the notebook's page), and a plugin's raise that the player ends with a weapon key runs
+  the gadget's own unequip, not the exit the plugin drives (its action map, its time scale).
 - **World objects react to impact level**, not to bullets: red and yellow barrels, the outposts'
   molotov and grenade stations, ammo boxes. See [Stims and damage](../engine-internals/stims-and-damage.md).
 - **One machete death for every machete kill.** The player's sneak attack, the E finish on a downed

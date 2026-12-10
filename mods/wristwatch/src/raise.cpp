@@ -70,8 +70,9 @@ namespace {
     std::atomic<uint8_t*> g_strategy{nullptr};
     std::atomic<bool> g_ours{false};
     std::atomic<bool> g_confirm{false};
-    // On the game thread: a raise started and not yet up, and what to put back of the inventory.
+    // On the game thread: a raise started and not yet up, its inventory view, and what to put back of it.
     bool g_pending = false;
+    uint8_t* g_view = nullptr;
     bool g_wasLocked = false;
     bool g_backedUp = false;
     float g_wait = 0.0f;
@@ -96,8 +97,13 @@ namespace {
 
     void __fastcall OnEquip(uint8_t* strategy, void* unused) {
         // Whether this raise is ours rather than a bed's.
-        const bool ours = g_pending || Field<int32_t>(strategy, kStrategyControlMode) != 1;
+        const bool started = g_pending;
+        const bool ours = started || Field<int32_t>(strategy, kStrategyControlMode) != 1;
         g_pending = false;
+        // The inventory, locked while our watch comes up, opens to the game's own switch once it is up.
+        if (started && !g_wasLocked) {
+            g_unlock(g_view);
+        }
         if (ours && g_wantDial) {
             Field<int32_t>(strategy, kStrategyControlMode) = 1;
             Field<uint32_t>(strategy, kStrategyBedroll) = kNoId;
@@ -136,6 +142,7 @@ namespace {
         g_strategy = nullptr;
         g_ours = false;
         g_pending = false;
+        g_view = nullptr;
         g_backedUp = false;
         g_wasLocked = false;
         g_wait = 0.0f;
@@ -160,6 +167,7 @@ namespace {
         }
         uint32_t category = kWatch;
         g_pending = true;
+        g_view = view;
         g_wait = kRaiseWait;
         if (!g_select(view, nullptr, &category)) {
             PutBack(pawn);
@@ -167,9 +175,7 @@ namespace {
             return;
         }
         Player::Signal(pawn, kSwitch);
-        if (g_wasLocked) {
-            g_lock(view);
-        }
+        g_lock(view);
     }
 }
 
