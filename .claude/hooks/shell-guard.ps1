@@ -1,6 +1,7 @@
 # Denies shell calls that go wrong on this machine: perl anywhere, python in Bash, native text tools
-# run from PowerShell with a double quote, which Windows PowerShell 5.1 strips from arguments, and
-# .NET file calls on a relative path, which resolve against the start folder and ignore cd.
+# run from PowerShell with a double quote, which Windows PowerShell 5.1 strips from arguments, .NET
+# file calls on a relative path, which resolve against the start folder and ignore cd, and sed with
+# both -n and -i, which rewrites the file with only the lines the script prints.
 # Registered on PreToolUse with matcher Bash|PowerShell.
 
 $ErrorActionPreference = 'Stop'
@@ -36,6 +37,20 @@ elseif ($tool -eq 'PowerShell') {
         $rest = [regex]::Match($command.Substring($m.Index + $m.Length), '^(''[^'']*''|"[^"]*"?|[^''"|;\r\n])*').Value
         if ($rest -match '"') {
             $reason = "Windows PowerShell 5.1 strips double quotes from native program arguments, so this $($m.Groups[4].Value) call would get a different script. Run it in the Bash tool, or use Edit."
+            break
+        }
+    }
+}
+
+if (-not $reason) {
+    foreach ($m in Get-Calls 'sed') {
+        $rest = [regex]::Match($command.Substring($m.Index + $m.Length), '^(''[^'']*''|"[^"]*"?|[^''"|;\r\n])*').Value
+        $flags = ($rest -replace '''[^'']*''|"[^"]*"', ' ') -split '\s+' | Where-Object { $_ -like '-*' }
+        # A short cluster's letters after -i are its backup suffix, so -in is -i with suffix n.
+        $quiet = $flags | Where-Object { $_ -in '--quiet', '--silent' -or ($_ -cmatch '^-([a-zA-Z]+)' -and ($Matches[1] -csplit 'i', 2)[0] -cmatch 'n') }
+        $inPlace = $flags | Where-Object { $_ -like '--in-place*' -or $_ -cmatch '^-[a-zA-Z]*i' }
+        if ($quiet -and $inPlace) {
+            $reason = 'sed -n with -i rewrites the file with only the lines the script prints, and empties it when nothing is printed. Drop -n, write to a new file, or use Edit.'
             break
         }
     }
