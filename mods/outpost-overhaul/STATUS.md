@@ -38,5 +38,5 @@ Stage: unfinished
 
 ## Checks
 
-- simplify: 931044f5 2026-12-08 - the whole mod, never released
-- reach: 931044f5 2026-12-08 - since 943693e4
+- simplify: 3da0ab7b 2026-12-11 - the whole mod, never released: 931044f5..c4aac1c6's code (data/horn.py, two tests) on top of the 2026-12-08 pass, nothing to fix; 3da0ab7b the reach's two fixes, reviewed inline
+- reach: 3da0ab7b 2026-12-11 - since 82aa8fbb - 29 situations: 2 fixed (the player's car no pawn to the spare test, the horn from a civilian on foot), the rest unaffected, or on the test card
