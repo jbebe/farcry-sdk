@@ -93,7 +93,7 @@ namespace {
     bool __fastcall CreateGhostScenarioDetour(void* system, void* unused, uint32_t path, const float* position,
                                               const void* rotation, const uint64_t* ghost, const EngineString* vehicle,
                                               const Passengers* passengers, bool flag) {
-        if (!Patrols::MayComeOut(*ghost)) {
+        if (!Patrols::MayComeOut(*ghost, position)) {
             return false;
         }
         Patrols::ComingOut(*ghost);

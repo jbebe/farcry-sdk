@@ -65,6 +65,8 @@ namespace {
     using Clock = std::chrono::steady_clock;
     constexpr auto kCooldown = std::chrono::seconds(120);
     constexpr auto kPoll = std::chrono::seconds(1);
+    // Metres from a living walker within which no ghost comes out.
+    constexpr float kClearance = 20.0f;
 
     // A ghost that came out on foot: its soldiers while one may be alive, then when it may come out again.
     struct Out {
@@ -188,6 +190,19 @@ namespace {
         }
     }
 
+    bool WalkersNear(const float* at) {
+        for (const auto& [ghost, out] : g_out) {
+            for (void* holder : out.soldiers) {
+                const void* soldier = OutpostOverhaul::Entity::Of(holder);
+                const float* where = soldier != nullptr ? OutpostOverhaul::Entity::Where(soldier) : nullptr;
+                if (where != nullptr && std::hypot(where[0] - at[0], where[1] - at[1]) < kClearance) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     // The path of the ghost's patrol in the loaded world, or 0.
     uint64_t PathOf(uint64_t ghost) {
         const char* name = OutpostOverhaul::Game::WorldName();
@@ -245,8 +260,8 @@ bool IsCivilian(uint64_t entity) { return g_riders.contains(entity); }
 
 std::string PointOf(uint64_t path) { return kPointPrefix + std::to_string(path); }
 
-bool MayComeOut(uint64_t ghost) {
-    if (Game::Loading() || Game::PlayerEntity() == nullptr) {
+bool MayComeOut(uint64_t ghost, const float* at) {
+    if (Game::Loading() || Game::PlayerEntity() == nullptr || WalkersNear(at)) {
         return false;
     }
     const auto it = g_out.find(ghost);
