@@ -5,13 +5,17 @@ seconds before the quit) or E (as A, the player walks far away first so the walk
 The flow: god mode on, the player goes to the far side and back to the post, waits for the patrols, quicksaves,
 quickloads, waits for the walkers (or spawns the soldiers) and 20 s more, does the case's last step, and quits.
 About 70 s, and 3 to 4 minutes when the walkers are waited for. Prints the seconds from launch to quit, the soldiers alive at quit and the deaths logged.
+A probe for the quit crash of issue #99, not a test: the crash comes on some quits only.
 """
 
 import os
 import re
+import sys
 import time
+from pathlib import Path
 
-from outpost import (ENEMY, GROUND, MEMBER, NEAR, ON_FOOT, WALKERS_GONE, Events, GameError, Run, go, go_far,
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
+from outpost import (ENEMY, GROUND, MEMBER, NEAR, ON_FOOT, WALKERS_GONE, Events, GameError, Run, go, go_far,  # noqa: E402
                      quickload, remove, set_god)
 
 CASE = os.environ["CASE"]

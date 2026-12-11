@@ -1,14 +1,23 @@
-"""Whether a road patrol comes out again after a quickload: `patrol_after_load.py <case>`. Cases: foot (FootShare
+"""Whether a road patrol comes out again after a quickload: `patrol_after_load.py [case]`. Cases: foot (FootShare
 100, walkers alive when the game is saved), car (FootShare 0, a car patrol real when it is saved) and ghost (both
-patrols ghosts when it is saved, the player far away). After the load the player stands 20 m south of the post,
-156 m from both patrols' starts, where the engine lets a ghost come out, and the test watches for up to
-four minutes: an `on foot` line for walkers, a soldier other than a guard in sight() for a car crew. The save is
-deleted when the game closes. God mode is on throughout.
+patrols ghosts when it is saved, the player far away); with no case, each in a process of its own. After the load
+the player stands 20 m south of the post, 156 m from both patrols' starts, where the engine lets a ghost come out,
+and the test watches for up to four minutes: an `on foot` line for walkers, a soldier other than a guard in sight()
+for a car crew. The save is deleted when the game closes. God mode is on throughout.
 """
 
 import re
+import subprocess
 import sys
 import time
+
+CASES = ("foot", "car", "ghost")
+
+# Before the harness is imported, whose watchdog would end a run of all three.
+if len(sys.argv) < 2:
+    codes = [subprocess.run([sys.executable, __file__, case]).returncode for case in CASES]
+    # A failure outweighs a skip, a skip pictures waiting for approval.
+    sys.exit(next((code for code in (1, 3, 4) if code in codes), max(codes)))
 
 from outpost import (NEAR, ON_FOOT, Events, GameError, Run, crew_in_sight, eventually, foot_rule_violations, go,
                      go_far, lines_text, quickload, set_god)
