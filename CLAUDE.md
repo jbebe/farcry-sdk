@@ -205,7 +205,8 @@ mod or pick from one, invoke `/legacy-mod` (`.claude/skills/legacy-mod/SKILL.md`
 
 ## Reverse engineering
 
-Driven live through the GhidraMCP bridge (`.mcp.json`, server `ghidra`) against the Ghidra project.
+Driven live through the GhidraMCP bridge (`.mcp.json`, server `ghidra`) against the Ghidra project; it
+is running at all times (the implementation skill, Hooking Dunia.dll).
 
 - `reverse/ghidra/*.gzf` - checkpoint exports; re-import into a fresh Ghidra project to resume
 - `tools/fc2re/` - Ghidra scripts that type the symbolized `FarCry2_server` and dump the component

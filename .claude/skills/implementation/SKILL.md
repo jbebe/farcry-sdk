@@ -76,6 +76,11 @@ Each mod's `STATUS.md` holds its feature list; the format is in `.claude/skills/
 
 ## Hooking Dunia.dll
 
+- The GhidraMCP server (`ghidra` in `.mcp.json`) is running at all times, with `Dunia.dll` (the
+  Steam build) and the symbolized `FarCry2_server` open. Read engine code through it, decompiling and
+  following xrefs, never by disassembling the DLL with dumpbin or a script. `check_connection` or
+  `list_open_programs` shows it; `list_instances` comes back empty while it is connected.
+
 - Before declaring a detour's signature, find the function's `RET n` and make the detour pop exactly
   n bytes. Ghidra drops stack arguments a function never reads, and a wrong pop drifts the stack
   every frame until the game drops to desktop with nothing in the crash log.
