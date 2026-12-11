@@ -52,8 +52,13 @@ bool IsCivilian(uint64_t entity);
 
 // A ghost that came out on foot stays a ghost for the engine. These keep it from coming out again
 // while one of its soldiers is alive, and for a cooldown after the last is gone, and keep any ghost
-// from coming out at `at` within reach of walkers, where its car would land on them.
+// from coming out at `at` within reach of walkers or of a car queued to come out, where one would
+// land on the other.
 bool MayComeOut(uint64_t ghost, const float* at);
+
+// A ghost the engine queued to come out by car at `at`, which it spawns later; its crew joining its
+// group says the car is out.
+void Queued(uint64_t ghost, const float* at);
 
 // The soldiers a ghost came out with, as holders whose reference passes to the patrol.
 void CameOut(uint64_t ghost, std::vector<void*> soldiers);

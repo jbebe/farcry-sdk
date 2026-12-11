@@ -102,19 +102,25 @@ namespace {
         if (!walk) {
             const std::optional<Patrols::CivilianCar> car =
                 passengers->count > 0 ? Patrols::AsCivilians(*ghost) : std::nullopt;
+            bool queued = false;
             if (!car) {
-                return g_originalCreateGhostScenario(system, unused, path, position, rotation, ghost, vehicle,
-                                                     passengers, flag);
+                queued = g_originalCreateGhostScenario(system, unused, path, position, rotation, ghost, vehicle,
+                                                       passengers, flag);
+            } else {
+                // The engine copies both out of the call.
+                const EngineString name = EngineString::Of(car->vehicle);
+                const EngineString people[] = {EngineString::Of(car->people[0]), EngineString::Of(car->people[1])};
+                const Passengers crew{people, car->count, kTwoSeats | (passengers->capacityAndFlags & 1)};
+                queued =
+                    g_originalCreateGhostScenario(system, unused, path, position, rotation, ghost, &name, &crew, flag);
+                if (queued) {
+                    Patrols::OutAsCivilians(*ghost, *car);
+                    Report("patrol %llu civilians, %d in %s", *ghost, car->count, car->vehicle);
+                }
             }
-            // The engine copies both out of the call.
-            const EngineString name = EngineString::Of(car->vehicle);
-            const EngineString people[] = {EngineString::Of(car->people[0]), EngineString::Of(car->people[1])};
-            const Passengers crew{people, car->count, kTwoSeats | (passengers->capacityAndFlags & 1)};
-            const bool queued =
-                g_originalCreateGhostScenario(system, unused, path, position, rotation, ghost, &name, &crew, flag);
             if (queued) {
-                Patrols::OutAsCivilians(*ghost, *car);
-                Report("patrol %llu civilians, %d in %s", *ghost, car->count, car->vehicle);
+                Patrols::Queued(*ghost, position);
+                Report("patrol %llu queued at %.0f %.0f", *ghost, position[0], position[1]);
             }
             return queued;
         }
@@ -122,7 +128,7 @@ namespace {
             !SpawnWalkers(*walk, &path, position, rotation, *ghost, passengers)) {
             return false;
         }
-        Report("patrol %llu on foot, %d men", *ghost, walk->soldiers);
+        Report("patrol %llu on foot, %d men at %.0f %.0f", *ghost, walk->soldiers, position[0], position[1]);
         // Not queued, so the caller keeps the ghost ghosted: the walkers are not saved, the ghost is.
         return false;
     }

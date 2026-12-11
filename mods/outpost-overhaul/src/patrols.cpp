@@ -65,8 +65,16 @@ namespace {
     using Clock = std::chrono::steady_clock;
     constexpr auto kCooldown = std::chrono::seconds(120);
     constexpr auto kPoll = std::chrono::seconds(1);
-    // Metres from a living walker within which no ghost comes out.
+    // Metres from a living walker or a queued car within which no ghost comes out, and how long a queued car
+    // whose crew never joins keeps others away.
     constexpr float kClearance = 20.0f;
+    constexpr auto kQueuedFor = std::chrono::seconds(30);
+
+    struct QueuedCar {
+        float x;
+        float y;
+        Clock::time_point until;
+    };
 
     // A ghost that came out on foot: its soldiers while one may be alive, then when it may come out again.
     struct Out {
@@ -190,12 +198,23 @@ namespace {
         }
     }
 
-    bool WalkersNear(const float* at) {
+    std::unordered_map<uint64_t, QueuedCar> g_queued;
+
+    // Whether living walkers, or a car another ghost queued to come out, are within kClearance of `at`.
+    bool Crowded(uint64_t asking, const float* at) {
+        const auto near = [at](float x, float y) { return std::hypot(x - at[0], y - at[1]) < kClearance; };
+        const auto now = Clock::now();
+        std::erase_if(g_queued, [now](const auto& queued) { return queued.second.until < now; });
+        for (const auto& [ghost, car] : g_queued) {
+            if (ghost != asking && near(car.x, car.y)) {
+                return true;
+            }
+        }
         for (const auto& [ghost, out] : g_out) {
             for (void* holder : out.soldiers) {
                 const void* soldier = OutpostOverhaul::Entity::Of(holder);
                 const float* where = soldier != nullptr ? OutpostOverhaul::Entity::Where(soldier) : nullptr;
-                if (where != nullptr && std::hypot(where[0] - at[0], where[1] - at[1]) < kClearance) {
+                if (where != nullptr && near(where[0], where[1])) {
                     return true;
                 }
             }
@@ -251,6 +270,7 @@ void OutAsCivilians(uint64_t ghost, const CivilianCar& car) {
 }
 
 void Grouped(uint64_t ghost, uint64_t entity) {
+    g_queued.erase(ghost);
     if (g_cars.contains(ghost)) {
         Join(ghost, entity);
     }
@@ -260,8 +280,10 @@ bool IsCivilian(uint64_t entity) { return g_riders.contains(entity); }
 
 std::string PointOf(uint64_t path) { return kPointPrefix + std::to_string(path); }
 
+void Queued(uint64_t ghost, const float* at) { g_queued[ghost] = {at[0], at[1], Clock::now() + kQueuedFor}; }
+
 bool MayComeOut(uint64_t ghost, const float* at) {
-    if (Game::Loading() || Game::PlayerEntity() == nullptr || WalkersNear(at)) {
+    if (Game::Loading() || Game::PlayerEntity() == nullptr || Crowded(ghost, at)) {
         return false;
     }
     const auto it = g_out.find(ghost);
