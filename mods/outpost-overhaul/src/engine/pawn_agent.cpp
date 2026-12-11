@@ -83,12 +83,16 @@ namespace {
     // of a post on the player's side and anyone of the player's army, either way round. The player himself
     // spares nobody: he may shoot whom he likes.
     bool Spares(const uint8_t* soldier, const uint8_t* other) {
-        if (soldier == nullptr || other == nullptr) {
+        if (soldier == nullptr || soldier == Game::PlayerAgent()) {
             return false;
+        }
+        // A target that is no pawn, such as the player's car, which the engine takes for the player's army.
+        if (other == nullptr) {
+            return RoadCivilian(soldier) || (Posts::AnySpared() && Posts::IsSpared(SoldierOf(soldier)));
         }
         const int32_t army = Read<int32_t>(soldier, kAgentArmy);
         const int32_t otherArmy = Read<int32_t>(other, kAgentArmy);
-        if (army == otherArmy || soldier == Game::PlayerAgent()) {
+        if (army == otherArmy) {
             return false;
         }
         if (RoadCivilian(soldier) || RoadCivilian(other)) {

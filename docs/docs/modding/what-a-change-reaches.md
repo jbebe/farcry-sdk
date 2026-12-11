@@ -274,8 +274,9 @@ reason is known, the linked page has it.
   from code).
 - **A vehicle follows its crew's threat.** A vehicle's brain takes its plan from what its crew counts
   as an enemy, armed or not: a patrol car crewed with unarmed civilians, who are of another army than
-  the player, left its road and drove at him (seen in game). See
-  [From ghost to crew and back](../engine-internals/ai.md#from-ghost-to-crew-and-back).
+  the player, left its road and drove at him (seen in game). A civilian a mod puts in a patrol car is
+  saved with the car, so a save loaded without the mod has nothing telling the brain he is peaceful.
+  See [From ghost to crew and back](../engine-internals/ai.md#from-ghost-to-crew-and-back).
 - **A hook on an engine test answers for everyone.** A test of two armies runs for every pair of
   pawns: buddies, Reuben, the Jackal and a story mission's soldiers as well as the mod's own. The
   mission-mode tests beside it, the Buddy Betrayal's mode 4 among them, are skipped for a pair the hook
@@ -287,6 +288,10 @@ reason is known, the linked page has it.
   by default and switched off while one mission runs (`_disableformission\*`, `convoy_0N_disable`,
   `*_hide`), so the post has fewer guards, or none, for that mission (seen in data). See
   [Objectives and map markers](../engine-internals/campaign.md#objectives-and-map-markers).
+- **A mission's own patrols.** Mission layers place patrol ghosts of the road patrols' archetypes
+  (`GhostPatrols.Patrols.*` in `convoy_0N_disable`, `a2sm06_bargesequence_boat`,
+  `a1lm01\misnbase_patrol_hide`), so an edit made for the road patrols reaches those missions'
+  patrols too (seen in data).
 - **A living soldier out of the world.** A soldier is unloaded with the sector he stands in, so a guard
   who walked across a sector border leaves the world alive while the rest of his post stays, and he
   stays out until his own sector has unloaded and loaded again. A rule that waits for every soldier of

@@ -15,6 +15,7 @@ namespace {
     using SetPosFn = void(__fastcall*)(void* entity, void* unused, float x, float y, float z);
     using SetOrientationFn = void(__fastcall*)(void* entity, void* unused, const void* rotation, int32_t zero);
     using RemoveFn = void(__fastcall*)(void* system, void* unused, uint32_t idLow, uint32_t idHigh);
+    using CurrentVehicleFn = void*(__cdecl*)(const void* pawn);
 
     // The camera manager's resolve-and-set-focus sequence: the ref world global, and the call that
     // turns an id into a holder.
@@ -38,6 +39,8 @@ namespace {
     FCSE::Relocation<RemoveFn> g_remove{FCSE::Uplay(0x004EA390)};
     FCSE::Relocation<SetPosFn> g_setPos{FCSE::Uplay(0x004E01B0)};
     FCSE::Relocation<SetOrientationFn> g_setOrientation{FCSE::Uplay(0x004DF660)};
+    // CPawn::GetCurrentVehicle: the vehicle a pawn sits in, or null.
+    FCSE::Relocation<CurrentVehicleFn> g_currentVehicle{FCSE::Uplay(0x000E7330)};
 
     constexpr ptrdiff_t kHolderReferences = 0x08;
     constexpr ptrdiff_t kHolderEntity = 0x0C;
@@ -63,7 +66,7 @@ bool Install() {
                                                     Read<int32_t>(site, kRefFromIdCall + 1));
     }
     if (g_refFromId == nullptr || !g_destroyHolder || !g_free || !g_lock || !g_getComponent || !g_entitySystem ||
-        !g_spawn || !g_remove || !g_setPos || !g_setOrientation) {
+        !g_spawn || !g_remove || !g_setPos || !g_setOrientation || !g_currentVehicle) {
         FCSE::ApiPointer()->Log("entity: what reaches, spawns or places an entity was not found in this build");
         return false;
     }
@@ -109,6 +112,8 @@ void* Component(void* entity, uint32_t classId) {
     g_lock(entity);
     return g_getComponent(entity, nullptr, &classId);
 }
+
+bool InVehicle(const void* pawn) { return g_currentVehicle(pawn) != nullptr; }
 
 std::optional<float> Health(void* entity) {
     const void* counters = Component(entity, kCountersClass);

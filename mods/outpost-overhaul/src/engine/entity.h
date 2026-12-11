@@ -34,6 +34,9 @@ void* Component(void* entity, uint32_t classId);
 // The health in the entity's counters component, if it has one.
 std::optional<float> Health(void* entity);
 
+// Whether a pawn sits in a vehicle.
+bool InVehicle(const void* pawn);
+
 // A new entity of the archetype `name` in the layer `layer` names, unplaced, as a holder the caller
 // owns a reference on, or null.
 void* Spawn(const char* name, const uint32_t* layer);

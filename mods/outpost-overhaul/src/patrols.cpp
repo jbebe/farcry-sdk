@@ -144,7 +144,7 @@ namespace {
         }
     }
 
-    // Forgets the riders gone from the world, and has each car honk from its first living rider.
+    // Forgets the riders gone from the world, and has each car honk from its first living rider still aboard.
     void Watch(const float* player) {
         std::unordered_set<uint64_t> heard;
         for (auto it = g_riders.begin(); it != g_riders.end();) {
@@ -154,7 +154,8 @@ namespace {
                 g_ridersChanged = true;
                 it = g_riders.erase(it);
             } else {
-                if (OutpostOverhaul::Entity::Health(rider).value_or(0.0f) > 0.0f && heard.insert(it->second).second) {
+                if (OutpostOverhaul::Entity::Health(rider).value_or(0.0f) > 0.0f &&
+                    OutpostOverhaul::Entity::InVehicle(rider) && heard.insert(it->second).second) {
                     Honk(it->second, OutpostOverhaul::Entity::Where(rider), player);
                 }
                 ++it;
