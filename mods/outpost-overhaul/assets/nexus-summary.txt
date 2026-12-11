@@ -1,1 +1,1 @@
-Guard posts that change sides, red map icons for hostile posts, fully crewed patrols, foot patrols, civilian cars with horns
+Guard posts won't be hostile if you wipe the previous roster out, more foot patrols, civilian cars
