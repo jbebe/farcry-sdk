@@ -21,6 +21,7 @@ Stage: active
 
 ## To validate
 
+- On the shared Dunia bindings a conversation runs as before: the seller turns to the player, speaks with subtitles, and the answers list works - fc2drive on GOG with Bus Stop: subtitle, the list, the wheel down to "I changed my mind", the pick and the view back
 - Talk to the Bus Stop seller at Pala: voice, subtitle, gesture and lips, as easy to hear as the mercenaries' chatter, then the list of answers - the mouse and the wheel move the stain, a click picks; "I changed my mind" or a stop gives the view back at the click while he talks on - fc2drive only
 
 ## Approvals

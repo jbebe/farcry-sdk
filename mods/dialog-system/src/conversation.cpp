@@ -3,6 +3,7 @@
 #include "conversation.h"
 
 #include "choices.h"
+#include "dunia/entity.h"
 #include "engine/banks.h"
 #include "engine/lua.h"
 #include "engine/magma.h"
@@ -80,7 +81,7 @@ namespace {
 
     void End() {
         Choices::Hide();
-        World::Release(g_state.npc);
+        Dunia::CEntityProxy::DecRef(g_state.npc);
         g_state = State{};
     }
 
@@ -96,7 +97,7 @@ namespace {
         void* npc = World::Acquire(Lua::EntityId(state, 2));
         if (box == nullptr || npc == nullptr) {
             FCSE::ApiPointer()->Log("conversation: DS_Begin needs a box id and a loaded NPC");
-            World::Release(npc);
+            Dunia::CEntityProxy::DecRef(npc);
             return 0;
         }
         End();
@@ -181,15 +182,15 @@ namespace {
     }
 
     void HoldView(float seconds) {
-        void* npc = World::Of(g_state.npc);
+        void* npc = Dunia::CEntityProxy::EntityOf(g_state.npc);
         void* player = World::PlayerEntity();
         float yaw = 0.0f;
         float pitch = 0.0f;
         if (npc == nullptr || player == nullptr || !World::Look(&yaw, &pitch)) {
             return;
         }
-        const World::Vec3 from = World::Position(player);
-        const World::Vec3 to = World::Position(npc);
+        const Dunia::Vec3 from = Dunia::CEntity::Place(player);
+        const Dunia::Vec3 to = Dunia::CEntity::Place(npc);
         const float dx = to.x - from.x;
         const float dy = to.y - from.y;
         const float dz = (to.z + kHeadHeight) - (from.z + kEyeHeight);
@@ -222,7 +223,7 @@ void Tick(float seconds) {
     if (!g_state.active) {
         return;
     }
-    if (World::Of(g_state.npc) == nullptr) {
+    if (Dunia::CEntityProxy::EntityOf(g_state.npc) == nullptr) {
         FCSE::ApiPointer()->Log("conversation: the NPC went away");
         const int box = g_state.box;
         End();

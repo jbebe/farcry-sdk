@@ -11,8 +11,6 @@ bool Install();
 // The object exported as `name`, or null while no loaded package exports it.
 void* Find(const char* name);
 
-void SetVisible(void* element, bool visible);
-
 // A Text element's string.
 void SetText(void* element, const wchar_t* text);
 

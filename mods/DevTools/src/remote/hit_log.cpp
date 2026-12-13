@@ -1,9 +1,10 @@
 #include "remote/hit_log.h"
 
+#include "dunia/ai.h"
+#include "dunia/entity.h"
 #include "engine/damage.h"
 #include "engine/difficulty.h"
 #include "engine/entity.h"
-#include "engine/memory.h"
 #include "fcse_api.h"
 
 #include <cmath>
@@ -13,8 +14,8 @@
 namespace {
     using namespace DevTools;
 
-    Damage::StimHandlerFn g_originalPlayerDamage = nullptr;
-    Damage::StimHandlerFn g_originalSoldierDamage = nullptr;
+    Dunia::CFCXCountersComponentPlayer::HandleDamageStimFn g_originalPlayerDamage = nullptr;
+    Dunia::CFCXCountersComponentAI::DamageHealthFn g_originalSoldierDamage = nullptr;
 
     // CFCXCountersComponent, then the soldier's wounded state on CFCXCountersComponentAI.
     constexpr ptrdiff_t kCountersHitLocations = 0x48;
@@ -30,7 +31,8 @@ namespace {
     // The stim's type name, or null for a type that is not logged.
     const char* LoggedType(const uint8_t* stim) {
         const int type = Damage::Type(stim);
-        return type >= Damage::kPierce && type <= Damage::kCut ? kTypeNames[type - Damage::kPierce]
+        return type >= static_cast<int>(Dunia::CEntityEventStims::Type::Pierce) && type <= Damage::kCut
+                   ? kTypeNames[type - static_cast<int>(Dunia::CEntityEventStims::Type::Pierce)]
                                                                 : nullptr;
     }
 
@@ -42,9 +44,9 @@ namespace {
         if (a == nullptr || b == nullptr) {
             return NAN;
         }
-        const float* p = Entity::Matrix(a) + 12;
-        const float* q = Entity::Matrix(b) + 12;
-        return std::hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+        const Dunia::Vec3& p = Dunia::CEntity::Place(a);
+        const Dunia::Vec3& q = Dunia::CEntity::Place(b);
+        return std::hypot(p.x - q.x, p.y - q.y, p.z - q.z);
     }
 
     void* EntityOf(void* counters) { return FCSE::ApiPointer()->EntityData->EntityOf(counters); }
@@ -52,12 +54,12 @@ namespace {
     // One line: who, what hit them where and from how far, the result, and the settings behind it.
     void SendHit(const char* who, const char* type, const uint8_t* stim, float distance,
                  const void* counters, const char* result) {
-        const auto* missions = Read<const void*>(counters, kCountersMissionManager);
+        const auto* missions = Dunia::Field<const void*>(counters, kCountersMissionManager);
         FCSE::Sendf("combat", "%s hit: %s level %d, %s, at %.1f m, %s (%s, act %u, hit locations %s)",
-                    who, type, Damage::Level(stim), kPartNames[Damage::Part(stim)], distance, result,
+                    who, type, Damage::Level(stim), kPartNames[static_cast<size_t>(Dunia::CEntityEventStims::BodyPartOf(stim))], distance, result,
                     Difficulty::Name(),
-                    missions != nullptr ? Read<uint8_t>(missions, kMissionManagerAct) : 0u,
-                    Read<bool>(counters, kCountersHitLocations) ? "on" : "off");
+                    missions != nullptr ? Dunia::Field<uint8_t>(missions, kMissionManagerAct) : 0u,
+                    Dunia::Field<bool>(counters, kCountersHitLocations) ? "on" : "off");
     }
 
     void __fastcall PlayerDamageDetour(void* counters, void* unused, const uint8_t* stim) {
@@ -94,7 +96,7 @@ namespace {
             return;
         }
 
-        const bool wasWounded = Read<bool>(counters, kSoldierWounded);
+        const bool wasWounded = Dunia::Field<bool>(counters, kSoldierWounded);
         const float before = HealthOf(counters).value;
         g_originalSoldierDamage(counters, unused, stim);
         const float after = HealthOf(counters).value;
@@ -102,11 +104,11 @@ namespace {
         char result[64];
         if (wasWounded) {
             std::snprintf(result, sizeof(result), "wound severity %d",
-                          Read<int>(counters, kSoldierWoundSeverity));
+                          Dunia::Field<int>(counters, kSoldierWoundSeverity));
         } else {
             std::snprintf(result, sizeof(result), "health %.0f -> %.0f%s", before, after,
                           after <= 0.0f                          ? ", killed"
-                          : Read<bool>(counters, kSoldierWounded) ? ", wounded"
+                          : Dunia::Field<bool>(counters, kSoldierWounded) ? ", wounded"
                                                                    : "");
         }
         void* soldier = EntityOf(counters);
@@ -115,8 +117,8 @@ namespace {
         SendHit(who, type, stim, Distance(soldier, Damage::Instigator(stim)), counters, result);
     }
 
-    bool Hook(const FCSE::Relocation<Damage::StimHandlerFn>& site, Damage::StimHandlerFn detour,
-              Damage::StimHandlerFn* original) {
+    template <class Fn>
+    bool Hook(const FCSE::Relocation<Fn>& site, Fn detour, Fn* original) {
         return site && FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(site.address()),
                                                 reinterpret_cast<void*>(detour),
                                                 reinterpret_cast<void**>(original));
@@ -126,8 +128,8 @@ namespace {
 namespace DevTools::HitLog {
 
 void Install() {
-    if (!Hook(Damage::PlayerDamage, &PlayerDamageDetour, &g_originalPlayerDamage) ||
-        !Hook(Damage::SoldierDamage, &SoldierDamageDetour, &g_originalSoldierDamage)) {
+    if (!Hook(Dunia::CFCXCountersComponentPlayer::HandleDamageStim, &PlayerDamageDetour, &g_originalPlayerDamage) ||
+        !Hook(Dunia::CFCXCountersComponentAI::DamageHealth, &SoldierDamageDetour, &g_originalSoldierDamage)) {
         FCSE::ApiPointer()->Log("combat log: the player's or the soldiers' damage handling was not "
                                 "found in this build - no hits are logged");
     }

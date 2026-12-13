@@ -19,6 +19,8 @@ way against the same two builds, which is why this lives in scripts/ rather than
     python scripts\\verify_patterns.py mods\\UFCP\\src
     python scripts\\verify_patterns.py --uplay <Dunia.dll> --retail <Dunia.dll>
 
+The patterns in tools/FCSE/include/dunia/*.h are checked too, on every run.
+
 Needs pefile. Run it after adding or editing a pattern, and after any game update.
 """
 import argparse
@@ -26,6 +28,7 @@ import glob
 import os
 import re
 import sys
+from pathlib import Path
 
 import pefile
 
@@ -33,6 +36,8 @@ from modstatus import MAIN_TREE
 
 DEFAULT_UPLAY = r"C:\Program Files (x86)\Steam\steamapps\common\Far Cry 2\bin\Dunia.dll"
 DEFAULT_RETAIL = str(MAIN_TREE / "tmp" / "compare-dlls" / "dlls" / "1.03.gog.Dunia.dll")
+# The patterns in the shared Dunia headers are checked on every run, whichever plugin's tree is scanned.
+DUNIA_HEADERS = str(Path(__file__).resolve().parent.parent / "tools" / "FCSE" / "include" / "dunia")
 
 # FCSE::Pattern("aa bb" "cc dd") - adjacent string literals are concatenated by the compiler, and a
 # long pattern is usually wrapped across two of them, so every quoted chunk in the call is joined.
@@ -78,7 +83,12 @@ def main():
     failures = 0
     checked = 0
 
-    for path in sorted(glob.glob(os.path.join(args.source, "**", "*.cpp"), recursive=True)):
+    sources = [(path, os.path.basename(path))
+               for path in sorted(glob.glob(os.path.join(args.source, "**", "*.cpp"), recursive=True))]
+    sources += [(path, "dunia/" + os.path.basename(path))
+                for path in sorted(glob.glob(os.path.join(DUNIA_HEADERS, "*.h")))]
+
+    for path, label in sources:
         with open(path, encoding="ascii") as handle:
             source = handle.read()
         for call in PATTERN_CALL.finditer(source):
@@ -90,7 +100,7 @@ def main():
             ok = max(counts.values()) == 1 and all(count <= 1 for count in counts.values())
             checked += 1
             failures += 0 if ok else 1
-            print(f"{'ok  ' if ok else 'FAIL'}  {os.path.basename(path):<20} "
+            print(f"{'ok  ' if ok else 'FAIL'}  {label:<20} "
                   f"{len(pattern.split()):>2} bytes  "
                   + "  ".join(f"{name}={count}" for name, count in counts.items()))
             print(f"        {pattern}")

@@ -26,10 +26,10 @@ bool FaceLook(std::optional<float> yawDegrees, std::optional<float> pitchDegrees
 float LookPitch();
 bool Crouched();
 
-// The camera manager for the local player's scene, or null. Takes the player when the caller
+// The camera monitor for the local player's scene, or null. Takes the player when the caller
 // already has one, because most callers are on a frame that resolved it once.
-void* CameraManager(void* local);
-void* CameraManager();
+void* CameraMonitor(void* local);
+void* CameraMonitor();
 
 // Whether an object sighted earlier is still the object it was. Anything written every frame must
 // pass this first: a level load otherwise leaves a stale pointer writing into freed heap.

@@ -30,6 +30,8 @@ IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 # Inside a project, what is neither code nor data: changing it leaves a "played" approval current and
 # needs no changelog line.
 NOT_CODE = ("*.md", "assets", ".gitignore")
+# Code inside a project that its own build does not compile, so it is no part of the project's change.
+NOT_BUILT = {"tools/FCSE": ("include/dunia",)}
 
 # What a mod runs on without building against it: FCSE's loader for a plugin, and JackAll's and
 # Vortex's install path for a layer. A change here can change a mod's behaviour with no rebuild.
@@ -54,9 +56,10 @@ def under(path, prefix):
     return path == prefix or path.startswith(prefix.rstrip("/") + "/")
 
 
-def is_code(inside):
-    """Whether a path inside a project (relative to it) is code or data."""
-    return not any(fnmatch.fnmatch(inside, p) or under(inside, p) for p in NOT_CODE)
+def is_code(inside, directory=""):
+    """Whether a path inside a project (relative to it) is code or data its build compiles."""
+    return not any(fnmatch.fnmatch(inside, p) or under(inside, p)
+                   for p in NOT_CODE + NOT_BUILT.get(directory, ()))
 
 
 def container(inside):
@@ -209,7 +212,7 @@ class Project:
 
     def code_pathspecs(self):
         """The mod's own code and data."""
-        return [self.dir] + [f":(exclude){self.dir}/{p}" for p in NOT_CODE]
+        return [self.dir] + [f":(exclude){self.dir}/{p}" for p in NOT_CODE + NOT_BUILT.get(self.dir, ())]
 
     def change_pathspecs(self):
         """What a release of the mod carries: its code and data, and what its build compiles in."""
@@ -403,7 +406,9 @@ def _compiled_deps(directory):
                              if p.lower().endswith(NAMING_SUFFIXES))
         named, seen = set(), text
         while True:
-            more = {f for f in candidates - named if Path(f).name in seen}
+            # The shared Dunia headers keep bare names many mods reuse, so only their include path names one.
+            more = {f for f in candidates - named
+                    if (f if f.startswith("dunia/") else Path(f).name) in seen}
             if not more:
                 break
             named |= more
@@ -733,13 +738,14 @@ def _state(project, tags):
         rng = [f"{since}..HEAD"] if since else ["HEAD"]
         deps = compiled_deps(project)
         out = git("log", "--format=%x00%h%x09%s", "--name-only", *rng, "--", project.dir,
-                  f":(exclude){project.dir}/STATUS.md", *deps, check=False)
+                  f":(exclude){project.dir}/STATUS.md",
+                  *(f":(exclude){project.dir}/{p}" for p in NOT_BUILT.get(project.dir, ())), *deps, check=False)
         for entry in out.split("\0")[1:]:
             head, *paths = entry.strip().splitlines()
             sha, _, subject = head.partition("\t")
             state.unreleased.append((sha, subject))
             state.code_unreleased |= any(any(under(f, d) for d in deps) or
-                                         (under(f, project.dir) and is_code(f[len(project.dir) + 1:]))
+                                         (under(f, project.dir) and is_code(f[len(project.dir) + 1:], project.dir))
                                          for f in paths if f)
     state.checks = quick_checks(state)
     return state

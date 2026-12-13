@@ -4,6 +4,7 @@
 // is in docs/docs/engine-internals/developer-console.md.
 #include "engine/game_thread.h"
 
+#include "dunia/game.h"
 #include "fcse_api.h"
 
 #include <cstdint>
@@ -13,13 +14,7 @@
 #include <windows.h>
 
 namespace {
-    // __thiscall with one stack argument, declared __fastcall because MSVC will not let a free
-    // function be __thiscall. For a method taking one stack argument the two are the same ABI:
-    // ECX carries `this`, EDX is unused, and the callee cleans 4 bytes.
-    using UpdateFn = void(__fastcall*)(void* self, void* unused, uint32_t flags);
-
-    FCSE::Relocation<UpdateFn> g_update{FCSE::Uplay(0x004CFC90)};
-    UpdateFn g_originalUpdate = nullptr;
+    Dunia::CCryEngine::UpdateFn g_originalUpdate = nullptr;
 
     std::mutex g_queueLock;
     std::vector<std::function<void()>> g_pending;
@@ -59,21 +54,21 @@ namespace DevTools::GameThread {
 bool Install() {
     const FCSE_PluginAPI* api = FCSE::ApiPointer();
 
-    if (!g_update) {
+    if (!Dunia::CCryEngine::Update) {
         api->Log("game thread: the engine's frame update was not found in this build - nothing "
                  "queued will ever run");
         return false;
     }
 
     // A rejected hook is already logged by FCSE.
-    if (!api->Hook(reinterpret_cast<void*>(g_update.address()),
+    if (!api->Hook(reinterpret_cast<void*>(Dunia::CCryEngine::Update.address()),
                    reinterpret_cast<void*>(&UpdateDetour),
                    reinterpret_cast<void**>(&g_originalUpdate))) {
         return false;
     }
 
     FCSE::Logf("game thread: hooked the frame update at 0x%08zX",
-               static_cast<size_t>(g_update.address()));
+               static_cast<size_t>(Dunia::CCryEngine::Update.address()));
     return true;
 }
 

@@ -1,25 +1,16 @@
-// Entities by id, and the local player's body and look.
+// The local player's body and look, and entities by id.
 #pragma once
 
 #include <cstdint>
 
 namespace DialogSystem::World {
 
-struct Vec3 {
-    float x, y, z;
-};
-
 // False, and logged, when something needed was not found in this build.
 bool Install();
 
-// The entity with id `id` as a holder the caller owns a reference on, or null. Pass it to Release.
+// The entity with id `id` as a proxy the caller owns a reference on (Dunia::CEntityProxy::DecRef it),
+// or null.
 void* Acquire(uint64_t id);
-void Release(void*& ref);
-
-// The entity a holder names, or null once it has gone away.
-void* Of(void* ref);
-
-Vec3 Position(void* entity);
 
 // The local player's entity and pawn, or null outside a world.
 void* PlayerEntity();

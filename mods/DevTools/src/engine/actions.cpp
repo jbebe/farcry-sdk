@@ -1,6 +1,6 @@
 #include "engine/actions.h"
 
-#include "engine/memory.h"
+#include "dunia/memory.h"
 #include "fcse_api.h"
 
 #include <windows.h>
@@ -64,12 +64,12 @@ namespace {
     void __fastcall InputPassDetour(void* terminal, void* unused, void* context, void* inputs) {
         g_original(terminal, unused, context, inputs);
 
-        void* sink = DevTools::Read<void*>(terminal, kTerminalSink);
+        void* sink = Dunia::Field<void*>(terminal, kTerminalSink);
 
         // Only here is the listener known, and it is not running: its one caller has just returned.
         if (g_recording && !g_listenerHookTried) {
             g_listenerHookTried = true;
-            FCSE::ApiPointer()->Hook(DevTools::Method<void*>(sink, 0), reinterpret_cast<void*>(&ExecuteDetour),
+            FCSE::ApiPointer()->Hook(Dunia::Slot<void*>(sink, 0), reinterpret_cast<void*>(&ExecuteDetour),
                                      reinterpret_cast<void**>(&g_originalExecute));
         }
 
@@ -85,7 +85,7 @@ namespace {
         }
 
         for (const Action& action : ready) {
-            DevTools::Method<ExecuteFn>(sink, 0)(sink, nullptr, &action, true);
+            Dunia::Slot<ExecuteFn>(sink, 0)(sink, nullptr, &action, true);
         }
     }
 }

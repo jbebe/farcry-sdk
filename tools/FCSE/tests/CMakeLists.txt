@@ -66,6 +66,20 @@ target_link_libraries(entity_data_tests PRIVATE fcse_core)
 fcse_add_tests(messaging_tests messaging_tests.cpp)
 target_link_libraries(messaging_tests PRIVATE fcse_core)
 
+# The shared Dunia headers plugins compile in: each one on its own, so a header that leans on what
+# another happened to include fails here, plus the engine string's layout. FCSE.exe never builds
+# them, so nothing else here would.
+file(GLOB DUNIA_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../include/dunia/*.h")
+set(DUNIA_HEADER_SOURCES "")
+foreach(header IN LISTS DUNIA_HEADERS)
+  get_filename_component(name "${header}" NAME_WE)
+  set(source "${CMAKE_CURRENT_BINARY_DIR}/dunia_${name}.cpp")
+  file(CONFIGURE OUTPUT "${source}" CONTENT "#include \"dunia/${name}.h\"\n")
+  list(APPEND DUNIA_HEADER_SOURCES "${source}")
+endforeach()
+fcse_add_tests(dunia_tests dunia_tests.cpp ${DUNIA_HEADER_SOURCES})
+target_include_directories(dunia_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../include")
+
 # Runs the real src/lua/runtime/fcse.lua against a stubbed native table, in the very interpreter
 # this build produced - so the dialect, the FFI behaviour and the runtime under test are all the
 # ones that will ship, not an approximation of them. Not wrapped in GoogleTest: the thing under test

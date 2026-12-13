@@ -3,6 +3,7 @@
 #include "remote/remote.h"
 
 #include "commands/guns.h"
+#include "dunia/entity.h"
 #include "engine/actions.h"
 #include "engine/ai_sight.h"
 #include "engine/bin_folder.h"
@@ -117,12 +118,12 @@ namespace {
     std::string Placement(void* entity) {
         char yaw[32];
         std::snprintf(yaw, sizeof(yaw), ",\"yaw\":%.2f", Entity::Degrees(Entity::Yaw(entity)));
-        return "\"pos\":" + Vec(Entity::Matrix(entity) + 12) + yaw;
+        return "\"pos\":" + Vec(&Dunia::CEntity::Place(entity).x) + yaw;
     }
 
-    std::string CameraState(void* manager) {
+    std::string CameraState(void* monitor) {
         Camera::View view{};
-        if (!Camera::CurrentView(manager, view)) {
+        if (!Camera::CurrentView(monitor, view)) {
             return "";
         }
         char fields[160];
@@ -144,13 +145,13 @@ namespace {
                       Bool(inWorld && !loading && !streaming), Bool(Actions::Recording()), Bool(Actions::Playing()));
         std::string state = fields;
 
-        void* manager = inWorld ? Player::CameraManager() : nullptr;
-        void* ref = Entity::AcquireFocusRef(manager);
-        if (void* entity = Entity::Of(ref)) {
+        void* monitor = inWorld ? Player::CameraMonitor() : nullptr;
+        void* ref = Entity::AcquireFocusRef(monitor);
+        if (void* entity = Dunia::CEntityProxy::EntityOf(ref)) {
             std::snprintf(fields, sizeof(fields), ",\"pitch\":%.2f,\"crouched\":%s,\"in_vehicle\":%s",
                           Entity::Degrees(Player::LookPitch()), Bool(Player::Crouched()),
                           Bool(Player::Vehicle(Player::Pawn()) != nullptr));
-            state += "," + Placement(entity) + fields + CameraState(manager);
+            state += "," + Placement(entity) + fields + CameraState(monitor);
         }
         Entity::ReleaseRef(ref);
 
@@ -249,7 +250,7 @@ namespace {
                 return LuaAnswer(spawned.ran ? id : spawned);
             }
             void* ref = Entity::AcquireRef(std::strtoull(id.value.c_str(), nullptr, 10));
-            const bool made = Entity::Of(ref) != nullptr;
+            const bool made = Dunia::CEntityProxy::EntityOf(ref) != nullptr;
             Entity::ReleaseRef(ref);
             return made ? Ok("\"id\":" + Quote(id.value)) : Fail(archetype + " made no entity");
         }, kLoad);
@@ -260,9 +261,9 @@ namespace {
     std::string EntityState(const std::string& arguments) {
         const auto [which, component] = FirstWord(arguments);
         return OnFrame([which, component] {
-            void* ref = which == "player" ? Entity::AcquireFocusRef(Player::CameraManager())
+            void* ref = which == "player" ? Entity::AcquireFocusRef(Player::CameraMonitor())
                                           : Entity::AcquireRef(std::strtoull(which.c_str(), nullptr, 10));
-            void* entity = Entity::Of(ref);
+            void* entity = Dunia::CEntityProxy::EntityOf(ref);
             if (entity == nullptr) {
                 Entity::ReleaseRef(ref);
                 return Fail("no entity " + which);
@@ -274,7 +275,7 @@ namespace {
                 answer += fields;
             }
             if (!component.empty()) {
-                answer += std::string(",\"has\":") + Bool(Entity::Component(entity, component.c_str()) != nullptr);
+                answer += std::string(",\"has\":") + Bool(Entity::Component(entity, FCSE::Crc32(component.c_str())) != nullptr);
             }
             Entity::ReleaseRef(ref);
             return Ok(answer);

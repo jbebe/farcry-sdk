@@ -2,6 +2,7 @@
 // global. What it does with its arguments is in docs/docs/engine-internals/lua-api-surface.md.
 #include "engine/spawn.h"
 
+#include "dunia/entity.h"
 #include "engine/entity.h"
 #include "engine/game_thread.h"
 #include "engine/lua.h"
@@ -35,19 +36,19 @@ namespace {
     // turned `turnDegrees` from them, or unturned without it.
     void Line(const char* archetype, int count, float ahead, float above, std::optional<float> turnDegrees) {
         GameThread::Post([name = std::string(archetype), count, ahead, above, turnDegrees] {
-            void* ref = Entity::AcquireFocusRef(Player::CameraManager());
-            void* entity = Entity::Of(ref);
+            void* ref = Entity::AcquireFocusRef(Player::CameraMonitor());
+            void* entity = Dunia::CEntityProxy::EntityOf(ref);
             if (entity == nullptr) {
                 Entity::ReleaseRef(ref);
                 FCSE::Logf("spawn: no player to spawn %s in front of", name.c_str());
                 return;
             }
 
-            const float* matrix = Entity::Matrix(entity);
+            const Dunia::Vec3& place = Dunia::CEntity::Place(entity);
             const float yaw = Entity::Yaw(entity);
-            const float x = matrix[12] - std::sin(yaw) * ahead;
-            const float y = matrix[13] + std::cos(yaw) * ahead;
-            const float z = matrix[14] + above;
+            const float x = place.x - std::sin(yaw) * ahead;
+            const float y = place.y + std::cos(yaw) * ahead;
+            const float z = place.z + above;
             Entity::ReleaseRef(ref);
 
             for (int i = 0; i < count; ++i) {

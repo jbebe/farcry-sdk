@@ -634,8 +634,8 @@ knowledge flags and sets one per cone the target is in; `GetVisibilityValue` wit
 For each candidate target, `AddPawnsToKB` resets the cones, lets `AdjustFOV` set them, then calls
 `CSensorySystem::AddTargetDataToKB` (Steam `0x10A03120`, `RET 8`; `this` the sensory system, then the
 visual target and the visibility context). The context there holds the final cones at `+0x04`, the
-observer at `+0x08`, his eye at `+0x10`, the target's head at `+0x1C` and his view direction at
-`+0x28`. The cone record keeps the archetype's own values beside the adjusted ones: focus length and
+observer at `+0x08`, the target at `+0x0C`, his eye at `+0x10`, the target's position at `+0x1C` and his
+view direction at `+0x28`. The cone record keeps the archetype's own values beside the adjusted ones: focus length and
 angle at `+0x08`/`+0x0C` adjusted and `+0x10`/`+0x14` as authored, peripheral at `+0x1C`/`+0x20` and
 `+0x24`/`+0x28` (`SPawnFOVPerRegion::ResetFOV` copies the authored ones back). The knowledge entry
 the call updates stores where the target was last perceived at `+0x28`, its head at `+0x34` and its
@@ -735,7 +735,7 @@ the line crosses (`CamouflageHitTest`) and adds up `CamouflageHitTestEntry` (Ste
 `RET 0x20`) for each RealTree in them, stopping past 1. The check is 1 less the sum, so with the
 shipped weight of 1 two bushes squarely on the line hide the target completely. The check takes the
 partition manager from a reference-counted handle in the global at Steam `0x11645C24`, at its
-`+0x0C`, and flushes it (Steam `0x104DD4F0`) before asking, so anything else can ask the same way.
+`+0x0C`, and locks it (`CEntity::Lock`, Steam `0x104DD4F0`) before asking, so anything else can ask the same way.
 
 A tree adds its species' camouflage, less the share of its leaves that have been shot off
 (`RTxcSimulation::GetCombineCamouflage`, Steam `0x10467F90`). It adds it in full where the line passes

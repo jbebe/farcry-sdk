@@ -2,6 +2,7 @@
 // log's own, so the frames being measured pay for a push under a lock and nothing more.
 #include "remote/session_log.h"
 
+#include "dunia/entity.h"
 #include "engine/bin_folder.h"
 #include "engine/entity.h"
 #include "engine/frame_stats.h"
@@ -59,10 +60,10 @@ namespace {
         Place place;
         place.at = Clock::now();
         place.inVehicle = DevTools::Player::Vehicle(reinterpret_cast<void*>(frame.pawn)) != nullptr;
-        void* ref = DevTools::Entity::AcquireFocusRef(DevTools::Player::CameraManager(frame.local));
-        if (void* entity = DevTools::Entity::Of(ref)) {
-            const float* matrix = DevTools::Entity::Matrix(entity);
-            std::copy(matrix + 12, matrix + 15, place.position);
+        void* ref = DevTools::Entity::AcquireFocusRef(DevTools::Player::CameraMonitor(frame.local));
+        if (void* entity = Dunia::CEntityProxy::EntityOf(ref)) {
+            const Dunia::Vec3& at = Dunia::CEntity::Place(entity);
+            std::copy(&at.x, &at.x + 3, place.position);
         }
         DevTools::Entity::ReleaseRef(ref);
 

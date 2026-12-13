@@ -7,7 +7,7 @@
 #include "engine/console.h"
 
 #include "engine/game_thread.h"
-#include "engine/memory.h"
+#include "dunia/memory.h"
 #include "fcse_api.h"
 
 #include <cstdarg>
@@ -17,9 +17,9 @@
 #include <string>
 
 namespace {
-    using DevTools::NarrowString;
+    using NarrowString = Dunia::EngineString<char>;
 
-    constexpr size_t kInlineCapacity = sizeof(NarrowString::buffer) - 1;
+    constexpr size_t kInlineCapacity = NarrowString::kInline - 1;
 
     constexpr ptrdiff_t kDeveloperFlagOffset = 0x68;
 
@@ -30,7 +30,7 @@ namespace {
     FCSE::Relocation<PrintLineFn> g_printLine{FCSE::Uplay(0x002956F0)};
 
     void** g_console = nullptr;
-    const void* g_stringProxy = nullptr;
+    void* g_stringProxy = nullptr;
     bool g_installed = false;
 
     // Raises the console's developer flag for as long as it is in scope, so a developer-only
@@ -53,17 +53,17 @@ namespace {
         size_t length = std::strlen(text);
 
         std::memset(out, 0, sizeof(*out));
-        out->proxy = g_stringProxy;
-        out->size = static_cast<uint32_t>(length);
+        out->allocator = g_stringProxy;
+        out->length = static_cast<uint32_t>(length);
 
         if (length <= kInlineCapacity) {
-            std::memcpy(out->buffer, text, length + 1);
+            std::memcpy(out->inlineText, text, length + 1);
             out->capacity = kInlineCapacity;
             return;
         }
 
         spill->assign(text, length);
-        *reinterpret_cast<char**>(out->buffer) = spill->data();
+        out->text = spill->data();
         out->capacity = static_cast<uint32_t>(length);
     }
 }
@@ -72,7 +72,7 @@ namespace DevTools::Console {
 
 bool Install() {
     g_console = FCSE::Data<void*>(FCSE::Uplay(0x01606280));
-    g_stringProxy = FCSE::Data<const void>(FCSE::Uplay(0x00FD42D1));
+    g_stringProxy = FCSE::Data<void>(FCSE::Uplay(0x00FD42D1));
 
     const char* missing = nullptr;
     if (g_console == nullptr || g_stringProxy == nullptr) {

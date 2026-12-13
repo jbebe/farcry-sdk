@@ -3,18 +3,14 @@
 // last: ImGui's buffers live in the default pool, so a reset the overlay missed would fail.
 #include "engine/renderer.h"
 
+#include "dunia/render.h"
 #include "engine/frame_capture.h"
-#include "engine/memory.h"
 #include "fcse_api.h"
 
 #include <d3d9.h>
 
 namespace {
-    // The engine device's Reset, __thiscall declared __fastcall; true when Direct3D's reset
-    // succeeded.
-    using ResetFn = bool(__fastcall*)(void* self);
-    FCSE::Relocation<ResetFn> g_reset{FCSE::Uplay(0x00422630)};
-    ResetFn g_originalReset = nullptr;
+    Dunia::CRenderDeviceD3D9::ResetFn g_originalReset = nullptr;
 
     // Direct3D's Present inside the engine's Present, which the address library lacks, between the
     // calls that let another thread borrow the device and take it back; ESI is the engine device.
@@ -26,9 +22,6 @@ namespace {
     constexpr ptrdiff_t kBeforePresent = 0x00;
     constexpr ptrdiff_t kAfterPresent = 0x35;
 
-    // The engine device's Direct3D device.
-    constexpr ptrdiff_t kDevice = 0x38;
-
     constexpr size_t kMaxSubscribers = 4;
     DevTools::Renderer::FrameFn g_subscribers[kMaxSubscribers]{};
     size_t g_subscriberCount = 0;
@@ -37,7 +30,8 @@ namespace {
     DevTools::Renderer::DeviceLostFn g_onDeviceLost = nullptr;
 
     IDirect3DDevice9* DeviceOf(const FCSE_MidHookContext* ctx) {
-        return DevTools::Read<IDirect3DDevice9*>(reinterpret_cast<const void*>(ctx->esi), kDevice);
+        return static_cast<IDirect3DDevice9*>(
+            Dunia::CRenderDeviceD3D9::Direct3DDevice(reinterpret_cast<const void*>(ctx->esi)));
     }
 
     // Draws into the back buffer, whatever the game left bound, and puts its target back. Anything
@@ -79,10 +73,10 @@ namespace {
         DevTools::FrameStats::Presented(DeviceOf(ctx));
     }
 
-    bool __fastcall ResetDetour(void* self) {
+    bool __fastcall ResetDetour(void* self, void* unused) {
         DevTools::FrameStats::DeviceLost();
         g_onDeviceLost();
-        return g_originalReset(self);
+        return g_originalReset(self, unused);
     }
 }
 
@@ -99,7 +93,7 @@ bool Install(DrawFn draw, DeviceLostFn onDeviceLost) {
     g_draw = draw;
     g_onDeviceLost = onDeviceLost;
 
-    if (!g_reset || !g_presentCall) {
+    if (!Dunia::CRenderDeviceD3D9::Reset || !g_presentCall) {
         api->Log("renderer: the engine's Reset or Present was not found in this build - the overlay "
                  "cannot draw");
         return false;
@@ -107,7 +101,7 @@ bool Install(DrawFn draw, DeviceLostFn onDeviceLost) {
 
     uint8_t* call = g_presentCall.get();
     // A rejected hook is already logged by FCSE.
-    if (!api->Hook(reinterpret_cast<void*>(g_reset.address()),
+    if (!api->Hook(reinterpret_cast<void*>(Dunia::CRenderDeviceD3D9::Reset.address()),
                    reinterpret_cast<void*>(&ResetDetour),
                    reinterpret_cast<void**>(&g_originalReset)) ||
         !api->MidHook(call + kAfterPresent, &AfterPresent) ||

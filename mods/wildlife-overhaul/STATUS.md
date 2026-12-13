@@ -29,6 +29,7 @@ Stage: unfinished
 
 ## To validate
 
+- On the shared Dunia bindings the knockdown still runs: the buffalo's gore floors the player through knockout.lua - fc2drive on GOG: hooks in, hyena hunt held, a buffalo gore in world1 left the player down with the view at the sky; whether through Faint or Die unconfirmed
 - A buffalo's gore knocks the player down, and they get up unless it killed - not seen in game
 - Every new animal still walks, runs and dies on its own clips with the species branches shipped as their own MOVE fragments - the graph compared against the previous one, nothing seen in game
 - Hyena hunt: on the test range spawn three or four `Animals.DLC.Hyena` about 50 m off and stand still. Each is Far Cry 3's cut spotted hyena with a dark mane and tail tuft, walking, trotting and running on its own clips, and one shot dead plays its death and lies on its side. They trot in, one runs in, rears and snaps, and backs off to about 12 m while the rest hold there, then the next one goes; a shot makes them flee

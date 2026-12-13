@@ -1,6 +1,8 @@
 // A knockdown stim floors the player: knockout.lua's Faint when they survive it, Die when not.
 #include "knockdown.h"
 
+#include "dunia/ai.h"
+#include "dunia/game.h"
 #include "engine/hook.h"
 #include "engine/lua.h"
 #include "fcse_api.h"
@@ -12,22 +14,16 @@
 
 namespace {
     // __thiscall with one stack argument, which a free function spells __fastcall.
-    using HandleDamageStimFn = void(__fastcall*)(void* counters, void* unused, const uint8_t* stim);
     using SetHealthFn = void(__fastcall*)(void* counters, void* unused, float health);
-    using UpdateFn = void(__fastcall*)(void* game, void* unused);
 
-    // CFCXCountersComponentPlayer::HandleDamageStim and SetHealth, and CXGame::Update.
-    FCSE::Relocation<HandleDamageStimFn> g_handleDamageStim{FCSE::Uplay(0x006A2880)};
+    // CFCXCountersComponentPlayer::SetHealth.
     FCSE::Relocation<SetHealthFn> g_setHealth{FCSE::Pattern(
         "51 8B 49 44 D9 44 24 08 56 57 8D 7C 24 08 57 83 CA FF 83 C8 FF 52 50 C7 44 24 14 4F 98 F2 59")};
-    FCSE::Relocation<UpdateFn> g_update{FCSE::Uplay(0x0065AEA0)};
 
-    HandleDamageStimFn g_originalHandleDamageStim = nullptr;
+    Dunia::CFCXCountersComponentPlayer::HandleDamageStimFn g_originalHandleDamageStim = nullptr;
     SetHealthFn g_originalSetHealth = nullptr;
-    UpdateFn g_originalUpdate = nullptr;
+    Dunia::CXGame::UpdateFn g_originalUpdate = nullptr;
 
-    // CEntityEventStims::sDetail, a CStringID: the CRC-32 of the brain task's `detail`.
-    constexpr ptrdiff_t kStimDetail = 0x44;
     constexpr uint32_t kKnockdownDetail = FCSE::Crc32("wildlife_knockdown");
 
     // The health a lethal knockdown stim leaves, so that Die chooses the ending.
@@ -75,7 +71,7 @@ namespace {
     }
 
     void __fastcall HandleDamageStimDetour(void* counters, void* unused, const uint8_t* stim) {
-        if (*reinterpret_cast<const uint32_t*>(stim + kStimDetail) != kKnockdownDetail) {
+        if (Dunia::Field<uint32_t>(stim, Dunia::CEntityEventStims::kDetail) != kKnockdownDetail) {
             g_originalHandleDamageStim(counters, unused, stim);
             return;
         }
@@ -121,15 +117,17 @@ namespace {
 namespace WildlifeOverhaul::Knockdown {
 
 bool Install(std::string script) {
-    if (!g_handleDamageStim || !g_setHealth || !g_update || !WildlifeOverhaul::Lua::Found()) {
+    if (!Dunia::CFCXCountersComponentPlayer::HandleDamageStim || !g_setHealth ||
+        !Dunia::CXGame::Update || !WildlifeOverhaul::Lua::Found()) {
         FCSE::Logf("knockdown: the player's damage handling or the script system was not found in "
                    "this build");
         return false;
     }
     g_script = std::move(script);
     return HookSite(g_setHealth, &SetHealthDetour, g_originalSetHealth) &&
-           HookSite(g_handleDamageStim, &HandleDamageStimDetour, g_originalHandleDamageStim) &&
-           HookSite(g_update, &UpdateDetour, g_originalUpdate);
+           HookSite(Dunia::CFCXCountersComponentPlayer::HandleDamageStim, &HandleDamageStimDetour,
+                    g_originalHandleDamageStim) &&
+           HookSite(Dunia::CXGame::Update, &UpdateDetour, g_originalUpdate);
 }
 
 }

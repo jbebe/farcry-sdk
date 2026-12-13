@@ -3,6 +3,7 @@
 // past its end. Pointers are found again on each call, as a reload of the HUD frees them.
 #include "choices.h"
 
+#include "dunia/magma.h"
 #include "engine/magma.h"
 
 #include <algorithm>
@@ -12,6 +13,10 @@
 namespace DialogSystem::Choices {
 
 namespace {
+    void SetShown(void* element, bool visible) {
+        Dunia::magma::Element::SetVisible(element, nullptr, visible);
+    }
+
     // A row's frame 0 draws no stain, so the HUD shows nothing before a list; a text w units wide
     // takes frame w + 1.
     constexpr uint32_t kFirstWidthFrame = 1;
@@ -55,10 +60,10 @@ bool Show(const std::vector<std::wstring>& rows) {
     }
     g_first = kMaxRows - std::min(rows.size(), kMaxRows);
     int widest = 0;
-    Magma::SetVisible(list, true);
+    SetShown(list, true);
     for (size_t slot = 0; slot < kMaxRows; ++slot) {
         const Row& row = found[slot];
-        Magma::SetVisible(row.slot, slot >= g_first);
+        SetShown(row.slot, slot >= g_first);
         if (slot < g_first) {
             continue;
         }
@@ -81,10 +86,10 @@ void Light(int row) {
             return;
         }
         const bool lit = static_cast<int>(slot - g_first) == row;
-        Magma::SetVisible(found.stains[0], lit);
-        Magma::SetVisible(found.stains[1], lit);
-        Magma::SetVisible(found.dim, !lit);
-        Magma::SetVisible(found.lit, lit);
+        SetShown(found.stains[0], lit);
+        SetShown(found.stains[1], lit);
+        SetShown(found.dim, !lit);
+        SetShown(found.lit, lit);
         // A hidden element keeps the frame it had, so the stains take theirs once shown.
         if (lit) {
             Magma::SetFrame(found.area, g_frames[slot]);
@@ -94,7 +99,7 @@ void Light(int row) {
 
 void Hide() {
     if (void* list = Magma::Find("DS_LIST")) {
-        Magma::SetVisible(list, false);
+        SetShown(list, false);
     }
     g_first = kMaxRows;
 }

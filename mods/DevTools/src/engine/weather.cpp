@@ -4,6 +4,7 @@
 // docs/docs/engine-internals/time-of-day-and-lighting.md.
 #include "engine/weather.h"
 
+#include "dunia/world.h"
 #include "fcse_api.h"
 
 #include <cstddef>
@@ -12,36 +13,24 @@
 
 namespace {
     using DevTools::Weather::Mode;
+    namespace Env = Dunia::CDynamicEnvironmentManager;
 
     // CDynamicEnvironmentManager.
     constexpr ptrdiff_t kOverrideValue = 0x1B8;
     constexpr ptrdiff_t kOverrideTarget = 0x1C0;
     constexpr ptrdiff_t kOverrideDuration = 0x1C4;
-    constexpr ptrdiff_t kOverrideWeight = 0x1CC;
-    constexpr ptrdiff_t kDesert = 0x258;
-    constexpr ptrdiff_t kTimeScale = 0x25C;
-    constexpr ptrdiff_t kWindForce = 0x3D8;
-    constexpr ptrdiff_t kWindDirection = 0x3DC;
     constexpr ptrdiff_t kStormHour = 0x480;
-    constexpr ptrdiff_t kCurveStorm = 0x484;
-    constexpr ptrdiff_t kRainTarget = 0x48C;
     constexpr ptrdiff_t kRainIntensity = 0x498;
-    constexpr ptrdiff_t kRaining = 0x49C;
     constexpr ptrdiff_t kRollTimer = 0x4A0;
     constexpr ptrdiff_t kRollThreshold = 0x4A4;
-    constexpr ptrdiff_t kDriftDirection = 0x4B0;
 
-    using UpdateRainFn = void(__fastcall*)(void* self, void* unused, float delta, float windForce);
     using EvaluateRainFn = void(__fastcall*)(void* self, void* unused, float delta, float cover);
-    using ApplyWindFn = void(__fastcall*)(void* self);
 
-    FCSE::Relocation<UpdateRainFn> g_updateRain{FCSE::Uplay(0x0011B480)};
     FCSE::Relocation<EvaluateRainFn> g_evaluateRain{FCSE::Uplay(0x00118D00)};
-    FCSE::Relocation<ApplyWindFn> g_applyWind{FCSE::Uplay(0x00118AE0)};
 
-    UpdateRainFn g_originalUpdateRain = nullptr;
+    Env::UpdateRainFn g_originalUpdateRain = nullptr;
     EvaluateRainFn g_originalEvaluateRain = nullptr;
-    ApplyWindFn g_originalApplyWind = nullptr;
+    Env::ApplyWindToEnvironmentFn g_originalApplyWind = nullptr;
 
     std::mutex g_lock;
     DevTools::Weather::Wanted g_wanted;
@@ -82,26 +71,26 @@ namespace {
         DevTools::Weather::Snapshot snapshot;
         snapshot.live = true;
 
-        snapshot.curveStorm = Float(manager, kCurveStorm);
+        snapshot.curveStorm = Float(manager, Env::kStormCurve);
         snapshot.stormHour = Float(manager, kStormHour);
-        snapshot.desert = Float(manager, kDesert);
+        snapshot.desert = Float(manager, Env::kDesert);
         snapshot.overrideValue = Float(manager, kOverrideValue);
-        snapshot.overrideWeight = Float(manager, kOverrideWeight);
+        snapshot.overrideWeight = Float(manager, Env::kStormOverrideWeight);
         snapshot.storm = snapshot.curveStorm +
                          (snapshot.overrideValue - snapshot.curveStorm) * snapshot.overrideWeight;
 
-        snapshot.raining = Byte(manager, kRaining) != 0;
-        snapshot.rainUnseen = snapshot.raining && Float(manager, kRainTarget) == 0.0f;
+        snapshot.raining = Byte(manager, Env::kRaining) != 0;
+        snapshot.rainUnseen = snapshot.raining && Float(manager, Env::kRainTarget) == 0.0f;
         snapshot.rainIntensity = Float(manager, kRainIntensity);
         snapshot.cloudCover = g_cloudCover;
         snapshot.rollThreshold = Float(manager, kRollThreshold);
-        const float timeScale = Float(manager, kTimeScale);
+        const float timeScale = Float(manager, Env::kTimeScale);
         if (g_cloudCover > snapshot.rollThreshold && timeScale > 0.0f) {
             snapshot.nextRoll = Float(manager, kRollTimer) / timeScale;
         }
 
-        snapshot.windForce = Float(manager, kWindForce);
-        snapshot.windDegrees = Float(manager, kWindDirection);
+        snapshot.windForce = Float(manager, Env::kWindForce);
+        snapshot.windDegrees = Float(manager, Env::kWindDirection);
         return snapshot;
     }
 
@@ -112,8 +101,8 @@ namespace {
 
     void __fastcall ApplyWindDetour(void* self) {
         if (g_applied.wind != Mode::Engine) {
-            Float(self, kWindForce) = ForcedWindForce();
-            Float(self, kWindDirection) = g_applied.windDegrees;
+            Float(self, Env::kWindForce) = ForcedWindForce();
+            Float(self, Env::kWindDirection) = g_applied.windDegrees;
         }
         g_originalApplyWind(self);
     }
@@ -123,8 +112,8 @@ namespace {
     void __fastcall UpdateRainDetour(void* self, void* unused, float delta, float windForce) {
         ApplyStorm(self);
 
-        uint8_t& raining = Byte(self, kRaining);
-        float& drift = Float(self, kDriftDirection);
+        uint8_t& raining = Byte(self, Env::kRaining);
+        float& drift = Float(self, Env::kRainDriftDirection);
         const uint8_t engineRaining = raining;
         const float engineDrift = drift;
 
@@ -166,8 +155,8 @@ namespace DevTools::Weather {
 
 void Install() {
     HookSite(g_evaluateRain, &EvaluateRainDetour, g_originalEvaluateRain, "the rain roll");
-    HookSite(g_applyWind, &ApplyWindDetour, g_originalApplyWind, "the wind push");
-    HookSite(g_updateRain, &UpdateRainDetour, g_originalUpdateRain, "the rain update");
+    HookSite(Env::ApplyWindToEnvironment, &ApplyWindDetour, g_originalApplyWind, "the wind push");
+    HookSite(Env::UpdateRain, &UpdateRainDetour, g_originalUpdateRain, "the rain update");
 }
 
 void Set(const Wanted& wanted) {

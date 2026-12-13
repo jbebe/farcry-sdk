@@ -7,25 +7,26 @@ Steam and GOG 1.03 and implemented in
 
 ## The camera manager
 
-One per scene, embedded in it rather than pointed at, so its address is `scene + 0xB8` and the scene
-is `localPlayer + 0x04`. Reading it as a pointer is the first mistake to make.
+The `CTerminalCameraMonitor`: one per terminal, embedded in the terminal's implementation rather than
+pointed at, so its address is `impl + 0xB8`, and the implementation is the `+0x04` of the `CTerminal`
+that `CFCXEditor::GetTerminal` (`0x00831870`) returns. Reading it as a pointer is the first mistake to make.
 
 | Offset | Field |
 |---|---|
 | `+0x08` | focus entity id, low half |
 | `+0x0C` | focus entity id, high half |
-| `+0x14` | `Locked` |
+| `+0x14` | `Locked`, a byte |
 
 The focus id is a pair, and the manager's own guard for "nothing focused" is `(low & high) ==
 0xFFFFFFFF` — testing either half alone is not the same test.
 
-`Locked` is what a cutscene sets while it owns the camera. **While it is set, activating a camera by
+**While `Locked` is nonzero, activating a camera by
 name is a silent no-op**: no error, no return value, nothing. Anything switching cameras has to clear
 it, keep the old value, and put it back on the way out.
 
 ### Activating a camera
 
-`CCameraManager::SetActiveCameraByName` (Uplay `0x0057CDE0`) is `__thiscall`, taking a plain `char*`
+`CTerminalCameraMonitor::SetCamera` (Uplay `0x0057CDE0`) is `__thiscall`, taking a plain `char*`
 and a notify flag. It matches case-insensitively against **entity-library archetype names loaded from
 game data**, not against strings in `Dunia.dll`. Four are useful:
 
@@ -39,7 +40,7 @@ game data**, not against strings in `Dunia.dll`. Four are useful:
 Because of that last row, a string scan of the binary misses the free camera. It works in retail.
 
 The function **reports nothing**. The only way to know whether a switch took is to read the active
-camera back through `CCameraManager::GetActiveCamera` (Uplay `0x0057C1B0`) and see that it changed.
+camera back through `CTerminalCameraMonitor::GetCamera` (Uplay `0x0057C1B0`) and see that it changed.
 An archetype the data set does not carry leaves the previous camera up, which is indistinguishable
 from a refusal except by that comparison.
 
@@ -66,7 +67,7 @@ while something still names it.
 
 The entity going null is how a level load is detected: anything holding a reference across frames
 should test it and let go rather than follow it. Destroying a holder at zero is two calls in order —
-`ReleaseEntityRef` (Uplay `0x0029B7F0`) then `FreeEntityRef` (Uplay `0x00228AD0`) — and the refcount
+the proxy destructor `CEntityProxy::~CEntityProxy` (Uplay `0x0029B7F0`) then `CMemMng::NFree` (Uplay `0x00228AD0`) — and the refcount
 is decremented by hand, not by either of them.
 
 An entity's world transform is at `+0x30`: 4×4 row-major, rows 0–2 the basis (X right, Y forward,
@@ -87,7 +88,7 @@ With physics off the character controller goes with it, and three things follow 
 handled rather than left:
 
 **The body cannot turn and the head bone cannot look.** Yaw has to be integrated by hand off the
-input listener's accumulator and written with `CEntity::SetEuler`. Write yaw only and leave the body
+input listener's accumulator and written with `CEntity::SetAngles`. Write yaw only and leave the body
 upright: pitching it pitches the head bone and the arms with it. Pitch belongs on the camera, and is
 better *read* from the render camera each frame than integrated — integrating on a wall clock drifts
 against engine frame time.
@@ -156,10 +157,10 @@ on the vehicle), so the camera cannot get above the car and stops at the end of 
 Like the free camera, its `Update` is `__thiscall` on the second base, four bytes into the component,
 and writes the view in a fixed order. Anything placing the camera itself can repeat it:
 
-1. The camera entity, through the holder at `this + 0x04`: flush its job (Uplay `0x004DD4F0`), then
-   `SetPosition` (`0x004E01B0`) and `SetEuler` (`0x004E01C0`).
-2. `ModifySceneCamera` (`0x00504CE0`, on the component) returns the scene camera: position at `+0x08`,
-   `CSimpleCamera::SetAngles` (`0x00D108C0`) on `+0x04`, the FOV from `this + 0x6C` into `+0x28` and
+1. The camera entity, through the holder at `this + 0x04`: `CEntity::Lock` it (Uplay `0x004DD4F0`), then
+   `SetPos` (`0x004E01B0`) and `SetAngles` (`0x004E01C0`).
+2. `CCameraComponent::ModifySceneCamera` (`0x00504CE0`, on the component) returns the scene camera: position at `+0x08`,
+   `CSimpleCamera::SetAngles` (`0x00D108C0`) on `+0x04`, the FOV from `this + 0x6C` (the component's `+0x70`) into `+0x28` and
    `+0x30`.
 3. `CCameraComponent::Update` (`0x00504D50`) with the update's own `this`, frame time and flags.
 

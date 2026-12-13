@@ -1,6 +1,6 @@
 #include "engine/world_draw.h"
 
-#include "engine/memory.h"
+#include "dunia/render.h"
 #include "fcse_api.h"
 
 #include <atomic>
@@ -11,17 +11,7 @@ namespace {
     using DevTools::WorldDraw::Frame;
     using DevTools::WorldDraw::Vertex;
 
-    // The engine device's EndScene, __thiscall declared __fastcall.
-    using EndSceneFn = HRESULT(__fastcall*)(void* self);
-
-    // Its whole body, which the address library lacks; the first seven bytes, the ones another
-    // plugin's hook overwrites, are wildcards.
-    FCSE::Relocation<EndSceneFn> g_endScene{FCSE::Pattern(
-        "?? ?? ?? ?? ?? ?? ?? 8B 41 38 8B 08 8B 91 A8 00 00 00 50 FF D2 C3")};
-    EndSceneFn g_originalEndScene = nullptr;
-
-    // The engine device's Direct3D device.
-    constexpr ptrdiff_t kDevice = 0x38;
+    Dunia::CRenderDeviceD3D9::EndSceneFn g_originalEndScene = nullptr;
 
     // The sky pass is the only world pass whose depth range is squeezed against the far plane.
     constexpr float kSkyPassMinZ = 0.9f;
@@ -178,16 +168,16 @@ namespace {
         saved->Release();
     }
 
-    HRESULT __fastcall EndSceneDetour(void* self) {
+    int32_t __fastcall EndSceneDetour(void* self, void* unused) {
         const DevTools::WorldDraw::FillFn fill = g_fill.load(std::memory_order_relaxed);
-        IDirect3DDevice9* device = DevTools::Read<IDirect3DDevice9*>(self, kDevice);
+        auto* device = static_cast<IDirect3DDevice9*>(Dunia::CRenderDeviceD3D9::Direct3DDevice(self));
         D3DVIEWPORT9 viewport = {};
         if (fill != nullptr && SUCCEEDED(device->GetViewport(&viewport)) &&
             viewport.MinZ >= kSkyPassMinZ && IsWorld(device) &&
             device->TestCooperativeLevel() == D3D_OK) {
             Draw(device, viewport, fill);
         }
-        return g_originalEndScene(self);
+        return g_originalEndScene(self, unused);
     }
 }
 
@@ -195,13 +185,13 @@ namespace DevTools::WorldDraw {
 
 void Install() {
     const FCSE_PluginAPI* api = FCSE::ApiPointer();
-    if (!g_endScene) {
+    if (!Dunia::CRenderDeviceD3D9::EndScene) {
         api->Log("world draw: the engine device's EndScene was not found in this build - nothing "
                  "can be drawn");
         return;
     }
     // A rejected hook is already logged by FCSE.
-    api->Hook(reinterpret_cast<void*>(g_endScene.address()),
+    api->Hook(reinterpret_cast<void*>(Dunia::CRenderDeviceD3D9::EndScene.address()),
               reinterpret_cast<void*>(&EndSceneDetour),
               reinterpret_cast<void**>(&g_originalEndScene));
 }

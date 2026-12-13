@@ -6,6 +6,7 @@
 // Timestamps are read a few frames after they are issued, never waited on: a set still in flight
 // when its turn comes round again is dropped rather than stalled for.
 #include "engine/frame_stats.h"
+#include "dunia/com.h"
 
 #include "fcse_api.h"
 
@@ -56,19 +57,12 @@ namespace {
     Series g_gpu;
     DevTools::FrameStats::Display g_display;
 
-    void Release(IDirect3DQuery9*& query) {
-        if (query != nullptr) {
-            query->Release();
-            query = nullptr;
-        }
-    }
-
     void ReleaseQueries() {
         for (QuerySet& set : g_sets) {
-            Release(set.disjoint);
-            Release(set.frequency);
-            Release(set.begin);
-            Release(set.end);
+            Dunia::Release(set.disjoint);
+            Dunia::Release(set.frequency);
+            Dunia::Release(set.begin);
+            Dunia::Release(set.end);
             set = {};
         }
         g_current = 0;

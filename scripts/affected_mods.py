@@ -35,7 +35,7 @@ def affected(paths, projects):
         for p in projects:
             if under(path, p.dir):
                 reached = True
-                if modstatus.is_code(path[len(p.dir) + 1:]):
+                if modstatus.is_code(path[len(p.dir) + 1:], p.dir):
                     owned.setdefault(p.key, []).append(path)
                     hits.setdefault(p.key, [])
                     if "its folder" not in hits[p.key]:

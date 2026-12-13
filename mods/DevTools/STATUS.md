@@ -48,6 +48,7 @@ Stage: active
 
 ## To validate
 
+- On the shared Dunia bindings everything works as before: console, free camera, god mode, weather and time, spawning, the Range tab, the AI sight and hit logs - fc2drive on GOG: state, give, entity, spawn, sight, invincibility, time of day and Lua held; console, free camera, Range tab and hit log not driven
 - A second copy of the game starting beside the first - unseen
 - The Range tab's arena start facing - probably wrong, unchecked
 - The grass field, grass crest and tamarix bush arenas - fc2drive only

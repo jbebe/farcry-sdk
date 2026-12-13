@@ -81,6 +81,10 @@ Each mod's `STATUS.md` holds its feature list; the format is in `.claude/skills/
   following xrefs, never by disassembling the DLL with dumpbin or a script. `check_connection` or
   `list_open_programs` shows it; `list_instances` comes back empty while it is connected.
 
+- Before binding anything in `Dunia.dll`, look in `tools/FCSE/include/dunia/`. A binding another
+  plugin already has moves there instead of being copied; the folder's rules are in
+  `tools/FCSE/include/README.md`, Dunia bindings.
+
 - Before declaring a detour's signature, find the function's `RET n` and make the detour pop exactly
   n bytes. Ghidra drops stack arguments a function never reads, and a wrong pop drifts the stack
   every frame until the game drops to desktop with nothing in the crash log.

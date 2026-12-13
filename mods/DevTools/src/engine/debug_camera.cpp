@@ -3,6 +3,9 @@
 // See docs/docs/engine-internals/free-camera-and-noclip.md.
 #include "engine/debug_camera.h"
 
+#include "dunia/entity.h"
+#include "dunia/input.h"
+#include "dunia/player.h"
 #include "engine/camera.h"
 #include "engine/clock.h"
 #include "engine/entity.h"
@@ -50,13 +53,6 @@ namespace {
     constexpr ptrdiff_t kListenerLookX = 0x10;
     constexpr ptrdiff_t kListenerLookY = 0x14;
 
-    // Off pawn+0x10: requested and current state, each with a flags byte carrying the sprint bit.
-    constexpr ptrdiff_t kPawnStateBlock = 0x10;
-    constexpr ptrdiff_t kPawnRequestedState = 0x140;
-    constexpr ptrdiff_t kPawnCurrentState = 0x2D0;
-    constexpr ptrdiff_t kStateFlags = 0x04;
-    constexpr uint8_t kSprintFlag = 0x40;
-
     // Falling, same block, and the tail of the fall update that reports not falling.
     constexpr ptrdiff_t kPawnFalling = 0x49B;
     constexpr ptrdiff_t kPawnFallFrames = 0x4A0;
@@ -67,17 +63,12 @@ namespace {
     constexpr uint32_t kSignalQuickSave = FCSE::Crc32("quicksave");
     constexpr uint32_t kSignalQuickLoad = FCSE::Crc32("quickload");
 
-    using GameSignalFn = bool(__fastcall*)(void* dispatcher, void* unused, const uint32_t* signal,
-                                           void* context);
-
-    // Neither is an entry the address library knows, so both stay on patterns.
-    FCSE::Relocation<GameSignalFn> g_gameSignal{
-        FCSE::Pattern("A1 ?? ?? ?? ?? 83 EC 50 A8 01 53 55 56 57 8B F9")};
+    // An entry the address library does not know, so it stays on a pattern.
     FCSE::Relocation<uint8_t*> g_fallUpdate{FCSE::Pattern(
         "80 BE 9B 04 00 00 00 F3 0F 10 05 ?? ?? ?? ?? C6 44 24 12 00 F3 0F 11 44 24 18 0F 85 ?? ?? "
         "?? ?? F6 86 D4 02 00 00 20")};
 
-    GameSignalFn g_originalGameSignal = nullptr;
+    Dunia::GameSignalDispatchFn g_originalGameSignal = nullptr;
     uintptr_t g_fallUpdateRejoin = 0;
 
     Mode g_mode = Mode::None;
@@ -101,7 +92,7 @@ namespace {
     // Freecam, as one object: leaving the mode is assigning an empty one.
     struct Freecam {
         void* camera;
-        void* manager;
+        void* monitor;
         uint8_t savedLocked;
         bool fedMove;
         bool fedLook;
@@ -139,9 +130,9 @@ namespace {
         DevTools::Entity::ReleaseRef(g_noclipRef);
     }
 
-    bool EnterNoclip(void* manager) {
-        void* ref = DevTools::Entity::AcquireFocusRef(manager);
-        void* entity = DevTools::Entity::Of(ref);
+    bool EnterNoclip(void* monitor) {
+        void* ref = DevTools::Entity::AcquireFocusRef(monitor);
+        void* entity = Dunia::CEntityProxy::EntityOf(ref);
 
         if (entity == nullptr) {
             DevTools::Entity::ReleaseRef(ref);
@@ -161,29 +152,31 @@ namespace {
 
         // Pitch only exists on the camera.
         DevTools::Camera::View view{};
-        g_noclipPitch = DevTools::Camera::CurrentView(manager, view) ? view.pitch : 0.0f;
+        g_noclipPitch = DevTools::Camera::CurrentView(monitor, view) ? view.pitch : 0.0f;
 
         g_noclipRef = ref;
         g_noclipPhysics = physics;
         return true;
     }
 
-    void ApplyNoclip(const DevTools::PawnTick::Frame& frame, void* manager) {
-        void* entity = DevTools::Entity::Of(g_noclipRef);
+    void ApplyNoclip(const DevTools::PawnTick::Frame& frame, void* monitor) {
+        void* entity = Dunia::CEntityProxy::EntityOf(g_noclipRef);
         if (entity == nullptr) {
             return;
         }
 
         // Sprint goes nowhere but still reaches the animation layer: clear request and current.
-        const uintptr_t state =
-            frame.pawn != 0 ? *reinterpret_cast<uintptr_t*>(frame.pawn + kPawnStateBlock) : 0;
-        g_noclipStateBlock = state;
+        uint8_t* state =
+            frame.pawn != 0 ? Dunia::CPawn::GetData(reinterpret_cast<void*>(frame.pawn)) : nullptr;
+        g_noclipStateBlock = reinterpret_cast<uintptr_t>(state);
 
-        if (state != 0) {
-            *reinterpret_cast<uint8_t*>(state + kPawnRequestedState + kStateFlags) &=
-                static_cast<uint8_t>(~kSprintFlag);
-            *reinterpret_cast<uint8_t*>(state + kPawnCurrentState + kStateFlags) &=
-                static_cast<uint8_t>(~kSprintFlag);
+        if (state != nullptr) {
+            Dunia::Field<uint8_t>(state, Dunia::CPawn::kDesiredData +
+                                             Dunia::CPawnDataContainer::kFlags) &=
+                static_cast<uint8_t>(~Dunia::CPawnDataContainer::kSprint);
+            Dunia::Field<uint8_t>(state, Dunia::CPawn::kEffectiveData +
+                                             Dunia::CPawnDataContainer::kFlags) &=
+                static_cast<uint8_t>(~Dunia::CPawnDataContainer::kSprint);
         }
 
         // Physics off takes the character controller with it, so the body cannot turn and the head
@@ -195,12 +188,14 @@ namespace {
 
         // Pitch steers flight only, so it is read off the camera rather than integrated: this
         // module's wall clock drifts against engine frame time.
-        if (DevTools::Camera::View view{}; DevTools::Camera::CurrentView(manager, view)) {
+        if (DevTools::Camera::View view{}; DevTools::Camera::CurrentView(monitor, view)) {
             g_noclipPitch = view.pitch;
         }
 
         // The body takes the yaw and stays upright; pitching it pitches the head bone and the arms.
-        DevTools::Entity::SetEuler(entity, 0.0f, 0.0f, g_noclipYaw);
+        if (Dunia::CEntity::SetAngles) {
+            Dunia::CEntity::SetAngles(entity, nullptr, 0.0f, 0.0f, g_noclipYaw);
+        }
 
         if (frame.delta <= 0.0f || !frame.focused) {
             return;
@@ -213,11 +208,11 @@ namespace {
 
         const float step = kBaseSpeed * kSpeedSteps[g_speedStep] * frame.delta;
 
-        // The entity's basis: X strafe, Y forward, Z up. SetEuler above already rebuilt it.
-        const float* matrix = DevTools::Entity::Matrix(entity);
-        const float* right = matrix;
-        const float* ahead = matrix + 4;
-        const float* up = matrix + 8;
+        // The entity's basis: X strafe, Y forward, Z up. SetAngles above already rebuilt it.
+        const Dunia::Matrix44& matrix = Dunia::CEntity::Matrix(entity);
+        const float* right = matrix.right;
+        const float* ahead = matrix.ahead;
+        const float* up = matrix.up;
 
         // The body is upright, so flight pitch is applied here rather than read out of the basis.
         const float cos = std::cos(g_noclipPitch);
@@ -230,56 +225,58 @@ namespace {
                        step;
         }
 
-        DevTools::Entity::SetPosition(entity, matrix[12] + moved[0], matrix[13] + moved[1],
-                                      matrix[14] + moved[2]);
+        if (Dunia::CEntity::SetPos) {
+            Dunia::CEntity::SetPos(entity, nullptr, matrix.place[0] + moved[0],
+                                   matrix.place[1] + moved[1], matrix.place[2] + moved[2]);
+        }
     }
 
-    // A level load destroys the manager and a cutscene may take the camera: ask the engine first.
-    bool CameraStillOurs(void* manager) {
-        return g_freecam.camera != nullptr && manager != nullptr && manager == g_freecam.manager &&
-               DevTools::Camera::Active(manager) == g_freecam.camera;
+    // A level load destroys the monitor and a cutscene may take the camera: ask the engine first.
+    bool CameraStillOurs(void* monitor) {
+        return g_freecam.camera != nullptr && monitor != nullptr && monitor == g_freecam.monitor &&
+               DevTools::Camera::Active(monitor) == g_freecam.camera;
     }
 
-    // Locked byte back if its manager is still live, then forget. Every exit path ends here.
-    void ForgetFreecam(void* manager) {
-        if (g_freecam.manager != nullptr && g_freecam.manager == manager) {
-            *DevTools::Camera::Locked(g_freecam.manager) = g_freecam.savedLocked;
+    // Locked byte back if its monitor is still live, then forget. Every exit path ends here.
+    void ForgetFreecam(void* monitor) {
+        if (g_freecam.monitor != nullptr && g_freecam.monitor == monitor) {
+            *DevTools::Camera::Locked(g_freecam.monitor) = g_freecam.savedLocked;
         }
         g_freecam = {};
     }
 
-    void LeaveFreecam(void* manager) {
+    void LeaveFreecam(void* monitor) {
         if (g_freecam.camera == nullptr) {
             return;
         }
 
-        if (CameraStillOurs(manager)) {
+        if (CameraStillOurs(monitor)) {
             DevTools::Camera::ClearAxes(g_freecam.camera);
-            DevTools::Camera::ActivateByName(g_freecam.manager, DevTools::Camera::kGameplay);
+            DevTools::Camera::ActivateByName(g_freecam.monitor, DevTools::Camera::kGameplay);
 
             // The gameplay camera did not take: keep it, or the key no longer exits the mode.
-            if (DevTools::Camera::Active(g_freecam.manager) == g_freecam.camera) {
+            if (DevTools::Camera::Active(g_freecam.monitor) == g_freecam.camera) {
                 return;
             }
         }
 
-        ForgetFreecam(manager);
+        ForgetFreecam(monitor);
     }
 
-    bool EnterFreecam(void* manager) {
-        if (manager == nullptr) {
+    bool EnterFreecam(void* monitor) {
+        if (monitor == nullptr) {
             return false;
         }
 
-        void* previous = DevTools::Camera::Active(manager);
+        void* previous = DevTools::Camera::Active(monitor);
 
         // Locked makes the switch a silent no-op. Clear in ordinary gameplay, set by a cutscene.
-        uint8_t* locked = DevTools::Camera::Locked(manager);
+        uint8_t* locked = DevTools::Camera::Locked(monitor);
         const uint8_t wasLocked = *locked;
         *locked = 0;
 
-        DevTools::Camera::ActivateByName(manager, DevTools::Camera::kFree);
-        void* camera = DevTools::Camera::Active(manager);
+        DevTools::Camera::ActivateByName(monitor, DevTools::Camera::kFree);
+        void* camera = DevTools::Camera::Active(monitor);
 
         // The switch reports nothing, and an archetype the data does not carry leaves the old
         // camera up rather than failing.
@@ -290,15 +287,15 @@ namespace {
 
         // Axes and position persist between activations.
         DevTools::Camera::ClearAxes(camera);
-        DevTools::Camera::SnapToFocus(manager, camera);
+        DevTools::Camera::SnapToFocus(monitor, camera);
 
-        g_freecam = {camera, manager, wasLocked, false, false, 0.0f, 0.0f};
+        g_freecam = {camera, monitor, wasLocked, false, false, 0.0f, 0.0f};
         return true;
     }
 
-    void LeaveAll(void* manager) {
+    void LeaveAll(void* monitor) {
         LeaveNoclip();
-        LeaveFreecam(manager);
+        LeaveFreecam(monitor);
         DevTools::Clock::SetStopped(false);
         g_mode = Mode::None;
     }
@@ -348,7 +345,7 @@ namespace {
 
     // The dispatcher all three signals are acted on in. True is the original's own refusal:
     // handled, nothing done.
-    bool __fastcall GameSignalDetour(void* dispatcher, void* unused, const uint32_t* signal,
+    bool __fastcall GameSignalDetour(void* dispatcher, void* unused, uint32_t* signal,
                                      void* context) {
         if ((g_mode == Mode::Noclip || g_mode == Mode::Pause) && signal != nullptr &&
             (*signal == kSignalPauseMenu || *signal == kSignalQuickSave ||
@@ -381,18 +378,18 @@ namespace {
         }
     }
 
-    void Toggle(Mode mode, void* manager) {
+    void Toggle(Mode mode, void* monitor) {
         if (g_mode == mode) {
-            LeaveAll(manager);
+            LeaveAll(monitor);
             return;
         }
 
-        LeaveAll(manager);
+        LeaveAll(monitor);
 
-        const bool entered = mode == Mode::Noclip ? EnterNoclip(manager) : EnterFreecam(manager);
+        const bool entered = mode == Mode::Noclip ? EnterNoclip(monitor) : EnterFreecam(monitor);
         if (!entered) {
             if (mode != Mode::Noclip) {
-                FCSE::ApiPointer()->Log("freecam: the camera manager would not activate "
+                FCSE::ApiPointer()->Log("freecam: the camera monitor would not activate "
                                         "Cameras.Camera.Free - this data set does not carry the "
                                         "free camera archetype");
             }
@@ -411,7 +408,7 @@ namespace {
     }
 
     void OnTick(const DevTools::PawnTick::Frame& frame) {
-        void* manager = DevTools::Player::CameraManager(frame.local);
+        void* monitor = DevTools::Player::CameraMonitor(frame.local);
 
         if (g_mode == Mode::Freecam || g_mode == Mode::Pause) {
             // Mouse look for the free camera, off the listener's accumulators.
@@ -421,15 +418,15 @@ namespace {
             }
 
             // A level load or a cutscene taking the camera ends the mode where it stands.
-            if (!CameraStillOurs(manager)) {
-                LeaveAll(manager);
+            if (!CameraStillOurs(monitor)) {
+                LeaveAll(monitor);
             }
         } else if (g_mode == Mode::Noclip) {
             // The entity going away is a level load. Drop the reference rather than follow it.
-            if (DevTools::Entity::Of(g_noclipRef) == nullptr) {
-                LeaveAll(manager);
+            if (Dunia::CEntityProxy::EntityOf(g_noclipRef) == nullptr) {
+                LeaveAll(monitor);
             } else {
-                ApplyNoclip(frame, manager);
+                ApplyNoclip(frame, monitor);
             }
         }
 
@@ -440,7 +437,7 @@ namespace {
         for (size_t i = 0; i < sizeof(g_bindings) / sizeof(g_bindings[0]); ++i) {
             Binding& binding = g_bindings[i];
             if (binding.key != 0 && DevTools::Keys::Pressed(binding.key, binding.latch)) {
-                Toggle(static_cast<Mode>(i), manager);
+                Toggle(static_cast<Mode>(i), monitor);
             }
         }
 
@@ -475,7 +472,7 @@ void Install() {
         api->Log("pause: the game clock was not found in this build - P does nothing");
     }
 
-    if (!g_gameSignal || !api->Hook(reinterpret_cast<void*>(g_gameSignal.address()),
+    if (!Dunia::GameSignalDispatch || !api->Hook(reinterpret_cast<void*>(Dunia::GameSignalDispatch.address()),
                                     reinterpret_cast<void*>(&GameSignalDetour),
                                     reinterpret_cast<void**>(&g_originalGameSignal))) {
         api->Log("debug camera: the signal dispatcher was not hooked - the pause menu and quicksave "
@@ -504,7 +501,7 @@ int Bind(Mode mode, int key) {
 
     // Unbound while up: put the player back rather than leave them with no way out.
     if (key == 0 && g_mode == mode) {
-        LeaveAll(Player::CameraManager());
+        LeaveAll(Player::CameraMonitor());
     }
 
     return key;

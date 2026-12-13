@@ -2,7 +2,9 @@
 
 This folder is the whole plugin-facing surface of FCSE: [`fcse_api.h`](fcse_api.h) is the entire
 ABI, it has no dependency on anything else in this tree, and copying that one file into your own
-project is the whole setup. Below is what a player does with the result.
+project is the whole setup. [`dunia/`](dunia/) beside it is optional: what is known of `Dunia.dll`
+itself, compiled into each plugin that includes it (Dunia bindings, below). Below is what a player
+does with the result.
 
 ## Installing plugins
 
@@ -40,3 +42,27 @@ working one covering all four tiers of the API: overriding a named engine callba
 function, patching bytes directly, and registering a persistent setting. See
 [`../README.md`](../README.md) for how the loader itself works and why the API is shaped the way it
 is.
+
+## Dunia bindings
+
+`dunia/` holds what plugins know about `Dunia.dll`: its classes, functions, globals, field offsets,
+vtable slots and enums, the types its compiler laid out (its `std::string`, its handles), the
+helpers that read them, and a few generic ones every plugin can use (a seqlock, COM release). Headers only, in `namespace Dunia`, depending on `fcse_api.h` alone. A
+plugin includes what it uses (`#include "dunia/entity.h"`) and compiles it in, so neither
+`FCSE.exe` nor the API version changes with this folder.
+
+`Dunia.dll` does not change, so nothing here does either:
+
+- A fact goes in only once checked in Ghidra, named as the symbolized `FarCry2_server` names it, or
+  as the `Dunia.dll` project does where the server has no such function.
+- Once in, a fact is never edited, only added to. One found wrong anyway is corrected where it
+  stands, and every plugin that includes it is rebuilt.
+- An address the address library maps is bound by its Steam address, `FCSE::Uplay`:
+  `python tools\FCSE\tools\addrlib\lookup.py <rva>` says, and it maps functions and the globals and
+  vtables they touch. Anything else, such as an address inside a function, is an `FCSE::Pattern`
+  over bytes none of our plugins hooks or patches, because FCSE scans live code.
+- A class is offsets and typed accessors, not a padded struct, so what is still unknown is never
+  guessed at.
+- What changes stays in the plugin: hooks and patch sites, wrappers over FCSE's API, ids read from
+  game data (sound ids, bone indices, archetype hashes), and anything with state or tuning.
+- A binding a second plugin needs moves here rather than being copied.

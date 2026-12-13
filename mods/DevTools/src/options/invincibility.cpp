@@ -19,7 +19,8 @@
 // link has to be walked from the seat fact through to the physics component.
 //
 // Drowning and scripted destruction stay lethal.
-#include "engine/entity.h"
+#include "dunia/entity.h"
+#include "dunia/player.h"
 #include "engine/game_profile.h"
 #include "engine/pawn_tick.h"
 #include "engine/player.h"
@@ -28,9 +29,6 @@
 #include <cstdint>
 
 namespace {
-    using DevTools::Entity::kCountersHealth;
-    using DevTools::Entity::kCounterValue;
-
     // CFCXCountersComponentPlayerSP, the campaign player's vitals.
     constexpr ptrdiff_t kCountersFailureThreshold = 0x6C;
     constexpr ptrdiff_t kCountersForcedFailure = 0x88;
@@ -70,13 +68,13 @@ namespace {
             return;
         }
 
-        auto* counter = *reinterpret_cast<uint8_t**>(counters + kCountersHealth);
+        auto* counter = Dunia::Field<uint8_t*>(counters, Dunia::CFCXCountersComponent::kHealth);
         if (counter == nullptr) {
             return;
         }
 
         // The threshold is 80.0 from the constructor but raised at runtime, so it is read each time.
-        if (*reinterpret_cast<float*>(counter + kCounterValue) >=
+        if (Dunia::Field<float>(counter, Dunia::CCounter::kCurrentValue) >=
             *reinterpret_cast<float*>(counters + kCountersFailureThreshold)) {
             return;
         }
@@ -86,15 +84,12 @@ namespace {
     }
 
     // CVehiclePhysComponent+0x08 is a ref block laid out like an entity ref holder, so the entity
-    // comes off it through Entity::Of.
+    // comes off it through CEntityProxy::EntityOf.
     constexpr ptrdiff_t kVehicleRefBlock = 0x08;
 
-    using FlushEntityJobFn = void(__fastcall*)(void* entity);
     using GetVehiclePhysicsFn = void*(__fastcall*)(void* entity);
     using VehicleHealthDamageFn = void(__fastcall*)(void* component, void* unused, float damage);
     using VehicleStimPartsFn = void(__fastcall*)(void* component, void* unused, void* stim);
-
-    FCSE::Relocation<FlushEntityJobFn> g_flushEntityJob{FCSE::Uplay(0x004DD4F0)};
 
     // The address library rather than a pattern: this getter's bytes are shared with 69 others, and
     // telling them apart needs the unwildcarded call displacement, which differs between builds.
@@ -125,7 +120,7 @@ namespace {
             return false;
         }
 
-        return DevTools::Entity::Of(refBlock) == g_vehicleEntity;
+        return Dunia::CEntityProxy::EntityOf(refBlock) == g_vehicleEntity;
     }
 
     void Forget() {
@@ -148,7 +143,7 @@ namespace {
             vehicle != nullptr
                 ? *reinterpret_cast<void**>(static_cast<uint8_t*>(vehicle) + kVehicleRefBlock)
                 : nullptr;
-        void* entity = seatBlock != nullptr ? DevTools::Entity::Of(seatBlock) : nullptr;
+        void* entity = seatBlock != nullptr ? Dunia::CEntityProxy::EntityOf(seatBlock) : nullptr;
 
         // Already derived for this entity. The job flush below is a sync point, so it is worth not
         // paying for it on every frame of a drive; the damage hooks re-validate the block anyway.
@@ -161,8 +156,8 @@ namespace {
             return;
         }
 
-        if (g_flushEntityJob) {
-            g_flushEntityJob.get()(entity);
+        if (Dunia::CEntity::Lock) {
+            Dunia::CEntity::Lock(entity);
         }
 
         void* physics = g_getVehiclePhysics.get()(entity);
@@ -173,7 +168,7 @@ namespace {
         // Read back off the physics component, so the hooks compare against the block they read
         // themselves rather than the one the seat happened to name.
         auto* refBlock = *reinterpret_cast<void**>(static_cast<uint8_t*>(physics) + kVehicleRefBlock);
-        void* physicsEntity = refBlock != nullptr ? DevTools::Entity::Of(refBlock) : nullptr;
+        void* physicsEntity = refBlock != nullptr ? Dunia::CEntityProxy::EntityOf(refBlock) : nullptr;
         if (physicsEntity == nullptr) {
             return;
         }

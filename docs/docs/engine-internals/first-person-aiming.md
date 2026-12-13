@@ -390,8 +390,8 @@ standing and jogging. Retail GOG v1.03, from Third Person.
 The engine never moves the gun out of a wall. It draws it in a depth range of its own, so a gun
 pushed into a wall is drawn whole in front of it.
 
-`CPhysicsSystem::CastRay` (`0x1048DD30`, `__thiscall` on `*(void**)0x11613D60`, `RET 0x18`) takes
-the start, the vector to the end, a hits vector `{hits, count, capacity}`, a `CPhysQueryFilter`, an
+`CPhysWorld::RayCheck` (`0x1048DD30`, `__thiscall` on `*(void**)0x11613D60`, `RET 0x18`) takes
+the start, the vector to the end, a hits vector `{hits, count, capacity}`, a `CPhysCollisionFilter`, an
 object to skip and flags. The editor's `ComputeDropDistance` (`0x1083DCA0`) calls it so, with flags
 5: the closest hit only, and nothing cast outside the world. Each hit is `0x30` bytes, its world
 position first. The filter is built by `0x1048EC40` from a layer mask and a group; a hits vector
@@ -425,7 +425,7 @@ room ahead shrinks, clears the desired iron-sight bit and refuses `CanFire` for 
 while it is down. The player neither aims nor fires until the gun comes back up. Retail GOG v1.03.
 :::
 
-`CastRay` was called from the camera update every frame for this, and up to a few dozen times a
+`RayCheck` was called from the camera update every frame for this, and up to a few dozen times a
 second more for leaning, without trouble.
 
 ## Walking, sprinting and jumping
@@ -472,7 +472,7 @@ the pawn entity's own orientation. That orientation is the entity's 4×4 at `+0x
 
 ### Turning the entity
 
-`CEntity::SetEuler` (`0x104E01C0`) takes pitch, roll and yaw and rebuilds the basis as yaw about Z,
+`CEntity::SetAngles` (`0x104E01C0`) takes three angles and rebuilds the basis as yaw about Z,
 after roll about the entity's own Y, after pitch about X, keeping its position.
 `CEntity::GetEuler` (`0x104DF830`, through `0x1006AEE0`) decomposes a basis back into the same three
 the same way. A pawn faces along its Y row, with X to its right, so a roll leans it sideways and
@@ -495,7 +495,7 @@ camera.
 
 - The pawn beautifier component's update (`0x100EA050`, `__thiscall(seconds, mask)` on the
   component's updatable at `+0x10`) runs in the **pre-physics** list. It applies the animation's
-  root motion (`0x100E9B80`, which `GetEuler`s the body, adds its turn and `SetEuler`s it back),
+  root motion (`0x100E9B80`, which `GetEuler`s the body, adds its turn and sets it back with `SetAngles`),
   then calls its beautifiers' `vt+0x80`.
 - In the **post-physics** list something writes the player's matrix through `SetMatrix` once a
   frame, standing it upright, before the camera reads it.
@@ -613,7 +613,7 @@ the eye. The muzzle flash and a scope's sight picture were not checked.
 Six other ways of leaning the player, each seen in game on retail GOG v1.03, fall short: none leans
 the view, the arms and the gun, the muzzle and a scope's sight picture together.
 
-1. **The pawn entity rolled from the camera update** with `SetEuler`. The view rolls about its own
+1. **The pawn entity rolled from the camera update** with `SetAngles`. The view rolls about its own
    axis and nothing else: the eye does not move, and the arms and the gun stay level with the world,
    so they tilt on screen. They were posed earlier in the frame, and the camera reads the entity's
    orientation lazily for body part 0.
@@ -628,7 +628,7 @@ the view, the arms and the gun, the muzzle and a scope's sight picture together.
    But iron sights come up and a scope's sight picture never shows, and the muzzle flash stays where
    the gun is in the world. The `SCOPE_HI` part, a few centimetres ahead of the unleaned eye, is
    probably culled from the narrow magnified view; that is not confirmed.
-3. **The pawn entity rolled right after the post-step**, with `SetPosition` and `SetEuler`, which
+3. **The pawn entity rolled right after the post-step**, with `SetPos` and `SetAngles`, which
    tell every component. The muzzle flash then follows the lean, but the body's heading turns on its
    own for as long as the lean is held, by up to a quarter turn, and the camera with it; and the
    post-physics write has stood it upright again by the time the camera reads it.

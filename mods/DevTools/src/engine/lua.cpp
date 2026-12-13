@@ -5,6 +5,7 @@
 // lua_settop the build does not name.
 #include "engine/lua.h"
 
+#include "dunia/lua.h"
 #include "engine/game_thread.h"
 #include "fcse_api.h"
 
@@ -17,11 +18,7 @@
 #include <mutex>
 
 namespace {
-    using GetScriptSystemFn = void*(__cdecl*)();
-    using ExecuteBufferFn = bool(__thiscall*)(void* scripts, const char* code, size_t length,
-                                              const char* chunk);
     using GetGlobalFn = void(__cdecl*)(void* state, const char* name);
-    using ToStringFn = const char*(__cdecl*)(void* state, int index);
     using OnScriptErrorFn = void(__fastcall*)(void* scripts, void* edx, const char* source,
                                               const char* function, int line, const char* message);
     // System:Log: __thiscall(scriptObject, CFunctionHandler*), whose retail body only checks the
@@ -29,10 +26,7 @@ namespace {
     using SystemLogFn = int(__fastcall*)(void* system, void* edx, void* handler);
     using GetParamCountFn = int(__fastcall*)(void* handler);
 
-    FCSE::Relocation<GetScriptSystemFn> g_getScriptSystemSite{FCSE::Uplay(0x002A9760)};
-    FCSE::Relocation<ExecuteBufferFn> g_executeBufferSite{FCSE::Uplay(0x002A9FF0)};
     FCSE::Relocation<GetGlobalFn> g_getGlobalSite{FCSE::Uplay(0x002AAF90)};
-    FCSE::Relocation<ToStringFn> g_toStringSite{FCSE::Uplay(0x002AAD40)};
     FCSE::Relocation<OnScriptErrorFn> g_onScriptErrorSite{FCSE::Uplay(0x002A9AE0)};
     FCSE::Relocation<SystemLogFn> g_systemLogSite{FCSE::Uplay(0x005F8C70)};
     FCSE::Relocation<GetParamCountFn> g_getParamCountSite{FCSE::Uplay(0x002BE150)};
@@ -49,10 +43,7 @@ namespace {
 
     constexpr uint32_t kInputDominoMove = 0x62658252;
 
-    GetScriptSystemFn g_getScriptSystem = nullptr;
-    ExecuteBufferFn g_executeBuffer = nullptr;
     GetGlobalFn g_getGlobal = nullptr;
-    ToStringFn g_toString = nullptr;
     GetParamCountFn g_getParamCount = nullptr;
     OnScriptErrorFn g_originalOnScriptError = nullptr;
     SystemLogFn g_originalSystemLog = nullptr;
@@ -120,7 +111,7 @@ namespace {
     int __fastcall SystemLogDetour(void* system, void* edx, void* handler) {
         if (g_getParamCount(handler) == 1) {
             void* state = *reinterpret_cast<void**>(static_cast<uint8_t*>(handler) + kHandlerState);
-            if (const char* text = g_toString(state, 2)) {
+            if (const char* text = Dunia::lua_tostring(state, 2)) {
                 AddLines("log", text);
             }
         }
@@ -148,12 +139,12 @@ namespace {
 
     // Runs on the game thread. False when the chunk did not run, or raised an error.
     bool Execute(const std::string& code) {
-        void* scripts = g_executeBuffer != nullptr ? g_getScriptSystem() : nullptr;
+        void* scripts = Dunia::CScriptSystem::ExecuteBuffer ? Dunia::GetScriptSystem() : nullptr;
         if (scripts == nullptr) {
             AddLines("devtools", "no script system yet");
             return false;
         }
-        return g_executeBuffer(scripts, code.c_str(), code.size(), kChunk);
+        return Dunia::CScriptSystem::ExecuteBuffer(scripts, nullptr, code.c_str(), code.size(), kChunk);
     }
 
     template <typename Fn>
@@ -173,17 +164,14 @@ namespace {
 namespace DevTools::Lua {
 
 void Install() {
-    if (!g_getScriptSystemSite || !g_executeBufferSite || !g_getGlobalSite || !g_toStringSite ||
-        !g_getParamCountSite) {
+    if (!Dunia::GetScriptSystem || !Dunia::CScriptSystem::ExecuteBuffer || !g_getGlobalSite ||
+        !Dunia::lua_tostring || !g_getParamCountSite) {
         FCSE::ApiPointer()->Log("lua: the script system was not found in this build - the Lua tab "
                                 "is disabled");
         return;
     }
 
-    g_getScriptSystem = g_getScriptSystemSite.get();
-    g_executeBuffer = g_executeBufferSite.get();
     g_getGlobal = g_getGlobalSite.get();
-    g_toString = g_toStringSite.get();
     g_getParamCount = g_getParamCountSite.get();
 
     HookSite(g_onScriptErrorSite, &OnScriptErrorDetour, g_originalOnScriptError,
@@ -211,11 +199,11 @@ Outcome Evaluate(const std::string& expression) {
     Outcome outcome;
     outcome.ran = Execute(std::string(kResultGlobal) + " = tostring(" + expression + ")");
     if (outcome.ran) {
-        void* state = *static_cast<void**>(g_getScriptSystem());
+        void* state = *static_cast<void**>(Dunia::GetScriptSystem());
         char** top = static_cast<char**>(state);
         char* saved = *top;
         g_getGlobal(state, kResultGlobal);
-        const char* value = g_toString(state, -1);
+        const char* value = Dunia::lua_tostring(state, -1);
         outcome.value = value != nullptr ? value : "(not a string)";
         AddLines("value", outcome.value.c_str());
         *top = saved;

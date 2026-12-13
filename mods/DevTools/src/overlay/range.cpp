@@ -2,6 +2,7 @@
 #include "overlay/range.h"
 
 #include "commands/scenarios.h"
+#include "dunia/entity.h"
 #include "engine/entity.h"
 #include "engine/game_thread.h"
 #include "engine/lua.h"
@@ -45,16 +46,16 @@ namespace {
     // he is too far, or there is no player, and the teleport has to take him.
     bool PlaceNear(const Spot& start) {
         using namespace DevTools;
-        void* ref = Entity::AcquireFocusRef(Player::CameraManager());
-        void* entity = Entity::Of(ref);
+        void* ref = Entity::AcquireFocusRef(Player::CameraMonitor());
+        void* entity = Dunia::CEntityProxy::EntityOf(ref);
         void* physics = entity != nullptr ? Entity::PhysicsComponent(entity) : nullptr;
         bool placed = false;
-        if (physics != nullptr) {
-            const float* matrix = Entity::Matrix(entity);
-            if (std::hypot(matrix[12] - start.x, matrix[13] - start.y) <= kPlaceRadius) {
+        if (physics != nullptr && Dunia::CEntity::SetPos && Dunia::CEntity::SetAngles) {
+            const Dunia::Vec3& place = Dunia::CEntity::Place(entity);
+            if (std::hypot(place.x - start.x, place.y - start.y) <= kPlaceRadius) {
                 Entity::SetPhysicsEnabled(physics, false);
-                Entity::SetPosition(entity, start.x, start.y, kGround + kAboveGround);
-                Entity::SetEuler(entity, 0.0f, 0.0f, start.yaw * Entity::kRadiansPerDegree);
+                Dunia::CEntity::SetPos(entity, nullptr, start.x, start.y, kGround + kAboveGround);
+                Dunia::CEntity::SetAngles(entity, nullptr, 0.0f, 0.0f, start.yaw * Entity::kRadiansPerDegree);
                 Entity::SetPhysicsEnabled(physics, true);
                 placed = true;
             }

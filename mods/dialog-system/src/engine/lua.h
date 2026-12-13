@@ -1,18 +1,18 @@
 // The engine's Lua 4.1: global functions of our own, their arguments, and running a chunk.
 #pragma once
 
+#include "dunia/lua.h"
+
 #include <cstdint>
 #include <string>
 
 namespace DialogSystem::Lua {
 
-using CFunction = int(__cdecl*)(void* state);
-
 // Registers every function added with Add, each time the engine registers its own helpers. Call
 // once from FCSE_Load, after the Adds. False, and logged, when the engine's sites are missing.
 bool Install();
 
-void Add(const char* name, CFunction fn);
+void Add(const char* name, Dunia::lua_CFunction fn);
 
 // Argument `index`, counted from 1, as text; a number arrives as its text. Null when it is missing or
 // of another type.
