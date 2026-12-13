@@ -35,7 +35,6 @@ struct Values {
     float nightColourAbove;
     float nightPurkinje;
     float nightMoonColour;
-    float nightNoise;
 
     float sunShadowStartAngle;
     float sunShadowEndAngle;

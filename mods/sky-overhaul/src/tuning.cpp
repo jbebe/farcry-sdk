@@ -152,8 +152,6 @@ namespace {
          "How far the drained picture turns from grey to the rods' blue-grey, with reds going dark."},
         {"Night moon colour", &kNightVision, offsetof(Values, nightMoonColour), 0.5f, 0.0f, 1.0f,
          "%.2f", "How much colour a high, uncovered moon lets the world keep. Moonless is grey."},
-        {"Night noise", &kNightVision, offsetof(Values, nightNoise), 1.0f, 0.0f, 1.0f, "%.2f",
-         "Faint moving grain in the darkest parts of the view."},
 
         {"Sun shadow start angle", &kSunShadows, offsetof(Values, sunShadowStartAngle), 15.0f,
          0.0f, 90.0f, "%.0f deg",

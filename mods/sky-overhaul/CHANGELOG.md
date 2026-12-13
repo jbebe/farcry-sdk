@@ -3,6 +3,13 @@
 Notable changes to Sky Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Removed
+- **The night grade's moving grain.** The grain it laid over the dark parts of the view, which
+  showed as a shimmer over the whole screen, is gone, with its "Night noise" setting. The drain
+  to blue-grey is as it was.
+
 ## [1.7.0] - 2026-11-30
 
 ### Added

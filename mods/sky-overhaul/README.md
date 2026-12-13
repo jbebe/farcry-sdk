@@ -33,7 +33,7 @@ which goes to the one installed later. Nothing here changes how the sun itself l
   where it is dark toward the blue-grey of rod vision, reds going dark first, while fires, lamps
   and headlights keep theirs. A high, uncovered moon lets it keep more; a storm takes that away.
   Drawn at the sky pass through a quad at the far plane that passes the depth test only where the
-  world drew, so the sky is never touched. Optional faint grain in the darkest parts.
+  world drew, so the sky is never touched.
   `src/night.cpp` and `src/shaders/night.fx`.
 - **The moon without the engine's fog.** The engine fogs the moon's sprite by its height, which hid
   all but a high moon in the night's near-black fog. Its one draw is recognised in the sky pass and

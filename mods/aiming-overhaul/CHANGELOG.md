@@ -28,6 +28,8 @@ Notable changes to Aiming Overhaul, loosely following
   like the rifles.
 
 ### Fixed
+- **A mounted gun is left with the key that mounts it.** After rebinding Interact, a mounted gun
+  could still only be left, and a downed buddy healed, with F. Both now follow Interact.
 - **Hits in a row keep the view dark.** A hit while the view was still dark from the last one
   cleared it for a moment before darkening it again. It now darkens from where the view is.
 - **Soft grain on low health.** The grain on the last health bars showed as hard-edged squares. It

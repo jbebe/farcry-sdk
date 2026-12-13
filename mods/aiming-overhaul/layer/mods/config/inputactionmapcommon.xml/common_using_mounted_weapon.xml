@@ -1,6 +1,7 @@
 <ActionMap name="common_using_mounted_weapon">
 	<import actionmap="common_heal_remap" optional="" />
 	<Import actionmap="common_changeseat_remap" optional="" />
+	<import actionmap="common_use_remap" optional="" />
 	<MouseFilter input="mouse:move" curve="Weapons.AimCurves.Mouse_Curve" sensitivity="0.8" maxOutput="10" />
 	<Binding input="mouse:move" action="update" signal="look_mw" />
 	<!--Gamepad-->

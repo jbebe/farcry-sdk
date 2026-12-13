@@ -2,7 +2,6 @@
 
 #include "sky_model.h"
 
-#include "engine/clock.h"
 #include "engine/cloud_layer.h"
 #include "engine/frame_copy.h"
 #include "engine/screen_draw.h"
@@ -27,11 +26,6 @@ namespace {
     // Where a pixel starts keeping any colour, as a share of the brightness at which it keeps all.
     constexpr float kKneeSoftness = 0.3f;
 
-    // The grain at full noise as a share of that same brightness, and the share of it a full
-    // moon's light takes away.
-    constexpr float kGrainShare = 0.15f;
-    constexpr float kMoonlitGrain = 0.5f;
-
     // Below this the grade changes nothing a player could see.
     constexpr float kFaintest = 0.002f;
 
@@ -41,13 +35,10 @@ namespace {
         float moonlight;
         float drive;
         float drain;
-        float grain;
     };
 
     bool g_enabled = false;
     SkyOverhaul::PixelShader g_shader{"night", g_nightPixelShader};
-
-    SkyOverhaul::GrainClock g_grain;
 
     Gate Measure(const SkyOverhaul::CloudLayer::Lighting& lighting, const Values& v) {
         Gate gate = {};
@@ -62,8 +53,6 @@ namespace {
 
         gate.drive = v.nightStrength * gate.dusk;
         gate.drain = gate.drive * (1.0f - v.nightMoonColour * gate.moonlight);
-        gate.grain = gate.drive * v.nightNoise * v.nightColourAbove * kGrainShare *
-                     (1.0f - kMoonlitGrain * gate.moonlight);
         return gate;
     }
 
@@ -81,10 +70,10 @@ namespace {
             v.nightColourAbove,
             v.nightColourAbove * kKneeSoftness,
 
-            gate.grain,
-            g_grain.Pattern(),
             1.0f / static_cast<float>(pass.backBuffer.Width),
-            1.0f / static_cast<float>(pass.backBuffer.Height)};
+            1.0f / static_cast<float>(pass.backBuffer.Height),
+            0.0f,
+            0.0f};
 
         SkyOverhaul::ScreenDraw draw(pass.device, kFirstConstant, kConstantCount);
         pass.device->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
@@ -101,7 +90,6 @@ void SkyOverhaul::Night::OnScenePass(const Frame::Pass& pass) {
     if (!g_enabled || !pass.sky || !pass.live) {
         return;
     }
-    g_grain.Advance();
 
     CloudLayer::Lighting lighting;
     if (!CloudLayer::Latest(lighting)) {
@@ -109,7 +97,7 @@ void SkyOverhaul::Night::OnScenePass(const Frame::Pass& pass) {
     }
     const Values v = Tuning::Current();
     const Gate gate = Measure(lighting, v);
-    if (gate.drain > kFaintest || gate.grain > kFaintest) {
+    if (gate.drain > kFaintest) {
         Draw(pass, gate, v);
     }
 }

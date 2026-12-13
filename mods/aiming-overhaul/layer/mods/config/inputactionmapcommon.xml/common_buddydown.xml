@@ -1,4 +1,5 @@
 <ActionMap name="common_buddydown" resendOnChange="0">
+	<import actionmap="common_use_remap" optional="" />
 
   <!--Keyboard-->
 	<Binding input="kb:f" action="press" signal="BuddyDown_Exit"/>  <!--Send the heal on the buddy-->
