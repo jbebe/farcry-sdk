@@ -78,6 +78,8 @@ Stage: active
 - [scrapped] Operation manual extras: burst fade, new bonus attributes, window values, zeroing challenges - user rejected
 
 ## To validate
+- Each gun is still known by name: down the Dart Rifle's scope the eyepiece and surroundings show,
+  and DevTools' tuning window says the gun in hand - builds, nothing run
 
 ## Approvals
 

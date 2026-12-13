@@ -663,7 +663,8 @@ two bytes from. `CInventoryViewPawn::GetEquippedWeapon` (`0x10127DA0`, `__thisca
 the pawn's inventory view is `*(pawn + 0x10) + 0x4F0`.
 
 The weapon's entity is behind an entity proxy at `+0x08`, at the proxy's `+0x0C`, and the entity's
-name, a `char*` at its `+0x14`, is its archetype's: `weapons.Primary.M16`,
+name, a `std::string` at its `+0x10` (`Lua_GetEntityName` copies it from there, RE-verified), is its
+archetype's: `weapons.Primary.M16`,
 `weapons.Special.Dart_Rifle`, and so on. The server's `GetWeaponName` (`0x092F1730`) reads the same chain.
 
 When aiming stops, the iron-sight flag goes a few frames before `+0x84` does, and the sight picture

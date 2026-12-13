@@ -32,6 +32,9 @@ Notable changes to Aiming Overhaul, loosely following
   cleared it for a moment before darkening it again. It now darkens from where the view is.
 - **Soft grain on low health.** The grain on the last health bars showed as hard-edged squares. It
   is now soft specks of the same size.
+- **Weapons with short names.** A weapon whose name has 15 characters or fewer was read as
+  nameless, so it got none of its own scope or tuning. None of the game's own weapons has a name
+  that short.
 
 ## [1.5.0] - 2026-12-01
 
