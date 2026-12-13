@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <span>
 
 namespace Wristwatch::Entity {
 
@@ -40,6 +41,12 @@ bool Bound(uint8_t* entity);
 // CEntity::SetMatrix: an entity's frame on the bone it hangs on, 4x4 rows aligned to 16 bytes.
 void SetFrame(uint8_t* entity, const float* frame);
 void SetVisible(uint8_t* entity, bool visible);
+// The proxies of the entities bound under an entity, empty for none.
+std::span<uint8_t*> Children(uint8_t* entity);
+// Sets how many of them the engine walks, the first `count`.
+void SetChildCount(uint8_t* entity, uint32_t count);
+// Whether an entity's name, the archetype's for one spawned from an archetype, is `name`.
+bool Named(uint8_t* entity, const char* name);
 // Makes the graphic component of one entity draw in the near depth range and cast shadows as another's does.
 void MirrorRender(uint8_t* source, uint8_t* target);
 

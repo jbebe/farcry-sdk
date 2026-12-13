@@ -24,9 +24,10 @@ reason is known, the linked page has it.
   state after a plugin's own load work, so a value written during the load is overwritten. Try a save
   made in the mod's own state (third person, notebook out, leaning), loaded twice, and a save made
   before the mod and with its previous version. A value a save keeps cannot change once a mod is
-  released: a sound id written into a vehicle's slots stays in every save made with it. A load over a
-  running game first unloads its world, `CXGame::UnloadWorld` (Steam `0x10658AF0`), which frees every
-  entity: a skeleton, pawn or entity pointer a plugin keeps across frames is dropped there, or a pose or
+  released: a sound id written into a vehicle's slots stays in every save made with it. An entity a
+  plugin spawns and binds to the player is saved with the player and comes back on load, next to the
+  one the plugin spawns again. A load over a running game first unloads its world,
+  `CXGame::UnloadWorld` (Steam `0x10658AF0`), which frees every entity: a skeleton, pawn or entity pointer a plugin keeps across frames is dropped there, or a pose or
   update hook reads freed memory. A flag or eased value the plugin keeps about the old world (a gadget
   out, a key press under way) is reset there too, or it acts in the loaded game's first frames. The
   bus to the other world and a mission restart unload the same way. See

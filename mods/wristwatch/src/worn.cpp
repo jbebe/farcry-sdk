@@ -6,6 +6,7 @@
 #include "engine/frames.h"
 #include "engine/memory.h"
 #include "engine/player.h"
+#include "engine/save.h"
 #include "engine/spawn.h"
 #include "fcse_api.h"
 #include "fit.h"
@@ -224,6 +225,7 @@ bool Install() {
     if (!g_enabled) {
         FCSE::ApiPointer()->Log("worn: off, the engine's spawning or clock was not found");
     }
+    Save::Install(kArchetype);
     return g_enabled;
 }
 

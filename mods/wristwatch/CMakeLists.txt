@@ -23,6 +23,7 @@ add_library(Wristwatch SHARED
   "src/engine/lua.cpp"
   "src/engine/profile.cpp"
   "src/engine/safehouse.cpp"
+  "src/engine/save.cpp"
   "src/engine/sound.cpp"
   "src/engine/entity.cpp"
   "src/engine/frame.cpp"

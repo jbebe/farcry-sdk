@@ -266,6 +266,13 @@ entity class captures whatever it wants persisted purely by having already calle
 machinery recursively for every child `CEntityProxy` too. This is called from
 `CGhostManager::OnFinalize`, and mirrored on the read side by `RestoreEntity`'s `LoadState` call below.
 
+A saved entity's record includes everything bound under it. `SBindingHierarchyEntry::BuildFrom` (srv
+`0x09675640`, Steam `0x10598C30`) walks the binding component's children (array at `+0x2C`, count at
+`+0x30`) with no filter on component, flag or layer, and writes a full node for a runtime-spawned child
+(a negative high id dword). The child list is sized from that count before the walk. So an entity with
+no persist component that is bound to the player is saved with the player and respawned bound on load
+*(RE-verified, Steam)*.
+
 An earlier pass here counted 300+ `RegisterProperties` functions and took them to be anonymous. They
 are not: all 1,049 in `FarCry2_server` carry their class name, and every member they register has
 been dumped with its name, type and flag bits — see

@@ -212,7 +212,8 @@ capacity at `+0x18` is under `0x10`).
 - **Saving:** `CPersistenceDB::SaveEntity` (srv `0x09680380`) saves only entities with a
   `CPersistComponent` (level at `+0x10`) or a `CGhostComponent`, filed by the sector of their position,
   and respawns them when that sector loads. Whether a runtime animal is saved is therefore up to its
-  archetype.
+  archetype, except that an entity bound under a saved one is saved with it whatever its components
+  ([how](../file-formats/savegame.md#how-a-persisted-entitys-dynamic-state-is-captured)).
 
 A new animal archetype added to the entity library as a fragment spawns from the console's
 `SpawnEntityFromArchetype` and runs on its brain *(seen in game)*. The rest of this list was not run.

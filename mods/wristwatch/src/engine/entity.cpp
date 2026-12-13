@@ -1,8 +1,11 @@
 // Entities, their components and posed skeletons, by offset.
 #include "engine/entity.h"
 
+#include "dunia/entity.h"
 #include "engine/memory.h"
 #include "fcse_api.h"
+
+#include <cstring>
 
 namespace {
     using Wristwatch::Field;
@@ -152,6 +155,26 @@ void SetFrame(uint8_t* entity, const float* frame) {
 void SetVisible(uint8_t* entity, bool visible) {
     g_lock(entity, nullptr);
     g_setVisible(entity, nullptr, visible);
+}
+
+std::span<uint8_t*> Children(uint8_t* entity) {
+    namespace Binding = Dunia::CBindingComponent;
+    g_lock(entity, nullptr);
+    uint8_t* binding = Field<uint8_t*>(entity, Dunia::CEntity::kBinding);
+    if (binding == nullptr) {
+        return {};
+    }
+    return {Field<uint8_t**>(binding, Binding::kChildren), Field<uint32_t>(binding, Binding::kChildCount)};
+}
+
+void SetChildCount(uint8_t* entity, uint32_t count) {
+    g_lock(entity, nullptr);
+    Field<uint32_t>(Field<uint8_t*>(entity, Dunia::CEntity::kBinding), Dunia::CBindingComponent::kChildCount) = count;
+}
+
+bool Named(uint8_t* entity, const char* name) {
+    g_lock(entity, nullptr);
+    return std::strcmp(Dunia::CEntity::Name(entity).Text(), name) == 0;
 }
 
 void MirrorRender(uint8_t* source, uint8_t* target) {

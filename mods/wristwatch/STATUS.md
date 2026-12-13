@@ -19,6 +19,7 @@ Stage: unfinished
 
 ## To validate
 
+- Save, load it: one watch on the arm, its hands moving; load 260628467832.sav (holds a recorded watch): two watches, save, load that: one
 
 ## Approvals
 

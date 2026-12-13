@@ -199,6 +199,9 @@ namespace Dunia::CBindingComponent {
 
 // The proxy of the entity this one is bound under.
 inline constexpr ptrdiff_t kParent = 0x18;
+// The proxies of the entities bound under this one, and how many.
+inline constexpr ptrdiff_t kChildren = 0x2C;
+inline constexpr ptrdiff_t kChildCount = 0x30;
 
 }
 

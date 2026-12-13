@@ -1,8 +1,8 @@
 """Wristwatch.Worn: gadgets.Equipped.Watch lifted out of a decoded entity library and pointed at the worn
 watch's model, its descriptor, its graphic component's objects (one per part, the strap among them)
 and its skeleton. It keeps only the descriptor, graphic and simple animation components: no gadget,
-network, persist or dynamic deploy component, so nothing of it is ever saved. Written as the
-library's fragment in the layer.
+network, persist or dynamic deploy component; the plugin keeps it out of the player's saved bindings.
+Written as the library's fragment in the layer.
 
     python archetype.py <entitylibrary.xml> <places.json> <layer> <library>
 """
