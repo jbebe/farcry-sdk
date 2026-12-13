@@ -57,6 +57,7 @@ Stage: active
 - [done] Muzzle flash per gun, first and third person, sized and brightened to its round, barrel and muzzle device, the game's length kept; data only - user 2026-11-12: "they seem to be proper"
 - [done] Every gun change reaches the test range's guns too - works 2026-11-16
 - [done] Own sound ids moved out of Sound Overhaul's 0x00FC block into 0x00FB, packed from 0x00FB0000: one prefix per mod - user: "changes in instance 3 are verified"
+- [new] Sights Weapon Customization fits to the gun in hand followed as they change: red dot and holo with a parallax-free lit reticle, ACOG and scope through the eyepiece, the eye raised to the sight
 - [done] Drawn through the engine with no Direct3D hooks, so it works under dgVoodoo and DLSS injectors, as Sky Overhaul does - pictures match the old build (fc2drive); the user saw scope, blur and tracers right under dgVoodoo with DLSS 5 #63
 - [done] The monocular keeps its zoom with Iron sight zoom off: the switch takes only a zoom the gun's iron-sight flag started - the monocular's OnEquip eases the same field of view without the flag - user 2026-11-20: works #78
 - [done] Being hit dims the whole view by up to 0.35, gone by 1 s, and the dark edges follow the screen's sides as rounded rectangles - user 2026-11-20 from a Nexus suggestion: works; the user's values from play as the defaults, vignette 0.98, reach 0.46, gone by 1.3 s, and the uneven creep removed ("unevenness should not be a thing") #80
