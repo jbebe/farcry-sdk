@@ -4,9 +4,10 @@ sidebar_position: 9
 
 # Vegetation
 
-**Status:** the tree wind was built and scrapped on 2026-11-23; the leaves' own motion is held; the
-tree shapes are planned. The work belongs to `mods/vegetation-overhaul`; how the engine sways a tree
-is in [RealTree wind](../engine-internals/realtree-wind.md).
+**Status:** no mod. The tree wind was built and scrapped on 2026-11-23, and Vegetation Overhaul was
+removed on 2026-12-13 before the tree shapes were started; both the leaves' own motion and the tree
+shapes wait as ideas. How the engine sways a tree is in
+[RealTree wind](../engine-internals/realtree-wind.md).
 
 ## The goal
 
@@ -59,9 +60,14 @@ is in [RealTree wind](../engine-internals/realtree-wind.md).
 
   Making it right needs a sway step and posing of our own in 3D; the user turned that down for now.
   The code is kept at the local tag `shelf/vegetation-tree-wind`.
+- **No vegetation mod for now** (2026-12-13). The user removed Vegetation Overhaul with nothing of it
+  built.
 
 ## Ideas
 
+- **Tree shapes:** each species' proportions, crown, branch angles, leaf-card size and density tuned
+  toward its real namesake by an in-place `.rtx` skeleton transform, under the no-new-species rule
+  above.
 - **Leaves that fold and rattle** in the wind, pinned at the twig (held, see above).
 - **A sway step and posing of our own**, every branch bending along the wind in 3D by its own
   settings, the engine's breakage, regrowth and hit reactions handed to it (turned down for now).

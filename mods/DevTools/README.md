@@ -332,7 +332,7 @@ way any new world is ([Make a new world](../../docs/jackall/world/new-worlds.md)
   it, at x 128 to 192, is a grove of small acacias about 14 m apart with ziziphus bushes between
   them. The navmesh is cut around the acacias' trunks; not yet seen in game.
 
-  West of the hub is a tree garden for Vegetation Overhaul: one of each main species along x 70,
+  West of the hub is a tree garden: one of each main species along x 70,
   16 m apart from y 150 north: big acacia, acacia, savannah fig, camphor, baobab, jackalberry, large
   tamarix, euphorbia, saguaro, aloe, palm, banana, jungle fig and, at y 370, a kapok.
 
