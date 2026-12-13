@@ -38,6 +38,8 @@ Stage: unfinished
 
 ## Collisions
 
+- flashlight: fixed by 775ef8f0 - Wristwatch searched for the signal dispatcher by the bytes Flashlight's mid-hook rewrites, and Flashlight loads first; it finds it through Dunia::GameSignalDispatch, which leaves those bytes wildcarded
+
 - 0x0071AE70: stacks - the input dispatcher every mod with a control mid-hooks; FCSE stacks same-address hooks
 - UFCP: merged by JackAll, no shared field - both add states to weapons.gosm.xml's AllowWeaponSwitch; UFCP the two Preparing_Weapon states, Wristwatch the watch's idle
 

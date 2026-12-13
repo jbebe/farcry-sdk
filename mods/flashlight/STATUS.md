@@ -42,6 +42,8 @@ Stage: maintenance
 
 ## Collisions
 
+- wristwatch: fixed by 775ef8f0 - Wristwatch searched for the signal dispatcher by the bytes Flashlight's mid-hook rewrites; it finds it through Dunia::GameSignalDispatch, which leaves those bytes wildcarded
+
 - vehicle-overhaul: deploy apart - user 2026-10-08: "flashlight is not needed, dont deploy it"; the hooks don't clash
 - map-overhaul: fixed by 137373d1 - its pause-listener pattern starts 10 bytes in, past the instructions Flashlight's hook overwrites
 - combat-overhaul: fixed by moving the guards' sight of the light into Combat Overhaul - Flashlight no longer hooks CSensorySystem::AdjustFOV, Combat Overhaul reads its beam on flashlight.beam
