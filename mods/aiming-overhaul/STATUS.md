@@ -61,6 +61,7 @@ Stage: active
 - [done] The monocular keeps its zoom with Iron sight zoom off: the switch takes only a zoom the gun's iron-sight flag started - the monocular's OnEquip eases the same field of view without the flag - user 2026-11-20: works #78
 - [done] Being hit dims the whole view by up to 0.35, gone by 1 s, and the dark edges follow the screen's sides as rounded rectangles - user 2026-11-20 from a Nexus suggestion: works; the user's values from play as the defaults, vignette 0.98, reach 0.46, gone by 1.3 s, and the uneven creep removed ("unevenness should not be a thing") #80
 - [done] A head hit punches the view back and down as a body hit does, by the health it took - user 2026-11-20: verified
+- [new] Green Soviet tracers as data: the PKM's own BulletTracer.texTexture, told apart by the streak pass, in place of the SovietTracer flag, the trace list and the colour mid-hook - cheaper-route sweep 2026-12-09, likely
 - [on hold] Auto lean at corners - shelved until wanted
 - [scrapped] Landing: the view dropped a few cm as the knees took it - removed 2026-11-16, user: "its not needed"
 - [scrapped] Head hit silencing every sound for a moment - built 2026-11-17, user: "the head hit should not mute the game, ignore my previous wish"

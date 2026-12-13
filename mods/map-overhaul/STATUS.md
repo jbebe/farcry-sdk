@@ -33,6 +33,8 @@ Stage: active
 - [postponed] A few important map icons in the new map style, the game's own replaced - user: "Keep the mission trackers the same for now"
 - [done] The opening mission's map tutorial completes, the story's phone call coming: R tells the game the map's scale changed, as its own flip did - user: "check the map tutorial so the tutorial completes"; user 2026-11-29: validated and working
 - [done] The phone with the map out, on foot and in a vehicle - user: "I tested the phone in every situation, it works"
+- [new] Each world's paper as data: one MapOverrides entry (Map mapcompass.png, ResPath the world's sheet) in each world's Map.xml fragment, in place of the UpdateMapTexture hook - cheaper-route sweep 2026-12-09, likely
+- [new] No dashboard GPS in old saves as data: gadgets.Equipped.Compass_Vehicle edited as CompassSingle is for the hand, in place of the AttachToSeat hook - cheaper-route sweep 2026-12-09, likely
 - [scrapped] Mast (cell tower) notes - user: useless info
 - [scrapped] Guard posts' supplies and gun counts - G.P. only, the user's pick
 

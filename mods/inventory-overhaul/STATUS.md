@@ -36,6 +36,7 @@ Stage: active
 - [done] A gun on the ground picked up with the gun in hand jammed: the game's own CPickup::CheckPickable refused it, now let through for gun pickups only - fc2drive: a jammed AK-47 swapped for a new one, the swap icon shown; the user's reload case is the bolt cycle, a game issue for UFCP; user 2026-11-20: works #79
 - [postponed] Safe-house weapon crates as the game has them: with two guns of other classes carried, the crate's gun is dropped at the player's feet - found in RE, not seen in game; user 2026-11-18: "its for a later release"
 - [done] Notebook usable in the armory and other rooms without guns: Tab, the wheel, the left mouse button and X bound in the briefing action map they use; there X stays X when Drop is rebound - user 2026-11-17: "it all works flawlessly"
+- [new] Notebook's gadget slot as data: an Item with category unused1 and slot 2 in the WeaponsService GadgetCategories of gamemodesconfig.xml, in place of the LoadCategorySlots hook - cheaper-route sweep 2026-12-09, load path verified in code
 - [postponed] Box page at the crates: the bought guns as a catalogue and stored things, one shared box #6 - not yet
 - [postponed] One fetch mission - design log step 9
 - [postponed] Diamonds, food, pills and ammo as items - later, once decided

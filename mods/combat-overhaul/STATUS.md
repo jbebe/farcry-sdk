@@ -51,6 +51,8 @@ Stage: active
 - [done] Combat lines sent on FCSE's combat channel for DevTools' combat log, and nothing written when nobody hears - DevTools' log seen in game, GOG 2026-11-11
 - [postponed] Traces removed once tests read soldiers' sight and brain tasks through DevTools' remote control - plugins hold no test logic; after 0.1.0, user 2026-12-02
 - [done] Difficulty spread (item G): the damage the player takes and the cushion follow the setting, the mod's own rules are the same on every setting - user 2026-12-02: "no, same for all difficulties"
+- [new] Range falloff as data: each pistol, SMG and shotgun names its own archTargetDistanceCurve (the library's 14 unused per-weapon curves, knots rewritten), in place of the GetTargetDistanceFactor hook; the curve also reaches fights between soldiers - cheaper-route sweep 2026-12-09, code path verified
+- [new] No refill on Infamous as data: the Infamous DifficultyLevel in PlayerSickness/Health points RegenRate at a new one-knot curve of 0, in place of the UpdateHealth hook - cheaper-route sweep 2026-12-09, likely
 - [on hold] How enemies differ (item C): skill by role, guard posts below patrols below bodyguards - "don't implement, just discuss"
 - [on hold] Blood drips from a wounded player - paused by the user
 - [postponed] Talking guards' sight (perception phase 2) - user: don't touch social posts
