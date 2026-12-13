@@ -5,9 +5,6 @@
 #include "fcse_api.h"
 
 namespace {
-    // The dispatcher's second instruction, where the signal is still the first stack argument.
-    constexpr ptrdiff_t kSecondInstruction = 5;
-
     Wristwatch::Input::SignalFn g_onSignal = nullptr;
 
     void OnDispatch(FCSE_MidHookContext* ctx) {
@@ -22,10 +19,9 @@ namespace Wristwatch::Input {
 
 void Install(SignalFn onSignal) {
     g_onSignal = onSignal;
-    auto* site = Dunia::GameSignalDispatch
-                     ? reinterpret_cast<uint8_t*>(Dunia::GameSignalDispatch.address()) + kSecondInstruction
-                     : nullptr;
-    if (site == nullptr || !FCSE::ApiPointer()->MidHook(site, &OnDispatch)) {
+    const uintptr_t entry = Dunia::GameSignalDispatch.address();
+    void* site = reinterpret_cast<void*>(entry + Dunia::kGameSignalDispatchSecondInstruction);
+    if (entry == 0 || !FCSE::ApiPointer()->MidHook(site, &OnDispatch)) {
         FCSE::ApiPointer()->Log("input: the signal dispatcher could not be hooked - the watch never raises");
     }
 }

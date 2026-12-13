@@ -39,6 +39,7 @@ Stage: active
 - [scrapped] Guard posts' supplies and gun counts - G.P. only, the user's pick
 
 ## To validate
+- With the map up, left mouse held brings the sheet close to read
 
 ## Approvals
 

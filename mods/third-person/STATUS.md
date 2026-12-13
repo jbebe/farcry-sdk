@@ -28,6 +28,7 @@ Stage: active
 
 ## To validate
 
+- V switches the third-person view on foot and at the wheel
 
 ## Approvals
 

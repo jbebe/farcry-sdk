@@ -3,6 +3,12 @@
 Notable changes to Inventory Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Changed
+- **The notebook's keys keep working alongside other mods.** Inventory Overhaul finds the game's key
+  handling the way our other mods do, so another mod's hook there cannot stop them.
+
 ## [1.1.2] - 2026-11-30
 
 ### Changed

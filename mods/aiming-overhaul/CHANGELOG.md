@@ -16,6 +16,8 @@ Notable changes to Aiming Overhaul, loosely following
   AS50 hardest, back in a second. Down their scopes the eyepiece kicks as hard and as slowly.
 
 ### Changed
+- **The lean keys keep working alongside other mods.** Aiming Overhaul finds the game's key handling
+  the way our other mods do, so another mod's hook there cannot stop them.
 - **A smaller download.** The zip leaves out the copies of the data made for DevTools' test range,
   which a game without DevTools never reads.
 - **Each gun shakes by its weight.** Full auto's shake and spread go by how hard the round pushes

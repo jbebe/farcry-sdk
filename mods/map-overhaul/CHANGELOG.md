@@ -3,6 +3,12 @@
 Notable changes to Map Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Changed
+- **Reading the sheet close keeps working alongside other mods.** Map Overhaul finds the game's key
+  handling the way our other mods do, so another mod's hook there cannot stop it.
+
 ## [1.0.0] - 2026-12-01
 
 ### Added

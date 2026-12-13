@@ -1,5 +1,6 @@
 #include "read.h"
 
+#include "dunia/input.h"
 #include "engine.h"
 #include "fcse_api.h"
 #include "fold.h"
@@ -17,13 +18,6 @@ namespace {
     using Engine::Field;
     using SignalFn = bool(__fastcall*)(void* dispatcher, void* unused, const uint32_t* signal, void* context);
 
-    // The pause service's listener, which sees every action map signal before the player's does, found past
-    // its first instruction, which DevTools' and Inventory Overhaul's hooks overwrite, and its next two,
-    // which Flashlight's does; the two signal hashes it keeps make it unique.
-    FCSE::Relocation<uint8_t*> g_signalBody{
-        FCSE::Pattern("53 55 56 57 8B F9 75 ?? 83 C8 01 A3 ?? ?? ?? ?? C7 05 ?? ?? ?? ?? 4B 17 40 11 A8 02 75 ?? 83 C8 02 "
-                      "A3 ?? ?? ?? ?? C7 05 ?? ?? ?? ?? 78 D9 03 A7")};
-    constexpr ptrdiff_t kSignalEntry = -10;
     SignalFn g_signal = nullptr;
 
     constexpr uint32_t kStartShooting = FCSE::Crc32("startshooting");
@@ -118,8 +112,8 @@ namespace {
 }
 
 bool Install() {
-    const bool hooked = g_signalBody && Engine::Hook(reinterpret_cast<uintptr_t>(g_signalBody.get() + kSignalEntry),
-                                                     &OnSignal, &g_signal);
+    const bool hooked =
+        Dunia::GameSignalDispatch && Engine::Hook(Dunia::GameSignalDispatch.address(), &OnSignal, &g_signal);
     FCSE::Logf("read: %s", hooked ? "left mouse held reads the sheet close" : "off, the signals were not found");
     return hooked;
 }

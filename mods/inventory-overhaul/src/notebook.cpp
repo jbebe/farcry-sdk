@@ -2,6 +2,7 @@
 // player's, so a signal rewritten in the pause service's is what the player's sees.
 #include "notebook.h"
 
+#include "dunia/input.h"
 #include "engine/inventory.h"
 #include "engine/memory.h"
 #include "fcse_api.h"
@@ -24,11 +25,8 @@ namespace {
     using InsertSlotFn = void(__fastcall*)(void* slots, void* unused, void* inserted,
                                            const uint32_t* slot);
 
-    // The pause service's listener, which sees every action map signal, found past its first
-    // instruction because DevTools hooks its entry, and CGadgetMapStrategy's OnEquip, OnUnequip and
-    // Update, which runs every frame, out or away. None is an entry the address library knows.
-    FCSE::Relocation<uint8_t*> g_signalBody{
-        FCSE::Pattern("83 EC 50 A8 01 53 55 56 57 8B F9 75 ?? 83 C8 01 A3")};
+    // CGadgetMapStrategy's OnEquip, OnUnequip and Update, which runs every frame, out or away. None
+    // is an entry the address library knows.
     FCSE::Relocation<EquipFn> g_equipSite{
         FCSE::Pattern("83 EC 10 53 55 56 8B F1 8B 4E 38 57 E8 ?? ?? ?? ?? 8B D8 85 DB 0F 84")};
     FCSE::Relocation<EquipFn> g_unequipSite{FCSE::Pattern(
@@ -48,7 +46,6 @@ namespace {
     FCSE::Relocation<InsertSlotFn> g_insertSlot{FCSE::Uplay(0x0029EAB0)};
     constexpr ptrdiff_t kServiceGadgetSlots = 0x13C;
     constexpr ptrdiff_t kStrategyEquipment = 0x38;
-    constexpr ptrdiff_t kSignalEntry = -5;
     SignalFn g_signal = nullptr;
     EquipFn g_equip = nullptr;
     EquipFn g_unequip = nullptr;
@@ -237,9 +234,10 @@ namespace {
 
 bool Install() {
     const bool hooked =
-        Inventory::Install() && g_signalBody && g_equipSite && g_unequipSite && g_mapCategory &&
-        g_insertSlot && Hook(g_loadSlotsSite, &OnLoadSlots, &g_loadSlots) &&
-        FCSE::ApiPointer()->Hook(g_signalBody.get() + kSignalEntry, reinterpret_cast<void*>(&OnSignal),
+        Inventory::Install() && Dunia::GameSignalDispatch && g_equipSite && g_unequipSite &&
+        g_mapCategory && g_insertSlot && Hook(g_loadSlotsSite, &OnLoadSlots, &g_loadSlots) &&
+        FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(Dunia::GameSignalDispatch.address()),
+                                 reinterpret_cast<void*>(&OnSignal),
                                  reinterpret_cast<void**>(&g_signal)) &&
         Hook(g_toggleGadgetSite, &OnToggleGadget, &g_toggleGadget) &&
         Hook(g_equipSite, &OnEquip, &g_equip) && Hook(g_unequipSite, &OnUnequip, &g_unequip);
