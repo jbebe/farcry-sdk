@@ -3,7 +3,7 @@
 Notable changes to Wristwatch, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-13
 
 ### Fixed
 - **One watch after loading a save.** A save recorded the worn watch, and loading it put a second one on the arm. Saves leave it out; a save made with 1.0.0 shows the extra watch until it is saved once more.

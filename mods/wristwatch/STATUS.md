@@ -22,14 +22,14 @@ Stage: unfinished
 
 ## Approvals
 
-- played: 6bd62817 2026-12-10 - "now it works alright" (the watch switching with the weapons and the map, Esc to the pause menu; on copy #3 with Inventory, Aiming, Third Person and Combat Overhaul); the test card's other nine lines cleared on the user's word that all five features work
+- played: 392fe85b 2026-12-13 - "I verified it and now it works nicely" (the save fix's test card, on copy #1 with Wristwatch alone)
 - page text: 578d9d68 2026-12-10 - nexus-description.bbcode, nexus-summary.txt and README-release.md with the limits said as what you cannot do, in Reading the watch: approved
 
 
 ## Checks
 
-- reach: 86d5a0b2 2026-12-13 - since 886d1a0c
-- simplify: 0e5d74a9 2026-12-10 - since f44434dd; 75823bfa..2254158d on top of the 2026-12-08 pass, the banks baking byte-identical before and after; d5147d0a is the banks rebaked, no code; c428bab3 the switching fix's pass; 0e5d74a9 reviewed inline, a stock group copied whole for the merge and a four-line filter
+- reach: 86d5a0b2 2026-12-13 - since df717f91 (wristwatch-1.0.0); the pass ran over 886d1a0c..86d5a0b2, the mod's code unchanged from the tag to 886d1a0c
+- simplify: 86d5a0b2 2026-12-13 - since wristwatch-1.0.0; the save fix, its only code change
 
 
 ## Release order
