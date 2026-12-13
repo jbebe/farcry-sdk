@@ -19,7 +19,6 @@ Stage: unfinished
 
 ## To validate
 
-- Quicksave (F5) while switching guns, load it: the new gun in hand, one watch on the arm
 
 ## Approvals
 
