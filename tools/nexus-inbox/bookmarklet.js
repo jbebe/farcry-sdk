@@ -38,7 +38,7 @@
     save('posts', mod[2], title, [...document.querySelectorAll('li.comment')].map(li => {
       const c = comment(li);
       const root = li.parentElement.closest('li.comment');
-      return { ...c, thread: root ? comment(root).id : c.id, url: `${page}?tab=posts&jump_to_comment=${c.id}` };
+      return { ...c, thread: root ? comment(root).id : c.id, url: `${page}?tab=posts#comment-${c.id}` };
     }));
   } else if (pm) {
     save('pm', pm[1], document.title.split(' - ')[0], [...document.querySelectorAll('[data-commentid]')].map(el => ({
