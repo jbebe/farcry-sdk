@@ -52,7 +52,6 @@ Stage: active
 
 ## To validate
 
-- With Flashlight and Wristwatch installed (copy #1): Tab opens and closes the notebook, Esc and the wheel work in it, X drops the gun in hand
 
 ## Approvals
 

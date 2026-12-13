@@ -23,7 +23,6 @@ Stage: maintenance
 
 ## To validate
 
-- With Wristwatch and Inventory Overhaul installed (copy #1): L toggles the light, with the watch up too
 
 ## Approvals
 

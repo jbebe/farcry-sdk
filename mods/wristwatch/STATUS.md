@@ -19,18 +19,17 @@ Stage: unfinished
 
 ## To validate
 
-- With Flashlight installed (copy #1): 6 raises and lowers the watch, L toggles the light, with the watch up too
 
 ## Approvals
 
-- played: 392fe85b 2026-12-13 - "I verified it and now it works nicely" (the save fix's test card, on copy #1 with Wristwatch alone)
+- played: 6cef0eb3 2026-12-13 - "all works" (the Watch key with Flashlight and Inventory Overhaul on copy #1, after "I verified it and now it works nicely" for the save fix)
 - page text: 578d9d68 2026-12-10 - nexus-description.bbcode, nexus-summary.txt and README-release.md with the limits said as what you cannot do, in Reading the watch: approved
 
 
 ## Checks
 
 - reach: 86d5a0b2 2026-12-13 - since df717f91 (wristwatch-1.0.0); the pass ran over 886d1a0c..86d5a0b2, the mod's code unchanged from the tag to 886d1a0c
-- simplify: 86d5a0b2 2026-12-13 - since wristwatch-1.0.0; the save fix, its only code change
+- simplify: 011ef23b 2026-12-13 - since wristwatch-1.0.0; the save fix's pass, and the dispatcher lookup (775ef8f0, 011ef23b) reviewed inline, one lookup swapped for the shared one
 
 
 ## Release order
