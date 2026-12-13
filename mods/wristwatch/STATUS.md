@@ -19,9 +19,6 @@ Stage: unfinished
 
 ## To validate
 
-- With a gun in hand, save, load it: one watch on the arm, its hands moving, the gun still in hand
-- Load 260628467832.sav (holds a recorded watch): two watches; save, load that: one
-- Ride the bus to the other world: one watch on the arm
 
 ## Approvals
 
