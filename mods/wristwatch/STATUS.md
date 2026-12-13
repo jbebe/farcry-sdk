@@ -19,6 +19,7 @@ Stage: unfinished
 
 ## To validate
 
+- Quicksave (F5) while switching guns, load it: the new gun in hand, one watch on the arm
 
 ## Approvals
 
@@ -28,7 +29,7 @@ Stage: unfinished
 
 ## Checks
 
-- reach: 86d5a0b2 2026-12-13 - since df717f91 (wristwatch-1.0.0); the pass ran over 886d1a0c..86d5a0b2, the mod's code unchanged from the tag to 886d1a0c
+- reach: a0b204f0 2026-12-13 - since df717f91 (wristwatch-1.0.0)
 - simplify: 011ef23b 2026-12-13 - since wristwatch-1.0.0; the save fix's pass, and the dispatcher lookup (775ef8f0, 011ef23b) reviewed inline, one lookup swapped for the shared one
 
 
