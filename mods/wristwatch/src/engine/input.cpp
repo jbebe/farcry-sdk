@@ -1,12 +1,12 @@
 // The game's signal dispatcher: every action-map signal the player's bindings send.
 #include "engine/input.h"
 
+#include "dunia/input.h"
 #include "fcse_api.h"
 
 namespace {
-    // The dispatcher's second instruction, where the signal is still the first stack argument. The
-    // pattern starts past the entry, which DevTools' hook rewrites.
-    FCSE::Relocation<uint8_t*> g_dispatch{FCSE::Pattern("83 EC 50 A8 01 53 55 56 57 8B F9 75 ?? 83 C8 01 A3")};
+    // The dispatcher's second instruction, where the signal is still the first stack argument.
+    constexpr ptrdiff_t kSecondInstruction = 5;
 
     Wristwatch::Input::SignalFn g_onSignal = nullptr;
 
@@ -22,7 +22,10 @@ namespace Wristwatch::Input {
 
 void Install(SignalFn onSignal) {
     g_onSignal = onSignal;
-    if (!g_dispatch || !FCSE::ApiPointer()->MidHook(g_dispatch.get(), &OnDispatch)) {
+    auto* site = Dunia::GameSignalDispatch
+                     ? reinterpret_cast<uint8_t*>(Dunia::GameSignalDispatch.address()) + kSecondInstruction
+                     : nullptr;
+    if (site == nullptr || !FCSE::ApiPointer()->MidHook(site, &OnDispatch)) {
         FCSE::ApiPointer()->Log("input: the signal dispatcher could not be hooked - the watch never raises");
     }
 }

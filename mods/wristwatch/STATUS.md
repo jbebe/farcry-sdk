@@ -19,6 +19,7 @@ Stage: unfinished
 
 ## To validate
 
+- With Flashlight installed (copy #1): 6 raises and lowers the watch, L toggles the light, with the watch up too
 
 ## Approvals
 

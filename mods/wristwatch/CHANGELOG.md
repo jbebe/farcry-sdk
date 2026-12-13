@@ -7,6 +7,7 @@ Notable changes to Wristwatch, loosely following
 
 ### Fixed
 - **One watch after loading a save.** A save recorded the worn watch, and loading it put a second one on the arm. Saves leave it out; a save made with 1.0.0 shows the extra watch until it is saved once more.
+- **The Watch key works with Flashlight installed.** With Flashlight, the key did nothing.
 
 ## [1.0.0] - 2026-12-10
 
