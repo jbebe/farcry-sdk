@@ -45,8 +45,8 @@ Distribution [data resource_counts.tsv]: w1 grass is 2,340,025 of 2,472,226 plac
 - Jungle a: the same, 168 cards 0.89 x 0.16, but normal headings spread wider (31 to 146 degrees): jungle cards are crossed. Desert: 132 cards 0.63 x 0.08, spread 20 to 160 degrees.
 - From the side a clump looks like a flat fan of dense vertical lines; from above (top view) it is a round scatter of short strokes: the pictures are tmp/derived/fc2-grass/png/1_grasssavannah_a_lod0.png (flat, per card colours) and `1_grasssavannah_a_textured_front.png` / `_textured_top.png` [rendered]. A contact sheet of every mesh is `contact_sheet_front.png` and `contact_sheet_top.png`; each mesh has `<name>_lod0.png` (front, side, top) and the main ones `<name>_lods.png`.
 - Surface: savannah a has 1.62 m2 of card per clump (one side), against a 5 m2 hull, so about 0.6 m2 of card per m2 of ground at the 0.36 density, before the texture's alpha (about 60% opaque on sgrass_d) takes about 40% away. [decoded, data]
-- Vertex colour is 0.5 grey in RGB on all grass (the pixel path multiplies it by 4 with the ground colour); vertex alpha runs 0.1 to 0.98 and is the "how far the wind shows" weight: it is low at the card root and high at the tip. [decoded]
-- UVs: savannah a uses u 0..1, v 0.51..0.87 of the atlas, jungle a v 0.76..1.0. [decoded]
+- Vertex colour is 0.5 grey in RGB on all grass (the pixel path multiplies it by 4 with the ground colour); vertex alpha is constant over each card, one of 16 values from 0.1 to 0.98, a per-card "how far the wind shows" weight. [decoded; fc2-grass-authoring.md]
+- UVs: savannah a uses u 0..1, v 0.51..0.87 with v flipped, which is file v 0.13 to 0.49: the opaque streak strip of the atlas, not the feathery spikes; jungle a v 0.76..1.0 flipped. The textured renders here flip v and show the wrong strip. [decoded; fc2-grass-authoring.md]
 
 ### 1.3 LODs [decoded]
 
@@ -80,7 +80,7 @@ Textures (all DXT3, i.e. explicit 4-bit alpha, with mips):
 
 | Texture | Size | Alpha | Contents |
 |---|---|---|---|
-| `savannah/textures/sgrass_d` | 1024 x 1024, 11 mips | mean 152/255, 60% above 127 | an atlas of strips: sorghum heads (top), an opaque stalk strip, then pale feathery grass spikes and pink-brown bundles in the lower half; the blade cards read only a few strips (v 0.51 to 0.87 for savannah a) |
+| `savannah/textures/sgrass_d` | 1024 x 1024, 11 mips | mean 152/255, 60% above 127 | an atlas of strips: sorghum heads (top), an opaque stalk strip, then pale feathery grass spikes and pink-brown bundles in the lower half; the blade cards read the opaque streak strip (file v 0.13 to 0.49 for savannah a) |
 | `jungle/textures/jgrass_d` | 512 x 512, 10 mips | mean 167, 65% | broad jungle blades and ferns |
 | `jgroundcover01..04_d / _n` | 512 (04: 128), DXT3 and DXT5 normal | 43 to 66% | ground cover leaves |
 
