@@ -1,7 +1,7 @@
 // The view shaken by the player's shots, as hard as the round pushes: a kick up that springs back,
 // which through a burst of full-auto fire fades into a roll clockwise and back, each round of it
-// widening the field of view for a moment. A single shot widens it too and knocks the gun back,
-// and every shot kicks a scope's eyepiece. The shot keeps its line.
+// widening the field of view for a moment. A single shot widens it too and knocks the gun back. The
+// shot keeps its line.
 #pragma once
 
 #include "body.h"
@@ -36,10 +36,6 @@ Turn Update(float seconds);
 
 // How far a single shot knocks the gun back this frame.
 Body::Offset Posed();
-
-// How far a scope's eyepiece has kicked back toward the eye from the last shot: one at its most
-// for most guns, more for a gun with a hard kickback of its own. Read on any thread.
-float ScopeKick();
 
 // What the window shows under its sliders: the weapon in hand's round and what its last shot shook.
 void DrawLastShot();

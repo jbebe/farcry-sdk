@@ -231,20 +231,17 @@
             <object type="AimingOverhaul.ScopeReticleLit">
               <value name="Int" type="Int32">1</value>
             </object>
-            <object type="AimingOverhaul.ScopeShape">
-              <value name="String" type="String">ar16</value>
+            <object type="AimingOverhaul.ScopeOcularX">
+              <value name="Float" type="Float">0.0047</value>
             </object>
-            <object type="AimingOverhaul.ScopeRim">
-              <value name="Float" type="Float">0.15</value>
+            <object type="AimingOverhaul.ScopeOcularY">
+              <value name="Float" type="Float">-0.0123</value>
             </object>
-            <object type="AimingOverhaul.ScopeLensX">
-              <value name="Float" type="Float">-0.00474</value>
+            <object type="AimingOverhaul.ScopeOcularZ">
+              <value name="Float" type="Float">0.1705</value>
             </object>
-            <object type="AimingOverhaul.ScopeLensY">
-              <value name="Float" type="Float">-0.00087</value>
-            </object>
-            <object type="AimingOverhaul.ScopeSize">
-              <value name="Float" type="Float">0.8</value>
+            <object type="AimingOverhaul.ScopeOcularRadius">
+              <value name="Float" type="Float">0.0121</value>
             </object>
             <object type="AimingOverhaul.Weight">
               <value name="Float" type="Float">4.0</value>

@@ -4,7 +4,7 @@ How the player aims and moves in Far Cry 2, from the hands to the shot leaving t
 by the breath and the heart, holding the breath on a sniper scope, leaning, a gun that swings down
 at walls and is kept low after a sprint until you fire or aim, recoil that stays in the aim, a view
 that kicks with each shot and reels when you are hit, a blurred gun down the iron sights, scopes
-seen from the eyepiece with the world around them, and tracers. It changes no damage and no AI. Its
+seen in their glass with the gun in view and the world around them, and tracers. It changes no damage and no AI. Its
 data merges with other mods field by field: the weapon data sets tracers, how the mod draws each
 scope, which guns can hold the breath, what each weapon weighs and which keep the game's recoil,
 the player's data how quickly a walk and a sprint get going, and the HUD data takes away the marks
@@ -49,8 +49,8 @@ pointing to whoever hit you.
   the machine guns. From the hip and down the iron sights alike.
 - **Single shots kick the gun back.** Each shot of a pistol, a shotgun, the M1903, the Dragunov or
   the AS50 knocks the gun and your arms back and comes back slower the harder the round: a Makarov
-  a little and quickly, a SPAS-12 hard, an AS50 hardest, back in a second. Down a scope the eyepiece
-  kicks the same way.
+  a little and quickly, a SPAS-12 hard, an AS50 hardest, back in a second. Down a scope the view rides back
+  with the gun.
 - **The operation manual tightens the iron sights.** With a gun's manual from the arms dealer, its
   random spread down the iron sights is half the game's standing and a quarter crouched: an AK-47's
   0.2° and 0.095° instead of 0.4° and 0.38°. Without it, and from the hip, it is the game's.
@@ -92,20 +92,26 @@ pointing to whoever hit you.
 - **Gun blur.** Down the iron sights the eye focuses on the front sight and the rest of the gun goes
   out of focus by how far it is from it, the rear sight most. A pistol's sights are too close
   together to blur.
-- **Scope eyepiece.** Instead of a long tube, every scope is a black, out-of-focus eyepiece spanning
-  80% of the screen, with the zoomed view filling its opening. The view inside is seen through
-  glass, and the scope lags behind the look as it turns and kicks back with each shot. The AR-16's and the
-  MGL-140's scopes lose the game's random spread, so a scoped shot goes where the reticle is, as on
-  the sniper rifles.
+- **Scope in the glass.** Down a magnifying scope the gun and your arms stay in view, and the
+  zoomed view shows only inside the scope's rear lens, as large as a real scope's. Your eye sits
+  behind the lens and settles onto it over a moment, so a quick turn, a kick or sway takes the lens
+  off your eye for a moment, and when a shot throws the gun back, your head rides back with it.
+  The gun and the scope's body are softly out of focus, the eye focused on the distance. The
+  picture opens from the lens's middle as the eye settles. The view inside is seen through glass:
+  lines bow slightly toward the rim, colours part there the more the scope magnifies, the rim
+  darkens, and the coating tints it faintly. A laser's dot is seen only through the lens. The
+  AR-16's and the MGL-140's scopes lose the game's random spread, so a scoped shot goes where the
+  reticle is, as on the sniper rifles.
 - **Reticles**, new in every scope: a hunting duplex on the Dart Rifle and the M1903, a PSO-1 with
   its rangefinder on the Dragunov, a red tactical mil-scale on the AS50, and a lit holographic
   chevron on the AR-16 and the MGL-140. They are plain PNG files in
   `bin\plugins\aiming-overhaul\reticles\`, so you can swap in your own.
-- **Scope surroundings.** Around the eyepiece the world stays at your normal field of view, slightly
-  out of focus, as with both eyes open, easing out of focus as the scope comes up. The magnification
-  is there at once inside the eyepiece, so the view no longer zooms as the scope comes up.
-- **Scope shadow.** A soft dark crescent comes in from the eyepiece's rim as the look turns, deeper
-  the faster it turns.
+- **Scope surroundings.** Around the lens the world stays at your normal field of view, evenly out
+  of focus, as with both eyes open, easing out of focus as the scope comes up. The magnification
+  is there at once inside the lens, so the view does not zoom as the scope comes up.
+- **Scope shadow.** As the look turns, a soft dark crescent comes in from the lens's rim, deeper
+  the faster it turns, and the clear part slides off the lens's centre as your eye strays off the
+  scope's exit pupil.
 - **Tracers** from the belt-fed machine guns only, your own shots included, as real belts are
   linked: one round in five from the M249 and the mounted machine guns, one in four from the PKM.
   Bright streaks at 350 m/s, visible however far off, orange-red for NATO rounds and green for the
@@ -138,9 +144,8 @@ a switch, all on by default:
 | Health in the picture | the picture keeps its colour at any health |
 | Gun blur | the gun stays sharp down the iron sights |
 | Iron sight zoom | the view doesn't zoom in down iron sights; scopes still magnify |
-| Scope shadow | no crescent; it needs the eyepiece, whose opening it shades |
-| Scope eyepiece | the game's own scopes |
-| Scope surroundings | the game's view around a scope |
+| Scope shadow | no darkening of the lens |
+| Scope in the glass | the game's own sight picture, the gun and arms hidden, and the zoom as the game does it |
 | Tracers | your own shots leave none and none ricochets |
 
 How much sway is left down the sights, the shot shake and full auto's shake, pull-back and widening for each weapon, the
@@ -155,7 +160,7 @@ health level to try them.
 - **JackAll 1.8.0 or the Vortex extension 0.7.0, or later**, to install it. Older versions leave the
   muzzle light as the game has it and the guns without a muzzle flash.
 - **DirectX 9**, set in Options > Display > DirectX Version. On DirectX 10 you get the game's own
-  scopes, without the eyepiece, reticles, surroundings or shadow, and the gun blur, the dirt and the
+  scopes, without the scope in the glass, reticles, surroundings or shadow, and the gun blur, the dirt and the
   dark edges of a hit don't show.
 
 ## Installing

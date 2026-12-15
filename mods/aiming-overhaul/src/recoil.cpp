@@ -200,7 +200,7 @@ AimingOverhaul::Body::Offset AimingOverhaul::Recoil::Posed() {
     // About the gun's own middle, as two hands fighting to hold it; turning right is a turn left
     // negative.
     Body::Offset offset = Body::AboutGun(-g_shaken.right, g_shaken.up);
-    // Not under a scope's sight picture, whose eyepiece kicks back on its own.
+    // Not down a scope, where the head rides back with the gun.
     offset.ahead -= g_pulled * (1.0f - Aim::Scoped());
     return offset;
 }

@@ -44,7 +44,7 @@ MODS = {
     "aiming-overhaul": ("AimingOverhaul",
                         [(name, True, False) for name in
                          ("Sway", "Hold breath", "Inertia", "Dirt in the eye", "Health in the picture",
-                          "Gun blur", "Scope shadow", "Scope eyepiece", "Scope surroundings")],
+                          "Gun blur", "Scope shadow", "Scope in the glass")],
                         scope_up),
 }
 SEGMENT = 10.0

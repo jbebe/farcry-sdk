@@ -97,10 +97,6 @@ AimingOverhaul::Body::Offset AimingOverhaul::Inertia::Posed() {
                                 SoftLimit(lead * g_up, kMostSightTurn));
 }
 
-AimingOverhaul::Aim::Turning AimingOverhaul::Inertia::Lagged() {
-    return {g_right, g_up};
-}
-
 void AimingOverhaul::Inertia::SetEnabled(bool enabled) {
     g_enabled = enabled;
 }

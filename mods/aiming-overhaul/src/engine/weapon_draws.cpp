@@ -7,6 +7,8 @@
 #include "engine/render_target.h"
 #include "fcse_api.h"
 
+#include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <iterator>
 
@@ -53,10 +55,13 @@ namespace {
     // The frame the depth was last cleared for, and its projection.
     uint32_t g_depthFrame = kNever;
     Projection g_projection = {};
-    // The frame the gun's colour last began in, and the frame and pass it was recognised in.
+    // The frame the gun's colour last began in, and the frame and pass it was recognised in; and the
+    // frame and pass of the last first-person colour draw, its glass and reticles among them.
     uint32_t g_colourStart = kNever;
     uint32_t g_colourFrame = kNever;
     uint32_t g_colourPass = kNever;
+    uint32_t g_lastFrame = kNever;
+    uint32_t g_lastPass = kNever;
 
     // The parts the gun's depth pass drew this frame, which its colour pass draws again.
     struct Part {
@@ -155,6 +160,59 @@ namespace {
         return nearest > 0.0f && nearest < kWeaponNearest;
     }
 
+    // Where a first-person draw's position is projected from, one register for each of clip space's
+    // x, y, z and w: the view's rotation times the projection.
+    constexpr UINT kPlacingRegister = 0;
+
+    // Whether the gun is drawn at the unzoomed field of view, the vertical scale its projection had
+    // last unzoomed, past kZoomed times which it counts as zoomed, the last frame drawn zoomed so,
+    // and how far the gun is moved.
+    std::atomic<bool> g_wideGun{false};
+    float g_wideScale = 0.0f;
+    constexpr float kZoomed = 1.05f;
+    uint32_t g_zoomedFrame = AimingOverhaul::Frame::kNever;
+    float g_wideShift[3] = {};
+
+    // Notes whether `frame` draws the gun, and so the world, zoomed past its unzoomed field of view
+    // while a gun to be drawn wide is in hand.
+    void NoteZoom(uint32_t frame, const Projection& projection) {
+        if (!g_wideGun) {
+            return;
+        }
+        if (g_wideScale <= 0.0f || projection.verticalScale < g_wideScale * kZoomed) {
+            g_wideScale = projection.verticalScale;
+        } else {
+            g_zoomedFrame = frame;
+        }
+    }
+
+    // For a gun drawn wide under a zoomed world: moves it by g_wideShift and scales clip space's x
+    // and y back to the unzoomed field of view, keeping the engine's four registers in `rows`, and
+    // `projection` with them. False where nothing was changed.
+    bool Widen(IDirect3DDevice9* device, Projection& projection, float rows[16]) {
+        if (g_zoomedFrame != AimingOverhaul::Frame::Number()) {
+            return false;
+        }
+        if (FAILED(device->GetVertexShaderConstantF(kPlacingRegister, rows, 4))) {
+            return false;
+        }
+        const float widen = g_wideScale / projection.verticalScale;
+        float wider[16];
+        for (int i = 0; i < 4; i++) {
+            const float* row = rows + 4 * i;
+            const float scale = i < 2 ? widen : 1.0f;
+            const float moved = row[3] + row[0] * g_wideShift[0] + row[1] * g_wideShift[1] +
+                                row[2] * g_wideShift[2];
+            wider[4 * i] = row[0] * scale;
+            wider[4 * i + 1] = row[1] * scale;
+            wider[4 * i + 2] = row[2] * scale;
+            wider[4 * i + 3] = moved * scale;
+        }
+        device->SetVertexShaderConstantF(kPlacingRegister, wider, 4);
+        projection.verticalScale = g_wideScale;
+        return true;
+    }
+
     // Binds our depth for one of the gun's depth draws, at half size over the whole depth range,
     // with every target the engine had bound taken off.
     bool Begin(IDirect3DDevice9* device, const D3DVIEWPORT9& viewport,
@@ -235,7 +293,16 @@ namespace {
         }
 
         const uint32_t frame = AimingOverhaul::Frame::Number();
+        NoteZoom(frame, projection);
+        if (!squeezed && g_colourStart != frame) {
+            g_colourStart = frame;
+            g_listener.beforeColour(device);
+        }
+        // The placing registers, as the engine set them, while the gun is drawn wider.
+        float rows[16];
+        const bool widened = Widen(device, projection, rows);
         const Part part = {startIndex, primitiveCount, numVertices};
+        HRESULT drawn = D3D_OK;
         if (squeezed) {
             if (Begin(device, viewport, projection)) {
                 Remember(frame, part);
@@ -243,19 +310,20 @@ namespace {
                 End(device);
             }
         } else {
-            if (g_colourStart != frame) {
-                g_colourStart = frame;
-                g_listener.beforeColour(device);
-            }
             if (g_colourFrame != frame && IsGunPart(frame, part)) {
                 g_colourFrame = frame;
                 g_colourPass = AimingOverhaul::Frame::PassSerial();
             }
+            g_lastFrame = frame;
+            g_lastPass = AimingOverhaul::Frame::PassSerial();
         }
-        if (!g_listener.beforeDraw(device, {startIndex, squeezed})) {
-            return D3D_OK;
+        if (g_listener.beforeDraw(device, {startIndex, squeezed})) {
+            drawn = draw();
         }
-        return draw();
+        if (widened) {
+            device->SetVertexShaderConstantF(kPlacingRegister, rows, 4);
+        }
+        return drawn;
     }
 
     AimingOverhaul::WeaponDraws::Depth ThisDepth() {
@@ -275,6 +343,10 @@ namespace {
         if (pass.serial == g_colourPass) {
             g_listener.onGunPass(pass, ThisDepth());
         }
+        // The last pass with a first-person draw so far: called again if a later pass has one too.
+        if (g_lastFrame == frame && pass.serial == g_lastPass) {
+            g_listener.afterGun(pass);
+        }
     }
 
     void OnComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame) {
@@ -288,6 +360,26 @@ bool AimingOverhaul::WeaponDraws::Install(const Listener& listener) {
     g_listener = listener;
     return Frame::Install(&OnScenePass, &OnComposite) && EngineDevice::CanSendConstants() &&
            Hook(g_engineDraw.address(), &DrawIndexedPrimitiveDetour, &g_original);
+}
+
+bool AimingOverhaul::WeaponDraws::ZoomedFrame() {
+    return g_zoomedFrame == Frame::Number();
+}
+
+bool AimingOverhaul::WeaponDraws::GunDepth(Depth& out) {
+    if (!g_watching || g_depthFrame != Frame::Number() || g_depth.texture == nullptr) {
+        return false;
+    }
+    out = ThisDepth();
+    return true;
+}
+
+void AimingOverhaul::WeaponDraws::SetWideGun(bool on) {
+    g_wideGun = on;
+}
+
+void AimingOverhaul::WeaponDraws::SetWideShift(const float shift[3]) {
+    std::copy(shift, shift + 3, g_wideShift);
 }
 
 void AimingOverhaul::WeaponDraws::ReleaseDeviceObjects() {

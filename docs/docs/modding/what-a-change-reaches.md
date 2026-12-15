@@ -36,7 +36,9 @@ reason is known, the linked page has it.
   change to them reaches only a new game; a new game's clock starts at a fixed hour.
 - **A setting changed mid-game.** The Mod Configuration Menu changes it while draws and sounds are in
   flight: a draw can read a hook pointer as it is cleared, and a sound already started must still be
-  allowed to stop. A pause page the menu keeps is not rebuilt by itself.
+  allowed to stop. A pause page the menu keeps is not rebuilt by itself. An engine state a feature
+  holds back, such as a scope's swap of the gun's parts, is handed back mid-use when the feature is
+  switched off, and the engine acts only on a change of it, so it is handed back marked as it was.
 - **Difficulty.** Easy, Normal, Hardcore and Infamous change health, the last bar and healing. A save
   keeps the player's health as a number, so a mod that rescales the maximum it is measured against
   loads an older save at another share of the bars. On
@@ -145,6 +147,9 @@ reason is known, the linked page has it.
   in them; swimming keeps the on-foot map, so it still fires in water (seen in data).
 - **Fixed keys.** E and Q for the machete finish and the watch cannot be rebound. Moving the use key
   moves leaving vehicles and mounted guns and healing a downed buddy with it.
+- **A mode held open until a close.** A mode one plugin opens and another follows, such as a selector
+  that raises the gun and blocks the trigger, outlasts what should end it unless the opener closes it
+  on every way out: a gun change, death or a load, a car, a heal, a grenade, a gadget.
 - **The pause menu** listens before the game and keeps keys such as Tab for itself.
 - **Missions name keys**: the opening's tutorial says "Press R to change scale" for the map.
 - **A gamepad** has its own look curves.
@@ -161,6 +166,21 @@ reason is known, the linked page has it.
 - **A shot's after-effect outlasting the gun**: something a shot sets going that eases off over a
   second, such as the arms knocked back, lives on through a switch to another gun, a heal, a gadget,
   a vehicle or a load, and is read against whatever is in hand then, unless it is dropped there.
+- **A gun's properties written while it is in hand.** A weapon's properties are shared by every
+  holder of its archetype, soldiers included, and a load can free them: a value written back through a
+  pointer kept from before the gun in hand changed can land in freed memory.
+- **A gun drawn where the game hides it.** Down a scope the game shows only its sight picture, so a
+  mod that keeps the gun drawn there meets what the hidden gun did unseen: a scoped rifle's fire
+  animation throws it several centimetres back toward the eye within a few frames, and the gun's own
+  glass and reticle are drawn in a later pass than its body.
+- **A shot moved to the barrel.** A hook that moves where the player's shots start and point reaches
+  every shot of the gun in hand: a shotgun's pellets, the spread at the hip, a second fire mode.
+- **Attachments as model parts a plugin hides.** Parts added to a gun's archetype are drawn on every
+  gun of it, soldiers', pickups' and the shop's, wherever the plugin that hides them is not running:
+  the layer installed without its plugin, or a hook the plugin could not place, shows them all.
+- **A gun's fire data swapped for a copy.** A plugin that points the player's gun at its own copy of
+  the shared fire data takes that gun out of reach of anything else that edits the shared data at
+  run time, and a copy made while another plugin has the shared data edited keeps the edit.
 - **A gun is many archetypes**: the weapon, its properties, the pickup on the ground and its
   multiplayer twin, the shop's and Mike's rusty variants, `.Persistent` copies, the DLC copies, its
   MOVE branches, depload entries and sound banks. Anything found by name misses some of them.
@@ -327,6 +347,9 @@ reason is known, the linked page has it.
 - **Graphics options below high**: cloud shadows need the depth pass at high.
 - **Zoom and the gun in frame.** A screen effect sized for the plain view is wrong through a scope,
   and the first-person gun is nearer than anything else.
+- **Trees near an added light.** A scene light a mod adds lights a whole RealTree evenly once its
+  cone touches the tree's bounds, so a coloured or narrow light tints trees beside where it falls.
+  See [Entity instancing](../engine-internals/entity-instancing.md).
 - **A new game's first day** opens on a fixed sky.
 - **The clock run fast.** A bed's sleep, a mod's own skip and DevTools' time-scale setting all raise
   the day clock's time scale above the normal 6, so a rule keyed on the scale reaches all three; and

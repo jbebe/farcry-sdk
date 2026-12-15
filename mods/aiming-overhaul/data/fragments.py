@@ -1,6 +1,5 @@
 """Write the layer's weapon archetype fragments: which guns fire tracers, how fast and how long their
-streaks are, which fire Soviet rounds with green tracers, which scopes the plugin draws and how, those scopes losing the engine's iron-sight
-post effect and its random spread down the sights, which guns' breath can be held, what each weapon
+streaks are, which fire Soviet rounds with green tracers, which scopes the plugin draws and how, which guns' breath can be held, what each weapon
 weighs, which guns the game still takes the kick back on and which drop it, and each gun's own muzzle flash, the particle
 systems data\\flashes.py writes.
 
@@ -48,33 +47,32 @@ TRACER_LENGTH = "8"
 # The tracer guns that fire Soviet rounds, whose tracers burn green; the rest fire NATO's, orange-red.
 SOVIET_TRACERS = ("Special.PKM",)
 SOVIET_TRACER_KEY = "AimingOverhaul.SovietTracer"
-# The scopes the plugin draws from their eyepiece, an archetype and its variants each, as the entity
-# data src\scopes.h's Scope is read from; they lose their iron-sight post effect. A reticle is an
-# image under bin\plugins, which layer\plugins\ installs.
+# The scopes whose picture the plugin draws in their lens, an archetype and its variants each, as the
+# entity data src\scopes.h's Scope is read from; the plugin takes their iron-sight post effect and spread
+# off while they are up (src\sight_effects.cpp). A reticle is an image under bin\plugins, which
+# layer\plugins\ installs. The ocular lens's centre and radius are in the gun's model space, metres,
+# measured on each model's nearest detail.
 RETICLES = "aiming-overhaul\\reticles\\"
+
+
+def lens(reticle, x, y, z, radius, lit=0):
+    return {"Reticle": RETICLES + reticle, "ReticleLit": lit, "OcularX": x, "OcularY": y,
+            "OcularZ": z, "OcularRadius": radius}
+
+
 SCOPES = {
-    "Special.Dart_Rifle": {"Reticle": RETICLES + "hunter.png", "Rim": 0.15, "LensX": -0.00284,
-                           "LensY": -0.00148, "Raise": 0.06},
-    "Special.M1903": {"Reticle": RETICLES + "hunter.png", "Rim": 0.15, "LensX": -0.00061,
-                      "LensY": -0.00025, "Raise": 0.06},
-    "Primary.Dragunov": {"Reticle": RETICLES + "pso.png", "Rim": 0.36, "LensX": -0.00254,
-                         "LensY": -0.02073, "Raise": 0.1819},
-    "Primary.AS50": {"Reticle": RETICLES + "tactical.png", "Rim": 0.36, "LensX": 0.00222,
-                     "LensY": -0.00248, "Raise": 0.1058},
-    # The AR-16's eyecup is the MGL-140's, seen from further back.
-    "Primary.M16": {"Reticle": RETICLES + "holosight.png", "ReticleLit": 1, "Shape": "ar16",
-                    "Rim": 0.15, "LensX": -0.00474, "LensY": -0.00087, "Size": 0.8},
-    "Primary.MGL140": {"Reticle": RETICLES + "holosight.png", "ReticleLit": 1, "Shape": "mgl140",
-                       "Rim": 0.15, "LensX": -0.00275, "LensY": 0.00213, "Raise": 0.073,
-                       "Size": 0.8},
-    # The Carl Gustaf's barrel runs right of its sight: no mount below the eyepiece, the barrel beside it.
-    "Special.Carl_Gustaf": {"Reticle": RETICLES + "carlgm4.png", "Rim": 0.36, "Mount": 0,
-                            "Barrel": 1},
-    "DLC1.Crossbow": {"Reticle": RETICLES + "hunter.png", "Rim": 0.15},
+    "Special.Dart_Rifle": lens("hunter.png", 0.0001, -0.0603, 0.1579, 0.0148),
+    "Special.M1903": lens("hunter.png", -0.0078, 0.0599, 0.1311, 0.0156),
+    "Primary.Dragunov": lens("pso.png", -0.0001, -0.0459, 0.1264, 0.0184),
+    "Primary.AS50": lens("tactical.png", -0.0009, -0.0026, 0.2343, 0.0198),
+    "Primary.M16": lens("holosight.png", 0.0047, -0.0123, 0.1705, 0.0121, lit=1),
+    "Primary.MGL140": lens("holosight.png", 0.0, 0.1519, 0.2257, 0.0159, lit=1),
+    # Left of the launcher's tube.
+    "Special.Carl_Gustaf": lens("carlgm4.png", -0.0962, -0.0449, 0.1099, 0.0159),
+    # The crossbow's model lies on its side: its up is -x.
+    "DLC1.Crossbow": lens("hunter.png", -0.1205, -0.1144, 0.0, 0.0195),
 }
 SCOPE_KEY = "AimingOverhaul.Scope"
-# The engine's random spread down the sights, standing and crouched, which a scope loses.
-SCOPE_SPREADS = ("BulletSpread_IronSight", "BulletSpreadCrouch_IronSight")
 # The guns whose scope sways harder and whose breath can be held to steady it: the magnifying ones,
 # not the holographic sights, nor the Carl Gustaf.
 HOLD_BREATH = ("Special.Dart_Rifle", "Special.M1903", "Primary.Dragunov", "Primary.AS50",
@@ -147,12 +145,6 @@ def edit_properties(archetype, block):
             set_value(block, "fSpeed", TRACER_SPEED, "BulletTracer")
             set_value(block, "fLength", TRACER_LENGTH, "BulletTracer")
         set_value(block, "iFrequency", str(frequency), "BulletTracer")
-    if of(archetype, SCOPES):
-        set_value(block, "text_IronsightFX", "")
-        set_value(block, "IronsightFX", "FFFFFFFF")
-        for spread in SCOPE_SPREADS:
-            if has_object(block, spread):
-                set_value(block, "fAmplitude", "0", spread)
     for field, system in zip(MUZZLE_FIELDS, lookup(archetype, flashes.NAMES) or ()):
         if system is not None:
             set_value(block, "text_" + field, system, "Particles")

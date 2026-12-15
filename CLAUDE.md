@@ -133,7 +133,7 @@ Each project's `README.md` covers what it is and how to build it.
 - `mods/flashlight/` - a flashlight on a new rebindable control, with a click; an
   FCSE plugin plus a data layer for the control, sound and HUD (C++/CMake)
 - `mods/aiming-overhaul/` - how the player aims, from input to the shot leaving the gun; an FCSE
-  plugin plus a data layer: sway, gun blur, a scope with lag, shadow, eyepiece and picture-in-picture
+  plugin plus a data layer: sway, gun blur, a scope seen in its glass with the gun in view, its shadow and picture-in-picture
   surroundings, tracers, the gun swung down at walls, leaning on two new controls, a gun carried low
   in a sprint, and landings and starts with weight (C++/CMake)
 - `mods/inventory-overhaul/` - two guns of any class, and a notebook opened with Tab and used in real
@@ -162,6 +162,10 @@ Each project's `README.md` covers what it is and how to build it.
   key, and able to fast-forward time away from a bed when it is safe; an FCSE plugin plus a data
   layer: the stock watch remade for the wrist and its eight arm banks; design log in
   `docs/docs/design/wristwatch.md`, unfinished (C++/CMake)
+- `mods/weapon-customization/` - the player's guns take a fire mode, a suppressor, a laser and a sight,
+  chosen on one key, with no gun added or renamed; an FCSE plugin plus a data layer of model parts, and
+  it needs Aiming Overhaul to draw the sights and the laser; design log in
+  `docs/docs/design/weapon-customization.md` (C++/CMake)
 - `tools/JackAll/` - JackAll, a mod manager for FC2 (C#)
 - `tools/vortex-farcry2/` - FC2 support extension for Vortex (TypeScript)
 - `tools/nexus-inbox/` - a bookmarklet that captures Nexus comments, bug reports and PMs from the open

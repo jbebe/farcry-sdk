@@ -36,12 +36,10 @@ namespace {
     // within a twentieth some six times that later.
     constexpr float kWidenPeak = 0.03f;
     // Every shot knocks over kKnockRise seconds and comes back over the gun's comeback, within
-    // e^-kKnockSettles of rest by then, and at rest below kKnockRest. The eyepiece kicks back in
-    // full for a gun knocked kKnockBack metres back or less, and further for one knocked further.
+    // e^-kKnockSettles of rest by then, and at rest below kKnockRest.
     constexpr float kKnockRise = 0.03f;
     constexpr float kKnockSettles = 3.0f;
     constexpr float kKnockRest = 1e-4f;
-    constexpr float kKnockBack = 0.02f;
 
     std::atomic<bool> g_enabled{true};
     bool g_fullAuto = false;
@@ -65,11 +63,9 @@ namespace {
     // The roll's size either way as the last round set it, and as eased.
     float g_rollSize = 0.0f;
     float g_roll = 0.0f;
-    // The last shot's knock, nought to one, whether it is still rising, and the eyepiece's kick
-    // from it, which the render thread reads.
+    // The last shot's knock, nought to one, and whether it is still rising.
     float g_knock = 0.0f;
     bool g_knocking = false;
-    std::atomic<float> g_scopeKick{0.0f};
     // The last shot's push, in newton-seconds.
     std::atomic<float> g_lastImpulse{0.0f};
 
@@ -91,7 +87,6 @@ void AimingOverhaul::ShotShake::FollowWeapon(uint8_t* weapon) {
 void AimingOverhaul::ShotShake::Drop() {
     g_knock = 0.0f;
     g_knocking = false;
-    g_scopeKick = 0.0f;
 }
 
 void AimingOverhaul::ShotShake::Kick(const Kick::Kick& kick) {
@@ -150,7 +145,6 @@ AimingOverhaul::ShotShake::Turn AimingOverhaul::ShotShake::Update(float seconds)
         g_knock =
             FollowToRest(g_knock, 0.0f, seconds, values.kickReturn / kKnockSettles, kKnockRest);
     }
-    g_scopeKick = g_knock * (std::max)(values.kickBack / kKnockBack, 1.0f);
     if (!g_enabled) {
         return {};
     }
@@ -165,13 +159,9 @@ AimingOverhaul::Body::Offset AimingOverhaul::ShotShake::Posed() {
     if (!g_enabled || g_fullAuto || g_knock == 0.0f) {
         return {};
     }
-    // Not under a scope's sight picture, whose eyepiece kicks back on its own.
+    // Not down a scope, where the head rides back with the gun.
     const float back = (1.0f - Aim::Scoped()) * g_knock * Tuning::InHand().kickBack;
     return {0.0f, 0.0f, 0.0f, 0.0f, -back, 0.0f};
-}
-
-float AimingOverhaul::ShotShake::ScopeKick() {
-    return g_scopeKick;
 }
 
 void AimingOverhaul::ShotShake::DrawLastShot() {

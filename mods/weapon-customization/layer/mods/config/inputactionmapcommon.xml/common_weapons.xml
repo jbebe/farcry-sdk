@@ -1,0 +1,33 @@
+<ActionMap name="common_weapons">
+	<Import actionmap="common_weapons_remap" optional="" />
+	<Import actionmap="common_shoot_remap" optional="" />
+	<Import actionmap="common_iron_remap" optional="" />
+	<Import actionmap="common_reload_remap" optional="" />
+	<import actionmap="common_weapon_customization_remap" optional="" />
+	<!--Keyboard-->
+	<Binding input="kb:r" action="press" signal="reload" />
+	<Binding input="kb:-" action="press" signal="select_previous_weapon" />
+	<Binding input="kb:=" action="press" signal="select_next_weapon" />
+	<Binding input="kb:1" action="press" signal="select_hand_to_hand_weapon" />
+	<Binding input="kb:2" action="press" signal="select_secondary_weapon" />
+	<Binding input="kb:3" action="press" signal="select_primary_weapon" />
+	<Binding input="kb:4" action="press" signal="select_special_weapon" />
+	<Binding input="kb:b" action="press" signal="start_weapon_customization" />
+	<Binding input="kb:b" action="release" signal="stop_weapon_customization" />
+	<!--Mouse-->
+	<Binding input="mouse:rb" action="press" signal="startironsight" />
+	<Binding input="mouse:rb" action="release" signal="stopironsight" />
+	<Binding input="mouse:lb" action="press" signal="startshooting" />
+	<Binding input="mouse:lb" action="release" signal="stopshooting" />
+	<Binding input="mouse:wheel" action="update" signal="cycleweapon" />
+	<!--Gamepad-->
+	<Binding input="pad:x" action="press" signal="reload" />
+	<Binding input="pad:left_trigger" action="press" signal="startironsight" />
+	<Binding input="pad:left_trigger" action="release" signal="stopironsight" />
+	<Binding input="pad:right_trigger" action="press" signal="startshooting" />
+	<Binding input="pad:right_trigger" action="release" signal="stopshooting" />
+	<Binding input="pad:left" action="press" signal="select_primary_weapon" />
+	<Binding input="pad:right" action="press" signal="select_secondary_weapon" />
+	<Binding input="pad:up" action="press" signal="select_hand_to_hand_weapon" />
+	<Binding input="pad:down" action="press" signal="select_special_weapon" />
+</ActionMap>

@@ -6,10 +6,13 @@
 #include "engine/skeleton.h"
 #include "fcse_api.h"
 #include "inertia.h"
+#include "inspect.h"
 #include "lean.h"
+#include "math3.h"
 #include "ready.h"
 #include "recoil.h"
 #include "shot_shake.h"
+#include "sight_pitch.h"
 #include "wall.h"
 
 #include <windows.h>
@@ -19,6 +22,7 @@
 #include <atomic>
 #include <cmath>
 #include <initializer_list>
+#include <utility>
 
 namespace {
     using AimingOverhaul::Body::Offset;
@@ -31,6 +35,14 @@ namespace {
     constexpr uint32_t kCamera = FCSE::Crc32("Camera");
     constexpr uint32_t kLeftArm = FCSE::Crc32("L Clavicle");
     constexpr uint32_t kRightArm = FCSE::Crc32("R Clavicle");
+    // Each arm's joints, which the arm bends at to reach the gun with the shoulder kept, left then
+    // right; the elbow's helper blends the bones above and below it.
+    constexpr uint32_t kUpperArms[2] = {FCSE::Crc32("L UpperArm"), FCSE::Crc32("R UpperArm")};
+    constexpr uint32_t kForearms[2] = {FCSE::Crc32("L Forearm"), FCSE::Crc32("R Forearm")};
+    constexpr uint32_t kHands[2] = {FCSE::Crc32("L Hand"), FCSE::Crc32("R Hand")};
+    constexpr uint32_t kElbows[2] = {FCSE::Crc32("L Elbow"), FCSE::Crc32("R Elbow")};
+    // The share of its whole reach past which an arm stretches no further: the shoulder comes along.
+    constexpr float kMostStretch = 0.98f;
 
     // Where the arms turn as they move the gun, in the view's axes, metres right, ahead and
     // up: between the shoulders, below and behind the eye.
@@ -49,6 +61,18 @@ namespace {
     int g_camera = -1;
     std::array<bool, kMostBones> g_bends = {};
     std::array<bool, kMostBones> g_arms = {};
+    // An arm's joints by index, and what moves each bone below a clavicle as the arm bends: the
+    // shoulder's own stay, then the upper arm's, the forearm's and the hand's.
+    struct Arm {
+        int upper = -1;
+        int forearm = -1;
+        int hand = -1;
+        int elbow = -1;
+    };
+    enum class Part : uint8_t { Shoulder, Upper, Forearm, Hand };
+    std::array<Arm, 2> g_armJoints = {};
+    std::array<int8_t, kMostBones> g_armOf = {};
+    std::array<Part, kMostBones> g_partOf = {};
     std::atomic<uint8_t*> g_cameraBinding{nullptr};
     // What the last pose left in each bone. The animation writes most of the player's bones itself,
     // and one it has not written again since still holds it.
@@ -56,9 +80,11 @@ namespace {
 
     // The body's pose this frame, two copies so a posing thread never reads one half written, and
     // when it was last followed.
+    // `reach`: the arms bend to follow the gun, their shoulders kept, rather than move whole.
     struct Pose {
         Bend bend;
         Offset arms;
+        bool reach = false;
 
         bool operator==(const Pose&) const = default;
     };
@@ -83,6 +109,35 @@ namespace {
         }
     }
 
+    // Sorts the bones below each clavicle by the nearest of the arm's joints at or above them.
+    void FindArms(uint8_t* skeleton) {
+        const uint32_t count = Skeleton::Count(skeleton);
+        g_armOf.fill(-1);
+        for (int side = 0; side < 2; ++side) {
+            Arm& arm = g_armJoints[side];
+            arm = {Skeleton::Find(skeleton, kUpperArms[side]), Skeleton::Find(skeleton, kForearms[side]),
+                   Skeleton::Find(skeleton, kHands[side]), Skeleton::Find(skeleton, kElbows[side])};
+            const int clavicle = Skeleton::Find(skeleton, side == 0 ? kLeftArm : kRightArm);
+            if (clavicle < 0 || arm.upper < 0 || arm.forearm < 0 || arm.hand < 0) {
+                continue;
+            }
+            const std::pair<int, Part> joints[] = {
+                {arm.hand, Part::Hand}, {arm.forearm, Part::Forearm}, {arm.upper, Part::Upper},
+                {clavicle, Part::Shoulder}};
+            for (uint32_t i = 0; i < count; ++i) {
+                for (int b = static_cast<int>(i); b >= 0 && g_armOf[i] < 0; b = Skeleton::At(skeleton, b).parent) {
+                    for (const auto& [joint, part] : joints) {
+                        if (b == joint) {
+                            g_armOf[i] = static_cast<int8_t>(side);
+                            g_partOf[i] = part;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // The bones the lean bends, the spine's and every one below it but the view's: the
     // first-person body is drawn lined up on the view's bone, so bending that too would take the bend
     // back off everything else; the view rolls by itself instead. And the arms.
@@ -96,6 +151,7 @@ namespace {
         MarkBelow(skeleton, {Skeleton::Find(skeleton, kLeftArm), Skeleton::Find(skeleton, kRightArm)},
                   g_arms);
         g_bends[g_camera] = g_arms[g_camera] = false;
+        FindArms(skeleton);
         return true;
     }
 
@@ -158,6 +214,190 @@ namespace {
         float m_shift[3];
     };
 
+    // A turn in the body's axes, row by row, taking v to t v.
+    using Turn = std::array<float, 9>;
+
+    Turn AxisAngle(const float axis[3], float angle) {
+        const float c = std::cos(angle), s = std::sin(angle), k = 1.0f - c;
+        const float x = axis[0], y = axis[1], z = axis[2];
+        return {c + x * x * k,     x * y * k - z * s, x * z * k + y * s,
+                y * x * k + z * s, c + y * y * k,     y * z * k - x * s,
+                z * x * k - y * s, z * y * k + x * s, c + z * z * k};
+    }
+
+    // The least turn taking the direction of `from` to that of `to`, as its axis and angle.
+    struct AxisTurn {
+        float axis[3] = {0.0f, 0.0f, 1.0f};
+        float angle = 0.0f;
+    };
+
+    AxisTurn Between(const float from[3], const float to[3]) {
+        AxisTurn turn;
+        float axis[3];
+        AimingOverhaul::Cross(from, to, axis);
+        const float sine = std::sqrt(AimingOverhaul::Dot(axis, axis));
+        if (AimingOverhaul::Normalise(axis)) {
+            std::copy_n(axis, 3, turn.axis);
+            turn.angle = std::atan2(sine, AimingOverhaul::Dot(from, to));
+        }
+        return turn;
+    }
+
+    void TurnVector(const Turn& t, float v[3]) {
+        const float was[3] = {v[0], v[1], v[2]};
+        for (int k = 0; k < 3; ++k) {
+            v[k] = t[3 * k] * was[0] + t[3 * k + 1] * was[1] + t[3 * k + 2] * was[2];
+        }
+    }
+
+    // A posed bone turned about `centre`: its axes, and its place.
+    void TurnBone(float* model, const Turn& t, const float centre[3]) {
+        TurnVector(t, model);
+        TurnVector(t, model + 4);
+        TurnVector(t, model + 8);
+        float place[3] = {model[12] - centre[0], model[13] - centre[1], model[14] - centre[2]};
+        TurnVector(t, place);
+        for (int k = 0; k < 3; ++k) {
+            model[12 + k] = centre[k] + place[k];
+        }
+    }
+
+    float Distance(const float* a, const float* b) {
+        const float d[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]};
+        return std::sqrt(AimingOverhaul::Dot(d, d));
+    }
+
+    // How far the hand's axes in `to` are rolled about the unit `axis` from those in `from`.
+    float RollAbout(const float* from, const float* to, const float axis[3]) {
+        // The hand's axis that lies most across the forearm.
+        int across = 0;
+        for (int k = 1; k < 3; ++k) {
+            if (std::abs(AimingOverhaul::Dot(from + 4 * k, axis)) <
+                std::abs(AimingOverhaul::Dot(from + 4 * across, axis))) {
+                across = k;
+            }
+        }
+        float a[3];
+        float b[3];
+        for (int k = 0; k < 3; ++k) {
+            a[k] = from[4 * across + k] - axis[k] * AimingOverhaul::Dot(from + 4 * across, axis);
+            b[k] = to[4 * across + k] - axis[k] * AimingOverhaul::Dot(to + 4 * across, axis);
+        }
+        float cross[3];
+        AimingOverhaul::Cross(a, b, cross);
+        return std::atan2(AimingOverhaul::Dot(cross, axis), AimingOverhaul::Dot(a, b));
+    }
+
+    // Bends one arm, `side` 0 the left, so its hand lands where `move` takes it with the gun while
+    // its shoulder stays, the elbow keeping the side the animation bent it to and the forearm's
+    // twist bones sharing the wrist's roll by how far along it they are. Only `fresh` bones, posed
+    // anew this time, are touched.
+    void BendArm(uint8_t* skeleton, int side, const ArmsMove& move,
+                 const std::array<bool, kMostBones>& fresh) {
+        const Arm& arm = g_armJoints[side];
+        const float* upper = Skeleton::At(skeleton, arm.upper).model;
+        const float* forearm = Skeleton::At(skeleton, arm.forearm).model;
+        float handFrom[16];
+        std::copy_n(Skeleton::At(skeleton, arm.hand).model, 16, handFrom);
+        float handTo[16];
+        std::copy_n(handFrom, 16, handTo);
+        move.Apply(handTo);
+
+        const float upperLength = Distance(upper + 12, forearm + 12);
+        const float foreLength = Distance(forearm + 12, handFrom + 12);
+        float shoulder[3] = {upper[12], upper[13], upper[14]};
+        float reach[3] = {handTo[12] - shoulder[0], handTo[13] - shoulder[1], handTo[14] - shoulder[2]};
+        float distance = std::sqrt(AimingOverhaul::Dot(reach, reach));
+        // Out of reach, the shoulder comes along by what is missing.
+        float shift[3] = {};
+        const float most = kMostStretch * (upperLength + foreLength);
+        if (distance > most) {
+            for (int k = 0; k < 3; ++k) {
+                shift[k] = reach[k] * (distance - most) / distance;
+                shoulder[k] += shift[k];
+                reach[k] -= shift[k];
+            }
+            distance = most;
+        }
+        distance = (std::max)(distance, std::abs(upperLength - foreLength) + 1e-4f);
+        float along[3] = {reach[0], reach[1], reach[2]};
+        if (!AimingOverhaul::Normalise(along)) {
+            return;
+        }
+        const float elbowFrom[3] = {forearm[12] + shift[0], forearm[13] + shift[1], forearm[14] + shift[2]};
+        const float wristFrom[3] = {handFrom[12] + shift[0], handFrom[13] + shift[1], handFrom[14] + shift[2]};
+        float bend[3] = {elbowFrom[0] - shoulder[0], elbowFrom[1] - shoulder[1], elbowFrom[2] - shoulder[2]};
+        const float onLine = AimingOverhaul::Dot(bend, along);
+        for (int k = 0; k < 3; ++k) {
+            bend[k] -= along[k] * onLine;
+        }
+        if (!AimingOverhaul::Normalise(bend)) {
+            return;
+        }
+        const float out = (upperLength * upperLength - foreLength * foreLength + distance * distance) /
+                          (2.0f * distance);
+        const float off = std::sqrt((std::max)(upperLength * upperLength - out * out, 0.0f));
+        float elbowTo[3];
+        for (int k = 0; k < 3; ++k) {
+            elbowTo[k] = shoulder[k] + along[k] * out + bend[k] * off;
+        }
+
+        const float upperWas[3] = {elbowFrom[0] - shoulder[0], elbowFrom[1] - shoulder[1], elbowFrom[2] - shoulder[2]};
+        const float upperIs[3] = {elbowTo[0] - shoulder[0], elbowTo[1] - shoulder[1], elbowTo[2] - shoulder[2]};
+        const Turn upperTurn = [&] {
+            const AxisTurn t = Between(upperWas, upperIs);
+            return AxisAngle(t.axis, t.angle);
+        }();
+        float foreWas[3] = {wristFrom[0] - shoulder[0], wristFrom[1] - shoulder[1], wristFrom[2] - shoulder[2]};
+        TurnVector(upperTurn, foreWas);
+        for (int k = 0; k < 3; ++k) {
+            foreWas[k] += shoulder[k] - elbowTo[k];
+        }
+        float foreIs[3] = {handTo[12] - elbowTo[0], handTo[13] - elbowTo[1], handTo[14] - elbowTo[2]};
+        const AxisTurn foreAxisTurn = Between(foreWas, foreIs);
+        const Turn foreTurn = AxisAngle(foreAxisTurn.axis, foreAxisTurn.angle);
+        const Turn halfForeTurn = AxisAngle(foreAxisTurn.axis, 0.5f * foreAxisTurn.angle);
+
+        // The wrist's roll left over once the forearm is turned, which its twist bones share.
+        if (!AimingOverhaul::Normalise(foreIs)) {
+            return;
+        }
+        float handTurned[16];
+        std::copy_n(handFrom, 16, handTurned);
+        TurnBone(handTurned, upperTurn, shoulder);
+        TurnBone(handTurned, foreTurn, elbowTo);
+        const float roll = RollAbout(handTurned, handTo, foreIs);
+
+        const uint32_t count = Skeleton::Count(skeleton);
+        for (uint32_t i = 0; i < count; ++i) {
+            if (g_armOf[i] != side || !fresh[i]) {
+                continue;
+            }
+            float* model = Skeleton::At(skeleton, i).model;
+            if (g_partOf[i] == Part::Hand) {
+                move.Apply(model);
+                continue;
+            }
+            for (int k = 0; k < 3; ++k) {
+                model[12 + k] += shift[k];
+            }
+            if (g_partOf[i] == Part::Shoulder) {
+                continue;
+            }
+            TurnBone(model, upperTurn, shoulder);
+            if (g_partOf[i] == Part::Upper) {
+                if (static_cast<int>(i) == arm.elbow) {
+                    TurnBone(model, halfForeTurn, elbowTo);
+                }
+                continue;
+            }
+            TurnBone(model, foreTurn, elbowTo);
+            const float onForearm[3] = {model[12] - elbowTo[0], model[13] - elbowTo[1], model[14] - elbowTo[2]};
+            const float share = std::clamp(AimingOverhaul::Dot(onForearm, foreIs) / foreLength, 0.0f, 1.0f);
+            TurnBone(model, AxisAngle(foreIs, roll * share), elbowTo);
+        }
+    }
+
     // The pose to apply to the player's skeleton: the lean's bend about the spine's unbent place,
     // and the arms' move about the view's bone as bent. False when there is none to apply.
     struct Applied {
@@ -199,10 +439,19 @@ AimingOverhaul::Body::Offset AimingOverhaul::Body::AboutGun(float yaw, float pit
     return {yaw, pitch, 0.0f, -turned[0], ahead - turned[1], up - turned[2]};
 }
 
+AimingOverhaul::Body::Offset AimingOverhaul::Body::AboutEye(float pitch) {
+    // Turned about the pivot as ArmsMove turns it, then moved back by what the turn carried the eye.
+    const float c = std::cos(pitch), s = std::sin(pitch);
+    return {0.0f, pitch, 0.0f, 0.0f, kPivot[1] * (c - 1.0f) - kPivot[2] * s,
+            kPivot[1] * s + kPivot[2] * (c - 1.0f)};
+}
+
 void AimingOverhaul::Body::Follow(uint8_t* pawn) {
+    // The arms reach for the gun, shoulders kept, while it is held up to be looked at.
     const Pose pose = {Lean::Posed(),
-                       Ready::Posed() + Wall::Posed() + Inertia::Posed() + Recoil::Posed() +
-                           ShotShake::Posed()};
+                       Ready::Posed() + Wall::Posed() + Inspect::Posed() + Inertia::Posed() + Recoil::Posed() +
+                           ShotShake::Posed() + SightPitch::Posed(),
+                       Inspect::Blocked()};
     uint8_t* skeleton = Skeleton::Of(pawn, !(pose == g_poses[g_current]));
     if (skeleton != g_skeleton) {
         g_skeleton = nullptr;
@@ -232,20 +481,40 @@ void AimingOverhaul::Body::OnPosed(uint8_t* skeleton) {
     const bool moved = !(pose.arms == Offset{});
     const ArmsMove move(applied.camera, pose.arms);
     const uint32_t count = Skeleton::Count(skeleton);
+    // The bones posed anew this time; an arm that reaches is bent once the lean has had them all.
+    std::array<bool, kMostBones> fresh = {};
     for (uint32_t i = g_spine; i < count; ++i) {
         const bool bends = bent && g_bends[i];
-        const bool moves = moved && g_arms[i];
+        const bool reaches = moved && pose.reach && g_armOf[i] >= 0;
+        const bool moves = moved && g_arms[i] && !reaches;
         float* model = Skeleton::At(skeleton, i).model;
-        if ((!bends && !moves) || StillWritten(i, model)) {
+        if ((!bends && !moves && !reaches) || StillWritten(i, model)) {
             continue;
         }
+        fresh[i] = true;
         if (bends) {
             Lean::Apply(model, applied.pivot, pose.bend);
         }
         if (moves) {
             move.Apply(model);
         }
-        std::copy_n(model, 16, g_written[i].begin());
+        if (!reaches) {
+            std::copy_n(model, 16, g_written[i].begin());
+        }
+    }
+    if (!moved || !pose.reach) {
+        return;
+    }
+    for (int side = 0; side < 2; ++side) {
+        const Arm& arm = g_armJoints[side];
+        if (arm.hand >= 0 && fresh[arm.upper] && fresh[arm.forearm] && fresh[arm.hand]) {
+            BendArm(skeleton, side, move, fresh);
+        }
+    }
+    for (uint32_t i = g_spine; i < count; ++i) {
+        if (fresh[i] && g_armOf[i] >= 0) {
+            std::copy_n(Skeleton::At(skeleton, i).model, 16, g_written[i].begin());
+        }
     }
 }
 

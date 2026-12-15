@@ -1,4 +1,4 @@
-// The scope's view as seen through its glass, redrawn over the finished frame inside the opening:
+// A scope's lens: the zoomed world's middle, where a shot goes, seen through its glass with
 // pincushion distortion, colour fringing, a darkening rim and the coating's tint. See
 // src/eyepiece.cpp.
 
@@ -11,7 +11,7 @@ float4 Lens : register(c1);
 // rgb: what the coating lets through.
 float4 Tint : register(c2);
 
-// The finished frame, copied.
+// The zoomed world, copied.
 sampler2D Frame : register(s0);
 
 float4 GlassPS(float2 uv : TEXCOORD0) : COLOR0 {
@@ -24,11 +24,10 @@ float4 GlassPS(float2 uv : TEXCOORD0) : COLOR0 {
     // wider than green and blue a little narrower.
     float2 seen = at / (1.0f + Glass.x * rim);
     float fringe = Glass.y * rim;
-    float2 centre = 0.5f + Lens.yz / aspect;
     float2 toUv = Lens.w / aspect;
-    float3 colour = float3(tex2D(Frame, centre + seen * (1.0f + fringe) * toUv).r,
-                           tex2D(Frame, centre + seen * toUv).g,
-                           tex2D(Frame, centre + seen * (1.0f - fringe) * toUv).b);
+    float3 colour = float3(tex2D(Frame, 0.5f + seen * (1.0f + fringe) * toUv).r,
+                           tex2D(Frame, 0.5f + seen * toUv).g,
+                           tex2D(Frame, 0.5f + seen * (1.0f - fringe) * toUv).b);
     colour *= (1.0f - Glass.z * smoothstep(0.3f, 1.0f, rim)) * Tint.rgb;
     return float4(colour, 1.0f);
 }

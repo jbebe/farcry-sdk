@@ -204,23 +204,17 @@
             <object type="AimingOverhaul.ScopeReticleLit">
               <value name="Int" type="Int32">1</value>
             </object>
-            <object type="AimingOverhaul.ScopeShape">
-              <value name="String" type="String">mgl140</value>
+            <object type="AimingOverhaul.ScopeOcularX">
+              <value name="Float" type="Float">0.0</value>
             </object>
-            <object type="AimingOverhaul.ScopeRim">
-              <value name="Float" type="Float">0.15</value>
+            <object type="AimingOverhaul.ScopeOcularY">
+              <value name="Float" type="Float">0.1519</value>
             </object>
-            <object type="AimingOverhaul.ScopeLensX">
-              <value name="Float" type="Float">-0.00275</value>
+            <object type="AimingOverhaul.ScopeOcularZ">
+              <value name="Float" type="Float">0.2257</value>
             </object>
-            <object type="AimingOverhaul.ScopeLensY">
-              <value name="Float" type="Float">0.00213</value>
-            </object>
-            <object type="AimingOverhaul.ScopeRaise">
-              <value name="Float" type="Float">0.073</value>
-            </object>
-            <object type="AimingOverhaul.ScopeSize">
-              <value name="Float" type="Float">0.8</value>
+            <object type="AimingOverhaul.ScopeOcularRadius">
+              <value name="Float" type="Float">0.0159</value>
             </object>
             <object type="AimingOverhaul.RecoilReturns">
               <value name="Int" type="Int32">1</value>

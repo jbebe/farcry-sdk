@@ -1,0 +1,78 @@
+// The local player, the gun in their hands, and what the engine knows of that gun.
+#include "engine/player.h"
+
+#include "dunia/entity.h"
+#include "dunia/inventory.h"
+#include "dunia/player.h"
+#include "dunia/sound.h"
+#include "fcse_api.h"
+
+namespace {
+    using namespace Dunia;
+
+    uint8_t* Pawn() {
+        void* player = WeaponCustomization::Player::Entity();
+        const uint32_t pawn = CPawn::ClassId();
+        return pawn != 0 ? CEntity::Component(player, pawn) : nullptr;
+    }
+
+    const uint8_t* FireProperties(void* weapon) {
+        const auto* impl = Field<const uint8_t*>(weapon, CWeapon::kImplementation);
+        const auto* strategy = impl != nullptr ? Field<const uint8_t*>(impl, SWeaponImpl::kFireStrategy) : nullptr;
+        return strategy != nullptr ? Field<const uint8_t*>(strategy, CWeaponFireBulletStrategy::kProperties)
+                                   : nullptr;
+    }
+}
+
+namespace WeaponCustomization::Player {
+
+bool Install() {
+    const bool found = Dunia::CFCXEditor::GetTerminal && Dunia::CPawn::GetClassHierarchyInfoDecl &&
+                       Dunia::CEntity::Lock && Dunia::CEntity::GetComponent &&
+                       Dunia::CInventoryViewPawn::GetEquippedWeapon;
+    if (!found) {
+        FCSE::Logf("player: the player or its inventory calls were not found in this build");
+    }
+    return found;
+}
+
+void* Entity() { return Dunia::CTerminal::PlayerEntity(Dunia::CTerminal::Local()); }
+
+uint8_t* PawnData() {
+    const uint8_t* pawn = Pawn();
+    return pawn != nullptr ? Dunia::CPawn::GetData(pawn) : nullptr;
+}
+
+uint8_t* GunInHand() {
+    const uint8_t* pawn = Pawn();
+    return pawn != nullptr ? Dunia::CInventoryViewPawn::GetEquippedWeapon(Dunia::CPawn::GetInventoryView(pawn),
+                                                                         nullptr)
+                           : nullptr;
+}
+
+const uint8_t* Inventory() {
+    const uint8_t* pawn = Pawn();
+    return pawn != nullptr ? Dunia::Field<const uint8_t*>(Dunia::CPawn::GetInventoryView(pawn),
+                                                          Dunia::CInventoryViewPawn::kInventory)
+                           : nullptr;
+}
+
+uint8_t* GraphicOf(void* weapon) {
+    return Dunia::CEntity::Component(FCSE::ApiPointer()->EntityData->EntityOf(weapon),
+                                     Dunia::CGraphicComponent::kClassId);
+}
+
+const char* ArchetypeOf(void* weapon) {
+    return Dunia::CEntity::NameOf(FCSE::ApiPointer()->EntityData->EntityOf(weapon));
+}
+
+Click ClickOf(void* weapon) {
+    const uint8_t* properties = FireProperties(weapon);
+    if (properties == nullptr) {
+        return {Dunia::kNoSound, 0};
+    }
+    return {Dunia::Field<uint32_t>(properties, Dunia::CWeaponFireBulletProperties::kEmptySound),
+            Dunia::Field<int32_t>(properties, Dunia::CWeaponFireBulletProperties::kEmptySoundType)};
+}
+
+}

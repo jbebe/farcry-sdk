@@ -111,13 +111,12 @@ changed — that carries the five-part list including `ACCESSORY02`, the Draguno
 `sPartName`, `iAnimationValue` and `bUseHiResScope` across in one piece. The bounding boxes are then
 regenerated from the shipped mesh.
 
-It also carries [Aiming Overhaul](../aiming-overhaul/README.md)'s scope data, a `CFCSEDataComponent`
-with the Dragunov's values: Aiming Overhaul's own `aiming-overhaul\reticles\pso.png` reticle, rim
-0.36, lens centre (−0.00254, −0.02073) and a raise of 0.1819 m. The Dragunov's measurements are the
-VSS's own: its `SCOPE_HI_LOD0` decodes to the Dragunov's positions vertex for vertex, on the same
-`SCOPE_HI` node, moved by the same skeleton and aim clips, and its weapon properties keep the
-Dragunov's iron-sight field of view. Without Aiming Overhaul the component does nothing, and without
-FCSE the engine skips it. With Aiming Overhaul both mods set the Dart Rifle's scope keys, JackAll
+It also carries [Aiming Overhaul](../aiming-overhaul/README.md)'s scope data, a `CFCSEDataComponent`:
+Aiming Overhaul's own `aiming-overhaul\reticles\pso.png` reticle and the VSS's PSO ocular, measured on
+its own mesh, where Aiming Overhaul draws the zoomed view: centre (0, −0.0469, 0.1262) in model space,
+radius 0.0123 m. The ocular is the small disc on the scope's axis in the frame's plastic material, as
+the mesh has no lens material. Its weapon properties keep the Dragunov's iron-sight field of view.
+Without Aiming Overhaul the component does nothing, and without FCSE the engine skips it. With Aiming Overhaul both mods set the Dart Rifle's scope keys, JackAll
 reports each and keeps the later layer's, so the VSS has to come after Aiming Overhaul in the load
 order.
 

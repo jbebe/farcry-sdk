@@ -1,6 +1,7 @@
 #include "engine/screen_draw.h"
 
 #include "engine/com.h"
+#include "engine/frame.h"
 
 #include <vector>
 
@@ -142,6 +143,23 @@ void AimingOverhaul::ScreenDraw::Quad(float left, float top, float right, float 
     m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quad, sizeof(ScreenVertex));
 }
 
+void AimingOverhaul::ScreenDraw::QuadAround(float centreX, float centreY, float half) {
+    const float width = static_cast<float>(Frame::Width());
+    const float height = static_cast<float>(Frame::Height());
+    const float left = centreX - half;
+    const float top = centreY - half;
+    const float right = centreX + half;
+    const float bottom = centreY + half;
+    const ScreenVertex quad[4] = {
+        {left - 0.5f, top - 0.5f, 0.0f, 1.0f, left / width, top / height},
+        {right - 0.5f, top - 0.5f, 0.0f, 1.0f, right / width, top / height},
+        {left - 0.5f, bottom - 0.5f, 0.0f, 1.0f, left / width, bottom / height},
+        {right - 0.5f, bottom - 0.5f, 0.0f, 1.0f, right / width, bottom / height},
+    };
+    m_device->SetFVF(kVertexFormat);
+    m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, quad, sizeof(ScreenVertex));
+}
+
 void AimingOverhaul::ScreenDraw::Triangles(const Vertex* vertices, UINT count) {
     struct PlacedVertex {
         float x, y, z, rhw;
@@ -152,7 +170,7 @@ void AimingOverhaul::ScreenDraw::Triangles(const Vertex* vertices, UINT count) {
     placed.reserve(count);
     for (UINT i = 0; i < count; i++) {
         const Vertex& vertex = vertices[i];
-        placed.push_back({vertex.x - 0.5f, vertex.y - 0.5f, 0.0f, 1.0f, vertex.u, vertex.v,
+        placed.push_back({vertex.x - 0.5f, vertex.y - 0.5f, m_drawnDepth, 1.0f, vertex.u, vertex.v,
                           vertex.s, vertex.t});
     }
     m_device->SetFVF(D3DFVF_XYZRHW | D3DFVF_TEX2);
@@ -184,7 +202,8 @@ void AimingOverhaul::ScreenDraw::KeepAlpha() {
                                                          D3DCOLORWRITEENABLE_BLUE);
 }
 
-void AimingOverhaul::ScreenDraw::DepthOnly() {
+void AimingOverhaul::ScreenDraw::DepthOnly(float depth) {
+    m_drawnDepth = depth;
     m_device->SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
     m_device->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
     m_device->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);

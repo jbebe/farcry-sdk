@@ -203,17 +203,20 @@
             <object type="AimingOverhaul.ScopeReticle">
               <value name="String" type="String">aiming-overhaul\reticles\tactical.png</value>
             </object>
-            <object type="AimingOverhaul.ScopeRim">
-              <value name="Float" type="Float">0.36</value>
+            <object type="AimingOverhaul.ScopeReticleLit">
+              <value name="Int" type="Int32">0</value>
             </object>
-            <object type="AimingOverhaul.ScopeLensX">
-              <value name="Float" type="Float">0.00222</value>
+            <object type="AimingOverhaul.ScopeOcularX">
+              <value name="Float" type="Float">-0.0009</value>
             </object>
-            <object type="AimingOverhaul.ScopeLensY">
-              <value name="Float" type="Float">-0.00248</value>
+            <object type="AimingOverhaul.ScopeOcularY">
+              <value name="Float" type="Float">-0.0026</value>
             </object>
-            <object type="AimingOverhaul.ScopeRaise">
-              <value name="Float" type="Float">0.1058</value>
+            <object type="AimingOverhaul.ScopeOcularZ">
+              <value name="Float" type="Float">0.2343</value>
+            </object>
+            <object type="AimingOverhaul.ScopeOcularRadius">
+              <value name="Float" type="Float">0.0198</value>
             </object>
             <object type="AimingOverhaul.HoldBreath">
               <value name="Int" type="Int32">1</value>

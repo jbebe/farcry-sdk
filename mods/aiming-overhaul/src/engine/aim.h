@@ -23,7 +23,7 @@ struct Turning {
     float up;
 };
 
-// A share of the scope's opening radius, x right and y down.
+// A share of the scope's lens radius, x right and y down.
 struct Swing {
     float x;
     float y;
@@ -47,20 +47,17 @@ struct Adjust {
 // from the body, so what turns the body this frame turns the view too.
 using FrameFn = Adjust (*)(uint8_t* pawn, float seconds);
 
-// What the plugin draws of the weapon in hand's scope: how far the eye comes forward, in metres, as
-// it is raised, nought unless the plugin draws it; and whether the engine never shows a sight
-// picture for it, having no scope part to show, so that it is up once the sights are raised.
-struct Followed {
-    float raiseReach;
-    bool sightsScope;
-};
+// Follows the weapon in hand, or null: true when the engine never shows its scope's sight picture,
+// having no scope part to show, so that it is up once the sights are raised.
+using FollowWeaponFn = bool (*)(uint8_t* weapon);
 
-// Follows the weapon in hand, or null.
-using FollowWeaponFn = Followed (*)(uint8_t* weapon);
+// Once a frame, as the camera has been placed: where the eye is and the unit vector it looks along,
+// in the world.
+using PlacedFn = void (*)(const float eye[3], const float forward[3]);
 
-// Hooks the first-person camera; `frame` and `followWeapon` then run once a frame. False, and
-// logged, when the camera cannot be hooked.
-bool Install(FrameFn frame, FollowWeaponFn followWeapon);
+// Hooks the first-person camera; `frame` and `followWeapon` then run once a frame, and `placed`
+// after it. False, and logged, when the camera cannot be hooked.
+bool Install(FrameFn frame, FollowWeaponFn followWeapon, PlacedFn placed);
 
 // How far the eye has settled into the iron sights, and into a scope's own sight picture, eased
 // from nought to one. At most one of them is above nought.
@@ -71,14 +68,25 @@ float Scoped();
 // and the render thread can draw a frame or more later.
 bool ScopeUp();
 
+// Whether the weapon has a scope's sight picture to show, as the engine's flag for it says.
+bool HasScope(uint8_t* weapon);
+
+// The player's pawn as the camera last followed it, or null; safe from any thread, to compare only.
+uint8_t* PlayerPawn();
+
+// The camera's field of view this frame, in radians, as the engine projects it: the horizontal
+// angle of the default widescreen mode.
+float Fov();
+
 // Whether the player is down the iron sights or a scope at all.
 bool Aiming();
 
-// How far the scope's shadow has swung off the opening's centre, against the look's turn.
-Swing ScopeSwing();
+// Game thread, as the world unloads: the weapon in hand and the look are followed afresh, whatever
+// comes at their addresses.
+void Forget();
 
-// How far a scope swings against a turn of `turn` radians a second.
-Swing SwingOf(Turning turn);
+// How far the scope's shadow has swung off the lens's centre, against the look's turn.
+Swing ScopeSwing();
 
 // How fast the look turned over the last frame, unsmoothed; nought across a cut. On the game thread.
 Turning Turned();
@@ -101,9 +109,12 @@ uint8_t* CameraBinding();
 void Forward(float out[3]);
 
 // Whether a scope's magnification comes in at once with its sight picture rather than easing in
-// over the raise, so the view outside the eyepiece keeps the field of view it had. The eye then
-// comes forward to the scope as it is raised instead.
+// over the raise, so the view outside the lens keeps the field of view it eased to.
 void SetZoomAtOnce(bool atOnce);
+
+// With the magnification at once, the field of view the view eases to as a scope comes up, as the
+// tangent of half of it over that of the field of view unaimed; one keeps the unaimed one.
+void SetScopeView(float ratio);
 
 // Whether the view zooms in down a gun's iron sights, as the game does. A scope is not affected.
 void SetIronsightZoom(bool enabled);

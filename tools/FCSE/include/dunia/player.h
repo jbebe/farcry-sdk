@@ -121,6 +121,9 @@ inline constexpr ptrdiff_t kData = 0x10;
 inline constexpr ptrdiff_t kDesiredData = 0x140;
 inline constexpr ptrdiff_t kEffectiveData = 0x2D0;
 
+// In the data, the iron-sight transition's field of view in radians.
+inline constexpr ptrdiff_t kIronsightFieldOfView = 0xF4;
+
 // In the data, the embedded inventory view.
 inline constexpr ptrdiff_t kInventoryView = 0x4F0;
 

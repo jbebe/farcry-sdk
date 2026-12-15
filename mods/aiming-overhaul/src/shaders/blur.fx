@@ -1,5 +1,5 @@
-// The gun out of focus down the sights, the eye focused on the front sight. See src/blur.cpp for the
-// passes.
+// The gun out of focus down the sights, the eye focused on the front sight, or down a scope's lens
+// on the distance. See src/blur.cpp for the passes.
 
 // x: turns a difference in the weapon's stored depth into its blur, as a share of the largest.
 // y: how far the eye has settled into the sights. z, w: how far the focus moves toward this frame's
@@ -7,7 +7,8 @@
 float4 Lens : register(c0);
 // xy: the blur's step along its axis, in texture coordinates.
 float4 Step : register(c1);
-// xy: one half-resolution texel.
+// xy: one half-resolution texel. z: the stored depth the eye is held focused on, nought to find it
+// on the front sight.
 float4 Texel : register(c2);
 
 // The scene as the pass left it, or the half-resolution image being blurred.
@@ -28,6 +29,9 @@ static const float2 kCentre = float2(0.5f, 0.5f);
 // sight beyond the rear one. The eye eases out to it fast and in slowly, a nearer reading being the
 // line slipping off the front sight, and keeps its focus while the gun is not there.
 float4 FocusPS(float2 uv : TEXCOORD0) : COLOR0 {
+    if (Texel.z > 0.0f) {
+        return float4(Texel.z, 0.0f, 0.0f, 1.0f);
+    }
     float farthest = 0.0f;
     for (int x = -2; x <= 2; x++) {
         for (int y = 0; y < 5; y++) {

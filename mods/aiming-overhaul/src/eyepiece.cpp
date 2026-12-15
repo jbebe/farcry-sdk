@@ -1,55 +1,37 @@
-// The engine's scope is dropped once the weapon in hand says which scope it is; the composite then
-// redraws the view inside the opening through the scope's glass, lays the scope's reticle over it
-// and the body over both.
+// The lens is the scope's ocular placed with the gun's root matrix on the game thread and projected
+// as the gun is drawn, at the unzoomed field of view; the picture in it is the zoomed world's
+// middle, where a shot goes, copied before the gun's colour pass lays anything over it.
 #include "eyepiece.h"
 
+#include "dunia/inventory.h"
 #include "engine/aim.h"
+#include "engine/camera_ring.h"
 #include "engine/com.h"
-#include "engine/image_file.h"
 #include "engine/frame.h"
+#include "engine/image_file.h"
+#include "engine/memory.h"
 #include "engine/plain_copy.h"
 #include "engine/screen_draw.h"
 #include "engine/shader.h"
-#include "engine/weapon_mesh.h"
+#include "engine/weapon_draws.h"
 #include "fcse_api.h"
-#include "inertia.h"
-#include "scopes.h"
-#include "shot_shake.h"
+#include "laser.h"
+#include "math3.h"
 
-#include "eyepiece_body_ps.h"
 #include "eyepiece_reticle_ps.h"
 #include "glass_ps.h"
 
+#include <array>
 #include <atomic>
+#include <cmath>
 #include <cstring>
+#include <map>
+#include <numbers>
+#include <string>
 
 namespace {
+    using AimingOverhaul::Field;
     using AimingOverhaul::Scopes::Scope;
-
-    // The body's outer edge at a scope's full size, the mount's half-width and the body's softness,
-    // as shares of the screen's height.
-    constexpr float kBodyRadius = 0.4f;
-    constexpr float kMountHalfWidth = 0.105f;
-    constexpr float kBodySoftness = 0.0125f;
-    // How far inside the opening the body is wholly black, so that its soft edge lies over the
-    // shadow and the reticle rather than leaving a light seam between them and it.
-    constexpr float kBodyOverlap = 0.005f;
-    // The Carl Gustaf's barrel, under the eyepiece and right of it, as far as the game's own shows:
-    // its top edge's normal into it, y down, and that edge's distance from the lens's centre; its
-    // lower edge's normal, the edge running from that centre; and its softness, wide as it is close
-    // to the eye. Distances in shares of the screen's height.
-    constexpr float kBarrelNormal[2] = {0.452f, 0.892f};
-    constexpr float kBarrelEdge = 0.0652f;
-    constexpr float kBarrelSide[2] = {0.791f, -0.612f};
-    constexpr float kBarrelSoftness = 0.04f;
-    // How far the scope lags behind the look's turn, as a share of the shadow's swing.
-    constexpr float kTrail = 0.15f;
-    // How much bigger the scope is drawn at the height of a shot's kick, as it comes back toward
-    // the eye.
-    constexpr float kKickGrowth = 0.06f;
-    // The eyepiece outlasts the sight picture by a frame: the frame it goes in can still be drawn
-    // at the scope's field of view.
-    constexpr uint32_t kHeldFrames = 1;
 
     // The glass, at the lens's rim: how far the view is pulled in, how far red and blue part from
     // green for each time the scope magnifies, and how much the view darkens; and what the coating
@@ -59,141 +41,224 @@ namespace {
     constexpr float kRimDarkening = 0.5f;
     constexpr float kTint[3] = {0.92f, 0.96f, 0.93f};
 
-    // An illuminated reticle: how much light it spreads around its strokes, and how far their
-    // insides burn toward a hotter shade of their colour.
-    constexpr float kHalo = 0.35f;
-    constexpr float kHeat = 1.0f;
+    // The zoomed view's vertical scale against the unzoomed one past which it counts as zoomed.
+    constexpr float kZoomed = 1.05f;
+
+    // Every scope's apparent field, a common rifle scope's, the angle its lens fills for the eye
+    // behind it; and the share of the screen's height the lens fills, the same on every gun, which the
+    // field of view down a scope is eased to as it comes up.
+    constexpr float kApparentField = 24.0f * std::numbers::pi_v<float> / 180.0f;
+    constexpr float kLensShare = 0.5f;
+
+    // The eye settling behind the lens: across the view, the share of what is left that it moves
+    // each frame until it first sits within kSettled metres of its place, and after that, so that
+    // quick turns, a kick and sway still take the lens off the eye while it finds its place again over
+    // a second or two. Along the view it keeps its distance from the lens at once, as the head rides
+    // back with the gun on a shot.
+    constexpr float kFirstSettling = 0.3f;
+    constexpr float kSettling = 0.03f;
+    constexpr float kSettled = 0.002f;
+    // The radius of the circle behind the ocular the eye has to be in to see through the scope, in
+    // metres.
+    constexpr float kExitPupil = 0.004f;
+
+    using AimingOverhaul::Eyepiece::kHalo;
+    using AimingOverhaul::Eyepiece::kHeat;
 
     AimingOverhaul::PixelShader g_reticleShader{"eyepiece reticle", g_eyepieceReticlePixelShader};
-    AimingOverhaul::PixelShader g_bodyShader{"eyepiece body", g_eyepieceBodyPixelShader};
     AimingOverhaul::PixelShader g_glassShader{"eyepiece glass", g_glassPixelShader};
+    AimingOverhaul::PlainCopy g_copy{"lens"};
 
     std::atomic<bool> g_enabled{true};
 
-    // The scope of the weapon in hand as of its last draw.
-    const Scope* g_inHand = nullptr;
+    // The lens as the game thread found it: the camera it was found with, the ocular's centre and the
+    // scope's axis in the world, and how far the eye is off its place behind it, right and up, in
+    // metres.
+    struct Placement {
+        float eye[3];
+        float forward[3];
+        float ocular[3];
+        float axis[3];
+        float eyeOff[2];
+    };
+    AimingOverhaul::CameraRing<Placement> g_placements;
 
-    // The frame the weapon in hand last drew its scope's sight picture in, which the render thread
-    // can draw a frame after the game has put it away.
-    uint32_t g_drawnFrame = AimingOverhaul::Frame::kNever;
+    // The camera's vertical scale as it last was unzoomed, on the render thread.
+    float g_wideScaleY = 0.0f;
 
-    // The opening as measured when the sight picture was last drawn, which everything drawn around
-    // it in a frame shares.
-    AimingOverhaul::Eyepiece::Opening g_opening = {};
+    // The ocular this frame and the frame it was measured in; the frame the lens's picture was copied
+    // in, and the frame the reticle was drawn in.
+    AimingOverhaul::Eyepiece::Opening g_ocular = {};
+    uint32_t g_ocularFrame = AimingOverhaul::Frame::kNever;
+    uint32_t g_openFrame = AimingOverhaul::Frame::kNever;
+    uint32_t g_composedFrame = AimingOverhaul::Frame::kNever;
+
+    // The eye's offset learned for each scoped archetype; the weapon it was last settled for, its
+    // archetype and that one's learned offset, null before there is one.
+    std::map<std::string, std::array<float, 3>> g_learned;
+    const uint8_t* g_settledFor = nullptr;
+    std::string g_settledArchetype;
+    std::array<float, 3>* g_settled = nullptr;
+    bool g_firstSettled = false;
 
     // The texture made from this reticle's image, on the device that owns it.
     IDirect3DDevice9* g_reticleOwner = nullptr;
-    char g_reticleOf[sizeof(AimingOverhaul::Scopes::Scope::reticle)] = {};
+    char g_reticleOf[sizeof(Scope::reticle)] = {};
     IDirect3DTexture9* g_reticle = nullptr;
 
-    // The distance field, the shape it was made from, and the device that owns it.
-    IDirect3DDevice9* g_shapeOwner = nullptr;
-    const BYTE* g_shapeOf = nullptr;
-    IDirect3DTexture9* g_shape = nullptr;
-
-    bool Held(uint32_t frame) {
-        return AimingOverhaul::Frame::Within(frame, kHeldFrames);
+    // The weapon in hand's lens, while its scope is the sight in use: Weapon Customization takes the
+    // scope picture's flag off a scoped gun set to its irons.
+    const Scope* LensInHand() {
+        const Scope* scope = AimingOverhaul::Scopes::InHand();
+        return g_enabled && scope != nullptr && scope->Lens() &&
+                       AimingOverhaul::Aim::HasScope(AimingOverhaul::Scopes::Weapon())
+                   ? scope
+                   : nullptr;
     }
 
-    // The opening for `scope` as the look's turn and the kick have it now.
-    AimingOverhaul::Eyepiece::Opening Measure(const Scope& scope) {
-        using namespace AimingOverhaul;
-        const float outer =
-            kBodyRadius * scope.size * (1.0f + kKickGrowth * ShotShake::ScopeKick());
-        const float radius = outer / (1.0f + scope.rim);
-        const Aim::Swing swing = Aim::SwingOf(Inertia::Lagged());
-        return {(kTrail * swing.x + scope.lensX) * radius, (kTrail * swing.y - scope.lensY) * radius,
-                radius, outer};
+    // How far behind the lens the eye sees it fill the apparent field, in metres.
+    float EyeRelief(const Scope& scope) {
+        return scope.ocularRadius / std::tan(0.5f * kApparentField);
     }
 
-    // The scope's own shape, made the first time it is asked for; null for a plain ring.
-    IDirect3DTexture9* ShapeFor(IDirect3DDevice9* device, const Scope& scope) {
-        if (scope.shape.empty()) {
-            return nullptr;
+    // A point on screen, off the screen's centre in screen heights, y down, and its depth; false
+    // nearer than the camera's plane allows.
+    bool OnScreen(const AimingOverhaul::Frame::Camera& camera, const float point[3], float at[2],
+                  float& depth) {
+        float pixel[2];
+        if (!AimingOverhaul::Frame::Project(camera, point, pixel, depth, 0.01f)) {
+            return false;
         }
-        if (g_shapeOwner == device && g_shapeOf == scope.shape.data()) {
-            return g_shape;
-        }
-        AimingOverhaul::Release(g_shape);
-        g_shapeOwner = device;
-        g_shapeOf = scope.shape.data();
-        constexpr UINT size = AimingOverhaul::Scopes::kShapeSize;
-        D3DLOCKED_RECT locked = {};
-        if (FAILED(device->CreateTexture(size, size, 1, 0, D3DFMT_L8, D3DPOOL_MANAGED, &g_shape,
-                                         nullptr)) ||
-            FAILED(g_shape->LockRect(0, &locked, nullptr, 0))) {
-            AimingOverhaul::Release(g_shape);
-            FCSE::ApiPointer()->Log("eyepiece: the device refused a scope's shape");
-            return nullptr;
-        }
-        for (UINT row = 0; row < size; row++) {
-            std::memcpy(static_cast<BYTE*>(locked.pBits) + row * locked.Pitch,
-                        scope.shape.data() + row * size, size);
-        }
-        g_shape->UnlockRect(0);
-        return g_shape;
+        const float height = static_cast<float>(AimingOverhaul::Frame::Height());
+        at[0] = (pixel[0] - 0.5f * static_cast<float>(AimingOverhaul::Frame::Width())) / height;
+        at[1] = (pixel[1] - 0.5f * height) / height;
+        return true;
     }
 
-    // The scope's reticle, made the first time it is asked for after another's.
-    IDirect3DTexture9* ReticleFor(IDirect3DDevice9* device, const Scope& scope) {
-        if (g_reticleOwner == device && std::strcmp(g_reticleOf, scope.reticle) == 0) {
-            return g_reticle;
-        }
-        AimingOverhaul::Release(g_reticle);
-        g_reticleOwner = device;
-        std::strcpy(g_reticleOf, scope.reticle);
-        g_reticle = AimingOverhaul::ImageFile::Texture(device, scope.reticle);
-        return g_reticle;
+    // The gun's iron-sight camera offset, which places the eye down its sights, right, ahead and up.
+    float* EyeOffset(uint8_t* weapon) {
+        uint8_t* impl = weapon != nullptr ? Field<uint8_t*>(weapon, Dunia::CWeapon::kImplementation) : nullptr;
+        return impl != nullptr ? &Field<float>(impl, Dunia::SWeaponImpl::kCameraOffsetIronsight) : nullptr;
     }
 
-    // The view inside the opening, redrawn through the scope's glass from a copy of the frame.
-    void DrawGlass(IDirect3DDevice9* device, AimingOverhaul::ScreenDraw& draw,
-                   const AimingOverhaul::Eyepiece::Opening& opening, IDirect3DSurface9* frame) {
-        IDirect3DPixelShader9* shader = g_glassShader.Get(device);
-        IDirect3DTexture9* copy =
-            shader != nullptr ? AimingOverhaul::FrameCopy().Take(device, frame) : nullptr;
-        if (copy == nullptr) {
+    // Moves the eye toward its place behind the lens, `m` the gun's root matrix, and gives how far it
+    // is off that place across the view, right and up, before it moves.
+    void Settle(const Scope& scope, const float m[16], const float eye[3], const float forward[3],
+                float eyeOff[2]) {
+        eyeOff[0] = eyeOff[1] = 0.0f;
+        uint8_t* weapon = AimingOverhaul::Scopes::Weapon();
+        float* offset = EyeOffset(weapon);
+        if (offset == nullptr) {
             return;
         }
-        const float width = static_cast<float>(AimingOverhaul::Frame::Width());
-        const float height = static_cast<float>(AimingOverhaul::Frame::Height());
-        const float constants[12] = {
-            kPincushion, kFringePerMagnification * AimingOverhaul::Aim::Magnification(),
-            kRimDarkening, 0.0f,
-            width / height, opening.x, opening.y, opening.radius,
-            kTint[0], kTint[1], kTint[2], 0.0f,
-        };
-        device->SetPixelShaderConstantF(0, constants, 3);
-        device->SetTexture(0, copy);
-        draw.Linear(0);
-        device->SetPixelShader(shader);
-        draw.Quad(0.0f, 0.0f, width, height);
+        if (weapon != g_settledFor) {
+            g_settledFor = weapon;
+            g_settledArchetype = AimingOverhaul::Aim::WeaponName();
+            const auto learned = g_learned.find(g_settledArchetype);
+            g_settled = learned != g_learned.end() ? &learned->second : nullptr;
+            g_firstSettled = g_settled != nullptr;
+            if (g_firstSettled) {
+                std::copy(g_settled->begin(), g_settled->end(), offset);
+            }
+        }
+        if (!AimingOverhaul::Aim::ScopeUp()) {
+            return;
+        }
+        // On the scope's axis, as far behind the lens as fills the eye's view with its apparent field.
+        const float place[3] = {scope.ocular[0], scope.ocular[1] - EyeRelief(scope), scope.ocular[2]};
+        float target[3];
+        AimingOverhaul::Transform(m, place, target);
+        const float miss[3] = {target[0] - eye[0], target[1] - eye[1], target[2] - eye[2]};
+        constexpr float kUp[3] = {0.0f, 0.0f, 1.0f};
+        float right[3];
+        AimingOverhaul::Cross(forward, kUp, right);
+        if (!AimingOverhaul::Normalise(right)) {
+            return;
+        }
+        float up[3];
+        AimingOverhaul::Cross(right, forward, up);
+        const float along[3] = {AimingOverhaul::Dot(miss, right), AimingOverhaul::Dot(miss, forward),
+                                AimingOverhaul::Dot(miss, up)};
+        eyeOff[0] = -along[0];
+        eyeOff[1] = -along[2];
+        const float distance = std::sqrt(AimingOverhaul::Dot(along, along));
+        if (!g_firstSettled && distance < kSettled) {
+            g_firstSettled = true;
+        }
+        const float share = g_firstSettled ? kSettling : kFirstSettling;
+        for (int i = 0; i < 3; i++) {
+            offset[i] += share * along[i];
+        }
+        if (g_settled == nullptr) {
+            g_settled = &g_learned[g_settledArchetype];
+        }
+        std::copy(offset, offset + 3, g_settled->begin());
     }
 
-    // The scope's reticle, its image's centre on the look's and its edge a lens radius out. Each
-    // corner also carries where it is from the lens's centre, which the shader keeps the reticle
-    // within.
+    // The lens on screen for this frame's camera.
+    bool Measure(const Placement& placement, const AimingOverhaul::Frame::Camera& camera,
+                 AimingOverhaul::Eyepiece::Opening& opening) {
+        using namespace AimingOverhaul;
+        if (g_wideScaleY <= 0.0f || camera.scaleY < g_wideScaleY * kZoomed) {
+            return false;
+        }
+        // The gun, and so its lens, is drawn as the unzoomed camera would draw it.
+        Frame::Camera wide = camera;
+        const float widen = g_wideScaleY / camera.scaleY;
+        wide.scaleX *= widen;
+        wide.scaleY *= widen;
+        float centre[2];
+        float depth;
+        if (!OnScreen(wide, placement.ocular, centre, depth)) {
+            return false;
+        }
+        opening = {.x = centre[0],
+                   .y = centre[1],
+                   .radius = 0.5f * std::tan(0.5f * kApparentField) * wide.scaleY,
+                   .eyeOffX = placement.eyeOff[0] / kExitPupil,
+                   .eyeOffY = -placement.eyeOff[1] / kExitPupil,
+                   .widen = widen};
+        return true;
+    }
+
+    // The ocular on screen as the gun is drawn with the camera unzoomed, while the scope is raised.
+    bool MeasureRaised(const Placement& placement, const Scope& scope,
+                       const AimingOverhaul::Frame::Camera& camera,
+                       AimingOverhaul::Eyepiece::Opening& ocular) {
+        float centre[2];
+        float depth;
+        if (!OnScreen(camera, placement.ocular, centre, depth)) {
+            return false;
+        }
+        ocular = {.x = centre[0],
+                  .y = centre[1],
+                  .radius = 0.5f * camera.scaleY * scope.ocularRadius / depth,
+                  .widen = 1.0f};
+        return true;
+    }
+
+    // The scope's reticle, its centre on the lens's and its edge on the lens's rim. Each corner also
+    // carries where it is from the lens's centre, which the shader keeps the reticle within.
     void DrawReticle(IDirect3DDevice9* device, AimingOverhaul::ScreenDraw& draw, const Scope& scope,
                      const AimingOverhaul::Eyepiece::Opening& opening) {
         IDirect3DPixelShader9* shader = g_reticleShader.Get(device);
-        IDirect3DTexture9* reticle = shader != nullptr ? ReticleFor(device, scope) : nullptr;
+        IDirect3DTexture9* reticle =
+            shader != nullptr ? AimingOverhaul::Eyepiece::ReticleFor(device, scope) : nullptr;
         if (reticle == nullptr) {
             return;
         }
         const float width = static_cast<float>(AimingOverhaul::Frame::Width());
         const float height = static_cast<float>(AimingOverhaul::Frame::Height());
         const float scale = opening.radius * height;
-        const float centreX = width / 2.0f + opening.x * height - scope.lensX * scale;
-        const float centreY = height / 2.0f + opening.y * height + scope.lensY * scale;
-
-        // The image's corners in lens radii from the look's centre, x right and y up.
+        const float centreX = width / 2.0f + opening.x * height;
+        const float centreY = height / 2.0f + opening.y * height;
         constexpr float kCorners[6][2] = {{-1, 1}, {1, 1}, {1, -1}, {1, -1}, {-1, -1}, {-1, 1}};
         AimingOverhaul::ScreenDraw::Vertex vertices[6];
         for (size_t i = 0; i < 6; i++) {
             const float x = kCorners[i][0];
             const float y = kCorners[i][1];
             vertices[i] = {centreX + x * scale, centreY - y * scale, (x + 1.0f) / 2.0f,
-                           (1.0f - y) / 2.0f, x - scope.lensX, scope.lensY - y};
+                           (1.0f - y) / 2.0f, x, -y};
         }
         const float lit = scope.lit ? 1.0f : 0.0f;
         const float light[4] = {lit * kHalo, lit * kHeat, 0.0f, 0.0f};
@@ -206,93 +271,179 @@ namespace {
     }
 }
 
-bool AimingOverhaul::Eyepiece::BeforeGunDraw(IDirect3DDevice9* device,
-                                             const WeaponDraws::Call& call) {
-    if (!g_enabled) {
-        return true;
+IDirect3DTexture9* AimingOverhaul::Eyepiece::ReticleFor(IDirect3DDevice9* device,
+                                                        const Scope& scope) {
+    if (g_reticleOwner == device && std::strcmp(g_reticleOf, scope.reticle) == 0) {
+        return g_reticle;
     }
-    // A weapon with no scope data, or whose mesh has no scope part found yet, is drawn as the game
-    // draws it.
-    g_inHand = Scopes::InHand();
-    if (g_inHand == nullptr) {
-        return true;
-    }
-    // Only the sight picture draws the scope's part, in the gun's depth pass first; a scope drawn as
-    // one with the gun has its sight picture as the aim says. The weapon's draws go with the
-    // eyepiece while it is held.
-    const WeaponMesh::ScopePart& part = g_inHand->part;
-    const bool sightPicture =
-        call.depthPass && (part.whole ? Aim::ScopeUp() : part.Draws(call.startIndex));
-    if (!sightPicture && !Held(g_drawnFrame)) {
-        return true;
-    }
-    IDirect3DVertexBuffer9* stream = nullptr;
-    UINT offset = 0;
-    UINT stride = 0;
-    device->GetStreamSource(0, &stream, &offset, &stride);
-    if (Borrowed(stream) != WeaponMesh::VertexBuffer(part.vertices)) {
-        return true;
-    }
-    if (sightPicture && g_drawnFrame != Frame::Number()) {
-        g_drawnFrame = Frame::Number();
-        g_opening = Measure(*g_inHand);
-    }
-    return !Held(g_drawnFrame);
+    Release(g_reticle);
+    g_reticleOwner = device;
+    std::strcpy(g_reticleOf, scope.reticle);
+    g_reticle = ImageFile::Texture(device, scope.reticle);
+    return g_reticle;
 }
 
-void AimingOverhaul::Eyepiece::OnComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame) {
-    const std::optional<Opening> opening = Open();
-    IDirect3DPixelShader9* body = opening ? g_bodyShader.Get(device) : nullptr;
-    if (body == nullptr) {
+bool AimingOverhaul::Eyepiece::LensCarried() {
+    return LensInHand() != nullptr && Laser::Carried();
+}
+
+bool AimingOverhaul::Eyepiece::KeepsSwap(const uint8_t* weapon) {
+    return weapon != nullptr && weapon == Scopes::Weapon() && LensInHand() != nullptr;
+}
+
+void AimingOverhaul::Eyepiece::OnCameraPlaced(const float eye[3], const float forward[3]) {
+    const Scope* scope = LensInHand();
+    alignas(16) float m[16];
+    if (scope == nullptr || !Laser::Carried() || !Laser::PlacedFrame(m)) {
+        g_placements.Clear();
         return;
     }
-    const Scope& scope = *g_inHand;
-    IDirect3DTexture9* shape = ShapeFor(device, scope);
+    Placement placement;
+    std::copy(eye, eye + 3, placement.eye);
+    std::copy(forward, forward + 3, placement.forward);
+    Transform(m, scope->ocular, placement.ocular);
+    std::copy(m + 4, m + 7, placement.axis);
+    if (!Normalise(placement.axis)) {
+        g_placements.Clear();
+        return;
+    }
+    Settle(*scope, m, eye, forward, placement.eyeOff);
+    g_placements.Push(placement);
+}
+
+void AimingOverhaul::Eyepiece::Refollow() {
+    g_settledFor = nullptr;
+}
+
+void AimingOverhaul::Eyepiece::BeforeColour(IDirect3DDevice9* device) {
+    constexpr float kStill[3] = {};
+    WeaponDraws::SetWideShift(kStill);
+    const Frame::Camera& camera = Frame::WorldCamera();
+    Placement placement;
+    const Scope* scope = LensInHand();
+    const bool found = scope != nullptr && g_placements.Nearest(camera, placement);
+    // The frame drawn decides, not the game's state, which can be a frame or two ahead of it.
+    if (!WeaponDraws::ZoomedFrame()) {
+        if (camera.frame == Frame::Number()) {
+            g_wideScaleY = camera.scaleY;
+        }
+        if (found && MeasureRaised(placement, *scope, camera, g_ocular)) {
+            g_ocularFrame = Frame::Number();
+        }
+        return;
+    }
+    if (!found) {
+        return;
+    }
+    // The gun moved along the view to keep the eye its distance behind the lens, whatever the gun's
+    // own animation does: a shot's throws it back at the eye faster than the eye can settle.
+    const float back = EyeRelief(*scope);
+    float shift[3];
+    float along = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        along += (placement.eye[i] - placement.ocular[i] + placement.axis[i] * back) *
+                 placement.forward[i];
+    }
+    for (int i = 0; i < 3; i++) {
+        shift[i] = placement.forward[i] * along;
+        placement.ocular[i] += shift[i];
+    }
+    if (!Measure(placement, camera, g_ocular)) {
+        return;
+    }
+    WeaponDraws::SetWideShift(shift);
+    g_ocularFrame = Frame::Number();
+    IDirect3DSurface9* target = nullptr;
+    if (FAILED(device->GetRenderTarget(0, &target))) {
+        return;
+    }
+    if (g_copy.Take(device, target) != nullptr) {
+        g_openFrame = Frame::Number();
+    }
+    Release(target);
+}
+
+void AimingOverhaul::Eyepiece::OnGunPass(const Frame::Pass& pass) {
+    const std::optional<Opening> opening = Open();
+    IDirect3DPixelShader9* shader = opening ? g_glassShader.Get(pass.device) : nullptr;
+    IDirect3DTexture9* copy = g_copy.Texture();
+    if (shader == nullptr || copy == nullptr) {
+        return;
+    }
     const float width = static_cast<float>(Frame::Width());
     const float height = static_cast<float>(Frame::Height());
-    const float radius = opening->radius;
-    // c1 to c5: the lens on screen, the body, where the shape is from the lens, and the barrel, all
-    // in lens radii. A mount's half-width below nought leaves it out, as does a barrel's top edge
-    // past any screen.
-    const float constants[20] = {
-        width / height, opening->x, opening->y, radius,
-        1.0f - (kBodyOverlap + kBodySoftness) / radius, opening->outer / radius,
-        scope.mount ? kMountHalfWidth / radius : -1.0f, kBodySoftness / radius,
-        -scope.lensX, scope.lensY, shape != nullptr ? Scopes::kShapeWidth : 0.0f,
-        Scopes::kShapeSpan,
-        kBarrelNormal[0], kBarrelNormal[1], scope.barrel ? kBarrelEdge / radius : 1.0e4f,
-        kBarrelSoftness / radius,
-        kBarrelSide[0], kBarrelSide[1], 0.0f, 0.0f,
+    const float constants[12] = {
+        kPincushion, kFringePerMagnification * Aim::Magnification(), kRimDarkening, 0.0f,
+        width / height, opening->x, opening->y, opening->radius,
+        kTint[0], kTint[1], kTint[2], 0.0f,
     };
+    IDirect3DDevice9* device = pass.device;
+    ScreenDraw draw(device, 0, 3);
+    device->SetPixelShaderConstantF(0, constants, 3);
+    device->SetTexture(0, copy);
+    draw.Linear(0);
+    draw.KeepAlpha();
+    device->SetPixelShader(shader);
+    draw.QuadAround(0.5f * width + opening->x * height, 0.5f * height + opening->y * height,
+                    opening->radius * height + 2.0f);
+}
 
-    ScreenDraw draw(device, 0, 4);
-    // Each lays its colour over what is there by how much it covers it.
+void AimingOverhaul::Eyepiece::OnComposite(IDirect3DDevice9* device, IDirect3DSurface9*) {
+    g_composedFrame = Frame::Number();
+    const Scope* scope = LensInHand();
+    const std::optional<Opening> opening = Open();
+    if (scope == nullptr || !opening) {
+        return;
+    }
+    ScreenDraw draw(device, 0, 1);
+    // The reticle's colour is already multiplied by its cover, and a lit one adds light past it.
     device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
-    device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
     device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
     draw.KeepAlpha();
-    DrawGlass(device, draw, *opening, frame);
-    // The reticle's colour is already multiplied by its cover, and a lit one adds light past it.
-    device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
-    DrawReticle(device, draw, scope, *opening);
-    device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    DrawReticle(device, draw, *scope, *opening);
+}
 
-    device->SetPixelShaderConstantF(1, constants, 5);
-    device->SetTexture(1, shape);
-    draw.Linear(1);
-    device->SetPixelShader(body);
-    draw.Quad(0.0f, 0.0f, width, height);
+void AimingOverhaul::Eyepiece::OnLateComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame) {
+    if (g_composedFrame != Frame::Number()) {
+        OnComposite(device, frame);
+    }
+    // The field of view down a scope that has the lens fill kLensShare of the screen's height, from
+    // the camera's own unaimed.
+    const Frame::Camera& camera = Frame::WorldCamera();
+    if (camera.frame == Frame::Number() && camera.scaleY > 0.0f && !Aim::Aiming()) {
+        Aim::SetScopeView(camera.scaleY * std::tan(0.5f * kApparentField) / kLensShare);
+    }
 }
 
 std::optional<AimingOverhaul::Eyepiece::Opening> AimingOverhaul::Eyepiece::Open() {
-    if (!g_enabled || g_inHand == nullptr || !Held(g_drawnFrame)) {
+    if (g_openFrame != Frame::Number() || LensInHand() == nullptr) {
         return std::nullopt;
     }
-    return g_opening;
+    return g_ocular;
 }
 
-bool AimingOverhaul::Eyepiece::Expected() {
-    return g_enabled && g_inHand != nullptr && (Aim::ScopeUp() || Held(g_drawnFrame));
+std::optional<AimingOverhaul::Eyepiece::Opening> AimingOverhaul::Eyepiece::LastOpen() {
+    if (g_openFrame + 1 != Frame::Number() || LensInHand() == nullptr) {
+        return std::nullopt;
+    }
+    return g_ocular;
+}
+
+bool AimingOverhaul::Eyepiece::ThroughLens(const Opening& lens, float pixel[2]) {
+    const float height = static_cast<float>(Frame::Height());
+    pixel[0] += lens.x * height;
+    pixel[1] += lens.y * height;
+    const float fromCentre[2] = {pixel[0] - 0.5f * static_cast<float>(Frame::Width()) - lens.x * height,
+                                 pixel[1] - 0.5f * height - lens.y * height};
+    return std::hypot(fromCentre[0], fromCentre[1]) <= lens.radius * height;
+}
+
+std::optional<AimingOverhaul::Eyepiece::Opening> AimingOverhaul::Eyepiece::Ocular() {
+    if (g_ocularFrame != Frame::Number() || LensInHand() == nullptr) {
+        return std::nullopt;
+    }
+    return g_ocular;
 }
 
 void AimingOverhaul::Eyepiece::SetEnabled(bool enabled) {
@@ -301,12 +452,10 @@ void AimingOverhaul::Eyepiece::SetEnabled(bool enabled) {
 
 void AimingOverhaul::Eyepiece::ReleaseDeviceObjects() {
     g_reticleShader.Release();
-    g_bodyShader.Release();
     g_glassShader.Release();
-    Release(g_shape);
-    g_shapeOwner = nullptr;
-    g_shapeOf = nullptr;
+    g_copy.Release();
     Release(g_reticle);
     g_reticleOwner = nullptr;
     g_reticleOf[0] = '\0';
+    g_openFrame = Frame::kNever;
 }

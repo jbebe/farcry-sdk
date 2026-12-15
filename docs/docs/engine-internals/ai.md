@@ -772,8 +772,10 @@ radius, as the entity data gives it:
 | MAC-10 | 8, 3 m |
 | MP5 | 3, 5 m |
 | Dart Rifle, 6P9 | 2, 2.5 m |
+| DLC sawed-off shotgun | 9, 100 m |
+| DLC silenced shotgun | 1, 2 m |
 
-The Carl Gustaf, the LPO-50, the crossbow and the DLC shotguns have no muzzle stim.
+The Carl Gustaf, the LPO-50 and the crossbow have no muzzle stim.
 
 `CSensoryStimProcessor::ProcessStim` drops a soldier's own stims. It also drops his own army's,
 unless he is in the social state or the stim comes from a vehicle's AI. An idle soldier who hears a

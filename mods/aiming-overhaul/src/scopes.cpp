@@ -1,51 +1,25 @@
-// A scope's look is entity data on its weapon's archetype, which the weapon fragments in
-// layer\mods\ give it (written by data\fragments.py); its place is read from the weapon's mesh.
+// A sight's look is entity data on its weapon's archetype, which the weapon fragments in layer\mods\
+// give it (written by data\fragments.py), or Weapon Customization sets on the gun in hand.
 #include "scopes.h"
 
-#include "engine/aim.h"
 #include "engine/memory.h"
 #include "fcse_api.h"
-#include "shape_ar16.h"
-#include "shape_mgl140.h"
 
 #include <atomic>
-#include <cstring>
 #include <iterator>
 
 namespace {
     using AimingOverhaul::Scopes::Scope;
 
-    // The eyepiece shapes a scope's data can name.
-    struct NamedShape {
-        const char* name;
-        std::span<const BYTE> shape;
-    };
-    constexpr NamedShape kShapes[] = {{"ar16", g_ar16Shape}, {"mgl140", g_mgl140Shape}};
-
-    // The weapon last followed and its entity, and whether its data says the plugin draws its scope
-    // but its mesh is still to be read.
+    // The weapon last followed.
     uint8_t* g_weapon = nullptr;
-    void* g_entity = nullptr;
-    bool g_unread = false;
 
-    // The scope being read, and the ones before it, which the render thread can still be using.
+    // The sight being read, and the ones before it, which the render thread can still be using.
     Scope g_scopes[4] = {};
     size_t g_reading = 0;
     std::atomic<const Scope*> g_inHand{nullptr};
 
-    // The shape called `name`, or null, and logged.
-    const NamedShape* ShapeCalled(const char* name) {
-        for (const NamedShape& shape : kShapes) {
-            if (std::strcmp(shape.name, name) == 0) {
-                return &shape;
-            }
-        }
-        FCSE::Logf("scopes: %s: no eyepiece shape is called \"%s\"",
-                   AimingOverhaul::Aim::WeaponName(), name);
-        return nullptr;
-    }
-
-    // The scope the entity's data describes, if it names a reticle.
+    // The sight the entity's data describes, if it names a reticle.
     bool ReadData(void* entity, Scope& scope) {
         const FCSE_EntityDataAPI* data = FCSE::ApiPointer()->EntityData;
         scope = {};
@@ -56,49 +30,37 @@ namespace {
         int32_t lit = 0;
         data->GetInt(entity, "AimingOverhaul.ScopeReticleLit", &lit);
         scope.lit = lit != 0;
-        char name[32];
-        if (data->GetString(entity, "AimingOverhaul.ScopeShape", name, sizeof(name))) {
-            const NamedShape* shape = ShapeCalled(name);
-            if (shape == nullptr) {
-                return false;
-            }
-            scope.shape = shape->shape;
-        }
-        data->GetFloat(entity, "AimingOverhaul.ScopeRim", &scope.rim);
-        data->GetFloat(entity, "AimingOverhaul.ScopeLensX", &scope.lensX);
-        data->GetFloat(entity, "AimingOverhaul.ScopeLensY", &scope.lensY);
-        data->GetFloat(entity, "AimingOverhaul.ScopeRaise", &scope.raiseReach);
-        data->GetFloat(entity, "AimingOverhaul.ScopeSize", &scope.size);
-        int32_t mount = 1;
-        data->GetInt(entity, "AimingOverhaul.ScopeMount", &mount);
-        scope.mount = mount != 0;
-        int32_t barrel = 0;
-        data->GetInt(entity, "AimingOverhaul.ScopeBarrel", &barrel);
-        scope.barrel = barrel != 0;
+        data->GetFloat(entity, "AimingOverhaul.ScopeOcularX", &scope.ocular[0]);
+        data->GetFloat(entity, "AimingOverhaul.ScopeOcularY", &scope.ocular[1]);
+        data->GetFloat(entity, "AimingOverhaul.ScopeOcularZ", &scope.ocular[2]);
+        data->GetFloat(entity, "AimingOverhaul.ScopeOcularRadius", &scope.ocularRadius);
+        int32_t holo = 0;
+        data->GetInt(entity, "AimingOverhaul.Holo", &holo);
+        scope.holo = holo != 0;
+        data->GetFloat(entity, "AimingOverhaul.HoloWindow.X", &scope.window.x);
+        data->GetFloat(entity, "AimingOverhaul.HoloWindow.Y", &scope.window.y);
+        data->GetFloat(entity, "AimingOverhaul.HoloWindow.Z", &scope.window.z);
+        data->GetFloat(entity, "AimingOverhaul.HoloWindow.HalfWidth", &scope.window.halfWidth);
+        data->GetFloat(entity, "AimingOverhaul.HoloWindow.HalfHeight", &scope.window.halfHeight);
         return true;
     }
 }
 
-const Scope* AimingOverhaul::Scopes::Follow(uint8_t* weapon) {
-    if (weapon != g_weapon) {
+const Scope* AimingOverhaul::Scopes::Follow(uint8_t* weapon, bool dataChanged) {
+    if (weapon != g_weapon || dataChanged) {
         g_weapon = weapon;
-        g_entity = EntityOf(weapon);
-        g_inHand = nullptr;
+        void* entity = EntityOf(weapon);
         g_reading = (g_reading + 1) % std::size(g_scopes);
-        g_unread = g_entity != nullptr && ReadData(g_entity, g_scopes[g_reading]);
-    }
-    if (!g_unread) {
-        return g_inHand;
-    }
-    // The mesh can still be streaming in, so it is tried again each frame until it reads.
-    Scope& reading = g_scopes[g_reading];
-    if (WeaponMesh::Read(g_entity, reading.part) == nullptr) {
-        g_unread = false;
-        g_inHand = &reading;
+        Scope& reading = g_scopes[g_reading];
+        g_inHand = entity != nullptr && ReadData(entity, reading) ? &reading : nullptr;
     }
     return g_inHand;
 }
 
 const Scope* AimingOverhaul::Scopes::InHand() {
     return g_inHand;
+}
+
+uint8_t* AimingOverhaul::Scopes::Weapon() {
+    return g_weapon;
 }

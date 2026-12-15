@@ -189,14 +189,20 @@
             <object type="AimingOverhaul.ScopeReticle">
               <value name="String" type="String">aiming-overhaul\reticles\carlgm4.png</value>
             </object>
-            <object type="AimingOverhaul.ScopeRim">
-              <value name="Float" type="Float">0.36</value>
-            </object>
-            <object type="AimingOverhaul.ScopeMount">
+            <object type="AimingOverhaul.ScopeReticleLit">
               <value name="Int" type="Int32">0</value>
             </object>
-            <object type="AimingOverhaul.ScopeBarrel">
-              <value name="Int" type="Int32">1</value>
+            <object type="AimingOverhaul.ScopeOcularX">
+              <value name="Float" type="Float">-0.0962</value>
+            </object>
+            <object type="AimingOverhaul.ScopeOcularY">
+              <value name="Float" type="Float">-0.0449</value>
+            </object>
+            <object type="AimingOverhaul.ScopeOcularZ">
+              <value name="Float" type="Float">0.1099</value>
+            </object>
+            <object type="AimingOverhaul.ScopeOcularRadius">
+              <value name="Float" type="Float">0.0159</value>
             </object>
             <object type="AimingOverhaul.RecoilReturns">
               <value name="Int" type="Int32">1</value>

@@ -468,6 +468,14 @@ In the data these fields sit under `CWeaponProperties` → `FireStrategyProperti
 `WeaponProperties.*` archetypes, 91 with a bullet `Sounds` block). First-person events use sound type 8
 and third-person events type 9 on every weapon.
 
+In the fire properties (Dunia offsets, an id and a type each, `0xFFFFFFFF` for none) the
+first-person single shot is `+0x454` with its type at `+0x458`; the automatic start is `+0x45C`, the
+stop `+0x460` and their type `+0x464`; the third person's single, start and stop are `+0x47C`,
+`+0x480` and `+0x484`, with types at `+0x488` and `+0x48C`; the echoes' ids are `+0x490` (single),
+`+0x498` (start) and `+0x49C` (stop). A `FullAuto` weapon carries no single-shot sound and a
+semi-automatic one no automatic sounds, so the fire mode's index must not be flipped to change how a
+gun sounds (RE-verified).
+
 :::caution[Most of the machinery below is dormant in retail]
 `sndSingleBulletShotEcho`, `sndStartAutoBulletShotEcho`, `sndStopAutoBulletShotEcho`, `sndPassByWizz`
 and `sndmlDistanceFromShootingSoundToPlayerMultilayer` are `0xFFFFFFFF` on all 91 weapons, DLC

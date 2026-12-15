@@ -32,6 +32,11 @@ public:
     // Pairs only with a ps_2_x pixel shader, as Triangles does.
     void Quad(float left, float top, float right, float bottom);
 
+    // A quad over a square of the screen, its centre and half its side in pixels, with texture
+    // coordinates running zero to one across the whole screen, so a shader written for the whole
+    // screen runs only there.
+    void QuadAround(float centreX, float centreY, float half);
+
     // A list of triangles, three vertices each.
     void Triangles(const Vertex* vertices, UINT count);
 
@@ -49,9 +54,9 @@ public:
     // Lays colour already multiplied by its cover over what is there, leaving the target's alpha.
     void Premultiplied();
 
-    // Writes depth alone into the bound depth surface, where as near as what is there or nearer,
-    // leaving every target's colour.
-    void DepthOnly();
+    // Writes depth alone into the bound depth surface, `depth` for each of Triangles' vertices, where
+    // as near as what is there or nearer, leaving every target's colour.
+    void DepthOnly(float depth);
 
 private:
     static constexpr UINT kMaxConstantRegisters = 8;
@@ -102,6 +107,8 @@ private:
     UINT m_firstConstant;
     UINT m_constantCount;
     float m_pixelConstants[kMaxConstantRegisters * 4] = {};
+    // The depth Triangles draws at.
+    float m_drawnDepth = 0.0f;
     DWORD m_renderStates[kRenderStateCount] = {};
     DWORD m_stageStates[kStageStateCount] = {};
     DWORD m_samplerStates[kSamplers][kSamplerStateCount] = {};

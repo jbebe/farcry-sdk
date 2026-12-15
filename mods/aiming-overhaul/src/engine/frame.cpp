@@ -4,7 +4,9 @@
 #include "engine/engine_device.h"
 #include "engine/memory.h"
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 
 namespace {
@@ -22,8 +24,19 @@ namespace {
 
     AimingOverhaul::Frame::PassFn g_onScenePass = nullptr;
     // The composite's callbacks, in the order they run.
-    std::array<AimingOverhaul::Frame::CompositeFn, 4> g_onComposites = {};
+    std::array<AimingOverhaul::Frame::CompositeFn, 5> g_onComposites = {};
     size_t g_composites = 0;
+
+    // The viewport provider's registers the world camera is read from.
+    constexpr UINT kProjectionRegister = 8;
+    constexpr UINT kCameraPositionRegister = 45;
+    constexpr UINT kCameraDirectionRegister = 46;
+    constexpr UINT kCameraRightRegister = 53;
+    constexpr UINT kCameraUpRegister = 54;
+    constexpr UINT kCameraRegisters = kCameraUpRegister + 1 - kProjectionRegister;
+    constexpr float kUnitTolerance = 0.02f;
+
+    AimingOverhaul::Frame::Camera g_camera;
 
     uint32_t g_passSerial = 0;
     uint32_t g_frame = 0;
@@ -35,6 +48,33 @@ namespace {
         IDirect3DSurface9* surface = nullptr;
         ~SurfaceRef() { AimingOverhaul::Release(surface); }
     };
+
+    bool IsUnit(const float* v) {
+        return std::fabs(v[0] * v[0] + v[1] * v[1] + v[2] * v[2] - 1.0f) < kUnitTolerance;
+    }
+
+    // Reads the world camera off the registers the sky pass leaves bound, once a frame.
+    void ReadCamera(IDirect3DDevice9* device) {
+        float registers[kCameraRegisters * 4];
+        if (g_camera.frame == g_frame ||
+            FAILED(device->GetVertexShaderConstantF(kProjectionRegister, registers,
+                                                    kCameraRegisters))) {
+            return;
+        }
+        const auto at = [&](UINT index) { return registers + (index - kProjectionRegister) * 4; };
+        AimingOverhaul::Frame::Camera camera = {};
+        std::copy(at(kCameraPositionRegister), at(kCameraPositionRegister) + 3, camera.position);
+        std::copy(at(kCameraDirectionRegister), at(kCameraDirectionRegister) + 3, camera.direction);
+        std::copy(at(kCameraRightRegister), at(kCameraRightRegister) + 3, camera.right);
+        std::copy(at(kCameraUpRegister), at(kCameraUpRegister) + 3, camera.up);
+        camera.scaleX = at(kProjectionRegister)[0];
+        camera.scaleY = at(kProjectionRegister + 1)[1];
+        if (IsUnit(camera.direction) && IsUnit(camera.right) && IsUnit(camera.up) &&
+            camera.scaleX > 0.0f && camera.scaleY > 0.0f) {
+            camera.frame = g_frame;
+            g_camera = camera;
+        }
+    }
 
     void Observe(IDirect3DDevice9* device) {
         if (device->TestCooperativeLevel() != D3D_OK) {
@@ -74,6 +114,7 @@ namespace {
         D3DVIEWPORT9 viewport = {};
         if (SUCCEEDED(device->GetViewport(&viewport)) && viewport.MinZ >= kSkyPassMinZ) {
             g_pastSky = true;
+            ReadCamera(device);
         }
         g_onScenePass({device, target.surface, g_passSerial});
     }
@@ -109,10 +150,33 @@ bool AimingOverhaul::Frame::PastSky() {
     return g_pastSky;
 }
 
+const AimingOverhaul::Frame::Camera& AimingOverhaul::Frame::WorldCamera() {
+    return g_camera;
+}
+
 UINT AimingOverhaul::Frame::Width() {
     return g_width;
 }
 
 UINT AimingOverhaul::Frame::Height() {
     return g_height;
+}
+
+bool AimingOverhaul::Frame::Project(const Camera& camera, const float point[3], float pixel[2],
+                                    float& depth, float nearest) {
+    depth = 0.0f;
+    float x = 0.0f;
+    float y = 0.0f;
+    for (int i = 0; i < 3; i++) {
+        const float rel = point[i] - camera.position[i];
+        depth += rel * camera.direction[i];
+        x += rel * camera.right[i];
+        y += rel * camera.up[i];
+    }
+    if (depth < nearest) {
+        return false;
+    }
+    pixel[0] = (camera.scaleX * x / depth * 0.5f + 0.5f) * static_cast<float>(g_width);
+    pixel[1] = (0.5f - camera.scaleY * y / depth * 0.5f) * static_cast<float>(g_height);
+    return true;
 }

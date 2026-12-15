@@ -30,6 +30,9 @@ inline Offset operator+(const Offset& a, const Offset& b) {
 // other, rather than swung about the shoulders.
 Offset AboutGun(float yaw, float pitch);
 
+// The arms and gun turned `pitch` up about the eye, which stays where it is.
+Offset AboutEye(float pitch);
+
 // Once a frame on the game thread, after the lean and the arms are worked out: follows the pawn's
 // skeleton, having its bones posed again when the pose changed, and hands the pose to the posing
 // threads.

@@ -1,0 +1,69 @@
+// What the game thread found for a frame, kept with the camera it was found with, so the render
+// thread, which can be frames behind, takes the one found with the camera it draws.
+#pragma once
+
+#include "dunia/seqlock.h"
+#include "engine/frame.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+
+namespace AimingOverhaul {
+
+// `T` has `eye` and `forward`, float[3] each, the camera it was found with. Newest first, `Lag` kept.
+template <class T, size_t Lag = 4>
+class CameraRing {
+public:
+    // Game thread.
+    void Push(const T& value) {
+        std::copy_backward(m_found.items, m_found.items + Lag - 1, m_found.items + Lag);
+        m_found.items[0] = value;
+        m_found.count = (std::min)(m_found.count + 1, Lag);
+        m_published.Publish(m_found);
+    }
+
+    // Game thread: nothing found, and the render thread told so.
+    void Clear() {
+        if (m_found.count != 0) {
+            m_found = {};
+            m_published.Publish(m_found);
+        }
+    }
+
+    // Render thread: the entry found nearest the camera the frame is drawn with; false for none.
+    bool Nearest(const Frame::Camera& camera, T& out) const {
+        Ring ring;
+        if (camera.frame != Frame::Number() || !m_published.Latest(ring) || ring.count == 0) {
+            return false;
+        }
+        size_t best = 0;
+        for (size_t i = 1; i < ring.count; i++) {
+            if (Apart(ring.items[i], camera) < Apart(ring.items[best], camera)) {
+                best = i;
+            }
+        }
+        out = ring.items[best];
+        return true;
+    }
+
+private:
+    struct Ring {
+        size_t count;
+        T items[Lag];
+    };
+
+    static float Apart(const T& item, const Frame::Camera& camera) {
+        float apart = 0.0f;
+        for (int i = 0; i < 3; i++) {
+            apart += std::fabs(item.forward[i] - camera.direction[i]) +
+                     std::fabs(item.eye[i] - camera.position[i]);
+        }
+        return apart;
+    }
+
+    Ring m_found = {};
+    Dunia::Seqlock<Ring> m_published;
+};
+
+}

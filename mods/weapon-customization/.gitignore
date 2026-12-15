@@ -1,0 +1,7 @@
+# CMake build tree, the local build machinery, and the built plugin the layer only carries.
+out/
+build/
+layer/plugins/weapon-customization/WeaponCustomization.dll
+
+# Intermediates of models/build_layer.py
+work/

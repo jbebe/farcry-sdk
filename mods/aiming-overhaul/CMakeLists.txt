@@ -36,10 +36,12 @@ set(SHADER_PASSES
   "health.fx:HealthPS:ps_2_b:health_ps.h:g_healthPixelShader"
   "scope.fx:ShadowPS:ps_2_0:scope_shadow_ps.h:g_scopeShadowPixelShader"
   "eyepiece.fx:ReticlePS:ps_2_0:eyepiece_reticle_ps.h:g_eyepieceReticlePixelShader"
-  "eyepiece.fx:BodyPS:ps_2_0:eyepiece_body_ps.h:g_eyepieceBodyPixelShader"
+  "eyepiece.fx:HoloPS:ps_2_0:holo_ps.h:g_holoPixelShader"
   "glass.fx:GlassPS:ps_2_b:glass_ps.h:g_glassPixelShader"
   "surroundings.fx:SurroundingsPS:ps_2_0:surroundings_ps.h:g_surroundingsPixelShader"
-  "tracer.fx:TracerPS:ps_3_0:tracer_ps.h:g_tracerPixelShader")
+  "tracer.fx:TracerPS:ps_3_0:tracer_ps.h:g_tracerPixelShader"
+  "laser.fx:DotPS:ps_2_b:laser_dot_ps.h:g_laserDotPixelShader"
+  "laser.fx:BeamPS:ps_2_b:laser_beam_ps.h:g_laserBeamPixelShader")
 
 set(SHADER_HEADERS "")
 foreach(PASS IN LISTS SHADER_PASSES)
@@ -62,18 +64,6 @@ foreach(PASS IN LISTS SHADER_PASSES)
   list(APPEND SHADER_HEADERS "${HEADER}")
 endforeach()
 
-# Each scope's own eyepiece shape, raw bytes, embedded as a header; rewritten only when it changes.
-foreach(SHAPE IN ITEMS ar16 mgl140)
-  set(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/shapes/${SHAPE}.a8")
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SOURCE}")
-  file(READ "${SOURCE}" BYTES HEX)
-  string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," BYTES "${BYTES}")
-  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/shape_${SHAPE}.h.new"
-       "inline constexpr unsigned char g_${SHAPE}Shape[] = {${BYTES}};\n")
-  configure_file("${CMAKE_CURRENT_BINARY_DIR}/shape_${SHAPE}.h.new"
-                 "${CMAKE_CURRENT_BINARY_DIR}/generated/shape_${SHAPE}.h" COPYONLY)
-endforeach()
-
 add_library(AimingOverhaul SHARED
   "src/main.cpp"
   "src/blur.cpp"
@@ -83,8 +73,11 @@ add_library(AimingOverhaul SHARED
   "src/breath.cpp"
   "src/eyepiece.cpp"
   "src/heart.cpp"
+  "src/holo.cpp"
   "src/health.cpp"
   "src/hit.cpp"
+  "src/inspect.cpp"
+  "src/laser.cpp"
   "src/lean.cpp"
   "src/manual.cpp"
   "src/inertia.cpp"
@@ -92,6 +85,8 @@ add_library(AimingOverhaul SHARED
   "src/recoil.cpp"
   "src/scope_shadow.cpp"
   "src/scopes.cpp"
+  "src/sight_effects.cpp"
+  "src/sight_pitch.cpp"
   "src/shot_shake.cpp"
   "src/soft_copy.cpp"
   "src/surroundings.cpp"
@@ -110,6 +105,9 @@ add_library(AimingOverhaul SHARED
   "src/engine/fire.cpp"
   "src/engine/impact.cpp"
   "src/engine/frame.cpp"
+  "src/engine/hires_scope.cpp"
+  "src/engine/idle_breaker.cpp"
+  "src/engine/world_unload.cpp"
   "src/engine/image_file.cpp"
   "src/engine/input.cpp"
   "src/engine/kick.cpp"
@@ -126,7 +124,6 @@ add_library(AimingOverhaul SHARED
   "src/engine/sprint.cpp"
   "src/engine/turn_slide.cpp"
   "src/engine/weapon_draws.cpp"
-  "src/engine/weapon_mesh.cpp"
   ${SHADER_HEADERS}
 )
 

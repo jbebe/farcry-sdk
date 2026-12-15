@@ -174,6 +174,20 @@ enumJamType       Jam, Malfunction, StrategyManaged
 enumReticleType   Type1, Type2, Type3
 ```
 
+A `CWeaponProperties` is **shared by every weapon of one archetype name**: the repository loads one
+per name (`LoadWeaponProperties`, `0x100C2000`, `RET 0x18`), so the player's AK-47 and a soldier's
+read the same object (RE-verified). A weapon's implementation, at `+0x24`, points at its embedded
+common block (`+0x14` of the properties) from `+4`. Its fire strategy, at the implementation's
+`+0x54`, is per weapon, and reads the shared `CWeaponFireBulletProperties` (`0x508` bytes) through
+its own `+0x50`, which a plugin can point at a copy for one gun (seen in game, GOG v1.03: fire modes
+and suppressed sounds on the player's gun only).
+
+The burst length is an int at `+0x218` of the fire properties: 0 is automatic, 1 a round a pull, 3 a
+burst. `CWeaponFireBulletStrategy::Use` reads it, and a burst ends with the stop-shooting signal
+(RE-verified). The fire mode's index, at `+0x44` of the common block, is not for a plugin to flip: a
+`FullAuto` gun carries no single-shot sound and a semi gun no automatic sounds
+([weapon sounds](../engine-internals/audio-runtime.md#weapon-sounds)).
+
 The sawed-off is `selCategory=2` (Secondary), `selWeaponClass=4` (Shotgun), `selFireStrategy=0`
 (Bullet), `iFireRate=200`, `iAmmoInClip=1`.
 
@@ -197,7 +211,9 @@ archetype instantiating existing C++ classes — no new engine code**. See
 - **`CGraphicComponent`** — one entry per part, each carrying `objModel` (CRC32 of the `.xbg` path),
   `hidMeshName`, `hidNodeName` (CRC32 of the part name) and `hidNodeNameLOD0` (CRC32 of
   `PART_LOD0`). Part names are hashed **exact-case**, which is why a replacement mesh must keep them
-  byte-identical — see [xbm-xbg](../file-formats/xbm-xbg.md).
+  byte-identical — see [xbm-xbg](../file-formats/xbm-xbg.md). These entries, not the descriptor,
+  decide which parts the weapon has and what each binds to
+  ([a weapon's parts](../engine-internals/first-person-aiming.md#a-weapons-parts)).
 - **`CSimpleAnimationComponent`** — `fileSkeleton` plus `sPartName`, the animation key.
 - **`CFCXWeapon`** — `iAnimationValue`, `ReliabilityLevelsData` (`Failure`/`Low`/`Medium`/`High`,
   each with `fHorizontalRecoilPerShot`, `fVerticalRecoilPerShot`, `fJamProbabilityPerReload`),

@@ -108,3 +108,4 @@ Stage: active
 - aiming-overhaul: merged by JackAll, no shared field - both edit the guns' entity-library archetypes and particle libraries
 - sound-overhaul: merged by JackAll, no shared field - both edit the guns' entity-library archetypes
 - UFCP: merged by JackAll, no shared field - both ship gamemodesconfig.xml's DefaultCountersService; this mod changes the hit locations, UFCP the Infamous bleed-out curve
+- weapon-customization: merged by JackAll, no shared field - both edit the guns' entity-library archetypes; Weapon Customization only adds model parts to their graphic component and baked descriptor

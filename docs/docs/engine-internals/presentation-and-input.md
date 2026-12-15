@@ -268,8 +268,14 @@ them.
   - Fields: aspect at `+0x18`, near and far at `+0x220` and `+0x224`, and the horizontal field of
     view in radians at `+0x228`. The view-projection is at `+0x170`, and `+0x348` flags the clip
     plane as a seventh frustum plane.
-  - `0x1040C800` rebuilds it from those fields. `0x1033AEA0` assigns one camera to another and
-    `0x1039FEA0` copy-constructs one.
+  - Its position is at `+0x1F0`, and its forward and up unit vectors at `+0x3B8` and `+0x3C4`, which
+    `SetForward` (`0x1040C6A0`) and `SetUp` (`0x1040C750`, both `__thiscall(float*)`) normalise; the
+    right is forward × up, so up must be square to forward.
+  - `0x1040C800` rebuilds it from those fields: the world matrix at `+0xB0` (rows right, forward, up,
+    position), the view at `+0x30`, the projections at `+0xF0` and `+0x130`, the view-projection and
+    the frustum at `+0x22C`. A camera pointed elsewhere is written in those fields and rebuilt; the
+    water's own reflection setup (`0x103A8640`) does the same. `0x1033AEA0` assigns one camera to
+    another and `0x1039FEA0` copy-constructs one (RE-verified).
 - **What it leaves out:**
   - the depth prepass and linear depth;
   - the first-person weapon;
@@ -307,10 +313,26 @@ A fake camera component carries copies of that camera at `+0x20` and `+0x3F0`. T
   `+0x59C` and `+0x5A4` for the call and putting them back drew it at half the screen without
   multisampling.
 
-Laid over the screen around a scope's eyepiece, the second view hides all of the scope's own view
-but the eyepiece's opening. Aiming Overhaul's `src/surroundings.cpp` keeps the world's passes from
-shading what it hides, as a scope's tube does: in the weapon's depth pass it draws depth alone at
-the near plane, over the whole screen but a hole around the opening. Down the Dart Rifle's scope
+The second view is no stand-in for the main view at a narrow field of view. Drawn at a scope's zoom beside
+the main view at the same zoom, it matched it in terrain, trees and buildings, but where the main view drew
+dense grass the second view drew a few large blades over bare ground (seen in game, GOG v1.03, the AS50 at
+0.2 rad in world 1):
+
+- `QueryVisibility` builds its class mask from the quality, `0x7BF` at quality 7, where the main frame passes
+  every class (`0xFFFFFFFF`). The mask is in `ECX` just before `CSceneQuery_Begin` (`0x103766A0`), at
+  `0x103A8537` (GOG `0x1039A2A7`), found by `8B 4C 24 10 50 51 51 D9 1C 24 6A 00 8D 97 ?? ?? ?? ?? 52 8D 87
+  ?? ?? ?? ?? 50 55 8B CB E8`, four bytes in. Its other argument there, from `DAT_116084E0` `+0x54`, is a job
+  queue, not a mask (the main frame's is `+0x58`). Passing every class changed nothing visible.
+- What the grass lacked is the zoom: the reflection hands its grass clusters a fixed zoom of 1, where the main
+  frame's cluster level of detail scales with it.
+- Levels of detail go by distance alone, through the scales the caller passes; `RenderViewports`
+  (`0x10345C70`) multiplies the main view's by r = sin(fov/2) / sin(ref/2) when zoomed.
+
+Laid over the screen around a scope's lens, the second view hides all of the scope's own view but
+the lens. Aiming Overhaul's `src/surroundings.cpp` keeps the world's passes from shading what it
+hides, as a scope's tube does: in the weapon's depth pass it draws depth alone at the near plane,
+over the whole screen but a hole around the lens. Down the Dart Rifle's scope, with a hole as wide
+as the scope's rim,
 the world from the weapon's depth pass to the end of the sky pass then took 1.27 ms a frame instead
 of 2.27, and the whole frame 2.54 ms against the stock scope's 2.46 (RTX 4060 Ti, 1920 × 1080, four
 samples, timed with GPU timestamp queries).

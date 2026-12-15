@@ -200,8 +200,8 @@
                 <value name="bIronsightCanPrepare" type="Bool">False</value>
                 <value name="archTransitionCurve" type="String">weapons.AimCurves.IronsightFOVCurve</value>
                 <value name="archAnimPlaybackCurve" type="String">weapons.AimCurves.IronsightFOVCurve</value>
-                <value name="text_IronsightFX" type="String"></value>
-                <value name="IronsightFX" type="Hash">FFFFFFFF</value>
+                <value name="text_IronsightFX" type="String">ironsightfx</value>
+                <value name="IronsightFX" type="Hash">ED63A53E</value>
               </object>
               <object type="enumJamType">
                 <object type="enum">
@@ -697,7 +697,7 @@
                   <value name="fFrequency" type="Float">15</value>
                 </object>
                 <object type="BulletSpread_IronSight">
-                  <value name="fAmplitude" type="Float">0</value>
+                  <value name="fAmplitude" type="Float">0.4</value>
                   <value name="fFrequency" type="Float">15</value>
                 </object>
                 <object type="BulletSpreadCrouch">
@@ -705,7 +705,7 @@
                   <value name="fFrequency" type="Float">15</value>
                 </object>
                 <object type="BulletSpreadCrouch_IronSight">
-                  <value name="fAmplitude" type="Float">0</value>
+                  <value name="fAmplitude" type="Float">0.38</value>
                   <value name="fFrequency" type="Float">15</value>
                 </object>
                 <object type="BulletSpreadJump">

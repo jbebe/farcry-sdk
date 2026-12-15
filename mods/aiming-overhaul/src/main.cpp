@@ -10,6 +10,8 @@
 #include "engine/device_reset.h"
 #include "engine/fire.h"
 #include "engine/frame.h"
+#include "engine/hires_scope.h"
+#include "engine/idle_breaker.h"
 #include "engine/impact.h"
 #include "engine/input.h"
 #include "engine/kick.h"
@@ -23,12 +25,16 @@
 #include "engine/sound.h"
 #include "engine/sprint.h"
 #include "engine/weapon_draws.h"
+#include "engine/world_unload.h"
 #include "eyepiece.h"
 #include "fcse_api.h"
 #include "health.h"
 #include "heart.h"
 #include "hit.h"
+#include "holo.h"
 #include "inertia.h"
+#include "inspect.h"
+#include "laser.h"
 #include "lean.h"
 #include "manual.h"
 #include "ready.h"
@@ -36,6 +42,8 @@
 #include "scope_shadow.h"
 #include "scopes.h"
 #include "shot_shake.h"
+#include "sight_effects.h"
+#include "sight_pitch.h"
 #include "stance.h"
 #include "streak.h"
 #include "surroundings.h"
@@ -48,6 +56,7 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <atomic>
 #include <iterator>
 #include <string_view>
 
@@ -59,6 +68,8 @@ namespace {
         AimingOverhaul::FrameCopy().Release();
         AimingOverhaul::Health::ReleaseDeviceObjects();
         AimingOverhaul::Hit::ReleaseDeviceObjects();
+        AimingOverhaul::Holo::ReleaseDeviceObjects();
+        AimingOverhaul::Laser::ReleaseDeviceObjects();
         AimingOverhaul::ScopeShadow::ReleaseDeviceObjects();
         AimingOverhaul::SecondView::ReleaseDeviceObjects();
         AimingOverhaul::Streak::ReleaseDeviceObjects();
@@ -69,19 +80,41 @@ namespace {
     void OnGunPass(const AimingOverhaul::Frame::Pass& pass,
                    const AimingOverhaul::WeaponDraws::Depth& depth) {
         AimingOverhaul::Blur::OnGunPass(pass, depth);
+    }
+
+    // A scope's lens, sharp, over the whole gun, its own glass and reticle included, and its shadow.
+    void AfterGun(const AimingOverhaul::Frame::Pass& pass) {
+        AimingOverhaul::Eyepiece::OnGunPass(pass);
         AimingOverhaul::ScopeShadow::OnGunPass(pass);
     }
 
-    // The eyepiece drops the scope's draws; where it drops one of the gun's depth, the surroundings
-    // hide the world outside the opening.
+    // The zoomed world the lens shows is copied before the surroundings are laid over it.
+    void BeforeGunColour(IDirect3DDevice9* device) {
+        AimingOverhaul::Eyepiece::BeforeColour(device);
+        AimingOverhaul::Surroundings::BeforeColour(device);
+    }
+
+    // While a lens is up the gun writes no depth before the world is drawn, so the world is shaded
+    // behind it too, where the lens shows it; the world outside the lens is hidden there instead.
     bool BeforeGunDraw(IDirect3DDevice9* device, const AimingOverhaul::WeaponDraws::Call& call) {
-        if (AimingOverhaul::Eyepiece::BeforeGunDraw(device, call)) {
+        if (!call.depthPass || !AimingOverhaul::WeaponDraws::ZoomedFrame()) {
             return true;
         }
-        if (call.depthPass) {
-            AimingOverhaul::Surroundings::OnGunDepth(device);
-        }
+        AimingOverhaul::Surroundings::OnGunDepth(device);
         return false;
+    }
+
+    // The laser first: it reads the gun's matrix afresh for the others.
+    void OnCameraPlaced(const float eye[3], const float forward[3]) {
+        AimingOverhaul::Laser::OnCameraPlaced(eye, forward);
+        AimingOverhaul::Holo::OnCameraPlaced(eye, forward);
+        AimingOverhaul::Eyepiece::OnCameraPlaced(eye, forward);
+    }
+
+    // A scope's reticle in its lens, and a holographic sight's reticle, over the finished frame.
+    void OnComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame) {
+        AimingOverhaul::Eyepiece::OnComposite(device, frame);
+        AimingOverhaul::Holo::OnComposite(device, frame);
     }
 
     // A checkbox that switches one feature, whose SetEnabled rides in `userdata`.
@@ -100,48 +133,72 @@ namespace {
         AimingOverhaul::Streak::SetEnabled(value->asCheckbox);
     }
 
-    // A scope zooms in at once only where the surroundings keep the view outside it unzoomed: both
-    // on, and the seams they draw through hooked.
-    bool g_eyepiece = true;
-    bool g_surroundings = true;
+    // A scope's view goes into its glass, zoomed at once, while switched on and only where the gun's
+    // draws, the second view and the engine's scope swap are all hooked.
+    bool g_glass = true;
     bool g_hooked = false;
 
-    void FollowZoom() {
-        AimingOverhaul::Aim::SetZoomAtOnce(g_hooked && g_eyepiece && g_surroundings);
+    void FollowGlass() {
+        const bool on = g_hooked && g_glass;
+        AimingOverhaul::Eyepiece::SetEnabled(on);
+        AimingOverhaul::Aim::SetZoomAtOnce(on);
     }
 
-    void __cdecl OnEyepieceChanged(const FCSE_SettingValue* value, void*) {
-        g_eyepiece = value->asCheckbox;
-        AimingOverhaul::Eyepiece::SetEnabled(g_eyepiece);
-        FollowZoom();
+    void __cdecl OnGlassChanged(const FCSE_SettingValue* value, void*) {
+        g_glass = value->asCheckbox;
+        FollowGlass();
     }
 
-    void __cdecl OnSurroundingsChanged(const FCSE_SettingValue* value, void*) {
-        g_surroundings = value->asCheckbox;
-        AimingOverhaul::Surroundings::SetEnabled(g_surroundings);
-        FollowZoom();
-    }
-
-    // Aim's count of weapon changes as last followed.
+    // Aim's count of weapon changes as last followed, and how many times Weapon Customization has
+    // said the gun in hand changed, and how many of those were followed.
     uint32_t g_weaponChanges = 0;
+    std::atomic<uint32_t> g_dataChanges{0};
+    uint32_t g_dataFollowed = 0;
 
-    // The weapon's data read each time it changes; the scope every frame, since it retries the mesh.
-    AimingOverhaul::Aim::Followed FollowWeapon(uint8_t* weapon) {
-        if (AimingOverhaul::Aim::WeaponChanges() != g_weaponChanges) {
+    // Weapon Customization changes the gun's data in hand, from any thread.
+    void __cdecl OnWeaponChanged(const char*, const void*, size_t, void*) {
+        g_dataChanges++;
+    }
+
+    // Weapon Customization's selector opens or closes, from any thread: one byte, 1 open.
+    void __cdecl OnSelector(const char*, const void* data, size_t size, void*) {
+        AimingOverhaul::Inspect::SetOpen(size >= 1 && *static_cast<const uint8_t*>(data) != 0);
+    }
+
+    // The weapon's data read each time it changes, or is said to.
+    bool FollowWeapon(uint8_t* weapon) {
+        const bool weaponChanged = AimingOverhaul::Aim::WeaponChanges() != g_weaponChanges;
+        const bool dataChanged = g_dataChanges != g_dataFollowed;
+        if (weaponChanged || dataChanged) {
             g_weaponChanges = AimingOverhaul::Aim::WeaponChanges();
+            g_dataFollowed = g_dataChanges;
             AimingOverhaul::Breath::FollowWeapon(weapon);
             AimingOverhaul::Weight::Follow(weapon);
             AimingOverhaul::Cartridge::Follow(weapon);
+            AimingOverhaul::SightPitch::Follow(weapon);
             AimingOverhaul::Tuning::Follow();
+            AimingOverhaul::Laser::Follow(weapon);
             AimingOverhaul::Recoil::FollowWeapon(weapon);
             AimingOverhaul::ShotShake::FollowWeapon(weapon);
+            AimingOverhaul::Eyepiece::Refollow();
+        }
+        if (weaponChanged) {
             AimingOverhaul::Ready::Drop();
         }
-        const AimingOverhaul::Scopes::Scope* scope = AimingOverhaul::Scopes::Follow(weapon);
-        if (scope == nullptr) {
-            return {};
-        }
-        return {scope->raiseReach, scope->part.whole};
+        AimingOverhaul::Scopes::Follow(weapon, dataChanged);
+        // A scope with its picture in its lens loses the engine's sight effects, and is up once the
+        // sights are wholly raised.
+        const bool lens = AimingOverhaul::Eyepiece::KeepsSwap(weapon);
+        AimingOverhaul::SightEffects::Follow(weapon, lens, dataChanged);
+        AimingOverhaul::WeaponDraws::SetWideGun(AimingOverhaul::Eyepiece::LensCarried());
+        return lens;
+    }
+
+    // A load frees the gun in hand, and the next can come at its address.
+    void OnWorldUnload() {
+        AimingOverhaul::SightEffects::Forget();
+        AimingOverhaul::Laser::Forget();
+        AimingOverhaul::Aim::Forget();
     }
 
     // The player's pawn as the camera last saw it, and when. The camera stops seeing it out of a
@@ -170,10 +227,11 @@ namespace {
     bool g_aimHeld = false;
     bool g_sightsDropped = false;
 
-    // Whether the gun is down, swung out of a wall or held by a sprint or its end, and so neither
-    // fires nor aims.
+    // Whether the gun is down, swung out of a wall, held by a sprint or its end, or raised for a
+    // look, and so neither fires nor aims.
     bool GunDown() {
-        return AimingOverhaul::Wall::Blocked() || AimingOverhaul::Ready::Holding();
+        return AimingOverhaul::Wall::Blocked() || AimingOverhaul::Ready::Holding() ||
+               AimingOverhaul::Inspect::Blocked();
     }
 
     void OnSignal(uint32_t signal) {
@@ -206,15 +264,19 @@ namespace {
         const bool healing = Pawn::Healing(pawn);
         const float roll = Lean::Update(pawn, seconds, !sprinting && !healing, Body::Found());
         // Without a gun of the player's own in the hands, or in a heal, the arms are the game's.
-        if (!healing && GunInHands(pawn)) {
+        const bool gunCarried = !healing && GunInHands(pawn);
+        Laser::SetCarried(gunCarried);
+        if (gunCarried) {
             float forward[3];
             Aim::Forward(forward);
             Wall::Update(seconds, Aim::Eye(), forward);
             Ready::Update(seconds, sprinting, Weight::Kilograms());
+            Inspect::Update(seconds, true);
             Inertia::Update(seconds, (std::max)(Aim::Settled(), Aim::Scoped()));
         } else {
             Wall::Drop();
             Ready::Drop();
+            Inspect::Update(seconds, false);
             Inertia::Drop();
             ShotShake::Drop();
         }
@@ -246,8 +308,11 @@ namespace {
         return GunDown() && OnFoot(pawn);
     }
 
-    void MoveShot(uint8_t* pawn, float origin[3], float direction[3]) {
-        if (OnFoot(pawn)) {
+    // A laser's shot leaves along the barrel, which the arms' recoil and the wall already turn.
+    void MoveShot(uint8_t* pawn, uint8_t* strategy, float origin[3], float direction[3]) {
+        float look[3];
+        AimingOverhaul::Aim::Forward(look);
+        if (OnFoot(pawn) && !AimingOverhaul::Laser::MoveShot(strategy, look, origin, direction)) {
             AimingOverhaul::Body::MoveShot(pawn, origin);
             AimingOverhaul::Recoil::Bend(direction);
             AimingOverhaul::Wall::Bend(direction);
@@ -275,16 +340,18 @@ namespace {
 
 extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     if (api->apiVersion != FCSE_API_VERSION || !FCSE::Bind(api) ||
-        !AimingOverhaul::Aim::Install(&OnAimFrame, &FollowWeapon)) {
+        !AimingOverhaul::Aim::Install(&OnAimFrame, &FollowWeapon,
+                                      &OnCameraPlaced)) {
         return false;
     }
 
     // Past the first hook a refusal would unload the plugin with that hook live, so this only logs.
     const AimingOverhaul::WeaponDraws::Listener listener = {
-        &AimingOverhaul::Surroundings::BeforeColour,
+        &BeforeGunColour,
         &OnGunPass,
+        &AfterGun,
         &BeforeGunDraw,
-        &AimingOverhaul::Eyepiece::OnComposite,
+        &OnComposite,
     };
     g_hooked = true;
     if (!AimingOverhaul::DeviceReset::Install(&OnDeviceRelease) ||
@@ -292,8 +359,11 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
         api->Log("nothing is drawn on the gun: the engine's renderer could not be hooked");
         g_hooked = false;
     }
-    // Dirt in the eye is closest to the eye, so it goes over the eyepiece; the health's look and
-    // what a hit does to the sight go over everything.
+    // The laser's dot is in the world, so it goes before dirt in the eye, which is closest to the
+    // eye and goes over the lens; the health's look and what a hit does to the sight go over
+    // everything.
+    AimingOverhaul::Frame::AddComposite(&AimingOverhaul::Eyepiece::OnLateComposite);
+    AimingOverhaul::Frame::AddComposite(&AimingOverhaul::Laser::OnComposite);
     AimingOverhaul::Frame::AddComposite(&AimingOverhaul::Dirt::OnComposite);
     AimingOverhaul::Frame::AddComposite(&AimingOverhaul::Health::OnComposite);
     AimingOverhaul::Frame::AddComposite(&AimingOverhaul::Hit::OnComposite);
@@ -301,7 +371,13 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
         api->Log("a scope's surroundings are not drawn: the second view could not be hooked");
         g_hooked = false;
     }
-    FollowZoom();
+    if (!AimingOverhaul::HiResScope::Install(&AimingOverhaul::Eyepiece::KeepsSwap)) {
+        g_hooked = false;
+    }
+    FollowGlass();
+    api->Listen("WeaponCustomization.Changed", &OnWeaponChanged, nullptr);
+    api->Listen("WeaponCustomization.Selector", &OnSelector, nullptr);
+    AimingOverhaul::SightEffects::Install();
     AimingOverhaul::Tracers::Install();
     AimingOverhaul::Streak::Install();
     g_lookHooked = AimingOverhaul::Look::Install(&AimingOverhaul::Sway::Wander);
@@ -314,6 +390,9 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     AimingOverhaul::Damage::Install(&AimingOverhaul::Hit::OnHit, &AimingOverhaul::Health::Set);
     AimingOverhaul::Input::Install(&OnSignal);
     AimingOverhaul::Sprint::Install(&AimingOverhaul::Breath::HoldsSprint);
+    AimingOverhaul::IdleBreaker::Install(&AimingOverhaul::Inspect::Blocked);
+    AimingOverhaul::WorldUnload::Install(&OnWorldUnload);
+    AimingOverhaul::Laser::Install();
     AimingOverhaul::Inertia::Install();
     AimingOverhaul::Sound::Install();
     AimingOverhaul::Skeleton::Install(&AimingOverhaul::Body::OnPosed,
@@ -343,8 +422,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
          Toggles(&AimingOverhaul::Aim::SetIronsightZoom)},
         {"Scope shadow", FCSE_CHECKBOX(true), &OnToggled,
          Toggles(&AimingOverhaul::ScopeShadow::SetEnabled)},
-        {"Scope eyepiece", FCSE_CHECKBOX(true), &OnEyepieceChanged, nullptr},
-        {"Scope surroundings", FCSE_CHECKBOX(true), &OnSurroundingsChanged, nullptr},
+        {"Scope in the glass", FCSE_CHECKBOX(true), &OnGlassChanged, nullptr},
         {"Tracers", FCSE_CHECKBOX(true), &OnTracersChanged, nullptr},
     };
     api->RegisterSettings("AimingOverhaul", settings, std::size(settings));

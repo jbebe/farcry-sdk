@@ -1,11 +1,13 @@
 // The pawn's inventory: the weapon or gadget in hand, its ammo and reliability, its wielder.
 #pragma once
 
+#include "dunia/entity.h"
 #include "dunia/memory.h"
 #include "fcse_api.h"
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 namespace Dunia::CInventoryViewPawn {
 
@@ -52,6 +54,50 @@ inline FCSE::Relocation<DropWeaponFn> DropWeapon{FCSE::Uplay(0x0012DB20)};
 
 }
 
+namespace Dunia::CInventory {
+
+// The items: a pointer to the array of item pointers, then how many.
+inline constexpr ptrdiff_t kItems = 0x04;
+
+// The item's vtable slots: its class hierarchy, and the weapon of a weapon item.
+inline constexpr size_t kItemHierarchySlot = 1;
+inline constexpr size_t kItemWeaponSlot = 0x14 / sizeof(void*);
+
+// CInventoryItemWeapon's class id, built on first use and then read from the data.
+using BuildWeaponItemTypeFn = void*(__cdecl*)();
+inline FCSE::Relocation<BuildWeaponItemTypeFn> BuildWeaponItemType{FCSE::Uplay(0x00126210)};
+inline FCSE::Relocation<const uint32_t*> WeaponItemType{FCSE::Uplay(0x00FE46EC)};
+
+// Calls `fn` with the CWeapon of each weapon item of `inventory`, the machete too.
+template <class Fn>
+void ForEachWeapon(const uint8_t* inventory, Fn fn) {
+    if (!BuildWeaponItemType || !WeaponItemType) {
+        return;
+    }
+    BuildWeaponItemType();
+    const uint32_t weaponItem = *WeaponItemType.get();
+    const auto* list = Field<const uint8_t*>(inventory, kItems);
+    uint8_t* const* items = Field<uint8_t* const*>(list, 0);
+    const auto count = Field<uint32_t>(list, sizeof(void*));
+    for (uint32_t i = 0; i < count; ++i) {
+        using HierarchyFn = const uint8_t*(__fastcall*)(void* item, void* unused);
+        const uint8_t* hierarchy = Slot<HierarchyFn>(items[i], kItemHierarchySlot)(items[i], nullptr);
+        bool isWeapon = false;
+        for (uint32_t id = 0; id < CDynamicType::Depth(hierarchy) && !isWeapon; ++id) {
+            isWeapon = CDynamicType::Id(hierarchy, id) == weaponItem;
+        }
+        if (!isWeapon) {
+            continue;
+        }
+        using ItemWeaponFn = uint8_t*(__fastcall*)(void* item, void* unused);
+        if (uint8_t* weapon = Slot<ItemWeaponFn>(items[i], kItemWeaponSlot)(items[i], nullptr)) {
+            fn(weapon);
+        }
+    }
+}
+
+}
+
 namespace Dunia::CEquipmentBase {
 
 // The category of a weapon or gadget, a pointer to its CRC-32.
@@ -61,6 +107,13 @@ using GetCategoryFn = const uint32_t*(__fastcall*)(void* equipment);
 // The pawn holding the equipment, or null.
 using GetWielderFn = uint8_t*(__fastcall*)(uint8_t* equipment);
 inline FCSE::Relocation<GetWielderFn> GetWielder{FCSE::Uplay(0x00156BA0)};
+
+}
+
+namespace Dunia::CFCXWeapon {
+
+// A byte: whether the weapon may show its scope picture, bUseHiResScope.
+inline constexpr ptrdiff_t kUseHiResScope = 0x85;
 
 }
 
@@ -85,9 +138,107 @@ namespace Dunia::SWeaponImpl {
 // The CWeaponPropertiesCommon.
 inline constexpr ptrdiff_t kProperties = 0x04;
 
+// The eye's offset down the sights, three floats: x right, y ahead, z up, CameraOffsetIronsight.
+inline constexpr ptrdiff_t kCameraOffsetIronsight = 0x78;
+
+// The weapon's fire strategy, or null.
+inline constexpr ptrdiff_t kFireStrategy = 0x54;
+
 // The weapon's reliability and its most, in floats.
 inline constexpr ptrdiff_t kReliability = 0x0C;
 inline constexpr ptrdiff_t kMaxReliability = 0x10;
+
+}
+
+namespace Dunia::CWeaponFireBulletStrategy {
+
+// The weapon it belongs to, and the CWeaponFireBulletProperties it reads, which every weapon of
+// one archetype shares.
+inline constexpr ptrdiff_t kWeapon = 0x40;
+inline constexpr ptrdiff_t kProperties = 0x50;
+
+// The index of the muzzle bone (FX_FIRE) in the weapon's skeleton, -1 for none.
+inline constexpr ptrdiff_t kMuzzleNode = 0x54;
+
+// Spawns the muzzle flash at the muzzle bone's world matrix. Takes the strategy.
+using SpawnMuzzleFlashFn = void(__fastcall*)(uint8_t* strategy);
+inline FCSE::Relocation<SpawnMuzzleFlashFn> SpawnMuzzleFlash{FCSE::Uplay(0x00111E40)};
+
+}
+
+namespace Dunia::CWeaponProperties {
+
+// The CWeaponFireBulletProperties of a gun, which the weapon's CWeaponProperties points at.
+inline constexpr ptrdiff_t kFireStrategyProperties = 0x10;
+
+// Where the CWeaponPropertiesCommon lies in it, embedded: the address of the common block, not a
+// pointer read from it, is what SWeaponImpl::kProperties holds.
+inline constexpr ptrdiff_t kCommon = 0x14;
+
+}
+
+namespace Dunia::CWeaponPropertiesCommon {
+
+// The iron-sight field of view in radians, fIronsightFOV.
+inline constexpr ptrdiff_t kIronsightFOV = 0xE4;
+
+}
+
+namespace Dunia::CWeaponsPropertiesRepository {
+
+// Where the game keeps its one repository of weapon properties, keyed by weapon archetype name.
+inline FCSE::Relocation<uint8_t**> InstancePointer{FCSE::Uplay(0x00FE2DB0)};
+
+// What the repository keeps for each request: five words, never read back until the request is
+// withdrawn, so zeros do.
+struct Request {
+    uint32_t words[5];
+};
+
+// The CWeaponProperties of the archetype named `name` (such as weapons.Primary.MP5), made and kept
+// on the first request by any weapon of that name, or null when there is none. Takes the
+// repository; counts the request.
+using LoadWeaponPropertiesFn = uint8_t*(__fastcall*)(uint8_t* repository, void* unused,
+                                                     const EngineString<char>* name, Request request);
+inline FCSE::Relocation<LoadWeaponPropertiesFn> LoadWeaponProperties{FCSE::Uplay(0x000C2000)};
+
+// The CWeaponProperties of the archetype `name`, loaded if no gun of it has been; null when there
+// is none or the repository is not up.
+inline const uint8_t* Load(const char* name) {
+    if (!LoadWeaponProperties || !InstancePointer || *InstancePointer.get() == nullptr) {
+        return nullptr;
+    }
+    const auto text = EngineString<char>::Of(name, std::strlen(name));
+    return LoadWeaponProperties(*InstancePointer.get(), nullptr, &text, {});
+}
+
+}
+
+namespace Dunia::CWeaponFireBulletProperties {
+
+// The size of the object, which the weapon's CWeaponProperties allocates once per archetype.
+inline constexpr size_t kSize = 0x508;
+
+// The most rounds one pull of the trigger fires, 0 for no limit.
+inline constexpr ptrdiff_t kBurstLength = 0x218;
+
+// The fire sounds, each an id (kNoSound for none): the first-person single shot, automatic start and
+// stop and their echoes, then the third person's, with the empty click (kEmptySound) in the middle.
+// The first-person ones begin at kSingleSound and the third person's end at kSoundsEnd.
+inline constexpr ptrdiff_t kSingleSound = 0x454;
+inline constexpr ptrdiff_t kStartSound = 0x45C;
+inline constexpr ptrdiff_t kStopSound = 0x460;
+inline constexpr ptrdiff_t kThirdSingleSound = 0x47C;
+inline constexpr ptrdiff_t kThirdStartSound = 0x480;
+inline constexpr ptrdiff_t kThirdStopSound = 0x484;
+inline constexpr ptrdiff_t kSingleEchoSound = 0x490;
+inline constexpr ptrdiff_t kStartEchoSound = 0x498;
+inline constexpr ptrdiff_t kStopEchoSound = 0x49C;
+inline constexpr ptrdiff_t kSoundsEnd = 0x4A0;
+
+// The id and the type of the sound a pull on an empty gun plays, `sndEmptyWeapon`.
+inline constexpr ptrdiff_t kEmptySound = 0x474;
+inline constexpr ptrdiff_t kEmptySoundType = 0x478;
 
 }
 

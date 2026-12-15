@@ -106,7 +106,9 @@ game).
 `CWeapon::OnEquip` (server `0x08F49D00`) fills the first transition from the weapon's iron-sight
 properties: its `fIronsightTransitionTime`, its transition curve, and its `fIronsightFOV` (`+0xE4`
 in the weapon's properties). A scoped weapon's zoom is that same transition, so the whole view zooms
-in as the scope comes up.
+in as the scope comes up. The field of view is copied once, at `OnEquip`, into the transition's
+`+0x1C` (the pawn data's `+0xF4`), and `UpdateCurrentFOV` reads it from there every frame
+(RE-verified).
 
 `Update` then hands `+0x108` to the scene camera at `+0x28`, and the unaimed `+0x70` as its typical
 field of view at `+0x30`. A debug field of view at `+0x10C` takes both instead while it is above
@@ -132,6 +134,16 @@ The retail Lua bindings `Game:SetFPCameraOffsetX/Y/Z` (`0x1070C2E0` for X) set o
 `CameraOffset`, or of its `CameraOffsetIronsight` while down the sights. Both go through `0x1070C210`, which returns the player's camera component. They
 are reachable with the console's `#` escape, for example `#Game:SetFPCameraOffsetX(0.01)` (see
 [the developer console](./developer-console.md#--the-lua-escape)).
+
+The weapon's `CameraOffset` and `CameraOffsetIronsight` are floats in its own object, at
+`*(weapon + 0x24) + 0x6C` and `+0x78..+0x80`, one set per weapon instance. No data fills them, and
+the two Lua bindings are their only writers. `UpdateDebugOffset` reads them every frame and nothing
+resets them (RE-verified).
+
+A write to `CameraOffsetIronsight` from the camera's placement hook shows in the eye two camera
+placements later. A loop that writes the whole miss back each frame swings around its place with a
+period of four frames, so a closed loop on it has to take well under the whole miss each frame
+(seen in game, GOG v1.03).
 
 ## The look
 
@@ -384,6 +396,30 @@ So with the gun carried down, a look that follows the mouse needs `0x02`.
 
 This was read in the server build and the MOVE data. Crouched in third person, the body was seen
 standing and jogging. Retail GOG v1.03, from Third Person.
+
+### The idle animation
+
+A pawn that stands still with a gun out plays an idle animation of its own after a while, the cycle
+breaker: the first-person arms turn the gun over to look at it. A countdown in the pawn's data runs
+it, `0x10080B40` (`__thiscall(data, float seconds)`, `RET 4`), called from the pawn's update
+(`0x100826C0`).
+
+| Data offset | |
+|---|---|
+| `+0x4B4`, `+0x4B8` | the least and most seconds, from the archetype's `IdleCycleBreaker` (`fMinTime` 15 and `fMaxTime` 25 on the player) |
+| `+0x4BC` | the seconds left; nought turns the countdown off for good |
+| `+0x4F8` | the state machine's driver |
+
+The countdown runs only while the pawn is in the `Idle` state group with a weapon out, stands still,
+and the weapon is not busy. Anything else, moving, firing or aiming, starts it again from a random
+time between the two. When it runs out it sends the driver `cyclebreaker`, which
+`main_avatar.gosm.xml` connects from the `Idle` state to `IdleCycleBreaker`. While that group plays,
+moving sends `abort`, which goes back to `Idle` (RE-verified).
+
+Keeping the seconds left at the most before each call holds the animation off, and sending `abort`
+through `CGOStateMachineDriver::Signal` (`0x1029DA10`) while the driver is in `IdleCycleBreaker`
+stops one already playing; Aiming Overhaul does both while Weapon Customization's selector holds
+the gun up for a look.
 
 ## The gun near walls
 
@@ -674,6 +710,21 @@ The DLC's crossbow (`DLC1Weapons.DLC1.Crossbow`) has `+0x85` set, but its mesh i
 `SCOPE_HI`, and `+0x84` stays nought however long it is aimed: the engine aims it as iron sights,
 down the scope on its own model (seen in game, GOG v1.03).
 
+It swaps the gun, and the arms with it, only for a part named `SCOPE_HI`, and only when the gun has
+one. `CFCXWeapon::Update` (`0x106D3FF0`) calls it every frame with whether the iron-sight weight is
+above the weapon's `+0x80`. `bUseHiResScope` is set from the data when the entity loads and nothing
+else writes it (RE-verified).
+
+A detour on `ShowHiResScope` (`__thiscall`, `RET 4`) that only writes its argument to `+0x84` and
+returns keeps every part as it was: the gun and arms stay drawn and `SCOPE_HI` stays hidden, while
+the zoom and everything else that reads `+0x84` go on as if the sight picture were up (seen in game,
+GOG v1.03). Aiming Overhaul's scope in the glass does this.
+
+A scoped rifle's fire animation moves the gun's root, not just its parts: the AS50's comes about
+5.6 cm back toward the eye within three frames and returns over some 0.35 s, overshooting forward
+by about 2 cm on the way (the root node's matrix read each frame, seen in game). With the gun drawn
+down the scope, the eye has to ride back with it or the scope passes through the camera.
+
 ### Where the scope is drawn from
 
 :::info[Verified via reverse engineering]
@@ -720,6 +771,38 @@ by the draws whose `DIKS` entry is `SCOPE_HI_LOD0`. The gun's depth pass joins d
 another in the index buffer: the Dragunov's single 2,088-triangle draw there is three of its scope's,
 1,008 + 936 + 144 triangles, and starts at the first one's index.
 
+### A weapon's parts
+
+A weapon's parts come from the resource entries of its archetype's `CGraphicComponent`, not from
+`hidDescriptor` (RE-verified). The descriptor path, `LoadFromFileDescriptor`, runs only while the
+component loads from file descriptors, which is off in retail. The container loader walks the entries
+and makes one part of each with `CGraphicComponent::LoadObject` (`0x1051D0F0`, `RET 0x18`); an entry
+whose `objModel` is -1 makes none. Of an entry:
+
+| Field | Becomes |
+|---|---|
+| `hidMeshName` | the part's name hash, at the part's `+0x0C`: what `ShowHiResScope` finds `SCOPE_HI` by |
+| `hidNodeName` | the skeleton node the part binds to; the bound index is at `+0x08`, and a name the skeleton does not know leaves `-2`, so the part is drawn at the root |
+| `hidNodeNameLOD0` | the mesh detail it draws, at `+0x04` |
+
+`FinalizeLoad` (`0x1051CC90`) binds the nodes, once per entity after its parts are made. A node in
+the `.xbg` that no entry lists is a skeleton bone and is not drawn, so a part can be added to a stock
+gun by data alone: a node in its `.xbg` and an entry on each of its archetypes. A weapon's parts are
+not skinned (every palette is -1): a part follows its node, and `FRAME` does not move against the
+gun's root in any clip (measured over every clip of eight guns).
+
+:::info[Seen in a running game]
+Retail GOG v1.03, from Weapon Customization: a `SUPPRESSOR` part whose `hidNodeName` was
+`SUPPRESSOR` was unbound (`-2`) and drew at the gun's origin; with `hidNodeName` `ACCESSORY02` it
+bound to node 7 and rode the barrel.
+:::
+
+Whether a part is drawn is per entity, one byte at the part's `+0x30`, and a part starts visible. At
+runtime it is written only through `CGraphicComponent::SetObjectVisible` (`0x1051A440`,
+`__thiscall(index, bool)`, `RET 8`), `ShowHiResScope`'s show-all on leaving the scope included.
+`SetVisibilityNodes` (`0x10519B40`, `RET 4`) restores the saved flags on a load without going through
+it (RE-verified).
+
 ### The weapon's events
 
 `CFCXWeapon::OnEvent` (`0x106D3D00`, `__thiscall(CBaseEvent* event)`) receives the weapon's
@@ -764,8 +847,7 @@ starts itself: its `IronsightFX`, which names `PostFX.Sniper.RadialBlur`, drawn 
   goes as before.
 
 In data the field is the weapon's `IronsightFX`, a hash naming an effect in the post-effect
-database: `ironsightfx` on every retail weapon, `FFFFFFFF` for none. Aiming Overhaul's weapon data
-sets none on the scopes it draws itself.
+database: `ironsightfx` on every retail weapon, `FFFFFFFF` for none.
 
 :::info[Seen in a running game]
 Retail GOG v1.03, from an FCSE plugin: the names above came back for every weapon taken in hand. Of
@@ -801,6 +883,13 @@ rifles have no spread down the sights at all, and the iron-sighted guns about 0.
 key every `1 / fFrequency` seconds of game time. The retail `BulletSpread_IronSight` is 0.4° at 35
 keys a second, so a shot's error is effectively random from one shot to the next rather than a
 drift you could see.
+
+A noise is `0x6C` bytes and keeps its own state: `fAmplitude` at `+0x00`, `fFrequency` at `+0x04`, the
+last four keys from `+0x08`, the curve's coefficients from `+0x38`, and at `+0x68` the time its
+newest key was made. Its evaluation (`0x10168E10`, `__thiscall(noise, out vector)`) makes new keys
+into the noise itself when one is due, so a noise whose amplitude is set to nought goes on bending
+shots by the keys it already holds for up to four keys' time. A noise of all zeros, its frequency
+included, makes no key and bends nothing (RE-verified).
 
 ### The accuracy bonus
 
@@ -851,6 +940,13 @@ How far apart they stand is the frame the HUD plays its crosshair area at, `(100
 (`0x1012EB40`), the weapon state's `+0x64`, and the HUD's crosshair update (`0x1080AF10`) is its
 only caller. When the iron-sight flag changes, `CFCXMainHudUI::ToggleIronSightCrosshair` (server
 `0x08A4E7D0`) plays the area from frame 11 down the sights and from frame 1 out of them.
+
+### The muzzle flash
+
+`SpawnMuzzleFlash` (`0x10111E40`, `__fastcall(strategy)`) puts the flash's particle at
+`CGraphicComponent::GetNodeWorldMatrix` (`0x1051D2F0`, `__thiscall(component, node, float[16])`,
+`RET 8`) of the strategy's muzzle node, at the strategy's `+0x54`. The bone's Y axis is the barrel
+(RE-verified).
 
 ## Recoil
 

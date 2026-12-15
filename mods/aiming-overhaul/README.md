@@ -1,8 +1,8 @@
 # Aiming Overhaul
 
 An FCSE plugin, with weapon and player data and controls, for how the player aims and moves: sway
-and a blurred gun down the iron sights; a scope that shadows, is seen from its eyepiece, and has the
-world around it at the eye's own field of view; tracers; leaning, on two new controls; a gun carried
+and a blurred gun down the iron sights; a scope that shadows, is seen in its glass with the gun in
+view, and has the world around it at the eye's own field of view; tracers; leaning, on two new controls; a gun carried
 low in a sprint; and a player who takes a moment to get going. It owns
 everything from the player's input to the shot leaving the gun, and nothing after: no damage, no AI.
 Its weapon data sets only tracer and scope-effect fields, and gives each weapon entity data of the
@@ -21,9 +21,23 @@ both field by field with other mods' edits, reporting any clash.
   together, by about 0.16° down the iron sights, 0.18° through a holographic sight and 0.35°
   through a magnifying scope, standing still; the mouse corrects it as it would a real hand. How
   much of the sway is left down the sights, standing and crouched, is set in Aiming Overhaul's
-  window in DevTools' overlay, half of it on both by default. While a scope's own sight
-  picture is up the eye does not drift off the gun, because that picture is a miniature right at
-  the eye, but the aim still wanders under the reticle.
+  window in DevTools' overlay, half of it on both by default. Down a scope the eye does not
+  drift off the gun, because it sits behind the lens, but the aim still wanders under the reticle.
+- **Sights fitted by Weapon Customization.** With Weapon Customization, the gun in hand's data is
+  read again each time it changes a sight, so the scope, breath, weight and recoil follow it.
+  A gun's sight picture is its part named `SCOPE_HI`, drawn by that part's own nearest-detail name,
+  so a copy of the scope on another gun is drawn as the original is. `AimingOverhaul.Holo` 1 is a
+  sight seen through: no lens, no sight picture swap, no surroundings view and no shadow, the
+  gun stays drawn and the gun blur and sway work as down iron sights. Its lit reticle, a red dot
+  3 minutes across and never under 4 pixels (`red-dot.png`, an image 16 minutes across), is drawn
+  at the middle of the view, where a
+  first-person shot goes, so sway and the gun's swing move the window and the dot stays on target,
+  and only inside the sight's window, `AimingOverhaul.HoloWindow.X`, `.Y`, `.Z`, `.HalfWidth` and
+  `.HalfHeight`, the opening in the gun's model space in metres, which is projected with the world
+  matrix its `HOLO` part is drawn with. `AimingOverhaul.SightPitch`, in degrees, positive turning
+  the muzzle down, is how far a gun's iron sight line rises from the rear sight to the front one:
+  down the iron sights the arms and gun are turned about the eye by that angle, by how far the sights
+  are up, so the line lies along the view. Without Weapon Customization nothing changes.
 - **Heart rate.** The heart beats at 70 a minute at rest and up to 170. It climbs over a few
   seconds as stamina runs down, higher while sprinting, and comes back down as the stamina does,
   at rest soon after it is full. It jumps with a wound by as much as the health lost and while a
@@ -63,13 +77,23 @@ both field by field with other mods' edits, reporting any clash.
   is back above seven tenths; then the sights come back by themselves if the aim key is still held.
   It comes back up only once there has been 10 cm more room than it went down for, for 0.4 s, and
   then over 0.3 s, so a trunk or a branch swaying at the edge of its reach does not shake it.
+- **Inspect pose.** While Weapon Customization's accessory selector is open (its message
+  `WeaponCustomization.Selector`, one byte, 1 open and 0 closed) the arms and gun ease, over 0.35 s up and 0.25 s
+  down, into a pose that holds the gun across the view, muzzle left, its left side and top toward the eye:
+  turned 1.2 rad about its own middle, pitched up 0.15 rad, rolled 0.4 rad toward the eye, and moved 3 cm
+  right, 8 cm out and 6 cm up. The shoulders stay where the animation holds them and each arm bends at
+  the elbow to keep its hand on the gun, the elbow on the side the animation bent it to and the
+  forearm's twist bones sharing the wrist's roll (`src/body.cpp`, the arm's reach); the shoulder comes
+  along only past 98% of the arm's length. While it is up or coming down the gun neither fires nor aims, as at a wall,
+  and the game's own idle animation, which would turn the gun over underneath the pose, is held off. The
+  numbers are constants at the top of `src/inspect.cpp`. Without the message nothing changes.
 - **Inertia.** The arms slide and point behind the look as it turns, sideways and up and down: left
   as it turns right, down as it pitches up. At 126° a second they slide 2.2 cm, twice the game's own
   sideways slide, which this replaces, and point the gun 4° behind, 8° at the most. They follow the turn and come back by the gun's weight,
   easing over 0.2 s for a 1 kg pistol up to 0.6 s for a 7.5 kg PKM, and up to half again as slowly
   after a hard twitch, which is forgotten over a second. Down the iron sights the gun turns about its own middle instead,
   its muzzle leading the turn and its stock trailing, 1.5° at 126° a second and 4° at the most, by
-  the same easing. A scope's eyepiece lags behind the turn the same way.
+  the same easing.
 - **Gun low after a sprint.** A sprint carries the gun lower than the game does, and it stays low
   after the sprint until fire or aim is pressed; pressed during the sprint, they bring it up once
   the sprint ends. It takes 0.25 s and 0.03 s more for each kilogram it weighs to come up: 0.38 s
@@ -110,8 +134,7 @@ both field by field with other mods' edits, reporting any clash.
   holds it there while the trigger stays down; when the burst ends it comes forward over 0.15 s. An
   AK-47 comes 3 cm back, the others by the same rule as the shake: the MAC-10 6.4 cm, the Uzi
   4 cm, the M249 under a centimetre. It is the same from the hip and down the iron sights, and
-  the same however the player stands; under a scope's sight picture the gun stays put, as the
-  eyepiece kicks back on its own.
+  the same however the player stands; down a scope the gun stays put.
 - **Operation manual.** With a gun's operation manual, its random spread down the iron sights is
   half the game's standing and a quarter of it crouched: a new AK-47's 0.2° and 0.095° instead of
   0.4° and 0.38°. Without one, and from the hip, in the air or for recoil, it is the game's.
@@ -166,8 +189,9 @@ both field by field with other mods' edits, reporting any clash.
   back in a second. A gun that names no round, a launcher, the Dart Rifle,
   the crossbow, the flare gun or every gun without Combat Overhaul, kicks by the game's own
   recoil instead, counted as a push the way an AK-47's is, and knocks nothing back. The shots keep
-  their line, so the sights stay on where a shot goes. A scope's sight picture does not shake, widen
-  or knock the gun back. The kick, its time and its delay after the shot, a single shot's knock,
+  their line, so the sights stay on where a shot goes. A scope's sight picture does not shake or
+  widen, and down a scope the gun's knock is not added to the pose, as the head rides back with the
+  gun. The kick, its time and its delay after the shot, a single shot's knock,
   widening and comeback, the roll, its cycle and the fade into it, and full auto's shake, pull-back
   and widening, are set in Aiming Overhaul's window in DevTools' overlay, opened with
   Home, and kept in `bin\aiming-overhaul.ini`.
@@ -177,44 +201,55 @@ both field by field with other mods' edits, reporting any clash.
   swings the gun. It fades in as the eye settles into the sights. A gun held far from the eye, like
   a pistol, has its sights too close together in dioptres for a blur you could see, and gets none,
   as a real eye nearly does.
-- **Scope shadow.** As the look turns, a soft dark crescent comes in from the eyepiece's rim on the
+- **Scope shadow.** As the look turns, a soft dark crescent comes in from the lens's rim on the
   side turned toward: some on a slow move of a few degrees a second, a deep one on a fast flick,
   easing off over a third of a second once the look is still, and gone when the scope comes down.
-  It needs the eyepiece, whose opening it shades.
-- **Eyepiece.** The engine draws a scope as a tube seen down its length, with the reticle and the
-  zoomed view far at its end. Here the tube is not drawn. Every scope looks the same size instead:
-  a pitch-black, out-of-focus body whose outer edge spans 80% of the screen's height, with a black
-  mount below it down to the screen's foot, and the zoomed view filling its opening. The Carl
-  Gustaf has no mount; its barrel shows right of the eyepiece instead, running in under it, as
-  far as the game draws it, black and further out of focus. The magnifying scopes are a plain ring, thin
-  on the Dart Rifle, the M1903 and the crossbow and thicker on the Dragunov, the AS50 and the Carl
-  Gustaf; the AR-16's and the MGL-140's, which are not round, also show their eyepiece's own shape.
-  The reticle is a new one, an image with its centre on the point of aim and its edge on the lens's
-  rim: a hunting duplex on the Dart Rifle, the M1903 and the crossbow, the M4 sight's range and lead
+  The clear part slides off the lens's centre as the eye strays off the scope's exit pupil, 4 mm.
+  While the scope is being raised its ocular shows only the dark tube; once the sights are up the
+  picture opens from the lens's middle over 0.4 s as the eye settles. The Scope shadow setting
+  turns all of that darkening off.
+- **Scope in the glass.** The engine draws a scope as a tube seen down its length, with the
+  reticle and the zoomed view far at its end. Here the gun and the arms stay drawn down a
+  magnifying scope, at a field of view of their own, and the scope's zoomed view shows only inside
+  the scope's ocular, its rear lens, as large as a common rifle scope's apparent field of 24
+  degrees. The eye sits on the scope's axis behind the lens, at the distance at which the lens fills
+  that field, and the field of view down every scope is the one at which that lens fills half the
+  screen's height, so every scope is as large on screen. Across the view the eye settles onto that
+  place over a moment, the first time for each gun quickly and after that slowly, so a quick turn, a kick or
+  sway takes the lens off the eye for a moment. Along the view the gun is held at that distance
+  every frame, so when a shot's animation throws the gun back, the head rides back with it. The
+  gun's knock of a single shot is not added to the pose down a scope for the same reason. The gun
+  and the scope's body are softly out of focus, the eye focused on the distance, by the same 8 mm
+  pupil as the iron sights' gun blur; the Gun blur setting covers both.
+  The lens shows the middle of the zoomed view, where a shot goes, so its picture moves only with
+  the aim, however the gun moves in the hands, and the reticle's centre is always on the shot.
+  The reticle is an image with its centre on the lens's centre and its edge on the lens's rim:
+  a hunting duplex on the Dart Rifle, the M1903 and the crossbow, the M4 sight's range and lead
   marks on the Carl Gustaf, a PSO-1 with its rangefinder on the Dragunov, a red tactical mil-scale
-  on the AS50, and a holographic chevron on the AR-16 and the MGL-140. The holographic one is lit: its strokes burn toward a hotter shade of their colour inside
-  and glow past their edges, adding light rather than covering. The magnification is unchanged. The view inside is seen through
-  glass: lines bow slightly toward the rim, colours part there the more the scope magnifies, the
-  rim darkens, and the coating tints it faintly. The scope is laid over the finished frame, after
-  the tone mapping, and lags behind the look as it turns, coming back over a third of a second once
-  the look is still. Each round fired kicks it back toward
-  the eye for a moment, as the stock comes back onto the shoulder: drawn 6 % bigger at its most and
-  back within 0.18 s, and on the M1903, Dragunov and AS50 by their own knock, harder and slower
-  back, the AS50's nearly three times as big and back in a second. The crossbow, whose mesh is one
-  part with no `SCOPE_HI` and which the game aims as iron sights down the scope on its model, gets
-  the eyepiece once its sights are wholly raised, and the crossbow is hidden behind it. Any other
-  scope on a weapon without the plugin's scope data, or whose mesh has no `SCOPE_HI` part, is drawn
-  as the game draws it.
-- **Surroundings.** Around the eyepiece the world is seen at the field of view the eye has without
-  a scope, as with both eyes open, while the eyepiece keeps the scope's magnified view. With the
-  eyepiece on too, the view does not zoom as the scope comes up: the gun comes to the eye, and the
-  magnification is there at once inside the eyepiece, so the world around it never changes. The
-  surroundings are evenly out of focus, as the other eye sees past a scope, going out of focus over
-  a quarter of a second as the eyepiece comes up, and the game's own radial blur toward the
-  screen's edges is left out. They are a second, cheaper view drawn by the
-  engine's water reflection renderer, at half the screen's size with less detail; the magnified
-  view inside stays the engine's own, and the engine draws none of it outside the eyepiece, as the
-  game's own scope tube hides what is behind it. So the scope costs little more than the game's.
+  on the AS50, and a holographic chevron on the AR-16 and the MGL-140. The holographic one is lit:
+  its strokes burn toward a hotter shade of their colour inside and glow past their edges, adding
+  light rather than covering. The view inside is seen through glass: lines bow slightly toward the
+  rim, colours part there the more the scope magnifies, the rim darkens, and the coating tints it
+  faintly. Weapon Customization's AR-16 scope on another gun shows its zoomed view in its glass as
+  every scope does. The crossbow, whose mesh is one part with no `SCOPE_HI` and which the game aims
+  as iron sights down the scope on its model, gets the lens once its sights are wholly raised. A
+  laser down a scope shows its dot only through the lens, where the lens shows its spot; the beam
+  is drawn from the gun as the gun is drawn. Any scope on a weapon without the plugin's lens data
+  is drawn as the game draws it.
+- **Surroundings.** Around the lens the world is seen unmagnified, as with both eyes open, while
+  the lens keeps the scope's magnified view. As the scope comes up the view eases, with the game's
+  own raise, to the field of view at which the lens fills half the screen's height, worked out from
+  the camera's unaimed one; the magnification comes in at once inside the lens when the sights are
+  wholly raised, so the world around it does not jump. The surroundings are evenly out of focus, as
+  the other eye sees past a scope: the view goes out of focus over 1.5 s from the start of the raise,
+  carried on by the surroundings once the lens opens, and comes back into focus over 0.3 s as the
+  scope goes down. The game's own radial blur toward the screen's edges is left out. The lens, the
+  surroundings and the hidden depth are drawn for each frame by whether that frame draws the world
+  zoomed (the gun's own projection, and the second view's field of view), not by the game's state,
+  which runs a frame or two ahead of what is drawn. The surroundings are a second, cheaper view
+  drawn by the
+  engine's water reflection renderer, at that unmagnified field of view and half the screen's size
+  with less detail; the engine draws the magnified view only where the lens shows it.
 - **Tracers.** Only the belt-fed machine guns fire them, as their belts are linked: one round in
   five from the M249 and the mounted M249s and M2s, one in four from the PKM. The player's own
   shots are included, which the game never draws. A tracer flies at 350 m/s with a streak short enough to be seen crossing even a near
@@ -223,6 +258,25 @@ both field by field with other mods' edits, reporting any clash.
   brighter than white so that it blooms, smooth at any angle, and a few pixels wide however far off
   it is. Its colour is the round's, core included: a NATO round's tracer burns orange-red, a Soviet
   round's, from the PKM, green. A ricochet keeps its round's colour.
+- **Laser pointer.** A gun whose data has `AimingOverhaul.Laser` set to 1 (Weapon Customization
+  sets it while a laser is fitted, with the emitter's place in `AimingOverhaul.LaserX`, `LaserY`
+  and `LaserZ`, in the gun's model space) shows a red spot where its barrel points. The spot is one
+  of the engine's own scene lights: a red spot light from the emitter along the gun's +y, 2.5 mrad
+  across, casting shadows, so it lights the first thing in its way, grass blades as much as a wall.
+  RealTrees are kept out of it: the engine lights a whole tree with any light whose cone touches
+  the tree's bounds, so the light's group carries bit 8 beside the game's 0x80, and a hook on the
+  engine's light picking (`FUN_10383900`) drops a light with that bit from a RealTree batch's
+  draws, whose group mask has bit 3 (`docs/docs/engine-internals/entity-instancing.md`). Over it
+  goes a glare where a ray along the barrel lands, up to 300 m: the real spot, 2 mm across plus
+  0.5 mrad a metre, never under 5 px, washed out by what is behind it: the frame around it is read,
+  and on a sunlit wall beyond a few dozen metres it is gone. Down the sights the glare and the beam
+  are left out wherever the gun's depth, as drawn that frame, covers the pixel or the depth texels
+  around it, so the gun hides the dot; down a scope whose picture is in its lens the lens decides. The light and the glare are at full
+  strength out to 20 m and fall as the distance to the power -1.5 past it, so at night the dot is
+  dimmer at 40 m, faint at 80 m and nearly gone at 130 m. It has a faint speckle. A very faint beam
+  runs from the emitter to the dot, day and night. While it is on, a shot leaves the muzzle along the
+  barrel with the game's spread on top, in place of the lean's and the recoil's own bend of it.
+  Without the key nothing changes.
 - **Muzzle flash.** A shot's light reaches 5 m, two and a half times the game's, so it lights the
   walls and ground around the shooter. Each gun's flash, as the player and as anyone else sees it,
   is sized to its round, its barrel and its muzzle: the M16's birdcage and the FAL's, G3's and
@@ -251,8 +305,7 @@ there. The guns that keep the game's recoil have `AimingOverhaul.RecoilReturns` 
 their archetype, and the shotguns, whose kick is dropped, `AimingOverhaul.RecoilDropped`, both
 written by `data\fragments.py`. The shot shake is `src/shot_shake.cpp`, struck by
 the same kicks and turning the view through the camera's angular offset in `src/engine/aim.cpp`;
-its knock of each shot moves the arms in the same pass as the lean and gives a scope's eyepiece its
-kick;
+its knock of each shot moves the arms in the same pass as the lean;
 the round's push is read from the weapon's `Cartridge.*` entity data in `src/cartridge.cpp`, and
 whether a gun fires full auto is the engine's own answer, read in `src/engine/fire.cpp`. Each weapon's
 values, the window and its file are `src/tuning.cpp`, drawn through DevTools' overlay API. Dirt in the
@@ -260,7 +313,7 @@ eye is `src/dirt.cpp`, from each bullet's impact as the engine spawns its puff, 
 `src/engine/impact.cpp`, drawn over the finished frame with `src/shaders/dirt.fx`. Being hit is
 `src/hit.cpp`, from the player's damage as the engine deals it, in `src/engine/damage.cpp`; its punch
 goes through the same camera offsets, and the rest is drawn over the finished frame with
-`src/shaders/hit.fx`, the double image from the frame copy the eyepiece's glass also uses. Full
+`src/shaders/hit.fx`, the double image from a frame copy. Full
 auto's arms shake and pull-back are `src/recoil.cpp`, moving the arms in the same pass as the lean
 and bending the shot to where they point; its widening is the shot shake's, applied where
 `src/engine/aim.cpp` works the field of view out again. The health's look is `src/health.cpp` with `src/shaders/health.fx`,
@@ -268,26 +321,41 @@ fed by each frame on foot and by the damage hook. The blur
 draws the gun's own
 depth pass a second time into a depth texture of its own, in `src/engine/weapon_draws.cpp`, and the
 blur and the scope shadow draw at the end of the pass the gun's colour is drawn in, before the
-bloom, in `src/blur.cpp` and `src/scope_shadow.cpp`.
-The eyepiece drops the engine's scope and draws its own over the finished frame, in
-`src/eyepiece.cpp`. What it draws for a scope is its weapon's archetype's entity data, read in
-`src/scopes.cpp`, and which of the weapon's draws are the scope is read from the engine's own
-mesh, in `src/engine/weapon_mesh.cpp`. The reticles are plain PNGs beside the plugin,
+bloom, in `src/blur.cpp` and `src/scope_shadow.cpp`; while a lens is up the blur focuses the gun on
+the distance, and the shadow is drawn at the same point as the lens.
+The lens is `src/eyepiece.cpp`. It finds the ocular each frame from the gun's root matrix on the
+game thread, settles the eye through the gun's `CameraOffsetIronsight`, copies the zoomed world as
+the gun's colour pass begins, before the surroundings are laid down, and draws it through the glass,
+`src/shaders/glass.fx`, at the end of the last pass with a first-person draw, so it covers the
+model's own glass and reticle; the reticle goes over the finished frame. The engine's
+`CFCXWeapon::ShowHiResScope` is hooked in `src/engine/hires_scope.cpp`, so a gun with a lens keeps
+its parts drawn while the engine still treats the sight picture as up. `src/engine/weapon_draws.cpp`
+draws the gun and arms at the unzoomed field of view under a zoomed world, scaling the projection's
+x and y in the placing registers, and moves them along the view to keep the eye's distance; while a
+lens is up the engine's own depth pass of the gun is skipped, so the world is shaded behind the gun
+where the lens shows it. What the lens draws for a scope is its weapon's archetype's entity data,
+read in `src/scopes.cpp`.
+The reticles are plain PNGs beside the plugin,
 `layer\plugins\aiming-overhaul\reticles\*.png`, installed into `bin\plugins\aiming-overhaul\reticles\`
 and read in `src/engine/image_file.cpp`; replacing one replaces what that scope shows. The second
 view is drawn in `src/engine/second_view.cpp` and laid down as the gun's colour pass begins, in
-`src/surroundings.cpp`, which also hides the magnified view outside the eyepiece from the world's
-passes, with depth drawn in the gun's depth pass. The player's own tracers, a streak's length against its shot, and the
+`src/surroundings.cpp`, which also hides the magnified view from the world's passes outside the
+lens: at the gun's first depth draw it writes depth just behind the gun's squeezed range over the
+screen, all but a hole around the view's middle as large as the lens last opened. The player's own tracers, a streak's length against its shot, and the
 ricochets are in `src/tracers.cpp`, and the streak is drawn in `src/streak.cpp` with
 `src/shaders/tracer.fx`, in the draws that bind the Direct3D texture the engine's tracer texture
-resource holds. Which guns fire tracers, their speed and their streaks' longest length, and the
-scopes the plugin draws losing the engine's iron-sight effect and its random spread down the
-sights, so a scoped shot goes where the reticle is, are weapon data: `WeaponProperties` fragments
-under `layer\mods\`. So is each scope's reticle, eyepiece shape, rim, lens centre, raise
-and size: `AimingOverhaul.Scope*` keys in a `CFCSEDataComponent` on its `weapons` archetype, the
-reticle as an image path under `bin\plugins` with `ScopeReticleLit` for one lit from within, and
-`ScopeMount` 0 for a scope with no black mount below its eyepiece and `ScopeBarrel` 1 for one
-with the gun's barrel right of it. A gun
+resource holds. Which guns fire tracers, their speed and their streaks' longest length are weapon
+data: `WeaponProperties` fragments under `layer\mods\`. The scopes the plugin draws lose the
+engine's iron-sight effect and its random spread down the sights, so a scoped shot goes where the
+reticle is: `src/sight_effects.cpp` takes both off while a gun with a drawn scope is in the
+player's hands, and puts them back for the same gun on its iron sights or a holographic sight,
+the stock values staying in the weapon's data. Each scope's reticle and lens:
+`AimingOverhaul.Scope*` keys in a `CFCSEDataComponent` on its `weapons` archetype, the reticle as an
+image path under `bin\plugins` in `ScopeReticle` with `ScopeReticleLit` for one lit from within,
+`ScopeOcularX`, `ScopeOcularY` and `ScopeOcularZ` the ocular's centre in the gun's model space in
+metres, +y toward the muzzle, and `ScopeOcularRadius` its radius in metres (a scope without it has
+no lens). A holographic sight has
+`AimingOverhaul.Holo` and `HoloWindow.*`. A gun
 whose breath can be held, and whose scope sways harder, has `AimingOverhaul.HoldBreath` set to 1
 there, and every weapon has its weight in kilograms, `AimingOverhaul.Weight`; a weapon without one
 weighs 3.5. A gun that fires Soviet rounds has `AimingOverhaul.SovietTracer` set to 1, and its
@@ -344,22 +412,22 @@ On the plugin's page in the Mod Configuration Menu, stored under `[AimingOverhau
 | Gun blur | Yes / No | Yes |
 | Iron sight zoom | Yes / No | Yes |
 | Scope shadow | Yes / No | Yes |
-| Scope eyepiece | Yes / No | Yes |
-| Scope surroundings | Yes / No | Yes |
+| Scope in the glass | Yes / No | Yes |
 | Tracers | Yes / No | Yes |
 
 With Sway off neither the eye nor the aim drifts, and there is nothing for the breath to steady.
 With Hold breath off, sprint down the sights does what the game does with it. With Inertia
-off, the arms slide behind a turn as the game has them, sideways only; a scope's eyepiece still
-lags. With Gun low after sprint off, the gun comes up, fires and aims as soon as the sprint ends,
+off, the arms slide behind a turn as the game has them, sideways only. With Gun low after sprint off, the gun comes up, fires and aims as soon as the sprint ends,
 as in the game. With Recoil that stays off, the game's recoil comes back as it was and a
 burst no longer spreads, shakes or pulls the gun back. With Shot shake off, the view holds still as the gun fires. With Dirt in the eye off, no round throws dirt. With Being hit off, a hit shows only what the game shows. With Health in
 the picture off, the picture keeps its colour at any health. How quickly the player gets going is the player data's, and stays. With
 Iron sight zoom
 off, the view keeps its field of view down a gun's iron sights; a scope and the monocular still
-magnify. With Tracers off, the player's shots leave none again, none ricochets, and they are drawn as the game
+magnify. With Scope in the glass off, a scope shows the game's own sight picture, the gun and arms
+hidden, and zooms in as the game does. With Tracers off, the player's shots leave none again, none ricochets, and they are drawn as the game
 draws them. Which guns fire them and how fast they fly are the weapon data's, and stay; so does the
-scopes' lost iron-sight effect, whatever the scope settings.
+scopes' lost iron-sight effect, whatever the scope settings. A scope's effect and spread are off
+in code, with the scope, not in data.
 
 With DevTools installed, its overlay has an Aiming Overhaul window, which sets the sway down the
 sights, dirt in the eye, being hit, the health's look and the shot shake for each weapon while the
@@ -421,7 +489,7 @@ round and its push, and what its last shot shook.
 | Single shot delay | seconds from the shot until the kick starts | 0.102 | 0.1 | 0.1 |
 | Single shot kickback | metres a single shot knocks the gun back | 0 | 0 | 0 |
 | Single shot view widening | percent wider a single shot makes the field of view | 0 | 0 | 0 |
-| Kickback comeback | seconds a single shot's knock and every gun's eyepiece kick take to come back | 0.18 | 0.18 | 0.18 |
+| Kickback comeback | seconds a single shot's knock takes to come back | 0.18 | 0.18 | 0.18 |
 | Full auto roll | degrees either way per newton-second | 0.133 | 0.103 | 0.103 |
 | Full auto roll cycle | seconds for a roll clockwise and back | 0.08 | 0.08 | 0.08 |
 | Kick to roll fade | seconds of a burst over which the kick gives way to the roll | 0.11 | 0.11 | 0.11 |

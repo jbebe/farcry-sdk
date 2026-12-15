@@ -3,6 +3,8 @@
 // See docs/docs/engine-internals/first-person-aiming.md.
 #include "engine/aim.h"
 
+#include "dunia/inventory.h"
+#include "dunia/player.h"
 #include "ease.h"
 #include "engine/entity_name.h"
 #include "engine/memory.h"
@@ -18,6 +20,7 @@
 
 namespace {
     using AimingOverhaul::Field;
+    using AimingOverhaul::Aim::HasScope;
 
     // All __thiscall, which a free function spells __fastcall with an unused EDX.
     using UpdateFn = void(__fastcall*)(uint8_t* camera, void* unused, float seconds, uint32_t flags);
@@ -55,6 +58,9 @@ namespace {
     constexpr ptrdiff_t kSecondBase = 4;
     // The scene camera's position in the world.
     constexpr ptrdiff_t kScenePosition = 0x08;
+    // And its pitch up and yaw left, in radians.
+    constexpr ptrdiff_t kScenePitch = 0x6C;
+    constexpr ptrdiff_t kSceneYaw = 0x74;
     // An entity's binding to what it hangs from.
     constexpr ptrdiff_t kEntityBinding = 0x78;
 
@@ -65,13 +71,11 @@ namespace {
     // Also in it, two eased fields of view, each with how far the view has gone to it: another's,
     // and the iron sights', which the weapon's transition curve takes from nought to one.
     constexpr ptrdiff_t kIronsightWeight = 0xF0;
-    constexpr ptrdiff_t kIronsightFov = 0xF4;
     constexpr ptrdiff_t kOtherWeight = 0x10C;
     constexpr ptrdiff_t kOtherFov = 0x110;
 
     // CFCXWeapon: the scope picture as last asked for, and whether the weapon has one.
     constexpr ptrdiff_t kScopeShown = 0x84;
-    constexpr ptrdiff_t kHiResScope = 0x85;
 
     // Seconds to settle into the sights, and to let go of them.
     constexpr float kSettle = 0.4f;
@@ -81,7 +85,7 @@ namespace {
     constexpr float kFastestTurn = 10.0f;
 
     // The scope's far end swings against the turn. Turns slower than kSlowTurn radians a second
-    // hardly move it; past that it moves kSwingPerTurn opening radii per radian a second, and
+    // hardly move it; past that it moves kSwingPerTurn lens radii per radian a second, and
     // kMostSwing at most.
     constexpr float kSlowTurn = 0.03f;
     constexpr float kSwingPerTurn = 3.0f;
@@ -89,7 +93,9 @@ namespace {
 
     AimingOverhaul::Aim::FrameFn g_frame = nullptr;
     AimingOverhaul::Aim::FollowWeaponFn g_followWeapon = nullptr;
+    AimingOverhaul::Aim::PlacedFn g_placed = nullptr;
     std::atomic<bool> g_zoomAtOnce{true};
+    std::atomic<float> g_scopeView{1.0f};
     std::atomic<bool> g_ironsightZoom{true};
     // Whether the gun's iron-sight flag started the iron-sight field of view under way.
     bool g_gunSights = false;
@@ -101,16 +107,15 @@ namespace {
     std::atomic<bool> g_aiming{false};
 
     std::atomic<float> g_magnification{1.0f};
+    std::atomic<float> g_fov{1.0f};
+    std::atomic<uint8_t*> g_playerPawn{nullptr};
 
-    // The equipped weapon as last seen, its name, how many times it has changed, how far the eye
-    // comes forward as its scope is raised, if the plugin draws that, whether the engine never shows
-    // that scope's sight picture, and the iron sights' weight the raise began at.
+    // The equipped weapon as last seen, its name, how many times it has changed, and whether the
+    // engine never shows its scope's sight picture.
     uint8_t* g_weapon = nullptr;
     char g_weaponName[64] = {};
     std::atomic<uint32_t> g_weaponChanges{0};
-    float g_raiseReach = 0.0f;
     bool g_sightsScope = false;
-    float g_raiseFrom = 0.0f;
 
     // What was added to the eye and the view during the camera update under way, and to which
     // camera.
@@ -146,24 +151,18 @@ namespace {
     std::atomic<float> g_turnedUp{0.0f};
     AimingOverhaul::Aim::Turning g_turning = {};
 
-    // Notes the equipped weapon's name each time it changes, and its scope's raise.
+    // Notes the equipped weapon's name each time it changes.
     void FollowWeapon(uint8_t* weapon) {
         if (weapon != g_weapon) {
             g_weapon = weapon;
             AimingOverhaul::EntityName::Read(weapon, g_weaponName);
             g_weaponChanges++;
         }
-        const AimingOverhaul::Aim::Followed followed = g_followWeapon(weapon);
-        g_raiseReach = followed.raiseReach;
-        g_sightsScope = followed.sightsScope;
+        g_sightsScope = g_followWeapon(weapon);
     }
 
-    // Whether the weapon has a scope's sight picture, and whether that is up: the engine's as it
-    // shows it, or for a scope the engine never shows, once the sights are wholly raised.
-    bool HasScope(uint8_t* weapon) {
-        return weapon != nullptr && Field<uint8_t>(weapon, kHiResScope) != 0;
-    }
-
+    // Whether that sight picture is up: the engine's as it shows it, or for a scope the engine
+    // never shows, once the sights are wholly raised.
     bool SightPictureUp(uint8_t* weapon, uint8_t* data) {
         if (!HasScope(weapon)) {
             return false;
@@ -204,6 +203,7 @@ namespace {
             return;
         }
 
+        g_playerPawn = pawn;
         uint8_t* data = AimingOverhaul::Pawn::Data(pawn);
         const bool sights = AimingOverhaul::Pawn::Is(pawn, AimingOverhaul::Pawn::kIronsight);
         uint8_t* weapon = g_equippedWeapon(data + kInventory);
@@ -223,19 +223,11 @@ namespace {
         g_aiming = settled > 0.0f || scope;
         FollowLook(pawn, data, seconds);
 
-        // Down the iron sights the eye drifts off the gun. To a scope it comes forward only while the
-        // scope is raised, and the gun is lowered as the game lowers it.
-        const float weight = std::clamp(Field<float>(data, kIronsightWeight), 0.0f, 1.0f);
-        const bool raising = HasScope(weapon) && g_zoomAtOnce && sights && !scope;
-        if (!raising) {
-            g_raiseFrom = weight;
-        }
-        const float raised =
-            raising && g_raiseFrom < 1.0f ? (weight - g_raiseFrom) / (1.0f - g_raiseFrom) : 0.0f;
+        // Down the iron sights the eye drifts off the gun.
         const AimingOverhaul::Aim::Adjust adjust = g_frame(pawn, seconds);
         g_added = {adjust.drift.right * settled + adjust.eye.right,
                    adjust.drift.up * settled + adjust.eye.up};
-        g_addedAhead = g_raiseReach * raised + adjust.eye.ahead;
+        g_addedAhead = adjust.eye.ahead;
         g_addedPitch = adjust.pitch;
         g_addedRoll = adjust.roll;
         g_widened = adjust.wider;
@@ -244,8 +236,9 @@ namespace {
     }
 
     // The field of view worked out again: with a scope's magnification wholly in while its sight
-    // picture is up and wholly out while it is not, so that it never eases in over the raise; and
-    // with no iron-sight zoom at all for a gun where that is switched off.
+    // picture is up and wholly out while it is not, so that it never eases in over the raise, the
+    // view easing instead to the scope view's field of view; and with no iron-sight zoom at all for a
+    // gun where that is switched off.
     void Rezoom(uint8_t* camera, uint8_t* pawn) {
         uint8_t* data = AimingOverhaul::Pawn::Data(pawn);
         uint8_t* weapon = g_equippedWeapon(data + kInventory);
@@ -259,7 +252,7 @@ namespace {
             return;
         }
         const float base = Field<float>(camera, kBaseFov);
-        const float scoped = Field<float>(data, kIronsightFov);
+        const float scoped = Field<float>(data, Dunia::CPawn::kIronsightFieldOfView);
         float fov = base;
         fov += (Field<float>(data, kOtherFov) - fov) * Field<float>(data, kOtherWeight);
         if (scope) {
@@ -267,6 +260,8 @@ namespace {
             if (!g_zoomAtOnce) {
                 return;
             }
+            const float view = 2.0f * std::atan(std::tan(0.5f * fov) * g_scopeView);
+            fov += (view - fov) * Field<float>(data, kIronsightWeight);
             fov += (scoped - fov) * (SightPictureUp(weapon, data) ? 1.0f : 0.0f);
         }
         Field<float>(camera, kFov) = fov + Field<float>(camera, kFovNoise);
@@ -280,6 +275,7 @@ namespace {
         }
         Rezoom(camera, pawn);
         Field<float>(camera, kFov) *= 1.0f + g_widened;
+        g_fov = Field<float>(camera, kFov);
     }
 
     void __fastcall UpdateDetour(uint8_t* camera, void* unused, float seconds, uint32_t flags) {
@@ -290,14 +286,20 @@ namespace {
         }
         uint8_t* component = camera - kSecondBase;
         if (component == g_playerCamera()) {
-            const float* eye = &Field<float>(g_sceneCamera(component), kScenePosition);
+            uint8_t* scene = g_sceneCamera(component);
+            const float* eye = &Field<float>(scene, kScenePosition);
             std::copy(eye, eye + 3, g_eye);
             g_eyePlaced = true;
+            const float pitch = Field<float>(scene, kScenePitch);
+            const float yaw = Field<float>(scene, kSceneYaw);
+            const float level = std::cos(pitch);
+            const float forward[3] = {-std::sin(yaw) * level, std::cos(yaw) * level, std::sin(pitch)};
+            g_placed(g_eye, forward);
         }
     }
 }
 
-bool AimingOverhaul::Aim::Install(FrameFn frame, FollowWeaponFn followWeapon) {
+bool AimingOverhaul::Aim::Install(FrameFn frame, FollowWeaponFn followWeapon, PlacedFn placed) {
     const FCSE_PluginAPI* api = FCSE::ApiPointer();
     if (!g_update || !g_updateCameraOffset || !g_equippedWeapon || !g_playerCamera ||
         !g_sceneCamera) {
@@ -307,6 +309,7 @@ bool AimingOverhaul::Aim::Install(FrameFn frame, FollowWeaponFn followWeapon) {
 
     g_frame = frame;
     g_followWeapon = followWeapon;
+    g_placed = placed;
     if (!Hook(g_update.address(), &UpdateDetour, &g_originalUpdate)) {
         return false;
     }
@@ -325,6 +328,10 @@ void AimingOverhaul::Aim::SetZoomAtOnce(bool atOnce) {
     g_zoomAtOnce = atOnce;
 }
 
+void AimingOverhaul::Aim::SetScopeView(float ratio) {
+    g_scopeView = ratio;
+}
+
 void AimingOverhaul::Aim::SetIronsightZoom(bool enabled) {
     g_ironsightZoom = enabled;
 }
@@ -335,6 +342,18 @@ const char* AimingOverhaul::Aim::WeaponName() {
 
 uint32_t AimingOverhaul::Aim::WeaponChanges() {
     return g_weaponChanges;
+}
+
+bool AimingOverhaul::Aim::HasScope(uint8_t* weapon) {
+    return weapon != nullptr && Field<uint8_t>(weapon, Dunia::CFCXWeapon::kUseHiResScope) != 0;
+}
+
+uint8_t* AimingOverhaul::Aim::PlayerPawn() {
+    return g_playerPawn;
+}
+
+float AimingOverhaul::Aim::Fov() {
+    return g_fov;
 }
 
 float AimingOverhaul::Aim::Settled() {
@@ -353,22 +372,25 @@ bool AimingOverhaul::Aim::Aiming() {
     return g_aiming;
 }
 
+void AimingOverhaul::Aim::Forget() {
+    g_weapon = nullptr;
+    g_lookPawn = nullptr;
+}
+
 AimingOverhaul::Aim::Turning AimingOverhaul::Aim::Turned() {
     return g_turning;
 }
 
 AimingOverhaul::Aim::Swing AimingOverhaul::Aim::ScopeSwing() {
-    return SwingOf({g_turnedRight, g_turnedUp});
-}
-
-AimingOverhaul::Aim::Swing AimingOverhaul::Aim::SwingOf(Turning turn) {
-    const float speed = std::hypot(turn.right, turn.up);
+    const float right = g_turnedRight;
+    const float up = g_turnedUp;
+    const float speed = std::hypot(right, up);
     if (speed <= 0.0f) {
         return {};
     }
     const float eased = speed * speed / (speed + kSlowTurn);
     const float swing = AimingOverhaul::SoftLimit(eased * kSwingPerTurn, kMostSwing) / speed;
-    return {-turn.right * swing, turn.up * swing};
+    return {-right * swing, up * swing};
 }
 
 float AimingOverhaul::Aim::Magnification() {

@@ -202,8 +202,8 @@
                 <value name="bIronsightCanPrepare" type="Bool">False</value>
                 <value name="archTransitionCurve" type="String">weapons.AimCurves.SniperFOVCurve</value>
                 <value name="archAnimPlaybackCurve" type="String"></value>
-                <value name="text_IronsightFX" type="String"></value>
-                <value name="IronsightFX" type="Hash">FFFFFFFF</value>
+                <value name="text_IronsightFX" type="String">ironsightfx</value>
+                <value name="IronsightFX" type="Hash">ED63A53E</value>
               </object>
               <object type="enumJamType">
                 <object type="enum">

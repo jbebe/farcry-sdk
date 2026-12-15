@@ -165,16 +165,17 @@ A weapon with no `_Merc` variant has a second advantage: **no NPC spawns with it
 rig mismatches cannot bite you, and the new model appearing in your hands is unambiguous proof the
 change worked rather than ambient noise.
 
-### A scope can be preserved, not added
+### A scope can be kept, or added
 
 All four scoped rifles — Dart Rifle, Dragunov, AS50, M1903 — ship a `SCOPE_HI` mesh part and
 `CFCXWeapon.bUseHiResScope = True`. Replacing one scoped rifle with another keeps the scope, on one
 condition: your mesh has to supply a complete `SCOPE_HI` sight picture, because [that part is the
 entire zoomed view](#e-scope_hi-is-drawn-instead-of-the-rest-of-the-gun).
 
-Adding a scope to a weapon that has none is **not achievable with the current toolchain**. It needs
-a new `SCOPE_HI` part, and `tools/BlenderFC2` 0.1.0 can add a part only to a single LOD — the scope
-would vanish as soon as the weapon dropped to LOD1.
+A scope can be added to a weapon that has none. The scope picture needs a `SCOPE_HI` part: a node in
+the `.xbg` and an entry for it on each of the gun's archetypes, with `bUseHiResScope` set
+([a weapon's parts](../engine-internals/first-person-aiming.md#a-weapons-parts)). A part that stops
+at LOD0 draws in first person only, which is where a sight picture is seen.
 
 ## Step 2 — stand up the layer, and prove it reaches the game
 
@@ -338,28 +339,31 @@ The identity is three fields — `Name`, `hidName` and `disEntityId`, taken from
 
 ### Why it has to be a copy: the archetype names the parts to draw
 
-**The engine does not draw whatever the `.xbg` contains.** The archetype carries a baked description
-of the model, and only what *it* names is drawn. Two parallel lists live inside it:
+**The engine does not draw whatever the `.xbg` contains.** The archetype's `CGraphicComponent`
+carries one **resource entry per part** — `hidIndex`, `objModel` (CRC32 of the `.xbg` path),
+`hidMeshName`, `hidNodeName` (CRC32 of the part name) and `hidNodeNameLOD0` (CRC32 of
+`<PART>_LOD0`) — and only a part an entry makes is drawn (RE-verified; what each field becomes is
+under [a weapon's parts](../engine-internals/first-person-aiming.md#a-weapons-parts)).
 
-1. A **resource entry per part** — `hidIndex`, `objModel` (CRC32 of the `.xbg` path), `hidMeshName`,
-   `hidNodeName` (CRC32 of the part name) and `hidNodeNameLOD0` (CRC32 of `<PART>_LOD0`).
-2. A **baked `GraphicComponent`** inside `CFileDescriptorComponent.hidDescriptor`, an Rml blob: one
-   `<object index meshName boneName bboxMin bboxMax>` per part, a `<resource fileName bbox>`, a
-   `RigidPhysComponent` naming the `.hkx`, and **a full `<skeleton>` copy with every bone's position
-   and rotation**.
+The archetype also holds a **baked `GraphicComponent`** inside `CFileDescriptorComponent.hidDescriptor`,
+an Rml blob: one `<object index meshName boneName bboxMin bboxMax>` per part, a
+`<resource fileName bbox>`, a `RigidPhysComponent` naming the `.hkx`, and **a full `<skeleton>` copy
+with every bone's position and rotation**. It does not decide what is drawn: the part list is read
+from the resource entries, and the descriptor path runs only while loading from file descriptors,
+which retail does not (RE-verified).
 
-Change the three animation fields on the Dart Rifle's own archetype and all of that still describes
-a dart rifle:
+Change the three animation fields on the Dart Rifle's own archetype and the entries and the baked
+copy still describe a dart rifle:
 
 | | Dart Rifle, animation fields changed | Dragunov |
 | --- | --- | --- |
 | `fileSkeleton` / `sPartName` / `iAnimationValue` | correct | same |
-| baked objects | FRAME, CLIP, SLIDE, SCOPE_HI | CLIP, FRAME, SCOPE_HI, SLIDE, **ACCESSORY02** |
+| resource entries | FRAME, CLIP, SLIDE, SCOPE_HI | CLIP, FRAME, SCOPE_HI, SLIDE, **ACCESSORY02** |
 | baked skeleton | **the Dart Rifle's own bones**, incl. `FX_CASING` and `Dart_Rifle_DART` | the Dragunov's |
 
-`ACCESSORY02` would never be drawn — the suppressor and handguard missing in every build, with no
-amount of mesh work able to fix it — and `SCOPE_HI`, though listed, would carry the Dart Rifle's
-bone position and a 3 cm bounding box, so the zoomed view could not work.
+`ACCESSORY02` would never be drawn, because no entry makes it: the suppressor and handguard missing
+in every build, with no amount of mesh work able to fix it. `SCOPE_HI`, though listed, would carry
+the Dart Rifle's bone position and a 3 cm bounding box, so the zoomed view could not work.
 
 Two details for when you do touch the lists:
 
@@ -1092,7 +1096,7 @@ magazine's box on the frame.
 
 :::danger[The pickup is a different archetype, with its own part list]
 `pickups.Weapons.<Weapon>_new` and its `.Dropped`, `.WeaponStorage` and `.Multi` variants carry
-**their own baked part lists**. The Dart Rifle's names four parts, so a five-part weapon lying on
+**their own resource entries**. The Dart Rifle's names four parts, so a five-part weapon lying on
 the ground has no barrel or suppressor at close range — and grows them back as you walk away,
 because LOD1 and below fold `ACCESSORY02` into `FRAME`. That combination is the signature of this
 bug and not of a LOD problem.
@@ -1305,7 +1309,7 @@ acquired with. Then check the five things the whole job was aiming at:
 | --- | --- |
 | Old stats, old name, nothing changed at all | the archetype edit went into a container the game does not read, or the weapon was already in inventory |
 | New mesh, old behaviour | the weapon was already in inventory — re-acquire it |
-| A whole section of the gun missing at every range | the archetype's baked part list does not name that part; copy the donor's archetype whole |
+| A whole section of the gun missing at every range | the archetype's resource entries make no such part; copy the donor's archetype whole |
 | Missing section on the dropped weapon only, back at distance | the [pickup archetypes](#step-7--the-weapon-on-the-ground) still carry the old part list |
 | The gun tears itself apart on reload | geometry on the wrong bone — re-read the [motion table](#c-find-out-which-part-is-which) |
 | Rear of the weapon disappears at some angles | the [baked boxes](#step-6--regenerate-the-baked-bounding-boxes) are still the donor's |
@@ -1321,8 +1325,8 @@ acquired with. Then check the five things the whole job was aiming at:
 
 ## Known constraints, collected
 
-- **The archetype, not the mesh, decides what is drawn.** A part the archetype's baked descriptor
-  does not name is never drawn, however complete the `.xbg` is.
+- **The archetype, not the mesh, decides what is drawn.** A part the archetype's resource entries
+  do not make is never drawn, however complete the `.xbg` is.
 - **The container is `worlds\<world>\generated\entitylibrary.fcb` — the suffix-less one — and it is
   per world.** Patch `world1` and `world2` both. `_full` is never read in single-player.
 - **The hands are fixed** by `iAnimationValue`. Fit the gun to them — and the scope eyepiece too,

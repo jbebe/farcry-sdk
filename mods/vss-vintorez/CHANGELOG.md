@@ -3,6 +3,13 @@
 Notable changes to the VSS Vintorez, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Changed
+- **The PSO shows its zoomed view in its own glass with Aiming Overhaul.** The scope data gives
+  Aiming Overhaul the VSS's own ocular, measured on its mesh, in place of the old eyepiece values.
+  Needs the Aiming Overhaul that brings scopes in the glass.
+
 ## [1.1.2] - 2026-12-01
 
 ### Fixed

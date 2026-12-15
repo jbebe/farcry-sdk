@@ -23,8 +23,7 @@ struct Values {
     float pullBack = 0.03f;
     float fovKick = 1.5f;
     // How far a single shot knocks the gun back, in metres, and how much wider it kicks the field
-    // of view, in percent; and the seconds both take to come back, as a scope's eyepiece kick does
-    // on every gun.
+    // of view, in percent; and the seconds both take to come back.
     float kickBack = 0.0f;
     float kickWiden = 0.0f;
     float kickReturn = 0.18f;

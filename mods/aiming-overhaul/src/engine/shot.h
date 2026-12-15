@@ -6,9 +6,9 @@
 
 namespace AimingOverhaul::Shot {
 
-// Moves the shot `pawn` fires from `origin` along `direction`, a unit vector, both in the world, if
-// it is to leave from elsewhere or go another way.
-using MoveFn = void (*)(uint8_t* pawn, float origin[3], float direction[3]);
+// Moves the shot `pawn` fires with the bullet strategy `strategy` from `origin` along `direction`, a
+// unit vector, both in the world, if it is to leave from elsewhere or go another way.
+using MoveFn = void (*)(uint8_t* pawn, uint8_t* strategy, float origin[3], float direction[3]);
 
 // False, and logged, when the shot cannot be hooked.
 bool Install(MoveFn move);

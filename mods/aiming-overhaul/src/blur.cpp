@@ -1,8 +1,10 @@
-// The gun out of focus down the iron sights, the eye focused on the front sight. The focus is found
-// on the front sight, and the gun blurred by how far each part is from it, past its own edge too.
+// The gun out of focus down the iron sights, the eye focused on the front sight, and down a scope's
+// lens, the eye focused on the distance. The gun is blurred by how far each part is from the focus,
+// past its own edge too.
 #include "blur.h"
 
 #include "engine/aim.h"
+#include "eyepiece.h"
 #include "engine/render_target.h"
 #include "engine/screen_draw.h"
 #include "engine/shader.h"
@@ -128,8 +130,9 @@ namespace {
                        g_halves[1], into.surface, width, height);
     }
 
+    // `distance`: focused on the distance rather than the front sight.
     void Draw(const AimingOverhaul::Frame::Pass& pass,
-              const AimingOverhaul::WeaponDraws::Depth& depth, float settled) {
+              const AimingOverhaul::WeaponDraws::Depth& depth, float settled, bool distance) {
         IDirect3DDevice9* device = pass.device;
         D3DSURFACE_DESC scene = {};
         pass.target->GetDesc(&scene);
@@ -160,7 +163,7 @@ namespace {
         const float constants[kConstantCount * 4] = {
             lens, settled, refocusOut, refocusIn,
             0.0f, 0.0f, 0.0f, 0.0f,
-            1.0f / halfWidth, 1.0f / halfHeight, 0.0f, 0.0f,
+            1.0f / halfWidth, 1.0f / halfHeight, distance ? depth.projection.depthScale : 0.0f, 0.0f,
         };
         const AimingOverhaul::Target& focusNow = g_focus[g_focusIndex];
         const AimingOverhaul::Target& focusBefore = g_focus[g_focusIndex ^ 1];
@@ -210,7 +213,8 @@ namespace {
 }
 
 void AimingOverhaul::Blur::OnGunPass(const Frame::Pass& pass, const WeaponDraws::Depth& depth) {
-    const float settled = g_enabled ? Aim::Settled() : 0.0f;
+    const bool lens = WeaponDraws::ZoomedFrame();
+    const float settled = !g_enabled ? 0.0f : lens ? Aim::Scoped() : Aim::Settled();
     if (settled <= 0.0f) {
         return;
     }
@@ -220,7 +224,7 @@ void AimingOverhaul::Blur::OnGunPass(const Frame::Pass& pass, const WeaponDraws:
         g_focusWeapon = changes;
         g_focusFresh = true;
     }
-    Draw(pass, depth, settled);
+    Draw(pass, depth, settled, lens);
 }
 
 void AimingOverhaul::Blur::SetEnabled(bool enabled) {

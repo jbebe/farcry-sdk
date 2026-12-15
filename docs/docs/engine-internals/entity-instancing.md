@@ -270,6 +270,10 @@ Note the shape: on worldsector entities the slot fields sit **flat on the compon
 character they sit in a nested `object` child, and that is where `hidMeshName` lives. Reading only
 the flat form finds nothing.
 
+A weapon's `hidMeshName` is not a wardrobe list but the one name its part answers to, and the entries
+of its `CGraphicComponent`, not `hidDescriptor`, decide which parts it has
+([a weapon's parts](./first-person-aiming.md#a-weapons-parts)).
+
 Outfits are effectively unique per NPC — 709 mercenaries in `world1` wear 682 distinct part lists —
 so a tool that bakes geometry per outfit is baking almost per entity.
 
@@ -576,6 +580,26 @@ It holds only the lights near the player, about a dozen at a time in world 1. A 
 | `+0x40` | `fIntensity` |
 | `+0x44` | this frame's flicker |
 | `+0x5C` | `fOuterAngle`, the spot's full angle in radians |
+| `+0x60` | `fInnerAngle` |
+| `+0x64` | `llgLightGroup` |
+
+`+0x64` is `llgLightGroup`, a bitmask, `0x80` as the constructor makes a light (`CSceneLight`'s
+constructor, Steam `0x1045ACC0`). Each frame the lighting manager puts the 29 lights nearest the
+camera into slots of 0x6D0 bytes, the light's group at slot `+8`, and a draw picks its lights in
+`FUN_10383900` (Steam; `cdecl`, ten arguments, the group mask third): a slot is kept when its group
+shares a bit with the draw's mask and, for omni and spot lights, its range sphere, and a spot's cone,
+reach the draw's bounding sphere. RealTree batches pick with mask `0x89`, their instances `0x85`,
+graphic objects `0x83`; grass takes a light only through bit 7, and refused one marked with bit 10,
+15 or 20 beside it (**RE-verified**, Steam; the grass masks **seen in game**, GOG).
+
+So a RealTree takes a scene light whole: a tree whose bounding sphere, some 10 to 15 m across, the
+cone touches is lit evenly by the light's intensity and colour, wherever the beam lands, while
+terrain and objects take only the cone. A red spot light of intensity 40 and a 2.5 mrad cone landing
+on the ground beside an acacia raised the tree's red by about 4 of 255 at night, and the change grew
+with the intensity (**seen in game**, GOG). No group keeps a light off trees and on grass, as both
+need bit 7: Aiming Overhaul's laser marks its light with bit 8 and drops it from the picking of any
+draw whose mask has bit 3, the RealTree batches'. Surfaces in the cone take the light with no
+inverse-square falloff: a spot of intensity 0.7, 1 m from the ground, left no visible mark there.
 
 The `tmpla` library carries 17 lights as `IGE_Archetypes.AutoPrefab.OmniLight_*` and `SpotLight_*`,
 some on, some off; any of them can be spawned like a soldier (**seen in game**).

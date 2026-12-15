@@ -1,36 +1,77 @@
-// A scope seen from its eyepiece, the same size for every scope: the engine's scope gives way to a
-// black, soft body with a mount below it and the scope's own reticle in its opening, laid over the
-// finished frame and trailing the look a little as it turns.
+// A magnifying scope seen as in life: the gun stays drawn at the unzoomed field of view, and the game's
+// own zoomed view shows only inside the scope's ocular, through its glass, under its reticle, the eye
+// settled behind the lens.
 #pragma once
 
-#include "engine/weapon_draws.h"
+#include "engine/frame.h"
+#include "scopes.h"
+
+#include <d3d9.h>
 
 #include <optional>
 
 namespace AimingOverhaul::Eyepiece {
 
-// The opening on screen: its centre off the screen's, x right and y down, its radius, and the
-// radius of the body's outer edge around it, in screen heights.
+// The lens on screen: its centre off the screen's, x right and y down, and its radius, in screen
+// heights; it shows the zoomed view's middle, where a shot goes, at its centre. Then how far the eye
+// is off the scope's exit pupil, right and down, in the pupil's radii, and what the world camera's
+// scale is multiplied by to draw as the gun is drawn, unzoomed.
 struct Opening {
     float x;
     float y;
     float radius;
-    float outer;
+    float eyeOffX;
+    float eyeOffY;
+    float widen;
 };
 
-// While its sight picture is up, drops the draws of the weapon in hand.
-bool BeforeGunDraw(IDirect3DDevice9* device, const WeaponDraws::Call& call);
+// An illuminated reticle's light: how much it spreads around its strokes, and how far their insides
+// burn toward a hotter shade of their colour.
+inline constexpr float kHalo = 0.35f;
+inline constexpr float kHeat = 1.0f;
 
-// Lays the reticle and the body over the finished frame.
+// The scope's reticle as a texture, made the first time it is asked for after another's; null while
+// the device or the file refuses it.
+IDirect3DTexture9* ReticleFor(IDirect3DDevice9* device, const Scopes::Scope& scope);
+
+// Whether the weapon in hand has a lens drawn this way, on and carried; and whether the engine's
+// swap to its sight picture is kept from `weapon`.
+bool LensCarried();
+bool KeepsSwap(const uint8_t* weapon);
+
+// Game thread, once the camera is placed: finds the lens on the gun, and settles the eye behind it.
+void OnCameraPlaced(const float eye[3], const float forward[3]);
+
+// Game thread: the gun in hand or its sight changed, so the eye's learned place is put back on it.
+void Refollow();
+
+// As the gun's colour pass begins: measures the lens and copies the zoomed world it shows, before
+// anything is laid over it.
+void BeforeColour(IDirect3DDevice9* device);
+
+// As the gun's colour pass ends: the lens's picture through its glass, over the gun's own lens.
+void OnGunPass(const Frame::Pass& pass);
+
+// The reticle over the finished frame.
 void OnComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame);
 
-// The opening this frame, once the gun's depth pass has shown a scope drawn from its eyepiece,
-// measured as it drew the scope so that it stays the same for the rest of the frame.
+// The same, added after the frame's other composites: runs only where the gun's draws did not bring
+// the first.
+void OnLateComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame);
+
+// The lens this frame, once measured.
 std::optional<Opening> Open();
 
-// Whether a scope will likely be drawn from its eyepiece this frame, before the gun's draws say:
-// its sight picture is up, or was drawn last frame.
-bool Expected();
+// The lens as the frame before this one opened it, which is all there is before the world is drawn.
+std::optional<Opening> LastOpen();
+
+// The scope's ocular this frame: the lens once it is open, and while the scope is still being raised
+// to the eye, the ocular as the gun is drawn, which shows nothing but the dark tube.
+std::optional<Opening> Ocular();
+
+// Moves `pixel`, where the zoomed world draws a point, to where `lens` shows it; false where the lens
+// does not show it.
+bool ThroughLens(const Opening& lens, float pixel[2]);
 
 void SetEnabled(bool enabled);
 

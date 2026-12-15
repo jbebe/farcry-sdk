@@ -1,10 +1,8 @@
 // One of the engine's own scene lights, owned the way the player's vehicle owns its headlight, and
 // the camera it is placed from.
-//
-// The light container and the two calls into it are the ones CVehicleTypeWheeled::
-// EnableFrontHeadlights uses, read out of its instructions.
 #include "engine/light.h"
 
+#include "dunia/light.h"
 #include "engine/memory.h"
 #include "fcse_api.h"
 
@@ -12,43 +10,14 @@
 #include <cstdint>
 
 namespace {
-    struct Handle {
-        int32_t index;
-        int32_t generation;
-    };
+    using namespace Dunia::CSceneLight;
+    using Dunia::CSceneObjectContainer::Handle;
 
-    using CreateFn = Handle*(__thiscall*)(void* container, Handle* out, bool flag);
-    using ModifyFn = uint8_t*(__thiscall*)(void* container, Handle* handle, bool flag);
-    using DestroyFn = void(__thiscall*)(void* container, int32_t index, int32_t generation);
     using ActiveCameraFn = void*(__thiscall*)(void* manager);
     using RenderCameraFn = uint8_t*(__thiscall*)(void* camera);
 
-    FCSE::Relocation<uint8_t*> g_headlight{FCSE::Uplay(0x001AE6C0)};
-    FCSE::Relocation<DestroyFn> g_destroy{FCSE::Uplay(0x00459550)};
     FCSE::Relocation<ActiveCameraFn> g_activeCamera{FCSE::Uplay(0x0057C1B0)};
     FCSE::Relocation<RenderCameraFn> g_renderCamera{FCSE::Uplay(0x00504CE0)};
-
-    // In EnableFrontHeadlights: `mov ecx, <container>`, `call CreateObject`, `call ModifyOriginal`.
-    constexpr size_t kContainerImmediate = 0x42;
-    constexpr size_t kCreateCall = 0x46;
-    constexpr size_t kModifyCall = 0x5F;
-    constexpr uint8_t kMovEcx = 0xB9;
-    constexpr uint8_t kCall = 0xE8;
-
-    // CSceneLight.
-    constexpr ptrdiff_t kType = 0x04;
-    constexpr ptrdiff_t kEnabled = 0x08;
-    constexpr ptrdiff_t kPosition = 0x0C;
-    constexpr ptrdiff_t kDirection = 0x18;
-    constexpr ptrdiff_t kUp = 0x24;
-    constexpr ptrdiff_t kRange = 0x30;
-    constexpr ptrdiff_t kColour = 0x34;
-    constexpr ptrdiff_t kIntensity = 0x40;
-    constexpr ptrdiff_t kCastShadow = 0x48;
-    constexpr ptrdiff_t kShadowFactor = 0x4C;
-    constexpr ptrdiff_t kOuterAngle = 0x5C;
-    constexpr ptrdiff_t kInnerAngle = 0x60;
-    constexpr int32_t kSpot = 3;
 
     // The render camera's position and axes, as CSceneCamera lays them out.
     constexpr ptrdiff_t kCameraPosition = 0x08;
@@ -60,36 +29,27 @@ namespace {
     constexpr ptrdiff_t kPlayerScene = 0x04;
     constexpr ptrdiff_t kSceneCameraManager = 0xB8;
 
-    void* g_container = nullptr;
-    CreateFn g_create = nullptr;
-    ModifyFn g_modify = nullptr;
+    Dunia::CSceneObjectContainer::Lights g_lights;
 
     Handle g_handle{-1, -1};
 
     // The light, writable: ModifyOriginal also marks it for the renderer to pick up.
-    uint8_t* Writable() { return g_modify(g_container, &g_handle, true); }
+    uint8_t* Writable() { return g_lights.modify(g_lights.container, &g_handle, true); }
 }
 
 namespace Flashlight::Light {
 
 bool Install() {
-    const uint8_t* headlight = g_headlight.get();
-    if (headlight == nullptr || headlight[kContainerImmediate - 1] != kMovEcx ||
-        headlight[kCreateCall] != kCall || headlight[kModifyCall] != kCall || !g_destroy ||
-        !g_activeCamera || !g_renderCamera) {
+    if (!Dunia::CSceneObjectContainer::FindLights(g_lights) || !g_activeCamera || !g_renderCamera) {
         FCSE::ApiPointer()->Log("light: the light or camera calls were not found in this build");
         return false;
     }
-
-    g_container = *reinterpret_cast<void* const*>(headlight + kContainerImmediate);
-    g_create = CallTarget<CreateFn>(headlight + kCreateCall);
-    g_modify = CallTarget<ModifyFn>(headlight + kModifyCall);
     return true;
 }
 
 void Configure(const Spot& spot) {
     if (g_handle.index == -1) {
-        g_create(g_container, &g_handle, false);
+        g_lights.create(g_lights.container, &g_handle, false);
     }
     uint8_t* light = Writable();
     Field<int32_t>(light, kType) = kSpot;
@@ -134,7 +94,7 @@ std::optional<Pose> Place(void* player, float intensity, float above, float righ
 
 void Destroy() {
     if (g_handle.index != -1) {
-        g_destroy(g_container, g_handle.index, g_handle.generation);
+        Dunia::CSceneObjectContainer::DestroyObject(g_lights.container, g_handle.index, g_handle.generation);
         g_handle = {-1, -1};
     }
 }

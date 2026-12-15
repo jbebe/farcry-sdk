@@ -170,6 +170,15 @@ inline const EngineString<char>& Name(const void* entity) {
     return Field<EngineString<char>>(entity, kName);
 }
 
+// The name of `entity`, the entity locked first; empty for none.
+inline const char* NameOf(void* entity) {
+    if (entity == nullptr) {
+        return "";
+    }
+    Lock(entity);
+    return Name(entity).Text();
+}
+
 // The entity's component of the class `classId` (a hash of its name), the entity locked first; null
 // when it has none or the calls are not mapped.
 inline uint8_t* Component(void* entity, uint32_t classId) {
@@ -225,5 +234,37 @@ inline constexpr ptrdiff_t kRenderInNearZMask = 0x12C;
 inline constexpr size_t kGetSkeletonSlot = 0x78 / sizeof(void*);
 inline constexpr size_t kGetSkeletonMarkingChangedSlot = 0x7C / sizeof(void*);
 using GetSkeletonFn = uint8_t*(__fastcall*)(void* graphic);
+
+// A model of the array: the hash of its nearest detail's name (`<PART>_LOD0`), which the mesh draws it by,
+// and the byte that says it is drawn.
+inline constexpr ptrdiff_t kModelDetailName = 0x04;
+
+// Draws or hides the model at `index`, with what the scene instance needs; every runtime show and
+// hide goes through it. False when there is no such model.
+using SetObjectVisibleFn = bool(__fastcall*)(uint8_t* graphic, void* unused, uint32_t index, bool visible);
+inline FCSE::Relocation<SetObjectVisibleFn> SetObjectVisible{FCSE::Uplay(0x0051A440)};
+
+// Runs once a component's models are made and bound to its skeleton.
+using FinalizeLoadFn = bool(__fastcall*)(uint8_t* graphic);
+inline FCSE::Relocation<FinalizeLoadFn> FinalizeLoad{FCSE::Uplay(0x0051CC90)};
+
+// Sets every model's visibility from a saved vector (data pointer, then count) when the count is the
+// model count, without going through SetObjectVisible.
+using SetVisibilityNodesFn = void(__fastcall*)(uint8_t* graphic, void* unused, const void* nodes);
+inline FCSE::Relocation<SetVisibilityNodesFn> SetVisibilityNodes{FCSE::Uplay(0x00519B40)};
+
+// Writes to `matrix` (16 floats, rows x y z then the position) the world matrix of the skeleton node
+// `node`, or of the component when there is none; true when the node was found. Takes the component.
+using GetNodeWorldMatrixFn = bool(__fastcall*)(uint8_t* graphic, void* unused, int32_t node, float* matrix);
+inline FCSE::Relocation<GetNodeWorldMatrixFn> GetNodeWorldMatrix{FCSE::Uplay(0x0051D2F0)};
+
+// The hash of the nearest detail's name of the model at `index`, or 0 for none.
+inline uint32_t ModelDetailName(const uint8_t* graphic, uint32_t index) {
+    if (index >= Field<uint32_t>(graphic, kModelCount)) {
+        return 0;
+    }
+    const auto* model = Field<const uint8_t* const*>(graphic, kModels)[index];
+    return model != nullptr ? Field<uint32_t>(model, kModelDetailName) : 0;
+}
 
 }

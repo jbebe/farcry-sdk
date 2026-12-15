@@ -25,7 +25,7 @@ namespace {
         g_settingUp = strategy;
         g_originalSetup(strategy, unused, pawn, origin, direction, fourth);
         g_settingUp = nullptr;
-        g_move(pawn, origin, direction);
+        g_move(pawn, strategy, origin, direction);
     }
 }
 

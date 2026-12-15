@@ -46,6 +46,27 @@ inline bool Within(uint32_t frame, uint32_t frames) {
 // Whether this frame's sky pass has ended, which puts a draw after the whole world.
 bool PastSky();
 
+// The world camera the frame's sky pass was drawn with: where it is, which way it looks, its right
+// and up as unit vectors in the world, and the projection's scale, one over the tangent of half
+// the field of view, across and up.
+struct Camera {
+    float position[3];
+    float direction[3];
+    float right[3];
+    float up[3];
+    float scaleX;
+    float scaleY;
+    uint32_t frame = kNever;
+};
+
+// The camera as the sky pass left it; `frame` is the frame's number, or kNever before one was read.
+const Camera& WorldCamera();
+
+// A world point's depth along the camera and its pixel, y down; false nearer than `nearest` metres
+// to the camera's plane.
+bool Project(const Camera& camera, const float point[3], float pixel[2], float& depth,
+             float nearest);
+
 // The back buffer's size as the last pass found it.
 UINT Width();
 UINT Height();

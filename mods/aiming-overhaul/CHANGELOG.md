@@ -6,6 +6,22 @@ Notable changes to Aiming Overhaul, loosely following
 ## [Unreleased]
 
 ### Added
+- **An inspect pose for Weapon Customization's selector.** While the accessory selector is open the gun
+  comes up held across the view, muzzle left, its left side and top toward you, your arms bending at
+  the elbows to hold it with the shoulders kept, the game's own idle animation held off, and fire and
+  aim wait until it is lowered. Nothing
+  changes without Weapon Customization.
+- **A laser pointer for Weapon Customization's guns.** A red spot of real light where the barrel
+  points, lighting the first thing in its way, grass blades too, but not the trees around it, with a
+  glare washed out against bright surroundings and hidden behind the gun down the sights; it dims past 20 m, faint at 80 m even at night; and
+  a very faint beam. While it is fitted, shots leave the muzzle along the barrel. Nothing changes
+  without Weapon Customization's laser.
+- **Follows the sights Weapon Customization fits.** The gun in hand's data is read again when
+  Weapon Customization changes it. A scope fitted to a gun with no sight picture of its own shows
+  its zoomed view in its glass as every scope does; a holographic sight is seen through, its lit red dot staying on the middle of the view
+  inside the sight's window as sway moves the gun, and a gun whose iron sight line rises from its
+  bore (`AimingOverhaul.SightPitch`) is turned about the eye so the line lies along the view.
+  Nothing changes without Weapon Customization.
 - **Full auto pulls the gun back.** Each round of a burst pushes the gun and your arms back, all
   the way by the third round, and it holds there until you let go: 3 cm on an AK-47, more on light
   guns, less on the machine guns. From the hip and down the iron sights.
@@ -13,9 +29,24 @@ Notable changes to Aiming Overhaul, loosely following
   for a stronger round: the PKM and FAL most among the rifles. Not down a scope.
 - **Single shots kick the gun back.** Each shot of a pistol, a shotgun, the M1903, the Dragunov or
   the AS50 knocks the gun back and widens the view, coming back slower the harder the round: an
-  AS50 hardest, back in a second. Down their scopes the eyepiece kicks as hard and as slowly.
+  AS50 hardest, back in a second. Down their scopes the gun kicks as hard and as slowly.
 
 ### Changed
+- **Scopes in the glass.** Down a scope the gun stays in view at your eye, and the magnified view
+  shows only in the scope's lens, with its reticle, the lens half the screen's height on every
+  scope; around it the view is unmagnified, and the world and the gun are softly out of focus, the
+  eye focused on the distance. While the scope comes up you see only its dark tube and the view
+  goes slowly out of focus, and the picture opens from its middle as your eye settles behind the
+  lens; lowering it, the view comes back into focus, with no frame of the magnified world over the
+  whole screen. A shot throws the gun back and your
+  head rides with it. A fitted laser's dot shows in the lens. This replaces the black eyepiece drawn
+  over a zoomed view, on every magnifying scope; the holographic sight is unchanged. The zoomed
+  world is drawn only where the lens shows it, so it costs no more than it must. One setting,
+  Scope in the glass, takes the place of Scope eyepiece and Scope surroundings.
+- **A scope's lost iron-sight effect and spread are decided in the plugin.** The scoped guns lose
+  them while their scope is drawn, as before, and the weapon data keeps the game's own values, so
+  the same gun on its iron sights has them back. A scoped shot has no spread from the moment the
+  scope is up, and soldiers' guns of the same kind are never touched.
 - **The lean keys keep working alongside other mods.** Aiming Overhaul finds the game's key handling
   the way our other mods do, so another mod's hook there cannot stop them.
 - **A smaller download.** The zip leaves out the copies of the data made for DevTools' test range,
