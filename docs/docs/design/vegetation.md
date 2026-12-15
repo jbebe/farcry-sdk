@@ -73,6 +73,14 @@ replacement, is in `mods/vegetation-overhaul/research/`. How the engine sways a 
   that reads as real all around the player in the savannah, by "a new generation grass algorithm
   under dx9" that keeps the frame rate; little variety needed; looking down, the grass leans away
   from the player standing in it. The user's intent, with the plan free to change.
+- **The engine places the grass; the tuft is ours** (2026-12-15, the user's pick). The game keeps
+  placing, culling, burning and hiding the player in its tufts. Each tuft becomes dense real blades
+  near the player and lighter cards far off, drawn by a grass shader of our own: the tuft's stored
+  turn in place of facing the camera, wind on each blade, fades between the detail levels. Density
+  comes from heavier tufts, not more of them, so the CPU's cost per tuft stays as it is.
+- **Grass leans away underfoot in the shader** (2026-12-15, the user's pick): each blade within
+  reach of the player's feet leans away and springs back as the player walks on, in place of the
+  game's displacement, which tilts whole tufts.
 
 ## Ideas
 
