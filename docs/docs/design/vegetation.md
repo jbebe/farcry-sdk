@@ -4,9 +4,9 @@ sidebar_position: 9
 
 # Vegetation
 
-**Status:** no mod. The tree wind was built and scrapped on 2026-11-23, and Vegetation Overhaul was
-removed on 2026-12-13 before the tree shapes were started; both the leaves' own motion and the tree
-shapes wait as ideas. How the engine sways a tree is in
+**Status:** Vegetation Overhaul, research only, grass first. The tree wind was built and scrapped on
+2026-11-23. The research into Far Cry 3's vegetation and RealTree step, and what fire needs from a
+replacement, is in `mods/vegetation-overhaul/research/`. How the engine sways a tree is in
 [RealTree wind](../engine-internals/realtree-wind.md).
 
 ## The goal
@@ -62,6 +62,13 @@ shapes wait as ideas. How the engine sways a tree is in
   The code is kept at the local tag `shelf/vegetation-tree-wind`.
 - **No vegetation mod for now** (2026-12-13). The user removed Vegetation Overhaul with nothing of it
   built.
+- **Vegetation Overhaul again, grass first** (2026-12-15): the vegetation far more realistic with
+  the frame rate kept, or only a little lower; grass because it is "the most important part of the
+  game".
+- **Fire keeps working** (2026-12-15). Trees and bushes therefore stay RealTrees: their flames,
+  charring, dying leaves and falling burnt branches all run on the skeleton. Grass can be any mesh
+  with the `Grass` material, since fire's zones are areas of ground, not meshes.
+- **Far Cry 3 for its RealTree code, not its models** (2026-12-15).
 
 ## Ideas
 

@@ -149,6 +149,9 @@ Each project's `README.md` covers what it is and how to build it.
   headlamps, new paints and model touches (C++/CMake)
 - `mods/wildlife-overhaul/` - more varied and dangerous wildlife; an FCSE plugin plus a data layer,
   unfinished: the cape buffalo charges the player and its gore knocks them down (C++/CMake)
+- `mods/vegetation-overhaul/` - vegetation that looks real, grass first; nothing built yet: the
+  research into Far Cry 3's vegetation and RealTree step, and what fire needs from a replacement, is
+  in `research/`; design log in `docs/docs/design/vegetation.md`
 - `mods/combat-overhaul/` - realistic damage and AI shooting, scaled by the game's difficulty;
   an FCSE plugin: damage by body part, the AI's hit model, fire discipline, intuition and grass;
   plus merc brain fragments `build-layer.ps1` makes from the installed game, which JackAll merges at
