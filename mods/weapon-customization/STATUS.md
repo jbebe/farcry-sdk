@@ -38,8 +38,8 @@ Stage: active
 
 ## Checks
 
-- simplify: 86e14f45 2026-12-15 - since 40562a16 (Shown::WithoutScope, the seven hint strings, the rear sight's check sheet and geometry helpers, a Lua run wrapper per plugin, the bloc as a field of the gun type rather than archetype data, and the offered keys as bits kept as they are)
-- reach: 86e14f45 2026-12-15 - since 40562a16
+- simplify: 970e8075 2026-12-15 - since 40562a16, run at worktree commit 86e14f45, the rear sight's bounds and U leaf after it unreviewed (Shown::WithoutScope, the seven hint strings, the rear sight's check sheet and geometry helpers, a Lua run wrapper per plugin, the bloc as a field of the gun type rather than archetype data, and the offered keys as bits kept as they are)
+- reach: 970e8075 2026-12-15 - since 40562a16, run at worktree commit 86e14f45; the rear sight's bounds after it add the cull through a shot to the catalog
 
 ## Release order
 
