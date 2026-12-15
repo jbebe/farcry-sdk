@@ -69,6 +69,10 @@ replacement, is in `mods/vegetation-overhaul/research/`. How the engine sways a 
   charring, dying leaves and falling burnt branches all run on the skeleton. Grass can be any mesh
   with the `Grass` material, since fire's zones are areas of ground, not meshes.
 - **Far Cry 3 for its RealTree code, not its models** (2026-12-15).
+- **The grass the user wants** (2026-12-15): not tufts turned to face the camera, but dense grass
+  that reads as real all around the player in the savannah, by "a new generation grass algorithm
+  under dx9" that keeps the frame rate; little variety needed; looking down, the grass leans away
+  from the player standing in it. The user's intent, with the plan free to change.
 
 ## Ideas
 
