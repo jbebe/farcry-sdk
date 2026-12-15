@@ -1,6 +1,7 @@
 // A pawn's inventory, read at the offsets and called at the addresses of Steam's Dunia.dll.
 #include "engine/inventory.h"
 
+#include "dunia/economy.h"
 #include "engine/memory.h"
 #include "fcse_api.h"
 
@@ -70,13 +71,6 @@ namespace {
     constexpr ptrdiff_t kReputation = 0x184;
     constexpr ptrdiff_t kSickness = 0x68;
     constexpr int kTopLevel = 5;
-    // The wallet's class id, CEconomyComponent's, built on first use; its diamonds, and the names
-    // bought, engine std::strings, and how many, which CEconomyComponent::AlreadyBoughtItem searches.
-    FCSE::Relocation<BuildTypeFn> g_buildEconomyType{FCSE::Uplay(0x006574F0)};
-    FCSE::Relocation<const uint32_t*> g_economyType{FCSE::Uplay(0x016491D8)};
-    constexpr ptrdiff_t kDiamondCount = 0x10;
-    constexpr ptrdiff_t kBoughtNames = 0x14;
-    constexpr ptrdiff_t kBoughtCount = 0x18;
     // CInventoryItemWeapon's class id, built on first use, and CWeaponPropertiesCommon's class ids.
     FCSE::Relocation<BuildTypeFn> g_buildWeaponItemType{FCSE::Uplay(0x00126210)};
     FCSE::Relocation<const uint32_t*> g_weaponItemType{FCSE::Uplay(0x00FE46EC)};
@@ -172,19 +166,15 @@ namespace {
         return counters != nullptr ? std::min<int>(Read<uint8_t>(counters, offset), kTopLevel) : -1;
     }
 
-    // The wallet is found by its class id as the game's mission rewards find it.
-    const void* Wallet() {
-        g_buildEconomyType();
-        return PlayerComponent(g_economyType.get());
-    }
+    const void* Wallet() { return Dunia::CEconomyComponent::Wallet(PlayerEntity()); }
 }
 
 bool Install() {
     return g_getTerminal && g_dropWeapon && g_addByName && g_selectAtOnce && g_updateEquipAnim && g_putAwayAtOnce &&
            g_reliability && g_ammoInClip && g_rememberedInClip && g_setLoaded && g_spareRounds &&
            g_gadgetFromCategory && g_uses && g_addGadget && g_pawnClass && g_getComponent &&
-           g_buildCountersType && g_countersTypeName && g_countersType && g_buildEconomyType &&
-           g_economyType && g_buildWeaponItemType && g_weaponItemType && g_classes &&
+           g_buildCountersType && g_countersTypeName && g_countersType &&
+           g_buildWeaponItemType && g_weaponItemType && g_classes &&
            g_buildRigidType && g_rigidTypeName && g_rigidType && g_lock && g_setVisible &&
            (g_canSpawnPickup != nullptr ||
             Hook(g_canSpawnPickupSite, &OnCanSpawnPickup, &g_canSpawnPickup));
@@ -338,19 +328,11 @@ int Sickness() { return Level(kSickness); }
 
 int Diamonds() {
     const void* wallet = Wallet();
-    return wallet != nullptr ? Read<int32_t>(wallet, kDiamondCount) : -1;
+    return wallet != nullptr ? Read<int32_t>(wallet, Dunia::CEconomyComponent::kDiamondCount) : -1;
 }
 
 bool IsBought(const std::string& name) {
-    const void* wallet = Wallet();
-    if (wallet == nullptr) {
-        return false;
-    }
-    const auto* bought = Read<const EngineString<char>*>(wallet, kBoughtNames);
-    const auto count = Read<uint32_t>(wallet, kBoughtCount);
-    return std::any_of(bought, bought + count, [&](const EngineString<char>& each) {
-        return std::string_view(each.Text(), each.length) == name;
-    });
+    return Dunia::CEconomyComponent::IsBought(Wallet(), name);
 }
 
 uint32_t& Id(void* item) {

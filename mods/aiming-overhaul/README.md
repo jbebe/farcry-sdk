@@ -260,7 +260,9 @@ both field by field with other mods' edits, reporting any clash.
   round's, from the PKM, green. A ricochet keeps its round's colour.
 - **Laser pointer.** A gun whose data has `AimingOverhaul.Laser` set to 1 (Weapon Customization
   sets it while a laser is fitted, with the emitter's place in `AimingOverhaul.LaserX`, `LaserY`
-  and `LaserZ`, in the gun's model space) shows a red spot where its barrel points. The spot is one
+  and `LaserZ`, in the gun's model space) shows a red spot where its barrel points; with
+  `AimingOverhaul.LaserGreen` 1 (Weapon Customization's Soviet guns) the spot, its light and the beam
+  are green, one tint for the light and the shader's `c2`. The spot is one
   of the engine's own scene lights: a red spot light from the emitter along the gun's +y, 2.5 mrad
   across, casting shadows, so it lights the first thing in its way, grass blades as much as a wall.
   RealTrees are kept out of it: the engine lights a whole tree with any light whose cone touches

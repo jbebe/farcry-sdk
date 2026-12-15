@@ -40,7 +40,8 @@
                   <object index="7" meshName="SCOPE_BODY" boneName="FRAME" bboxMin="-0.0193182,0.152593,0.152562" bboxMax="0.022309,0.253609,0.20362" />
                   <object index="8" meshName="SUPPRESSOR" boneName="ACCESSORY" bboxMin="-0.0240155,-0.578819,-0.0305157" bboxMax="0.0239848,-0.328819,0.0174843" />
                   <object index="9" meshName="HOLO" boneName="FRAME" bboxMin="-0.0121284,0.259092,0.158436" bboxMax="0.0208621,0.363492,0.208821" />
-                  <object index="10" meshName="LASER" boneName="ACCESSORY" bboxMin="0.0178671,-0.156438,-0.0193787" bboxMax="0.0448672,-0.0802378,0.0066213" />
+                  <object index="10" meshName="REAR_SIGHT" boneName="FRAME" bboxMin="-0.00461791,-0.0804084,0.141936" bboxMax="0.0187821,0.441092,0.169436" />
+                  <object index="11" meshName="LASER" boneName="ACCESSORY" bboxMin="0.0178671,-0.156438,-0.0193787" bboxMax="0.0448672,-0.0802378,0.0066213" />
                   <resource fileName="graphics\Weapons\Primary\M16\M16.xbg" bboxMin="-0.0405,-0.281208,-0.0883055" bboxMax="0.0507276,0.911581,0.195385" />
                   <skeleton name="M16" pos="0,0,0" rot="1,-0,-0,-0">
                     <bone name="CLIP" pos="6.6e-005,0.133352,0.0101" rot="1,0,0,0" />
@@ -196,6 +197,17 @@
               <value name="hidIndex" type="UInt32">10</value>
               <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
               <value name="objModel" type="Hash">6FE9169D</value>
+              <value name="hidMeshName" type="String">REAR_SIGHT</value>
+              <value name="text_hidNodeName" type="String">FRAME</value>
+              <value name="hidNodeName" type="Hash">42ACFE7D</value>
+              <value name="text_hidNodeNameLOD0" type="String">REAR_SIGHT_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">2EF19754</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">11</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">ACCESSORY</value>
               <value name="hidNodeName" type="Hash">E5733BF3</value>
@@ -274,13 +286,13 @@
           </object>
           <object type="CFCSEDataComponent">
             <object type="WeaponCustomization.IronsUp">
-              <value name="Float" type="Float">-0.0259</value>
+              <value name="Float" type="Float">-0.0218</value>
             </object>
             <object type="WeaponCustomization.IronsPitch">
-              <value name="Float" type="Float">0.607</value>
+              <value name="Float" type="Float">0.225</value>
             </object>
             <object type="WeaponCustomization.HoloUp">
-              <value name="Float" type="Float">0.0385</value>
+              <value name="Float" type="Float">0.035</value>
             </object>
             <object type="WeaponCustomization.HoloWindow.X">
               <value name="Float" type="Float">0.0044</value>

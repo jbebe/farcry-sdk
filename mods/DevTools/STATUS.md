@@ -42,6 +42,7 @@ Stage: active
 - [done] Remote control: one pipe per install, named after its folder, so game copies run side by side - built, not run
 - [done] Remote control: `send <channel> <text>` to a plugin listening on an FCSE channel - built, not run
 - [done] Remote control: `jammed` in state, whether the gun in hand is jammed - run, works 2026-11-20 (Inventory Overhaul's #79 check)
+- [in progress] Remote control: `buy <item>` marks an arms dealer's item bought through the engine's own purchase record (the name on the wallet's bought list and its "bought_item" signal), no diamonds, refusing a name the shop does not list or one already bought; for Weapon Customization's tests - built, not run
 - [new] Remote control: entities of an archetype near the player, through the engine's sphere query - deferred, no test needs it yet
 - [new] Remote control: each soldier's current brain task, to replace Combat Overhaul's -braintrace in tests
 - [done] Combat log (-combatlog): hits on the player, his hits on soldiers and deaths, and every mod's lines from FCSE's combat channel, in one session file; fight_report.py moved here - fc2drive damage run, GOG 2026-11-11

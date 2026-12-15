@@ -1,5 +1,22 @@
 <oasisstrings>
-  <section name="Actions">
-    <string enum="weapon_customization" value="Настройка оружия" />
+  <section name="Tutorial">
+    <string enum="WC_KEYS_123" value="Клавиша 1: глушитель   Клавиша 2: лазер   Клавиша 3: прицел" />
+    <string enum="WC_KEYS_23" value="Клавиша 2: лазер   Клавиша 3: прицел" />
+    <string enum="WC_KEYS_12" value="Клавиша 1: глушитель   Клавиша 2: лазер" />
+    <string enum="WC_KEYS_13" value="Клавиша 1: глушитель   Клавиша 3: прицел" />
+    <string enum="WC_KEYS_1" value="Клавиша 1: глушитель" />
+    <string enum="WC_KEYS_2" value="Клавиша 2: лазер" />
+    <string enum="WC_KEYS_3" value="Клавиша 3: прицел" />
+  </section>
+  <section name="WeaponBazaar">
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Советский глушитель" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="Глушитель НАТО" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Советский голографический прицел" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Голографический прицел НАТО" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Советский лазер" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Лазер НАТО" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Советское крепление прицела" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Крепление прицела НАТО" />
+    <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Аксессуар" />
   </section>
 </oasisstrings>

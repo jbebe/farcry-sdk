@@ -12,9 +12,10 @@ are seen in game in scripted runs and wait for the user's play.
 ## The goal
 
 - **The player's own guns take a few real changes**: a fire mode, a suppressor, a laser pointer and a
-  sight, chosen on one key, and the SPAS-12's stock unfolded.
-- **Nothing else in the game changes**: no gun is added or renamed, so missions, shops, enemies' kits and
-  saves see the stock game, and enemies' guns keep their stock look.
+  sight, chosen on the game's own reload and use keys, and the SPAS-12's stock unfolded.
+- **The accessories are bought from the arms dealer**, as the game's own add-ons are.
+- **Nothing else in the game changes**: no gun is added or renamed, so missions, enemies' kits and saves
+  see the stock game, the shop only gains the accessories, and enemies' guns keep their stock look.
 
 ## Decisions
 
@@ -25,6 +26,17 @@ All dated 2026-12-13.
   2 (laser) and 3 (sight) cycle the options. The selector closes on the key again, aiming, firing,
   sprinting, reloading or switching guns.
 - **Always available**, nothing to buy.
+
+Dated 2026-12-15, replacing the one key above (the user: with no feedback for the hold it felt like a mod
+bolted on, not part of the game's interface):
+
+- **No key of its own.** Held for a second, reload changes the fire mode, with the click; on a gun with
+  modes a tap reloads as the key is let go. Use, pressed with nothing in reach to use, opens the
+  selector, and use again closes it.
+- **The selector's keys are named in the game's floating tutorial hint**, at its stock place at the top
+  centre, only the keys the gun takes ("Key 2: laser   Key 3: optics"), gone when it closes. No hint
+  elements on the gun: a 2008 game would not have them. No new layout or position either: the stock
+  bottom-of-screen prompt strip exists only in menus and message boxes, never in play.
 - **A setup belongs to the gun type**: every AK the player holds wears their AK setup, through drops,
   armory swaps and saves.
 - **Real-world only**: fire modes the real selector has, a suppressor where the real gun took one.
@@ -74,6 +86,28 @@ All dated 2026-12-13.
 - **Removing the mod mid-playthrough is left alone** (2026-12-14): a gun saved with the holo or the
   laser keeps the Aiming Overhaul settings they put on it, so its dot can still show.
 
+Dated 2026-12-15, replacing "always available" above (the user: the accessories have to follow the game's
+rules, as its makers would have added them):
+
+- **Bought from the arms dealer as eight items, one per accessory and mount**, each once for the Soviet
+  guns and once for the NATO ones, as a bandolier covers a group of guns: suppressor, holo sight, laser
+  and scope mount. Soviet guns are the AK-47 and the PKM (the Dragunov has nothing to buy); every other
+  gun that takes something is NATO.
+  - Soviet suppressor: the AK-47; NATO: the FAL, G3, AR-16, Uzi, MAC-10 and M1903.
+  - Holo sight: the AK-47 and PKM; the FAL, G3, AR-16, MP5, M249 and the three shotguns.
+  - Laser: as the holo, plus the Uzi, MAC-10, Desert Eagle and Star .45 on the NATO side.
+  - Scope mount: the PSO-1 on the AK-47; the AR-16's scope on the FAL, G3 and M249.
+- **On the shop's Equipment tab**, after the weapon crates, priced as the bandoliers: laser 7 diamonds,
+  holo sight 10, suppressor 12, scope mount 15. All from act 1 but the NATO scope mount, which comes with
+  the AR-16 in act 2. No gun has to be bought first, no picture (the stock Equipment rows have none) and
+  no "new items" notice.
+- **What is free**: the fire modes, the iron sights, a gun's own scope (the Dragunov's PSO, the
+  AR-16's) and the SPAS-12's stock.
+- **Green on Soviet guns, red on NATO ones**, the holo's dot and the laser, as Aiming Overhaul's tracers.
+- **Enemies' guns stay bare**, so there is nothing to take off them; a picked-up gun wears what was
+  bought for its kind, as a manual works on every gun of its type.
+- **Use with nothing to change does nothing**, as stock; the hint names only the keys bought or free.
+
 ## How it is built
 
 - **A gun's model parts are its permutations.** The archetype lists the parts of its `.xbg` it draws,
@@ -90,6 +124,17 @@ All dated 2026-12-13.
   other rifles and the laser's dot and beam.
 - **The selector reads the physical keys 1 to 3** while it is open and swallows the weapon-slot
   controls, so it works whatever those keys are bound to.
+- **"Nothing in reach" is the game's own interaction monitor** on the player, the one the HUD's hand
+  prompt and the stock use read, so the selector opens exactly where a use would do nothing.
+- **The hint is the stock floating tutorial box**, called through the game's Lua as its tutorial scripts
+  call it, with one string per set of keys a gun takes, in every language. It stays off while the
+  game shows a tutorial hint of its own, as the game shows one at a time.
+
+- **What is bought is the game's own record**: the shop keeps the name of every item bought in the
+  player's wallet, which the save carries, and the plugin reads it. A setup is the choice saved on the
+  player and what is bought; a choice whose item is not bought shows as off, and comes back when it is.
+- **The eight items are plain shop data**: `category="equipment"` is all the shop matches, and an item
+  without a bonus plan is bought, charged and recorded with no other effect.
 
 ## Ideas
 

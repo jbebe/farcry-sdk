@@ -200,6 +200,16 @@ def bounds(points):
     return [float(v) for v in [*centre, radius, *low, *high]]
 
 
+def reach_along_bore(mesh, name, reach):
+    """Grow the named part's box `reach` metres both ways along y, the bore, and its sphere round the box."""
+    part = mesh["parts"][part_index(mesh, name)]
+    low, high = np.array(part["bounds"][4:7]), np.array(part["bounds"][7:10])
+    low[1] -= reach
+    high[1] += reach
+    centre = (low + high) / 2
+    part["bounds"] = [float(v) for v in [*centre, np.linalg.norm(high - centre), *low, *high]]
+
+
 def add_part(mesh, name, node_index, geometries, donor_part):
     """A new LOD0 part drawn by the given per-cluster geometries (list of (cluster, geometry))."""
     index = len(mesh["parts"])

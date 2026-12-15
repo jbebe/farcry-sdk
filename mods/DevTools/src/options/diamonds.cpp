@@ -18,6 +18,7 @@
 // does not survive is the game being killed mid-session, which writes nothing and so loses nothing.
 //
 // See docs/docs/engine-internals/cheat-flags-and-economy.md.
+#include "dunia/economy.h"
 #include "engine/pawn_tick.h"
 #include "engine/player.h"
 #include "fcse_api.h"
@@ -25,7 +26,7 @@
 #include <cstdint>
 
 namespace {
-    constexpr ptrdiff_t kEconomyDiamondCount = 0x10;
+    using Dunia::CEconomyComponent::kDiamondCount;
 
     // Property descriptor: +0x04 name, +0x08 name hash, +0x0C field offset, +0x10 flags.
     constexpr ptrdiff_t kPropertyHash = 0x08;
@@ -74,7 +75,7 @@ namespace {
 
     int32_t* LiveDiamonds() {
         return g_economy != nullptr
-                   ? reinterpret_cast<int32_t*>(static_cast<uint8_t*>(g_economy) + kEconomyDiamondCount)
+                   ? reinterpret_cast<int32_t*>(static_cast<uint8_t*>(g_economy) + kDiamondCount)
                    : nullptr;
     }
 
@@ -113,7 +114,7 @@ namespace {
         const int32_t offset = *reinterpret_cast<int32_t*>(property + kPropertyOffset);
 
         if (hash == kHashDiamondCount) {
-            return offset == kEconomyDiamondCount || offset == kHudDiamondCount;
+            return offset == kDiamondCount || offset == kHudDiamondCount;
         }
         if (hash == kHashLastDiamondCount) {
             return offset == kHudLastDiamondCount;

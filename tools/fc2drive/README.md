@@ -67,6 +67,8 @@ with launch("world1") as game:
 
 `launch` takes a name from `SAVES` or a `.sav` file. `game.action(signal, values...)` fires anything in
 the action map, and `game.lua(code)` and `game.eval(expression)` reach the rest of the game.
+A run never sends system-wide key or mouse input and never brings the game to the front: the user
+works at the same desktop.
 `game.send(channel, text)` talks to a plugin that listens on an FCSE channel, such as Inventory
 Overhaul's test window: `game.send("inventoryoverhaul", "fill")`.
 

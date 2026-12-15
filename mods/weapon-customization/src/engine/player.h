@@ -14,8 +14,18 @@ void* Entity();
 // The player's pawn data, which holds the sights' field of view among much else; null outside a session.
 uint8_t* PawnData();
 
+// Whether the player has the sights up.
+bool SightsUp();
+
 // The gun in hand, a CWeapon, or null for empty hands or a world not loaded.
 uint8_t* GunInHand();
+
+// Whether the player's interaction monitor holds something to use. A monitor that cannot be found is
+// logged once and counts as something in reach.
+bool SomethingInReach();
+
+// Whether `weapon`, a CWeapon, is jammed.
+bool Jammed(const void* weapon);
 
 // The player's inventory, or null outside a session; Dunia::CInventory::ForEachWeapon walks it.
 const uint8_t* Inventory();

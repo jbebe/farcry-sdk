@@ -77,9 +77,11 @@ simplification rules for every language in this repo live there.
 - **Live testing needs the user's OK once per session.** Ask before the first game launch or fc2drive
   run of a session; after a yes, further runs that session are fine. If the user says they will
   test themselves, that holds for the rest of that session. Set a test up on the test range by
-  spawning what it needs or by adding to its map, not by hunting world 1. What fc2drive cannot do
-  goes to the user as exact steps; after their run, read `<game>\bin\fcse.log` before changing
-  anything.
+  spawning what it needs or by adding to its map, not by hunting world 1. A run drives the game only
+  from inside it, through fc2drive's `game.action` and `game.lua`: never system-wide key or mouse
+  input (`keybd_event`, `SendInput`, `mouse_event`) and never bringing the game to the front, which
+  reaches the user's own work. What fc2drive cannot do goes to the user as exact steps; after their
+  run, read `<game>\bin\fcse.log` before changing anything.
 - **A test that saves deletes its saves.** `Documents\My Games\Far Cry 2\Saved Games` is one folder
   for every game copy and the user's own game, out of `/instance-clean`'s reach; how is in
   `tools/fc2drive/README.md`, A mod's tests.

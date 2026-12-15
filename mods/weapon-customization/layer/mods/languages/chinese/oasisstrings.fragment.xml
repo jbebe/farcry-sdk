@@ -1,5 +1,22 @@
 <oasisstrings>
-  <section name="Actions">
-    <string enum="weapon_customization" value="武器改装" />
+  <section name="Tutorial">
+    <string enum="WC_KEYS_123" value="按键1：消音器   按键2：激光   按键3：瞄具" />
+    <string enum="WC_KEYS_23" value="按键2：激光   按键3：瞄具" />
+    <string enum="WC_KEYS_12" value="按键1：消音器   按键2：激光" />
+    <string enum="WC_KEYS_13" value="按键1：消音器   按键3：瞄具" />
+    <string enum="WC_KEYS_1" value="按键1：消音器" />
+    <string enum="WC_KEYS_2" value="按键2：激光" />
+    <string enum="WC_KEYS_3" value="按键3：瞄具" />
+  </section>
+  <section name="WeaponBazaar">
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="苏联消音器" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="北约消音器" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="苏联全息瞄具" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="北约全息瞄具" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="苏联激光" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="北约激光" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="苏联瞄具座" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="北约瞄具座" />
+    <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="配件" />
   </section>
 </oasisstrings>

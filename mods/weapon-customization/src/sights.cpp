@@ -11,6 +11,7 @@
 
 namespace {
     using namespace WeaponCustomization;
+    using GunTypes::Bloc;
     using GunTypes::Sight;
 
     // The prefix of the keys the model build writes on each gun, and of the ones Aiming Overhaul reads.
@@ -24,19 +25,21 @@ namespace {
     constexpr const char* kOcularParts[] = {"X", "Y", "Z", "Radius"};
 
     // Aiming Overhaul's keys, after its prefix: the ones a sight sets on the gun's instance, all
-    // removed first, and the laser's: on, and the emitter's place copied from the gun's data.
+    // removed first, and the laser's: on, green on a Soviet gun, and the emitter's place copied from the
+    // gun's data.
     constexpr const char* kSightKeys[] = {
         "HoldBreath",   "Holo",       "HoloWindow.X", "HoloWindow.Y", "HoloWindow.Z",  "HoloWindow.HalfWidth",
         "HoloWindow.HalfHeight",      "ScopeReticle", "ScopeReticleLit", "ScopeOcularX", "ScopeOcularY",
-        "ScopeOcularZ", "ScopeOcularRadius",          "SightPitch",
+        "ScopeOcularZ", "ScopeOcularRadius",          "SightPitch",   "ScopeFree",
     };
-    constexpr const char* kLaserKeys[] = {"Laser", "LaserX", "LaserY", "LaserZ"};
+    constexpr const char* kLaserKeys[] = {"Laser", "LaserGreen", "LaserX", "LaserY", "LaserZ"};
 
     // The tilt in degrees of a gun's iron sights, for the guns whose sights sit on a tilted line.
     constexpr const char* kIronsPitch = "WeaponCustomization.IronsPitch";
 
-    // The holographic sight's reticle, an image under bin\plugins.
-    constexpr const char* kHoloReticle = "aiming-overhaul\\reticles\\red-dot.png";
+    // The holographic sight's reticle by bloc, Nato's red and Soviet's green, images under bin\plugins.
+    constexpr const char* kHoloReticle[] = {"aiming-overhaul\\reticles\\red-dot.png",
+                                            "weapon-customization\\reticles\\green-dot.png"};
 
     // A scope borrowed from another gun: its reticle as Aiming Overhaul's data gives it to that gun,
     // whether it is lit, and the archetype whose field of view it is aimed with. The lens is where the
@@ -97,18 +100,21 @@ namespace {
         }
     }
 
-    void SetLaser(void* entity, bool on) {
+    void SetLaser(void* entity, bool on, Bloc bloc) {
         RemoveKeys(entity, kLaserKeys);
         if (!on) {
             return;
         }
         Data()->SetInt(entity, "AimingOverhaul.Laser", 1);
+        if (bloc == Bloc::Soviet) {
+            Data()->SetInt(entity, "AimingOverhaul.LaserGreen", 1);
+        }
         for (const char* axis : {"X", "Y", "Z"}) {
             CopyFloat(entity, std::string("Laser") + axis);
         }
     }
 
-    void SetKeys(void* entity, Sight sight) {
+    void SetKeys(void* entity, Sight sight, Bloc bloc) {
         RemoveKeys(entity, kSightKeys);
         switch (sight) {
         case Sight::Irons:
@@ -119,7 +125,8 @@ namespace {
             Data()->SetInt(entity, "AimingOverhaul.HoldBreath", 0);
             Data()->SetInt(entity, "AimingOverhaul.Holo", 1);
             SetWindow(entity);
-            Data()->SetString(entity, "AimingOverhaul.ScopeReticle", kHoloReticle);
+            Data()->SetString(entity, "AimingOverhaul.ScopeReticle",
+                                kHoloReticle[static_cast<size_t>(bloc)]);
             Data()->SetInt(entity, "AimingOverhaul.ScopeReticleLit", 1);
             break;
         case Sight::Ar16Scope:
@@ -129,6 +136,10 @@ namespace {
             Data()->SetInt(entity, "AimingOverhaul.ScopeReticleLit", scope.lit ? 1 : 0);
             for (const char* part : kOcularParts) {
                 CopyFloat(entity, std::string("ScopeOcular") + part);
+            }
+            // The AR-16's scope on another gun keeps that gun's own movement.
+            if (sight == Sight::Ar16Scope) {
+                Data()->SetInt(entity, "AimingOverhaul.ScopeFree", 1);
             }
             break;
         }
@@ -169,12 +180,12 @@ void Apply(void* weapon) {
     void* entity = Data()->EntityOf(weapon);
     if (type->sightCount > 0) {
         const Sight sight = Setup::SightOf(*type);
-        SetKeys(entity, sight);
+        SetKeys(entity, sight, type->bloc);
         g_rise = RiseFor(entity, sight);
         const char* donor = FovDonor(*type, sight);
         g_fov = donor != nullptr ? Aim::FieldOfView(donor) : 0.0f;
     }
-    SetLaser(entity, Setup::LaserOn(*type));
+    SetLaser(entity, Setup::LaserOn(*type), type->bloc);
     Parts::Reapply(weapon);
     FCSE::ApiPointer()->Send("WeaponCustomization.Changed", nullptr, 0);
 }

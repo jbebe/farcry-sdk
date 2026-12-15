@@ -15,6 +15,7 @@ add_library(WeaponCustomization SHARED
   "src/main.cpp"
   "src/customization.cpp"
   "src/gun_types.cpp"
+  "src/hint.cpp"
   "src/parts.cpp"
   "src/selector.cpp"
   "src/setup.cpp"

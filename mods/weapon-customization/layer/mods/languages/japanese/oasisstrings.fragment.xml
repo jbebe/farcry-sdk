@@ -1,5 +1,22 @@
 <oasisstrings>
-  <section name="Actions">
-    <string enum="weapon_customization" value="武器カスタマイズ" />
+  <section name="Tutorial">
+    <string enum="WC_KEYS_123" value="キー1：サイレンサー   キー2：レーザー   キー3：照準器" />
+    <string enum="WC_KEYS_23" value="キー2：レーザー   キー3：照準器" />
+    <string enum="WC_KEYS_12" value="キー1：サイレンサー   キー2：レーザー" />
+    <string enum="WC_KEYS_13" value="キー1：サイレンサー   キー3：照準器" />
+    <string enum="WC_KEYS_1" value="キー1：サイレンサー" />
+    <string enum="WC_KEYS_2" value="キー2：レーザー" />
+    <string enum="WC_KEYS_3" value="キー3：照準器" />
+  </section>
+  <section name="WeaponBazaar">
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="ソ連製サイレンサー" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="NATO製サイレンサー" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="ソ連製ホロサイト" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="NATO製ホロサイト" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="ソ連製レーザー" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="NATO製レーザー" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="ソ連製スコープマウント" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="NATO製スコープマウント" />
+    <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="アクセサリー" />
   </section>
 </oasisstrings>

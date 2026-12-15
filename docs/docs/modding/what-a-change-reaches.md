@@ -173,6 +173,10 @@ reason is known, the linked page has it.
   mod that keeps the gun drawn there meets what the hidden gun did unseen: a scoped rifle's fire
   animation throws it several centimetres back toward the eye within a few frames, and the gun's own
   glass and reticle are drawn in a later pass than its body.
+- **A small part close to the eye, through a shot.** A part added to a gun and fitted to its own few
+  centimetres, such as a rear sight just ahead of the eye, goes undrawn while the shot throws the gun
+  back, as the engine culls it whole by its bounds
+  ([part bounds](../file-formats/xbm-xbg.md)).
 - **A shot moved to the barrel.** A hook that moves where the player's shots start and point reaches
   every shot of the gun in hand: a shotgun's pellets, the spread at the hip, a second fire mode.
 - **Attachments as model parts a plugin hides.** Parts added to a gun's archetype are drawn on every
@@ -234,6 +238,13 @@ reason is known, the linked page has it.
 - **The shops over the campaign.** Missions unlock what the weapon shop sells and manuals add accuracy
   and reliability, so a late save's armory and guns differ from a fresh one's (read from code). See
   [Cheat flags and economy](../engine-internals/cheat-flags-and-economy.md).
+- **A purchase with a gun in hand.** The shop's screen is up in play, so what the player buys changes
+  the wallet while the gun is held; a mod that reads the bought list sees it change mid-play, not only
+  at a load. During a load the player has no wallet for a few frames, which a per-frame read must not
+  take for "nothing bought" (read from code).
+- **An item added to the shop** has no `<Summary>` entry unless the mod adds one, so the pause menu's
+  Upgrades page never lists it (read from code). Another mod editing the shop ships the same
+  `WeaponBazaar` block, merged with this one row by row.
 
 ## Vehicles
 

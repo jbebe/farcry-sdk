@@ -14,6 +14,8 @@ enum class Shown : uint8_t {
     Always,
     WithSuppressor,
     WithSight,
+    // Drawn with the irons or the holographic sight, hidden under a scope.
+    WithoutScope,
     WithLaser,
     // Hidden unless the sight is in use; then the engine's own show and hide of it stands.
     EngineWithSight,
@@ -32,6 +34,12 @@ enum class Sight : uint8_t {
     Ar16Scope,
     PsoScope,
     OwnScope,
+};
+
+// The arms dealer sells each accessory once for each bloc's guns.
+enum class Bloc : uint8_t {
+    Nato,
+    Soviet,
 };
 
 // Whether `sight` is a magnifying scope.
@@ -59,9 +67,10 @@ enum class Shot : uint8_t {
 // A gun type, and its archetype's variants (such as AK47_gold). `bursts` are the rounds a pull fires
 // in each fire mode, the gun's own first: 0 automatic. `sights` are in the order key 3 steps through
 // them, `stockSight` the gun's own; `fovDonor` is the archetype whose iron-sight field of view the
-// irons and the holographic sight are aimed with, null for the gun's own.
+// irons and the holographic sight are aimed with, null for the gun's own. `bloc` says which of the
+// arms dealer's accessories fit it.
 struct GunType {
-    static constexpr size_t kMostParts = 5;
+    static constexpr size_t kMostParts = 6;
     static constexpr size_t kMostSights = 3;
 
     const char* archetype;
@@ -74,6 +83,7 @@ struct GunType {
     size_t sightCount;
     size_t stockSight;
     const char* fovDonor;
+    Bloc bloc = Bloc::Nato;
 };
 
 // How many gun types there are, the index of `type` among them and the type at `index`.

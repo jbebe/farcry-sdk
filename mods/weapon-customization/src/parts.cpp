@@ -96,6 +96,8 @@ namespace {
         case GunTypes::Shown::WithSight:
         case GunTypes::Shown::EngineWithSight:
             return Setup::SightOf(type) == part.sight;
+        case GunTypes::Shown::WithoutScope:
+            return !GunTypes::IsScope(Setup::SightOf(type));
         default:
             return false;
         }

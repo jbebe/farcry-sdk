@@ -125,7 +125,15 @@ Prompt attributes, with corpus counts:
 | `text_xenon` | 2 | Per-console text override |
 
 `Section;KEY` is a two-part OASIS lookup, unlike a `Text` widget's bare key — the sections come
-straight from `oasisstrings.xml` (`Generic`, `MultiMenu`, `PauseMenu`, …).
+straight from `oasisstrings.xml` (`Generic`, `MultiMenu`, `PauseMenu`, …). A text without `;` is shown as
+it is. Neither form expands `{signal}` tokens, and on PC an entry is its text alone: `button` and the
+icons only load gamepad pictures (`CNavBarLayout::SetupNavBarButton`, server `0x09374e00`)
+**(RE-verified)**.
+
+The strip lives only on pages: `CNavBarModule` is linked to a page and shown with it. Shipped data
+gives one to menus, the pause pages and message boxes, never to the HUD in play: not the held map, the
+monocular, the watch or a car **(RE-verified, seen in data)**. A hint during play uses the floating
+tutorial hint instead ([interactive objects](../modding/interactive-objects.md)).
 
 The strip is driven by `CNavBarModule` / `CNavBarLayout` / `CNavBarButton` / `CNavBarPageHandler`, a
 **separate, non-`magma`-namespaced hierarchy** that bridges into Magma rather than being part of it;

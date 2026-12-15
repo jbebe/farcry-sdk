@@ -33,8 +33,6 @@ namespace {
     FCSE::Relocation<SetRoundsFn> g_setAmmoInClip{FCSE::Uplay(0x0012E960)};
 
     constexpr ptrdiff_t kInventoryLocked = 0x50;
-    // The jams left to clear; CWeapon::IsJammed is this above nought.
-    constexpr ptrdiff_t kStateJams = 0x18;
     constexpr ptrdiff_t kPropertiesAmmoType = 0x88;
     constexpr ptrdiff_t kPropertiesUsesClips = 0xA4;
     constexpr size_t kSetReliabilitySlot = 0xBC / sizeof(void*);
@@ -152,7 +150,7 @@ namespace {
             held.reliability = Field<float>(state, SWeaponImpl::kReliability);
             held.maxReliability = Field<float>(state, SWeaponImpl::kMaxReliability);
             held.health = held.maxReliability > 0.0f ? held.reliability / held.maxReliability * 100.0f : 0.0f;
-            held.jammed = Field<int32_t>(state, kStateJams) > 0;
+            held.jammed = Field<int32_t>(state, SWeaponImpl::kJams) > 0;
         }
         std::lock_guard<std::mutex> locked(g_lock);
         g_held = std::move(held);

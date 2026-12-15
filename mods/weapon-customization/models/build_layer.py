@@ -103,6 +103,12 @@ AXIS = (1, 0, 0)
 # triangles. "irons" are the model-space points of the sight line, metres: the rear sight's aperture or notch
 # and the front sight post's top. The AS50 and the M1903 have no iron sights, so their scopes stay on.
 SCOPE = "SCOPE_BODY"
+# The AR-16's rear sight, REAR_SIGHT, on the handle's flat top behind the rails (metres, model space): the leaf's rear
+# face y, the handle's top z, the large aperture's centre z, and the z of the receiver's shoulders the guard ears stand on.
+M16_REAR_SIGHT = {"y": 0.0005, "handle_top": 0.1430, "aperture": 0.1490, "foot": 0.1285}
+# How far REAR_SIGHT's bounds reach along the bore, metres: fitted to its own few centimetres, so close to the eye,
+# they fall wholly inside the engine's cull distance as the gun recoils, and the part goes undrawn.
+REAR_SIGHT_CULL_REACH = 0.25
 SCOPES = {
     # PSO-1 on the receiver's side bracket. The bracket, its clamp pieces and the lever are the scope's; the rail on
     # the receiver's right side (z 0.046..0.066) stays. Irons: the notch of the tangent leaf (its ears y 0.295..0.301,
@@ -115,15 +121,16 @@ SCOPES = {
     # The carry handle's side plates with their bolts and clips, and the saddle plate under the tube, only hold the
     # scope and go with it; on ACCESSORY the front post (top z 0.151) stays. The handle's solid rear-aperture disc (the
     # 68-triangle island, 3 mm across, at y -0.0076) and the 7 mm aperture prism behind the post's line (the 52-triangle
-    # island, y -0.0069..0.0037, z 0.1421..0.1495) are solid and have no hole, so they go with the scope too and, with
-    # it off, the eye looks along the iron line to the post.
+    # island, y -0.0069..0.0037, z 0.1421..0.1495) are solid and have no hole, so they go with the scope too, and the
+    # irons' rear is REAR_SIGHT's aperture (M16_REAR_SIGHT, sights.rear_sight).
     "m16": {"cut": {"box": (-0.03, 0.09, 0.15),
                     "extra": [(304, -0.019, 0.011, 0.147), (68, 0.0031, -0.0076, 0.1444),
                               (52, 0.0008, -0.0069, 0.1421),
                               (120, 0.016, -0.0029, 0.1414), (120, -0.0087, -0.0029, 0.1414),
                               (52, -0.0054, -0.0023, 0.1391), (30, -0.0098, -0.0014, 0.1424),
                               (30, -0.0098, 0.0546, 0.1424)]},
-            "lens": 0, "irons": {"rear": (0.0045, -0.0078, 0.1455), "front": (0.0045, 0.5115, 0.151)}},
+            "lens": 0, "irons": {"rear": (0.0045, M16_REAR_SIGHT["y"] + sg.LEAF_THICK / 2, M16_REAR_SIGHT["aperture"]),
+                                 "front": (0.0045, 0.5115, 0.151)}},
 }
 # The cut islands that are the handle's iron sight, not part of the scope drawn on another gun.
 M16_IRONS = [(68, 0.0031, -0.0076, 0.1444), (52, 0.0008, -0.0069, 0.1421)]
@@ -178,9 +185,9 @@ SIGHTS = {
                "irons": {"rear": (-0.0178, 0.285, 0.1505), "front": (-0.0178, 0.695, 0.1497)}},
     "usas12": {"y0": 0.105, "z": 0.1985, "mount": "plate", "scope": False,
                "irons": {"rear": (0.0, 0.0, 0.198), "front": (0.0, 0.47, 0.207)}},
-    # On the handle's flat top ahead of the rear aperture, which has gone into SCOPE_BODY.
+    # On the handle's flat top ahead of REAR_SIGHT, the rear aperture that stands in place of the one in SCOPE_BODY.
     "m16": {"y0": 0.085, "z": 0.145, "half": 0.0135, "mount": "plate", "scope": False,
-            "irons": {"rear": (0.0045, -0.0078, 0.1455), "front": (0.0045, 0.5115, 0.151)}},
+            "irons": SCOPES["m16"]["irons"], "rear_sight": M16_REAR_SIGHT},
     # The feed cover (CASING, x -0.038..0.005 over the receiver) swings up 100 degrees about its front hinge at y 0.398;
     # the holo and its rail ride the CASING bone, on the cover's flat top (z 0.157, y 0.25..0.37) ahead of the rear
     # leaf (ears y 0.177..0.243). Irons: the leaf's notch (floor z 0.1517..0.1577, ears' tops z 0.1636) and the front
@@ -279,6 +286,8 @@ def build_model(name, cfg):
         for part, pieces in sight["parts"].items():
             counts["new_tris"] += sm.add_pieces(mesh, part, carrier, pieces)
             parts[part] = carrier
+        if sg.REAR_SIGHT in sight["parts"]:
+            sm.reach_along_bore(mesh, sg.REAR_SIGHT + "_LOD0", REAR_SIGHT_CULL_REACH)
     laser = None
     if "laser" in cfg:
         laser = add_laser(mesh, cfg["laser"])
@@ -368,6 +377,8 @@ def add_sights(mesh, original, cfg):
     origin = np.array([bx, y0 + 0.004 + sg.REFLEX_REAR, z_rail])
     out = {"parts": {sg.HOLO: mount + sg.moved(holo, origin)}, "z_rail": z_rail, "half": half,
            "window": (centre + origin, half_w, half_h)}
+    if "rear_sight" in s:
+        out["parts"][sg.REAR_SIGHT] = sg.rear_sight(metal, uv, bx, **s["rear_sight"])
     if s["scope"] == "pso":
         dragunov = sm.load_mesh(os.path.join(PACKS, "dragunov.fc2model"))
         islands = sm.IslandSet(dragunov)
@@ -756,7 +767,7 @@ def sight_sheet(name, cfg, info):
     FRAME grey, HOLO orange, SCOPE_AR16 blue, SCOPE_BODY green; the iron line red, the holo window's centre magenta
     with its opening, the scope axis cyan, the bore dashed."""
     colour = {"FRAME_LOD0": "#999", "HOLO_LOD0": "#e72", "SCOPE_AR16_LOD0": "#36c", "SCOPE_PSO_LOD0": "#36c",
-              "SCOPE_BODY_LOD0": "#2a4"}
+              "SCOPE_BODY_LOD0": "#2a4", "REAR_SIGHT_LOD0": "#c4c"}
     sight = info["sight"]
     s = cfg["sights"] if "sights" in cfg else None
     irons = (s or cfg["scope"])["irons"]
@@ -829,6 +840,68 @@ def sight_sheet(name, cfg, info):
 
     skip = ("SCOPE_HI_LOD0", "STOCK_FOLDED_LOD0", "LASER_LOD0")
     return render(name, "_sights", skip, views, draw, (len(rows), 5), (42, 8.5 * len(rows)))
+
+
+def seen_from(eye, target, tris, mine):
+    """The (T,3,3) triangles as a pinhole camera at `eye` looking at `target` sees them (x right, z up, the image plane
+    at distance 1): polygons far to near, and a colour each, grey by how squarely it faces the camera, magenta for the
+    triangles flagged in `mine`."""
+    forward = (target - eye) / np.linalg.norm(target - eye)
+    right = np.cross(forward, [0, 0, 1.0])
+    right /= np.linalg.norm(right)
+    up = np.cross(right, forward)
+    rel = tris - eye
+    depth = rel @ forward
+    keep = (depth > 0.01).all(1)
+    rel, depth, tris, mine = rel[keep], depth[keep], tris[keep], mine[keep]
+    flat = np.stack([(rel @ right) / depth, (rel @ up) / depth], -1)
+    normal = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    grey = 0.35 + 0.55 * np.abs(normal @ forward) / np.maximum(np.linalg.norm(normal, axis=1), 1e-12)
+    order = np.argsort(-depth.mean(1))
+    tint = np.where(mine[:, None], [0.8, 0.2, 0.8], [1.0, 1.0, 1.0])
+    return flat[order], (grey[:, None] * tint)[order]
+
+
+def rear_sight_sheet(name, cfg, info):
+    """work\\sheets\\<gun>_rear_sight.png: the rear sight's side and top up close (FRAME grey, REAR_SIGHT magenta, the
+    iron line red, the aperture's centre a cross), the view down the iron line from 7 cm behind the aperture, and the
+    view from there through the holo's window with REAR_SIGHT shown."""
+    rear = np.array(cfg["sights"]["irons"]["rear"], float)
+    front = np.array(cfg["sights"]["irons"]["front"], float)
+    window = info["sight"]["window"][0]
+    eye = rear - (front - rear) / np.linalg.norm(front - rear) * 0.07
+    hidden = ("SCOPE_HI_LOD0", "SCOPE_BODY_LOD0", "SCOPE_AR16_LOD0", "SCOPE_PSO_LOD0", "LASER_LOD0", CAN + "_LOD0")
+    close = [("side", 1, 2, (-0.03, 0.07), (0.12, 0.17)), ("top", 1, 0, (-0.03, 0.07), (-0.03, 0.04))]
+    looks = [("down the irons", eye, front, False), ("down the holo", np.array([window[0], eye[1], window[2]]),
+                                                     window, True)]
+
+    def draw(ax, view, mesh, parts, low, high):
+        title = view[0]
+        if len(view) == 5:
+            _, ix, iy, xl, yl = view
+            for part in sorted(parts, key=lambda n: n == "REAR_SIGHT_LOD0"):
+                if part != "HOLO_LOD0":
+                    for _, tris in sm.model_points(mesh, part):
+                        shade(ax, tris, ix, iy, "#c4c" if part == "REAR_SIGHT_LOD0" else "#999", 0.6)
+            ax.plot(rear[ix], rear[iy], "r+", ms=14, mew=2)
+            ax.set_xlim(*xl)
+            ax.set_ylim(*yl)
+        else:
+            _, camera, target, holo = view
+            tris, mine = [], []
+            for part in parts:
+                if holo or part != "HOLO_LOD0":
+                    for _, t in sm.model_points(mesh, part):
+                        tris.append(t)
+                        mine += [part == "REAR_SIGHT_LOD0"] * len(t)
+            polygons, colours = seen_from(camera, target, np.concatenate(tris), np.array(mine))
+            ax.add_collection(PolyCollection(polygons, facecolors=colours, edgecolors=(0, 0, 0, 0.2), linewidths=0.2))
+            ax.set_xlim(-0.3, 0.3)
+            ax.set_ylim(-0.3, 0.3)
+            ax.plot(0, 0, "r+", ms=12)
+        ax.set_title("%s %s: FRAME grey, REAR_SIGHT magenta" % (name, title))
+
+    return render(name, "_rear_sight", hidden, lambda low, high: close + looks, draw)
 
 
 def fmt(values):
@@ -1008,6 +1081,11 @@ def report_gun(name, cfg, info):
     if "sights" in cfg:
         lines += sight_report(name, cfg, info)
         lines.append("  sights sheet: " + sight_sheet(name, cfg, info))
+        if "rear_sight" in cfg["sights"]:
+            points = np.concatenate([t.reshape(-1, 3) for _, t in sm.model_points(info["after"], sg.REAR_SIGHT + "_LOD0")])
+            lines.append("  %s box (%.4f, %.4f, %.4f) .. (%.4f, %.4f, %.4f), aperture centre (%.4f, %.4f, %.4f); sheet: %s"
+                         % (sg.REAR_SIGHT, *points.min(0), *points.max(0), *cfg["sights"]["irons"]["rear"],
+                            rear_sight_sheet(name, cfg, info)))
         if "shift" in info["sight"]:
             lines.append("  %s moved by (%.4f, %.4f, %.4f)" % (info["sight"]["scope_part"],
                                                                *info["sight"]["shift"]))

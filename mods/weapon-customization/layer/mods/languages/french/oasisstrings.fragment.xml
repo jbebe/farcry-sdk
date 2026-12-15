@@ -1,5 +1,22 @@
 <oasisstrings>
-  <section name="Actions">
-    <string enum="weapon_customization" value="Personnalisation de l'arme" />
+  <section name="Tutorial">
+    <string enum="WC_KEYS_123" value="Touche 1 : silencieux   Touche 2 : laser   Touche 3 : optique" />
+    <string enum="WC_KEYS_23" value="Touche 2 : laser   Touche 3 : optique" />
+    <string enum="WC_KEYS_12" value="Touche 1 : silencieux   Touche 2 : laser" />
+    <string enum="WC_KEYS_13" value="Touche 1 : silencieux   Touche 3 : optique" />
+    <string enum="WC_KEYS_1" value="Touche 1 : silencieux" />
+    <string enum="WC_KEYS_2" value="Touche 2 : laser" />
+    <string enum="WC_KEYS_3" value="Touche 3 : optique" />
+  </section>
+  <section name="WeaponBazaar">
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Silencieux soviétique" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="Silencieux OTAN" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Viseur holographique soviétique" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Viseur holographique OTAN" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Laser soviétique" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Laser OTAN" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Support d'optique soviétique" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Support d'optique OTAN" />
+    <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Accessoire" />
   </section>
 </oasisstrings>

@@ -57,7 +57,9 @@ namespace {
     constexpr float kLightIntensity = 40.0f;
     constexpr float kLightOuter = 0.0025f;
     constexpr float kLightInner = 0.001f;
-    constexpr float kLightColour[3] = {1.0f, 0.04f, 0.03f};
+    // The dot's colour: red, or green where the gun's data says so; the shader's tint is the same hue.
+    constexpr float kRedTint[3] = {1.0f, 0.04f, 0.03f};
+    constexpr float kGreenTint[3] = {0.06f, 1.0f, 0.05f};
     // A RealTree takes any light near it whole, cone or not, so the dot's light keeps off trees: its
     // group is the game's own lights' (0x80) and bit 8, by which the engine's light picking for a
     // RealTree batch (group 0x89, its bit 3 in no other mask seen) leaves it out. Grass refused a light
@@ -119,9 +121,12 @@ namespace {
     uint8_t* g_weapon = nullptr;
     void* g_entity = nullptr;
     bool g_on = false;
+    bool g_green = false;
     float g_emitter[3] = {};
     bool g_carried = false;
     AimingOverhaul::CameraRing<Beam> g_beams;
+
+    const float* Tint() { return g_green ? kGreenTint : kRedTint; }
 
     AimingOverhaul::PixelShader g_dotShader{"laser dot", g_laserDotPixelShader};
     AimingOverhaul::PixelShader g_beamShader{"laser beam", g_laserBeamPixelShader};
@@ -188,13 +193,13 @@ namespace {
         if (!made) {
             Field<int32_t>(light, Light::kType) = Light::kSpot;
             Field<float>(light, Light::kRange) = kLightRange;
-            std::copy_n(kLightColour, 3, &Field<float>(light, Light::kColour));
             Field<uint8_t>(light, Light::kCastShadow) = 1;
             Field<float>(light, Light::kShadowFactor) = 1.0f;
             Field<float>(light, Light::kOuterAngle) = kLightOuter;
             Field<float>(light, Light::kInnerAngle) = kLightInner;
             Field<uint32_t>(light, Light::kLightGroup) = kGameLights | kDotMark;
         }
+        std::copy_n(Tint(), 3, &Field<float>(light, Light::kColour));
         Field<float>(light, Light::kIntensity) = kLightIntensity * strength;
         std::copy_n(emitter, 3, &Field<float>(light, Light::kPosition));
         std::copy_n(barrel, 3, &Field<float>(light, Light::kDirection));
@@ -343,6 +348,7 @@ void AimingOverhaul::Laser::Follow(uint8_t* weapon) {
     g_entity = EntityOf(weapon);
     g_graphic = nullptr;
     g_on = false;
+    g_green = false;
     if (g_entity == nullptr) {
         return;
     }
@@ -353,6 +359,9 @@ void AimingOverhaul::Laser::Follow(uint8_t* weapon) {
     data->GetFloat(g_entity, "AimingOverhaul.LaserX", &g_emitter[0]);
     data->GetFloat(g_entity, "AimingOverhaul.LaserY", &g_emitter[1]);
     data->GetFloat(g_entity, "AimingOverhaul.LaserZ", &g_emitter[2]);
+    int32_t green = 0;
+    data->GetInt(g_entity, "AimingOverhaul.LaserGreen", &green);
+    g_green = green != 0;
     g_on = on != 0;
 }
 
@@ -468,6 +477,9 @@ void AimingOverhaul::Laser::OnComposite(IDirect3DDevice9* device, IDirect3DSurfa
     const float hidden[4] = {masked ? 1.0f : 0.0f, masked ? 0.5f / static_cast<float>(gun.width) : 0.0f,
                              masked ? 0.5f / static_cast<float>(gun.height) : 0.0f, 0.0f};
     device->SetPixelShaderConstantF(1, hidden, 1);
+    const float* tint = Tint();
+    const float tinted[4] = {tint[0], tint[1], tint[2], 0.0f};
+    device->SetPixelShaderConstantF(2, tinted, 1);
     device->SetTexture(1, masked ? gun.texture : nullptr);
     // The beam leaves the gun as the gun is drawn.
     Camera seen = camera;

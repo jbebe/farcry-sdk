@@ -1,23 +1,32 @@
 # Weapon Customization
 
-Attachments and fire modes for the player's guns in Far Cry 2, chosen on one key. Step 1 of the mod:
-the key, the fire modes, the selector, the suppressor, the laser, sights and unfolded stocks.
+Attachments and fire modes for the player's guns in Far Cry 2. Step 1 of the mod: the fire modes, the
+selector, the suppressor, the laser, sights and unfolded stocks.
 
-## The key
+## The keys
 
-A new control, **Weapon customization**, B by default, bound press and release in `common_weapons`, the
-map that is live on foot with a gun in hand. The game's own B binding is in the healing map only.
+The mod has no control of its own: it rides the stock reload and use controls.
 
-- **Tap** (released within 250 ms): cycles the fire mode of the gun in hand and plays that gun's own
-  `sndEmptyWeapon`. A gun with one mode does nothing.
-- **Hold** (still down at 2 s): opens the accessory selector. It reads the keyboard's own 1, 2 and 3
-  (`GetAsyncKeyState`, whatever the player bound to them, only while the game's window has the focus):
-  1 fits or takes off the suppressor, 2 the laser, 3 steps to the next sight. While it is open every weapon slot's
-  signal (`select_hand_to_hand_weapon`, `select_secondary_weapon`, `select_primary_weapon`,
-  `select_special_weapon`) becomes a signal nothing listens to, so the stock select never runs. The key
-  again, aiming, firing, sprinting, reloading, another gun asked for or the gun changing closes it, and
-  the press that closes it is swallowed.
-  Opening and closing, by any path, is sent to Aiming Overhaul as the message
+- **Reload held** (still down at 1 s) on a gun with more than one fire mode cycles its mode and plays
+  that gun's own `sndEmptyWeapon`. On such a gun the `reload` press is swallowed, and
+  `stop_reload_weapon_customization`, bound on release beside reload in `common_weapons` (the map live on
+  foot with a gun in hand) and `common_passenger`, becomes `reload` when it comes before the second: a tap reloads as the key
+  is let go. A jammed gun and a gun with one mode get the press as stock; the reload clears a jam.
+- **Use with nothing in reach** opens the accessory selector: the player's `CPawnInteractionMonitor`
+  holds no interaction (its entity handle at +0x18 is none), the gun in hand is a known type with a key
+  to offer (an accessory bought for it, or two sights free or bought, The shop) and the sights are not
+  up. With something in reach the use goes ahead and nothing opens.
+- The selector reads the keyboard's own 1, 2 and 3 (`GetAsyncKeyState`, whatever the player bound to
+  them, only while the game's window has the focus): 1 fits or takes off the suppressor, 2 the laser, 3
+  steps to the next sight. A scripted run presses one without the keyboard by sending `key 1` to
+  `key 3` on the FCSE channel `weaponcustomization` (DevTools' remote `send`). While it is open every weapon slot's signal (`select_hand_to_hand_weapon`,
+  `select_secondary_weapon`, `select_primary_weapon`, `select_special_weapon`) becomes a signal nothing
+  listens to, so the stock select never runs. Aiming, firing, sprinting, reloading, another gun asked for
+  or the gun changing closes it, and the press that closes it is swallowed; use closes it and goes ahead.
+- While it is open the game's floating tutorial hint, top centre, names the keys the gun offers: one of
+  seven `Tutorial` strings, `WC_KEYS_` and the key digits (`123`, `12`, `13`, `23`, `1`, `2`, `3`), shown and hidden through the game's Lua
+  (`CGameMessageBoxHelper`) from the frame. An id missing from a language shows an empty band.
+- Opening and closing, by any path, is sent to Aiming Overhaul as the message
   `WeaponCustomization.Selector`, one byte, 1 open and 0 closed; Aiming Overhaul raises and turns the gun
   for a look while it is open (Aiming Overhaul's Inspect pose).
 
@@ -33,6 +42,32 @@ three. `gun_types.cpp` holds the table of gun types; a variant of an archetype s
 `WeaponCustomization.<archetype>.FireMode`, `.Suppressor`, `.Laser` and `.Sight` (the sight's place in the type's
 list, one more, so that 0 is none chosen: the type's stock sight). The gun in hand's setup is cached
 when the gun changes; the parts read the saved one for any gun the player carries.
+
+What a gun wears is the saved choice and what is bought: a suppressor, laser, holo or borrowed scope
+whose shop item is not bought counts as off (a sight falls back to the stock one), and the saved choice
+comes back once it is. A key steps only through what is bought or free.
+
+## The shop
+
+The accessories are eight items of the arms dealer, `layer\mods\engine\gamemodes\gamemodesconfig.xml\WeaponBazaar.xml`,
+appended after the stock Equipment Items (`category="equipment"`, `subcategory="accessory"`, no bonus
+plan, no picture, no dependency, no "new items" notice), with their names in each language's
+`WeaponBazaar` strings. Each type is Soviet (AK-47, PKM, Dragunov) or NATO (every other), and each
+accessory is sold once per side:
+
+| Item `name` | Cost | On sale | Fits |
+|---|---|---|---|
+| `soviet suppressor`, `nato suppressor` | 12 | act 1 | the type's `SUPPRESSOR` |
+| `soviet holo sight`, `nato holo sight` | 10 | act 1 | the holo |
+| `soviet laser`, `nato laser` | 7 | act 1 | the type's `LASER` |
+| `soviet scope mount` | 15 | act 1 | the PSO-1 on the AK-47 |
+| `nato scope mount` | 15 | act 2 | the AR-16's scope on the FN FAL, G3KA4 and M249 |
+
+The game records an item's `name` in the player's `CEconomyComponent` when it is bought, and the save
+carries it. The plugin reads that list on the game thread when the gun changes, after a load and as the
+selector opens (`dunia/economy.h`, shared with Inventory Overhaul). Fire modes, the irons, a type's own
+scope and the SPAS-12's stock need nothing bought. DevTools' `buy <name>` records an item without the
+shop, for tests.
 
 ## Properties copy
 
@@ -90,8 +125,8 @@ engine can overwrite).
 | Sight | Parts | Scope picture flag (weapon +0x85) | Field of view |
 |---|---|---|---|
 | own scope | `SCOPE_BODY` | on | the gun's own |
-| irons | none | off | the AK-47's on the Dragunov, else the gun's own |
-| holo | `HOLO` | off | the AK-47's on the Dragunov, else the gun's own |
+| irons | none; on the AR-16 `REAR_SIGHT` | off | the AK-47's on the Dragunov, else the gun's own |
+| holo | `HOLO`; on the AR-16 `HOLO` and `REAR_SIGHT` | off | the AK-47's on the Dragunov, else the gun's own |
 | AR-16 scope | `SCOPE_AR16` | on | the M16's |
 | PSO-1 (AK) | `SCOPE_PSO` | on | the Dragunov's |
 
@@ -108,9 +143,11 @@ engine can overwrite).
   to zoom.
 - **Aiming Overhaul's keys** on the weapon entity, all removed first, then set: irons `HoldBreath` 0;
   holo `HoldBreath` 0, `Holo` 1, `HoloWindow.*` copied from the gun's `WeaponCustomization.HoloWindow.*`,
-  the reticle and `ScopeReticleLit` 1; a borrowed scope the reticle Aiming Overhaul's data gives its own
+  the reticle (`aiming-overhaul\reticles\red-dot.png` on a NATO type, this mod's
+  `weapon-customization\reticles\green-dot.png` on a Soviet one) and `ScopeReticleLit` 1; a borrowed scope the reticle Aiming Overhaul's data gives its own
   gun (the M16's lit, the Dragunov's not) and `ScopeOcularX/Y/Z/Radius` copied from the gun's
-  `WeaponCustomization.ScopeOcular*` (the lens on that host, model space, metres); own scope none. Irons
+  `WeaponCustomization.ScopeOcular*` (the lens on that host, model space, metres) and, for the AR-16's
+  scope, `ScopeFree` 1 (the scope keeps the host gun's own movement); own scope none. Irons
   also set `SightPitch` from the gun's `WeaponCustomization.IronsPitch` (degrees; the Dragunov's and
   AR-16's irons tilt), absent meaning 0. Then the message `WeaponCustomization.Changed` goes out, which Aiming Overhaul answers by
   reading the gun again.
@@ -126,7 +163,8 @@ player's guns when the type's setup has the laser on. Key 2 in the open selector
 saves it, applies it at once and plays the fitting sound (`Suppressor::kToggleSound`).
 
 While it is on, `sights.cpp` sets `AimingOverhaul.Laser` 1 and `AimingOverhaul.LaserX/Y/Z`, copied from
-the gun's `WeaponCustomization.LaserX/Y/Z` (the emitter, model space, metres), on the gun's entity in the
+the gun's `WeaponCustomization.LaserX/Y/Z` (the emitter, model space, metres), and on a Soviet type
+`AimingOverhaul.LaserGreen` 1 (a green dot, light and beam), on the gun's entity in the
 same set-and-remove as the sights' keys, and sends `WeaponCustomization.Changed`. Off, the keys are
 removed. Aiming Overhaul draws the dot and aims the shots along the barrel; the plugin draws nothing.
 
@@ -138,7 +176,10 @@ types: each one's fire modes, sights and the parts it manages. A part is added (
 (shown by default); the SPAS-12 has `STOCK_FOLDED` and `STOCK_OPEN`, and on the player's guns the stock
 is unfolded. `SCOPE_BODY` (the Dragunov's PSO and the AR-16's scope, shown by default), `HOLO`,
 `SCOPE_AR16` and `SCOPE_PSO` (hidden by default) are shown on the player's guns by the sight; `SUPPRESSOR` by the
-suppressor.
+suppressor. `REAR_SIGHT` (hidden by default, the AR-16 only) is the M16A2's rear sight, shown on the player's
+gun under the irons and the holo and hidden under its own scope, so a soldier's AR-16 and a pickup keep the
+scope. It is a 9 mm flip leaf, an upside-down U round its 5 mm aperture, between two guard ears on the carry handle's top, and the
+windage drum on the right ear; the AR-16's irons line runs from the aperture's centre to the front post.
 
 The plugin hooks the engine's three places that set a part: `CGraphicComponent::SetObjectVisible`,
 which every runtime show and hide goes through, so a scope exit's show-all cannot undo it;
@@ -152,7 +193,7 @@ once a frame, so a slung gun is set too.
 
 ```
 src\                         the FCSE plugin
-  customization.cpp          the key: tap, hold, the frame
+  customization.cpp          the keys: reload held, use with nothing in reach, the frame
   gun_types.cpp              the table of gun types: fire modes and managed parts
   setup.cpp                  the saved setup of each gun type: fire mode, suppressor, laser, sight
   sights.cpp                 what a sight and the laser set on the gun in hand: parts, eye, field of view, keys
@@ -163,9 +204,10 @@ src\                         the FCSE plugin
                              the gun in hand, the sound system, a gun's properties copy, the muzzle
                              flash, a gun's model parts, the scope flag, eye and field of view
 layer\mods\
-  config\                    the control and its bindings
-  languages\                 the control's label, in every language
-layer\plugins\weapon-customization\   the built plugin, staged here by build.ps1
+  config\                    reload's release binding
+  engine\gamemodes\          the shop's eight accessory items
+  languages\                 the selector's hints and the items' names, in every language
+layer\plugins\weapon-customization\   the built plugin, staged here by build.ps1, and the green holo dot
 ```
 
 ## Building

@@ -1,5 +1,22 @@
 <oasisstrings>
-  <section name="Actions">
-    <string enum="weapon_customization" value="Úpravy zbraně" />
+  <section name="Tutorial">
+    <string enum="WC_KEYS_123" value="Klávesa 1: tlumič   Klávesa 2: laser   Klávesa 3: optika" />
+    <string enum="WC_KEYS_23" value="Klávesa 2: laser   Klávesa 3: optika" />
+    <string enum="WC_KEYS_12" value="Klávesa 1: tlumič   Klávesa 2: laser" />
+    <string enum="WC_KEYS_13" value="Klávesa 1: tlumič   Klávesa 3: optika" />
+    <string enum="WC_KEYS_1" value="Klávesa 1: tlumič" />
+    <string enum="WC_KEYS_2" value="Klávesa 2: laser" />
+    <string enum="WC_KEYS_3" value="Klávesa 3: optika" />
+  </section>
+  <section name="WeaponBazaar">
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Sovětský tlumič" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="Tlumič NATO" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Sovětský holografický zaměřovač" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Holografický zaměřovač NATO" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Sovětský laser" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Laser NATO" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Sovětský držák optiky" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Držák optiky NATO" />
+    <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Příslušenství" />
   </section>
 </oasisstrings>

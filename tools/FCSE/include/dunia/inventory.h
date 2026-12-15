@@ -144,6 +144,9 @@ inline constexpr ptrdiff_t kCameraOffsetIronsight = 0x78;
 // The weapon's fire strategy, or null.
 inline constexpr ptrdiff_t kFireStrategy = 0x54;
 
+// The jams left to clear, an int; CWeapon::IsJammed is this above nought.
+inline constexpr ptrdiff_t kJams = 0x18;
+
 // The weapon's reliability and its most, in floats.
 inline constexpr ptrdiff_t kReliability = 0x0C;
 inline constexpr ptrdiff_t kMaxReliability = 0x10;

@@ -1,5 +1,5 @@
 """Sight parts for Weapon Customization: a holographic sight and the AR-16's scope on a rail, built from Far Cry 3's
-reflex_a and the AS50's rail bars, as new LOD0 parts that ride FRAME's node.
+reflex_a and the AS50's rail bars, and the AR-16's rear sight, as new LOD0 parts that ride FRAME's node.
 
 A piece is a list of triangles in model space with the vertex channels of an .xbg geometry and a material game path;
 `stock_model.add_pieces` turns pieces into a part of the host's mesh. Nothing here knows a gun: the configuration is in
@@ -14,6 +14,15 @@ import stock_model as sm
 
 HOLO = "HOLO"
 SCOPE_AR16 = "SCOPE_AR16"
+# The M16A2's rear sight, metres: the flip leaf's metal round the large aperture, its thickness and the aperture's radius
+# (5 mm across); the guard ears' rise above the handle's top and the base's; the span between the ears and their thickness;
+# the windage drum's radius, ridges and hub radius, its thickness along x; the segments round the aperture.
+REAR_SIGHT = "REAR_SIGHT"
+LEAF_RING, LEAF_THICK, APERTURE_RADIUS = 0.002, 0.003, 0.0025
+EAR_RISE, BASE_RISE = 0.012, 0.0025
+EARS_APART, EAR_THICK = 0.014, 0.002
+DRUM_RADIUS, DRUM_TEETH, HUB_RADIUS, DRUM_THICK = 0.0065, 20, 0.0025, 0.005
+LEAF_SEGMENTS = 32
 # The AR-16 scope's ocular lens in the M16's model space (centre, metres) and its radius.
 M16_OCULAR = (0.0047, -0.0123, 0.1705)
 OCULAR_RADIUS = 0.0121
@@ -115,6 +124,111 @@ def main_metal(mesh):
     i = sm.part_index(mesh, "FRAME_LOD0")
     best = max(sm.lod0_geometry(mesh, i), key=lambda g: len(g["indices"]))
     return sm.material_of(mesh, i, best),_vec(best["uvs"], 2, best["vertex_count"]).mean(0)
+
+
+def faces(polygons, material, uv):
+    """Flat-shaded pieces: one per (corners, outward normal) polygon, fanned, wound to face its normal."""
+    pos, n, t, b, idx = [], [], [], [], []
+    for corners, normal in polygons:
+        c = np.array(corners, float)
+        normal = np.array(normal, float) / np.linalg.norm(normal)
+        if np.cross(c[1] - c[0], c[2] - c[0]) @ normal < 0:
+            c = c[::-1]
+        tangent = c[1] - c[0]
+        tangent = (tangent - normal * (tangent @ normal)) / np.linalg.norm(tangent - normal * (tangent @ normal))
+        base = len(pos)
+        pos += list(c)
+        n += [normal] * len(c)
+        t += [tangent] * len(c)
+        b += [np.cross(normal, tangent)] * len(c)
+        idx += [(base, base + k, base + k + 1) for k in range(1, len(c) - 1)]
+    count = len(pos)
+    return {"pos": np.array(pos), "n": np.array(n), "t": np.array(t), "b": np.array(b),
+            "uv": np.tile(uv, (count, 1)), "uv1": np.tile(uv, (count, 1)), "col": np.ones((count, 4)),
+            "idx": np.array(idx), "mat": material}
+
+
+def prism_x(x0, x1, profile, metal, uv):
+    """The convex polygon `profile` of (y, z) points, counter-clockwise with y right and z up, extruded along x."""
+    polygons = [([(x1, y, z) for y, z in profile], (1, 0, 0)), ([(x0, y, z) for y, z in profile], (-1, 0, 0))]
+    polygons += [([(x0, ya, za), (x1, ya, za), (x1, yb, zb), (x0, yb, zb)], (0, zb - za, ya - yb))
+                 for (ya, za), (yb, zb) in zip(profile, profile[1:] + profile[:1])]
+    return faces(polygons, metal, uv)
+
+
+def peep_leaf(cx, y, z_low, z_hole, metal, uv):
+    """The flip leaf: an upside-down U plate LEAF_THICK thick from y (its rear face) toward +y, its metal LEAF_RING wide
+    round the aperture bored through it at (cx, z_hole)."""
+    half, y1 = APERTURE_RADIUS + LEAF_RING, y + LEAF_THICK
+    arch = [(half * np.cos(a), z_hole + half * np.sin(a)) for a in np.linspace(0, np.pi, LEAF_SEGMENTS // 2 + 1)]
+    outline = [(cx + x, z) for x, z in [(-half, z_low), (half, z_low)] + arch]
+    even = np.linspace(0, 2 * np.pi, LEAF_SEGMENTS, endpoint=False)
+    angles = np.unique(np.round(np.concatenate([even, [np.arctan2(z - z_hole, x - cx) % (2 * np.pi)
+                                                       for x, z in outline]]), 6))
+
+    def boundary(a):
+        """Where the ray from the aperture's centre at angle a leaves the outline."""
+        d = np.array([np.cos(a), np.sin(a)])
+        best = np.inf
+        for p, q in zip(outline, outline[1:] + outline[:1]):
+            e, s = np.array(q) - p, np.array(p) - (cx, z_hole)
+            det = d[0] * -e[1] + d[1] * e[0]
+            if abs(det) < 1e-12:
+                continue
+            t, u = (s[0] * -e[1] + s[1] * e[0]) / det, (d[0] * s[1] - d[1] * s[0]) / det
+            if t > 0 and -1e-9 <= u <= 1 + 1e-9:
+                best = min(best, t)
+        return best * d + (cx, z_hole)
+
+    inner = [(cx + APERTURE_RADIUS * np.cos(a), z_hole + APERTURE_RADIUS * np.sin(a)) for a in angles]
+    outer = [tuple(boundary(a)) for a in angles]
+    polygons = []
+    for i in range(len(angles)):
+        j = (i + 1) % len(angles)
+        (ix, iz), (jx, jz), (ox, oz), (px, pz) = inner[i], inner[j], outer[i], outer[j]
+        polygons += [([(ix, y, iz), (ox, y, oz), (px, y, pz), (jx, y, jz)], (0, -1, 0)),
+                     ([(ix, y1, iz), (ox, y1, oz), (px, y1, pz), (jx, y1, jz)], (0, 1, 0)),
+                     ([(ox, y, oz), (px, y, pz), (px, y1, pz), (ox, y1, oz)], (pz - oz, 0, ox - px)),
+                     ([(ix, y, iz), (jx, y, jz), (jx, y1, jz), (ix, y1, iz)],
+                      (cx - (ix + jx) / 2, 0, z_hole - (iz + jz) / 2))]
+    return faces(polygons, metal, uv)
+
+
+def knurled_drum(x0, x1, y, z, metal, uv):
+    """The windage drum: a cylinder about the x axis from x0 to x1 centred (y, z), DRUM_RADIUS across, its rim cut into
+    DRUM_TEETH ridges, a hub on its outer face."""
+    def at(a, r, x):
+        return (x, y + r * np.cos(a), z + r * np.sin(a))
+
+    polygons = []
+    knurl = [DRUM_RADIUS, DRUM_RADIUS - 0.0004] * DRUM_TEETH
+    for radii, xa, xb in ((knurl, x0, x1), ([HUB_RADIUS] * 12, x1, x1 + 0.0004)):
+        step = 2 * np.pi / len(radii)
+        for k, ra in enumerate(radii):
+            a, b, rb = k * step, (k + 1) * step, radii[(k + 1) % len(radii)]
+            polygons += [([at(a, ra, xa), at(b, rb, xa), at(b, rb, xb), at(a, ra, xb)],
+                          (0, np.cos(a + step / 2), np.sin(a + step / 2))),
+                         ([(xb, y, z), at(a, ra, xb), at(b, rb, xb)], (1, 0, 0))]
+    return faces(polygons, metal, uv)
+
+
+def rear_sight(metal, uv, cx, y, handle_top, aperture, foot):
+    """The M16A2's rear sight on the carry handle's flat top (z handle_top, 12.5 mm wide about x = cx): a base on the
+    handle, the flip leaf with its aperture's centre at z `aperture`, the two guard ears either side of it from EAR_RISE
+    above the handle down to the receiver's shoulders at z `foot`, and the windage drum on the right ear. `y` is the
+    leaf's rear face."""
+    top = handle_top + EAR_RISE
+    inner, outer = EARS_APART / 2, EARS_APART / 2 + EAR_THICK
+    base_top = handle_top + BASE_RISE
+    pieces = [box((cx - inner, y - 0.0005, handle_top - 0.0005), (cx + inner, y + 0.0155, base_top), metal, uv)]
+    # Each ear's flat top runs from behind the leaf to 4 mm past it, then slopes down to the base's top.
+    ear = [(y - 0.0035, foot), (y + 0.0165, foot), (y + 0.0165, base_top), (y + 0.004, top + 0.001),
+           (y - 0.0035, top + 0.001)]
+    pieces += [prism_x(x0, x1, ear, metal, uv) for x0, x1 in ((cx - outer, cx - inner), (cx + inner, cx + outer))]
+    pieces.append(peep_leaf(cx, y, base_top - 0.001, aperture, metal, uv))
+    pieces.append(knurled_drum(cx + outer, cx + outer + DRUM_THICK, y + LEAF_THICK / 2, foot + DRUM_RADIUS + 0.001,
+                               metal, uv))
+    return pieces
 
 
 def rail(bar, x, y0, z_bed, metal, uv, half_bed):

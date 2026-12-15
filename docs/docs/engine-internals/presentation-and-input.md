@@ -869,8 +869,20 @@ imports it as an optional file right after the console's map:
 <Import file="%APPDATA%InputUserActionMap.xml" optional=""/>
 ```
 
-This is **RE-verified on GOG** and seen in data. Which folder `%APPDATA%` expands to was not
-traced.
+This is **RE-verified on GOG** and seen in data. The file sits in
+`%LOCALAPPDATA%\My Games\Far Cry 2\` **(seen on disk)**. A rebind is a
+`MassRename` in the control's `*_remap` action map, input to input as `device:key` hashes:
+
+```xml
+<ActionMap name="common_weapons_remap">
+    <MassRename>
+        <Rename hexInput="0x646CA0E7:0x6DD28E9B" hexToInput="0x646CA0E7:0x83DCEFB7" />
+    </MassRename>
+</ActionMap>
+```
+
+It renames the key in every binding of the maps that import that remap, a press and a release alike,
+so a release bound beside a control's press follows the rebind **(seen in data)**.
 
 ### Action signals and their listeners
 
@@ -883,6 +895,16 @@ service's listener (`CFCXPauseMultiService`, Steam `0x1071AF40`) comes before th
 listener ahead of the player's can rewrite the signal's id in place, and the player's sees the new
 one. An id no listener knows makes the signal do nothing. `mods/inventory-overhaul` does this to Tab,
 and to the mouse wheel while its notebook is up.
+
+The player's listener, `CPawnInputListener::Execute` (server `0x08fded50`), reads only the id. It never
+asks whether the signal came from a press or a release, so a release-bound signal rewritten to
+`reload` reloads exactly as the press does. `reload` and `throw_grenade` cancel a sprint first, and
+every id it does not handle itself, `reload` among them, goes on to the pawn's state driver. A full
+magazine, a jam or no ammo is checked there, in `CWeapon::CanReload` (server `0x08f46e10`), and the
+same `reload` clears a jam (`TryReloading`, then `TryUnJam`). A weapon is jammed while the int at
+`+0x18` of its implementation (`CWeapon+0x24`) is above zero **(RE-verified)**.
+`mods/weapon-customization` holds the reload press back on a gun with fire modes and reloads on the
+release this way.
 
 The wheel is `cycleweapon`, an `update` binding whose value is the turn: below zero for a turn
 towards the user, which moves down a list **(seen in game)**.

@@ -7,6 +7,7 @@
 
 #include <array>
 #include <atomic>
+#include <cstring>
 
 namespace {
     // The weapon slots' signals, whichever keys the player bound to them.
@@ -26,17 +27,13 @@ namespace {
         FCSE::Crc32("reload"),
     };
 
-    // What closes it and still does its own work: using something, a car among them, healing, a
-    // grenade, a gadget, the map or monocular, dropping the gun, the pause menu, Inventory Overhaul's
-    // notebook.
+    // What closes it and still does its own work: healing, a grenade, a gadget, the map or monocular,
+    // dropping the gun, the pause menu, Inventory Overhaul's notebook.
     constexpr uint32_t kLeavers[] = {
-        FCSE::Crc32("use"),           FCSE::Crc32("heal"),           FCSE::Crc32("throw_grenade"),
-        FCSE::Crc32("usegadget"),     FCSE::Crc32("map"),            FCSE::Crc32("draw_monocular"),
-        FCSE::Crc32("drop_item"),     FCSE::Crc32("show_pausemenu"), FCSE::Crc32("toggle_notebook"),
+        FCSE::Crc32("heal"),      FCSE::Crc32("throw_grenade"),  FCSE::Crc32("usegadget"),
+        FCSE::Crc32("map"),       FCSE::Crc32("draw_monocular"), FCSE::Crc32("drop_item"),
+        FCSE::Crc32("show_pausemenu"), FCSE::Crc32("toggle_notebook"),
     };
-
-    // A signal no listener knows, which a signal the selector takes for itself becomes.
-    constexpr uint32_t kTaken = FCSE::Crc32("WeaponCustomization.Taken");
 
     // The keyboard's number keys the selector reads, 1 to 3.
     constexpr std::array<int, 3> kNumberKeys = {'1', '2', '3'};
@@ -45,6 +42,20 @@ namespace {
 
     // Each number key's state as of the last frame, so a press is told from a hold.
     std::array<bool, kNumberKeys.size()> g_wasDown{};
+
+    // A number key a scripted run presses without the keyboard: "key 1" to "key 3" on this channel.
+    constexpr char kChannel[] = "weaponcustomization";
+    std::atomic<int> g_sent{0};
+
+    void OnMessage(const char*, const void* data, size_t size, void*) {
+        const char* text = static_cast<const char*>(data);
+        const size_t length = strnlen(text, size);
+        if (length == 5 && std::memcmp(text, "key ", 4) == 0 && text[4] >= '1' && text[4] <= '3') {
+            g_sent = text[4] - '0';
+        } else {
+            FCSE::Logf("%s: unknown message '%.*s'", kChannel, static_cast<int>(length), text);
+        }
+    }
 
     // Tells Aiming Overhaul the selector opened or closed, once per change.
     void Announce(bool open) {
@@ -65,11 +76,18 @@ namespace {
 
 namespace WeaponCustomization::Selector {
 
+void Install() {
+    if (!FCSE::ApiPointer()->Listen(kChannel, &OnMessage, nullptr)) {
+        FCSE::Logf("%s: could not listen", kChannel);
+    }
+}
+
 void Open() {
     // A number key already down as it opens is not a choice.
     for (size_t i = 0; i < kNumberKeys.size(); ++i) {
         g_wasDown[i] = Down(kNumberKeys[i]);
     }
+    g_sent = 0;
     Announce(true);
 }
 
@@ -90,7 +108,8 @@ int TakeChoice() {
         }
         g_wasDown[i] = down;
     }
-    return chosen;
+    const int sent = g_sent.exchange(0);
+    return chosen != 0 ? chosen : sent;
 }
 
 uint32_t Filter(uint32_t signal) {

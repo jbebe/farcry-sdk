@@ -116,3 +116,20 @@ inline const wchar_t* Text(const EngineString<char>& section, const EngineString
 }
 
 }
+
+namespace Dunia::CGameMessageBoxHelper {
+
+// Where the game keeps its one message-box helper, the one Lua's CGameMessageBoxHelper_GetInstance gives.
+inline FCSE::Relocation<uint8_t**> InstancePointer{FCSE::Uplay(0x0164C258)};
+
+// The id of the floating tutorial hint up now, an int; kNoFloating when none is.
+inline constexpr ptrdiff_t kActiveFloating = 0x18;
+inline constexpr uint32_t kNoFloating = 0xFFFFFFFF;
+
+// Whether a floating tutorial hint is up.
+inline bool FloatingShown() {
+    const uint8_t* helper = InstancePointer ? *InstancePointer.get() : nullptr;
+    return helper != nullptr && Field<uint32_t>(helper, kActiveFloating) != kNoFloating;
+}
+
+}

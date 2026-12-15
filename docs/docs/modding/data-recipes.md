@@ -250,8 +250,15 @@ with observed behavior).
 
 - **Arms dealer / weapon bazaar** (`gamemodesconfig.xml`, search `cost=`): `availability` (0/1/2 =
   start/Leboa/Bowa), `needsUnlock` (0/1 = mission-gated), `cost` (must be ≥1 — `0` deletes the entry
-  entirely), `unlockUpgrade` (governs whether the "new items available" message requires owning the
-  base weapon first).
+  entirely), `unlockUpgrade` (1 raises the "new items available" notice when the item is bought).
+  Community guides say `unlockUpgrade` governs whether that message requires owning the base weapon
+  first; the engine only raises the notice on purchase
+  ([the shop's items](../engine-internals/cheat-flags-and-economy.md#the-shops-items)).
+- **A new arms-dealer item**: an `<Item category="equipment" ...>` appended after the stock Equipment
+  Items, in a layer's `gamemodesconfig.xml/WeaponBazaar.xml`, with `nameOasis` and `descriptionOasis`
+  strings in the `WeaponBazaar` section of each language. It needs no `bonus` plan; a plugin reads
+  whether it is bought from the wallet's bought list by the Item's `name`. Weapon Customization's
+  accessories are this.
 - **Full bandolier/max-ammo reference table** (`gamemodesconfig.xml`, `<!-- BANDOLIER BONUSES -->`):
   one `<Plan>` per bandolier type, each with per-weapon, per-`difficultyLevel` (0=Casual…3=Infamous)
   `maxammo` bonuses. Plans: `pistol_belt` (makarov/star45/deserteagle/6p9), `light_assault_webbing`

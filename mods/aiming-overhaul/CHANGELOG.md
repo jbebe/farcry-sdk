@@ -12,7 +12,7 @@ Notable changes to Aiming Overhaul, loosely following
   aim wait until it is lowered. Nothing
   changes without Weapon Customization.
 - **A laser pointer for Weapon Customization's guns.** A red spot of real light where the barrel
-  points, lighting the first thing in its way, grass blades too, but not the trees around it, with a
+  points, green on the Soviet guns it marks, lighting the first thing in its way, grass blades too, but not the trees around it, with a
   glare washed out against bright surroundings and hidden behind the gun down the sights; it dims past 20 m, faint at 80 m even at night; and
   a very faint beam. While it is fitted, shots leave the muzzle along the barrel. Nothing changes
   without Weapon Customization's laser.

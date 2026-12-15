@@ -1,5 +1,22 @@
 <oasisstrings>
-  <section name="Actions">
-    <string enum="weapon_customization" value="Waffenanpassung" />
+  <section name="Tutorial">
+    <string enum="WC_KEYS_123" value="Taste 1: Schalldämpfer   Taste 2: Laser   Taste 3: Optik" />
+    <string enum="WC_KEYS_23" value="Taste 2: Laser   Taste 3: Optik" />
+    <string enum="WC_KEYS_12" value="Taste 1: Schalldämpfer   Taste 2: Laser" />
+    <string enum="WC_KEYS_13" value="Taste 1: Schalldämpfer   Taste 3: Optik" />
+    <string enum="WC_KEYS_1" value="Taste 1: Schalldämpfer" />
+    <string enum="WC_KEYS_2" value="Taste 2: Laser" />
+    <string enum="WC_KEYS_3" value="Taste 3: Optik" />
+  </section>
+  <section name="WeaponBazaar">
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Sowjetischer Schalldämpfer" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="NATO-Schalldämpfer" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Sowjetisches Holovisier" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="NATO-Holovisier" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Sowjetischer Laser" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="NATO-Laser" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Sowjetische Optikhalterung" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="NATO-Optikhalterung" />
+    <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Zubehör" />
   </section>
 </oasisstrings>

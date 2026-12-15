@@ -112,6 +112,11 @@ distance to the furthest vertex in 99.3% of parts, but its centre is the box cen
 it comes from a minimal-enclosing-sphere fit. `XOBB`/`HPSB` carry the same pair for the whole model,
 in model space, and their sphere behaves the same way.
 
+A part is culled whole by its bounds, at a distance from the eye beyond the first-person gun's 1 cm
+near plane. A part fitted to a few centimetres just ahead of the eye, such as a rear sight added to a
+gun, goes undrawn while the shot throws the gun back, though the larger parts beside it at the same
+depth stay drawn. Bounds stretched along the bore keep it drawn **(seen in game, GOG v1.03)**.
+
 The community reads these ten as a bare min/max pair, which holds for 18 of 18,533 — that reading
 takes the sphere for the box.
 

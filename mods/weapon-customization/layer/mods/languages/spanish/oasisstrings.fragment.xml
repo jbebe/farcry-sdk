@@ -1,5 +1,22 @@
 <oasisstrings>
-  <section name="Actions">
-    <string enum="weapon_customization" value="Personalización del arma" />
+  <section name="Tutorial">
+    <string enum="WC_KEYS_123" value="Tecla 1: silenciador   Tecla 2: láser   Tecla 3: mira" />
+    <string enum="WC_KEYS_23" value="Tecla 2: láser   Tecla 3: mira" />
+    <string enum="WC_KEYS_12" value="Tecla 1: silenciador   Tecla 2: láser" />
+    <string enum="WC_KEYS_13" value="Tecla 1: silenciador   Tecla 3: mira" />
+    <string enum="WC_KEYS_1" value="Tecla 1: silenciador" />
+    <string enum="WC_KEYS_2" value="Tecla 2: láser" />
+    <string enum="WC_KEYS_3" value="Tecla 3: mira" />
+  </section>
+  <section name="WeaponBazaar">
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Silenciador soviético" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="Silenciador OTAN" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Mira holográfica soviética" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Mira holográfica OTAN" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Láser soviético" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Láser OTAN" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Montura de mira soviética" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Montura de mira OTAN" />
+    <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Accesorio" />
   </section>
 </oasisstrings>

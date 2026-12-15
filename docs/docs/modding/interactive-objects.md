@@ -19,7 +19,12 @@ been run in game. Counts are over the 250 sectors of `w1_b_2`.
    player) sends each candidate a `CEntityEventIsUsable` event. Every component on that entity sees
    it, and a component that wants to be used answers with "usable", a **usage string** and a
    position (`IsUsableEntity`, `0x08fe2ff0`; `GetUsableEntitiesInFrontOfPlayer`, `0x08fe31b0`)
-   **(RE-verified)**.
+   **(RE-verified)**. The monitor rescans every 0.1 s and keeps the winner at `+0x18` as a 64-bit
+   entity handle, both halves `0xFFFFFFFF` when nothing is in reach; the HUD's prompt and the use
+   below read that same handle. It scans only while the live action map binds `use`. With no other
+   candidate it asks the player's own `CPawnBeautifierComponent`, which then becomes the target. The
+   field at `+0x14` is a proxy that falls back to the entity under the reticle, usable or not
+   **(RE-verified)**. `mods/weapon-customization` opens its selector on a use while the handle is none.
 2. **The usage string picks a HUD icon.** `CFCXMainHudUI::CheckInteraction` (`0x08a604d0`) hashes the
    string and asks the HUD's prompt manager for a prompt of that name. If there is none, it falls
    back to a default **(RE-verified)**. The prompts are the `<hudprompt>` entries in
@@ -309,7 +314,16 @@ end
 
 and link `Use` → `CMissionHandlerEvent._MyMod_ReadNote` with
 `<Parameters title="MYMOD_NOTE_TITLE" text="MYMOD_NOTE_TEXT" />`. The call is the one the
-`PopUpTutorialMessageBox` node makes **(seen in data)**. Any Lua global works the same way:
+`PopUpTutorialMessageBox` node makes **(seen in data)**.
+
+The small hint at the top centre that does not pause the game is
+`CreateFloatingTutorialMessageBox(id, object, "Method")`: a `Tutorial` string id, then the callback
+object and its method name, and it returns the hint's id for `HideFloatingTutorialMessageBox(id)`.
+It stays until hidden, one at a time, and a new one replaces the shown one. Its text's `{signal}`
+tokens become the bound keys. An id missing from the string table shows an empty band, not the id
+**(seen in game, GOG v1.03)**. The helper is one global (Steam `0x1164C258`), and the id of the
+floating hint up now is the int at its `+0x18`, `0xFFFFFFFF` for none (`ActiveFloatingTutorialMBoxId`
+in its registered properties) **(RE-verified)**. Any Lua global works the same way:
 `Game:AddDiamonds`, `SetMalariaPillCount`, `CGameMissionMgr_GetInstance()`. **(untested)**
 
 The catch: `MissionTools.lua` ships whole, so two mods that both add handlers replace each other's

@@ -190,6 +190,34 @@ as a `std::string` at `+0x04`:
 The pause menu's Upgrades page (`CFCXPausePlayerStatsPage::InitItem`, `0x1085b210`) reaches the same
 records from a gun through its attribute list.
 
+### The shop's items
+
+:::info[Verified via reverse engineering]
+The loader and the category match traced in the Steam `Dunia.dll`; the purchase, the icons and the
+gates in the symbolized server build, whose shop is the same code with another record layout.
+:::
+
+The shop reads `<WeaponBazaar>` in `gamemodesconfig.xml` with `0x107381a0`:
+
+- **Only `category` is matched** (`0x10736b60`): `weapons`, `manual` and `equipment` fill lists 0, 1
+  and 2, the shop's three tabs, and an Item of any other category is dropped without a word.
+  `subcategory` is kept and never compared, and a tab lists its items flat, in file order.
+- **A purchase** takes the diamonds and records the Item's `name` in the bought list. Then:
+  - a `bonus` adds that plan, and a bonus naming no plan, or none, adds nothing;
+  - a `layer` enables that mission layer, if it exists;
+  - an `unlockUpgrade` of 1 raises the HUD's "new items available" notice, which is all it does.
+
+  An item already bought cannot be bought again.
+- **`availability`** 1 waits for mission `A1GM00` and 2 for `A2SM06`; 0 is always.
+- **`needsUnlock`** 1 holds an item back until Lua's `CWeaponBazaar:UnlockItem` (`0x107380f0`) puts its
+  name in the wallet's unlocked list, as the convoy missions do.
+- **A `dependencyItem`** must be bought first, and the row shows the lock until it is.
+- **`cost`** is read into a byte, 1 to 255.
+- **`icon`** is looked up only in `ui/hud.mgb`, whose icons are all `hud_icon_*`; no match draws no
+  picture. The manuals and every Equipment row name `i_*` icons that exist nowhere, so they show none.
+- **The pause menu's Upgrades page** walks the `<Summary>` lists, not the Items, so an Item with no
+  Summary entry never shows there.
+
 ## The belt
 
 How much of each belt item the player carries, as the HUD and Lua read it:

@@ -19,6 +19,8 @@ namespace {
     constexpr ManagedPart kScopeAr16 = Part("SCOPE_AR16_LOD0", kHidden, Shown::WithSight, Sight::Ar16Scope);
     constexpr ManagedPart kScopePso = Part("SCOPE_PSO_LOD0", kHidden, Shown::WithSight, Sight::PsoScope);
 
+    constexpr ManagedPart kRearSight = Part("REAR_SIGHT_LOD0", kHidden, Shown::WithoutScope);
+
     constexpr ManagedPart kLaser = Part("LASER_LOD0", kHidden, Shown::WithLaser);
     // The stock sight picture, a miniature scope at the eye. The engine hides it until the scope is up, but
     // not with bUseHiResScope off, so on the player's own-scope guns it is hidden while that sight is not in
@@ -29,8 +31,8 @@ namespace {
     constexpr ManagedPart kStockOpen = Part("STOCK_OPEN_LOD0", kHidden, Shown::Always);
 
     // Every managed part once, which is all a hash has to be looked up in.
-    constexpr ManagedPart kManaged[] = {kCan,  kScopeBody, kHolo,         kScopeAr16,   kScopePso,
-                                        kLaser, kScopePicture, kStockFolded, kStockOpen};
+    constexpr ManagedPart kManaged[] = {kCan,   kScopeBody,   kHolo,        kScopeAr16, kScopePso,
+                                        kLaser, kScopePicture, kStockFolded, kStockOpen, kRearSight};
 
     // The rows the rifles share: the parts with and without a can, and the three sights. Which goes on
     // which gun is what a mercenary could have fitted in 2008: the AK's 4x scope is the Soviet PSO-1 on
@@ -45,10 +47,10 @@ namespace {
     // A part of a stock gun that an added one replaces is shown by default; an added one is hidden.
     constexpr GunType kGunTypes[] = {
         {kAk47, 2, {0, 1}, {kCan, kHolo, kScopePso, kLaser}, 4, Shot::Automatic,
-         {Sight::Irons, Sight::Holo, Sight::PsoScope}, 3, 0, nullptr},
+         {Sight::Irons, Sight::Holo, Sight::PsoScope}, 3, 0, nullptr, Bloc::Soviet},
         {"weapons.Primary.FNFAL", 2, {0, 1}, kRifleParts, 4, Shot::Automatic, kHoloAr16Sights, 3, 0, nullptr},
         {"weapons.Primary.G3KA4", 2, {0, 1}, kRifleParts, 4, Shot::Automatic, kHoloAr16Sights, 3, 0, nullptr},
-        {"weapons.Primary.M16", 2, {3, 1}, {kCan, kScopeBody, kScopePicture, kHolo, kLaser}, 5, Shot::Automatic,
+        {"weapons.Primary.M16", 2, {3, 1}, {kCan, kScopeBody, kScopePicture, kHolo, kLaser, kRearSight}, 6, Shot::Automatic,
          {Sight::Irons, Sight::Holo, Sight::OwnScope}, 3, 2, nullptr},
         {"weapons.Primary.MP5", 2, {0, 1}, {kHolo, kLaser}, 2, Shot::Automatic, {Sight::Irons, Sight::Holo}, 2, 0,
          nullptr},
@@ -59,11 +61,11 @@ namespace {
         {"weapons.Primary.Ithaca", 1, {0, 0}, {kHolo, kLaser}, 2, Shot::Single, {Sight::Irons, Sight::Holo}, 2, 0,
          nullptr},
         {"weapons.Primary.Dragunov", 1, {0, 0}, {kScopeBody, kScopePicture}, 2, Shot::Single,
-         {Sight::Irons, Sight::OwnScope}, 2, 1, kAk47},
+         {Sight::Irons, Sight::OwnScope}, 2, 1, kAk47, Bloc::Soviet},
         {"weapons.Special.M249_Saw", 1, {0, 0}, {kHolo, kScopeAr16, kLaser}, 3, Shot::Automatic, kHoloAr16Sights,
          3, 0, nullptr},
         {"weapons.Special.PKM", 1, {0, 0}, {kHolo, kLaser}, 2, Shot::Automatic, {Sight::Irons, Sight::Holo}, 2, 0,
-         nullptr},
+         nullptr, Bloc::Soviet},
         {"weapons.Secondary.Uzi", 2, {0, 1}, {kCan, kLaser}, 2, Shot::Automatic},
         {"weapons.Secondary.MAC10", 2, {0, 1}, {kCan, kLaser}, 2, Shot::Automatic},
         {"weapons.Special.M1903", 1, {0, 0}, {kCan}, 1, Shot::Single},

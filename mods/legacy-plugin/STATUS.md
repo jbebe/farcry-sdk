@@ -22,6 +22,7 @@ Stage: maintenance
 - [done] Sprint turn - FC2JackalFix
 - [done] No rim lighting - FC2JackalFix
 - [done] No sprint and aim blur - FC2JackalFix
+- [new] Skip tutorial hints takes down only the game's own tutorial hints: at that level it hides every floating hint as it appears, Weapon Customization's selector hint too (user 2026-12-15: kept as an item, not now)
 
 ## Approvals
 

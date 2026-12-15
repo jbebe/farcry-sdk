@@ -6,6 +6,7 @@
 #include "dunia/entity.h"
 #include "engine/actions.h"
 #include "engine/ai_sight.h"
+#include "engine/bazaar.h"
 #include "engine/bin_folder.h"
 #include "engine/camera.h"
 #include "engine/clock.h"
@@ -211,6 +212,16 @@ namespace {
         return Fail(archetype + " is not one of the Armory's guns");
     }
 
+    std::string Buy(const std::string& item) {
+        return OnFrame([item] {
+            const std::string refused = Bazaar::Buy(item);
+            if (!refused.empty()) {
+                Console::Print("buy: %s", refused.c_str());
+            }
+            return Result(refused);
+        });
+    }
+
     // The state a frame after a turn or a move that went through, once the body has taken the look's
     // facing; or why it did not.
     std::string StateAfter(const std::string& done) { return done == Ok() ? OnFrame(State) : done; }
@@ -396,6 +407,9 @@ namespace {
         }
         if (verb == "give") {
             return Give(rest);
+        }
+        if (verb == "buy") {
+            return Buy(rest);
         }
         if (verb == "spawnpickup") {
             Spawn::Pickup(rest.c_str());

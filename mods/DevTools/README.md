@@ -487,6 +487,7 @@ world there has loaded.
 | `shot <path>` | Writes the next finished frame as a PNG, before the overlay draws on it |
 | `lua <code>`, `eval <expression>`, `console <line>` | The Lua tab's Run and Evaluate, with the lines they added, and a console line |
 | `guns`, `give <archetype>`, `rounds <n>`, `gunhealth <percent>` | The Armory's list and what its controls do |
+| `buy <item>` | Marks one of the arms dealer's items bought by its `name` (`buy nato laser`), as a purchase records it and without spending diamonds, so it rides the next save. Fails for a name the shop does not list and for one already bought, and says so in the console |
 | `spawnpickup <archetype>` | The Spawner's call for something to pick up, close to the player and low, facing 0: spawned turned the way the player faced, an AK-47 was not offered for use |
 | `spawn <archetype> x y z [yaw]` | Spawns into the Range tab's `TestRange` table and answers with the entity's `id`. The spawn does not find the ground |
 | `clear` | Removes everything `spawn` and the Range tab spawned |

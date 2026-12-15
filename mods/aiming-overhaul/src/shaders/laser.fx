@@ -14,7 +14,8 @@ sampler2D Behind : register(s0);
 // The gun's depth, one where it is not.
 sampler2D GunDepth : register(s1);
 
-static const float3 kRed = float3(1.0, 0.04, 0.03);
+// xyz: the dot's and beam's colour, red or green.
+float4 Tint : register(c2);
 
 // Nothing where the gun covers the pixel at `screen`, zero to one across the screen, or any of the
 // four depth texels around it, as a thin front sight post can fall between them; else one.
@@ -38,7 +39,7 @@ float4 DotPS(float2 screen : TEXCOORD0, float2 at : TEXCOORD1) : COLOR0 {
     float halo = 0.12 * exp(-r * 0.5);
     float speckle = frac(sin(dot(floor(at) + Laser.z, float2(12.9898, 78.233))) * 43758.5453);
     float shimmer = 1.0 + 0.2 * (speckle - 0.5);
-    float3 light = kRed * (core + halo) + 0.25 * core * core * core;
+    float3 light = Tint.rgb * (core + halo) + 0.25 * core * core * core;
     return float4(light * shown * shimmer * Laser.w * Uncovered(screen), 0.0);
 }
 
@@ -47,5 +48,5 @@ float4 DotPS(float2 screen : TEXCOORD0, float2 at : TEXCOORD1) : COLOR0 {
 float4 BeamPS(float2 uv : TEXCOORD0, float2 screen : TEXCOORD1) : COLOR0 {
     float across = exp(-uv.y * uv.y * 3.0);
     float along = lerp(1.0, 0.3, uv.x);
-    return float4(kRed * (Laser.w * across * along * Uncovered(screen)), 0.0);
+    return float4(Tint.rgb * (Laser.w * across * along * Uncovered(screen)), 0.0);
 }
