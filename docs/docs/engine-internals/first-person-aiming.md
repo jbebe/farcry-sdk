@@ -791,10 +791,19 @@ gun by data alone: a node in its `.xbg` and an entry on each of its archetypes. 
 not skinned (every palette is -1): a part follows its node, and `FRAME` does not move against the
 gun's root in any clip (measured over every clip of eight guns).
 
+The two belt-fed machine guns are the exception. The M249's and the PKM's archetypes have one entry
+with no mesh name and no node (`hidNodeName` `FFFFFFFF`), which draws the whole model as a single
+skinned mesh: the PKM's feed cover is skinned to its `CASING` bone and swings up about 100° about its
+front hinge on a reload, its charging handle to `SLIDE`, and the belt's rounds to `Bullet_01` to
+`Bullet_10` (seen in data). A part added to either still rides one node, of its own choosing: on the
+PKM, one bound to `CASING` lifts with the cover. The M249's skeleton has no `FRAME` bone, so a part
+bound to `FRAME` there stays unbound and draws at the root.
+
 :::info[Seen in a running game]
 Retail GOG v1.03, from Weapon Customization: a `SUPPRESSOR` part whose `hidNodeName` was
 `SUPPRESSOR` was unbound (`-2`) and drew at the gun's origin; with `hidNodeName` `ACCESSORY02` it
-bound to node 7 and rode the barrel.
+bound to node 7 and rode the barrel. A `HOLO` part on the PKM bound to `CASING` swung up with the feed
+cover on a reload and was back on the bore after it.
 :::
 
 Whether a part is drawn is per entity, one byte at the part's `+0x30`, and a part starts visible. At
