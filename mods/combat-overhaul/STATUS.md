@@ -90,11 +90,12 @@ Stage: active
 - played: 4ede99ff 2026-11-19 - the rename from Difficulty Overhaul counted as played, by the user
 - played: 3fd16839 2026-12-02 - world 1 on GOG, a drive past a rifleman, then squads and snipers: "yes", it played well (given at the worktree's 0e0fc843, the same code)
 - played: b2f315c7 2026-12-03 - the combat log off by default, approved without a game run: "Force an approval for this change"
+- played: ed2e5fbe 2026-12-17 - Normal at 14 AK-47 hits from full: "yes it does"
 - page text: 3fd16839 2026-12-02 - BBCode and short message: "both are read"
 
 ## Checks
 
-- simplify: f4b9a1d3 2026-12-17 - since b2f315c7, the health retune
+- simplify: ed2e5fbe 2026-12-17 - since b2f315c7, the health retune
 - reach: ee982c19 2026-12-04 - since 82aa8fbb (by hand: the combat log change after 3fd16839 waived by the user: "CO doesnt get a reach either")
 
 ## Release order
