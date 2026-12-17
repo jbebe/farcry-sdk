@@ -29,8 +29,8 @@ Stage: unfinished
 
 ## Checks
 
-- reach: 94a7cede 2026-12-17 - since df717f91 (wristwatch-1.0.0); the stuck-controls fix reviewed over ae2bfdcd..94a7cede, the commits after a0b204f0 before it touch STATUS.md only
-- simplify: 94a7cede 2026-12-17 - since wristwatch-1.0.0; the stuck-controls fix's pass (54b610ac), and the pop moved into Clear by the reach pass reviewed inline
+- reach: f762db11 2026-12-17 - since df717f91 (wristwatch-1.0.0); the stuck-controls fix reviewed over ae2bfdcd..f762db11, the commits after a0b204f0 before it touch STATUS.md only
+- simplify: f762db11 2026-12-17 - since wristwatch-1.0.0; the stuck-controls fix's pass, and the pop moved into Clear by the reach pass reviewed inline
 
 
 ## Release order
