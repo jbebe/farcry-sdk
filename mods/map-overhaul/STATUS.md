@@ -51,7 +51,7 @@ Stage: active
 ## Checks
 
 - reach: 9bc58bad 2026-12-01 - since 82aa8fbb ; the passes since 82aa8fbb and since 11f7cd10, the user: "reach is done"; the cleanup before release changes no behaviour, its layer byte-identical; 9bc58bad drops textures only UpdateMapTexture shows, which the paper hook never calls
-- simplify: 9bc58bad 2026-12-01 - since never released; 9bc58bad only removes code; four reviews over the whole mod: engine helpers and constants into engine.h, the dependency index parsed once, the world's water and peaks cached, dead code and history comments out; the vehicle flags left as they are, being the user's tuned vehicle work, and the duplicates shared with other mods left
+- simplify: 5e62afca 2026-12-17 - since map-overhaul-1.0.0; four reviews: one table of marker kinds, the plain icon emptied in its own pass, the shared signal type; logs only on failure (34620e60); the layer byte-identical
 
 ## Release order
 
