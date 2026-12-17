@@ -49,7 +49,10 @@ Combat that is realistic and fair:
   the difficulty instead, because missions hurt the player by set amounts: "keep the health pools the
   original and the damage difficulty curve different, so that less part of the mod conflicts with the
   base game logic". The hit counts are unchanged; falls, fire, explosions and scripted blows cost
-  what they cost in the game on every setting.
+  what they cost in the game on every setting. On 2026-12-17, from players' reports on Nexus that Normal
+  is far too easy, Normal went to 14 hits, with Easy 37, Hardcore 3 and Infamous 1 kept and no damage
+  options in the menu: "we dont have a difficult setting for damage. easy-normal-hc-inf thats all we
+  have".
 - **Fire discipline and cover define the mod.** A soldier holds his fire until he can make the player
   out. Seen in game: "The bush, the tall grass actually makes them stop shooting. the sniper has no
   LoS and waits for me to peek."
@@ -495,7 +498,7 @@ on every setting: "no, same for all difficulties".
 
 | Constant | Hardcore | Across the settings |
 |---|---|---|
-| Damage the player takes | each gun's real-round damage, whole wherever it lands: 350 from an AK-47 | a gun hit's share: 0.2 on Easy and Normal, the game's AK-47 hit over the real round's, so 37 and 28 hits from full; 2.5 on Infamous, the 1st killing; anything but a gun's bullet as in the game |
+| Damage the player takes | each gun's real-round damage, whole wherever it lands: 350 from an AK-47 | a gun hit's share: 0.2 on Easy, the game's AK-47 hit over the real round's, 0.44 on Normal (2026-12-17), 2.5 on Infamous, so the 37th, 14th, 3rd and 1st hit from full kills; anything but a gun's bullet as in the game |
 | Regeneration | the game's own refill of the bar, 5 s after the last hit | removed 2026-11-06, the pools carry Easy and Normal; Infamous never refills |
 | Aim settle | 0.6 s + 0.02 s per metre | the same |
 | Recoil | a follow-up loses up to 60 %, recovering in 0.25 s | the same |

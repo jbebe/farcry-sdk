@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fc2drive import Run, launch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "mods" / "combat-overhaul" / "data"))
-from weapons import curve_damage, gun, impact_level
+from weapons import GUNS as GUN_ROUNDS, curve_damage, impact_level
 
 TARGET = 10.0
 SHOOTER = 20.0
@@ -39,7 +39,7 @@ PLAYER_HIT = re.compile(r"player hit: \w+ level (\d+), ([\w ]+), at (\S+) m, hea
 
 def expected(archetype):
     """The gun's level and the health it takes, a shotgun's a pellet."""
-    level = impact_level(*gun(archetype.partition(".")[2]))
+    level = impact_level(*GUN_ROUNDS[archetype.partition(".")[2]])
     return f"level {level}, {curve_damage(level):.0f}"
 
 

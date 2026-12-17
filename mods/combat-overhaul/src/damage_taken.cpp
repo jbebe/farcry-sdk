@@ -21,10 +21,10 @@ namespace {
                       "F3 0F 11 00 C2 04 00")};
     LastBarFn g_originalLastBar = nullptr;
 
-    // The share of a gun hit the player takes, by difficulty. Easy and Normal take the game's AK-47
-    // hit over the real round's, 70.44 over 349.16 (data\weapons.py), so as many hits as in the game.
-    constexpr float kGameShare = 70.44f / 349.16f;
-    constexpr float kGunShare[] = {kGameShare, kGameShare, 1.0f, 2.5f};
+    // The share of a gun hit the player takes, by difficulty: the 37th, 14th, 3rd and 1st AK-47 hit
+    // from full kills at the campaign's starting sickness. Easy's is the game's own AK-47 hit over the
+    // real round's (data\weapons.py).
+    constexpr float kGunShare[] = {70.44f / 349.16f, 0.44f, 1.0f, 2.5f};
 
     void __fastcall ModifierDetour(void* counters, void* unused, const uint8_t* stim, float* damage) {
         g_originalModifier(counters, unused, stim, damage);

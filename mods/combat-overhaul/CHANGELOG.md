@@ -33,6 +33,8 @@ Notable changes to Combat Overhaul, loosely following
   falls, fire, explosions and the missions' own blows hurt as in the game: Defence Reversal's shots
   still kill you when you leave the church, and a save from before this mod loads with its health
   whole.
+- **Normal is harder.** From full health the 14th AK-47 hit kills you on Normal, where it was the
+  28th. Easy keeps the game's 37, Hardcore the 3rd and Infamous the 1st.
 
 ## [0.1.0] - 2026-10-28
 

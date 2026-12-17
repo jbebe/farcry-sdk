@@ -14,9 +14,9 @@ recoil and the time he needs to settle his aim. Hard, but every death has a reas
 - **Blood behind and below.** A rifle, shotgun or Desert Eagle round that hits a body spatters the
   ground, wall or car up to 3 m behind it, and a soldier killed by a head shot or three bullets leaves
   a puddle of blood where he dies.
-- **Difficulty is how much you can take.** On Easy and Normal you take as many AK-47 hits as in the
-  game, 37 and 28 from full; on Hardcore the third kills you and on Infamous the first, wherever it
-  lands. Your health is the game's on every setting and only a gun hit is scaled, so falls, fire,
+- **Difficulty is how much you can take.** From full health the 37th AK-47 hit kills you on Easy, as
+  in the game, the 14th on Normal, the 3rd on Hardcore and the 1st on Infamous, wherever it lands.
+  Your health is the game's on every setting and only a gun hit is scaled, so falls, fire,
   explosions and the missions' own blows hurt as in the game. The soldiers aim the same on every
   setting. On Easy and Normal your last bar still softens hits, as in the game, and on Hardcore and
   Infamous it does not.

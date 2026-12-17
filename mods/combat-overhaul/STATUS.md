@@ -10,8 +10,7 @@ Stage: active
 - [done] Hit locations on soldiers: a head hit kills, torso 0.165, arms and hands 0.105, legs and feet 0.3, four AK-47 hits to the body as if under a soft vest; the player takes hits whole - range-checked; card passed, user 2026-12-02: "let's assume the cards are tested and the mod works"
 - [done] Blood by muzzle energy, only where the round goes in, a dark red mist with droplets - played: "it works flawlessly"
 - [done] Blood spatter behind a body hit and a puddle under the dead - ground spatter "consistent"; Nexus report 2026-12-04 "too orange, fluorescent on vehicles": fc2drive 2026-12-09 at noon, the puddle a washed rust red on sand (its texture mostly translucent) and the specks on a shaded car door lit brighter than the paint; user 2026-12-09: leave both
-- [done] Health by difficulty in AK-47 hits from full: Easy 37, Normal 28, Hardcore 3, Infamous 1, from the game's own health and a gun hit on the player scaled, a fifth on Easy and Normal, 2.5 times on Infamous; falls, fire, explosions and a mission's scripted blows as in the game - Hardcore range-checked; Easy fc2drive-checked 2026-12-02, an AK-47 hit took 70 and a script's level-15 pierce the game's 82; Normal and Infamous by the same code, dropped from the card by the user; user 2026-12-02: "keep the health pools the original and the damage difficulty curve different, so that less part of the mod conflicts with the base game logic"
-- [new] Health by difficulty retuned from Nexus feedback: Normal 14 AK-47 hits from full, Hardcore 6, Infamous 3, Easy 37 as now - user 2026-12-17
+- [done] Health by difficulty in AK-47 hits from full: Easy 37, Normal 14, Hardcore 3, Infamous 1, from the game's own health and a gun hit on the player scaled, 0.2 on Easy, 0.44 on Normal, whole on Hardcore, 2.5 times on Infamous; falls, fire, explosions and a mission's scripted blows as in the game - Normal retuned from Nexus feedback, user 2026-12-17: "37 14 3 1"; Hardcore range-checked; Easy fc2drive-checked 2026-12-02, an AK-47 hit took 70 and a script's level-15 pierce the game's 82; user 2026-12-02: "keep the health pools the original and the damage difficulty curve different, so that less part of the mod conflicts with the base game logic"
 - [scrapped] Damage options in the Mod Configuration menu (sliders, switches, profiles), asked for on Nexus - user 2026-12-17: "we dont have a difficult setting for damage. easy-normal-hc-inf thats all we have"
 - [scrapped] Sniper rifles dropping a soldier in fewer torso hits, asked for on Nexus - user 2026-12-17: "only a leg shot or a headshot really makes them stop"
 - [scrapped] A rifle body hit throwing a little blood, so a hit shows (Nexus: the player's shots "disappear"; no code turns a still, scoped shot aside, a body hit only shows no blood) - user 2026-12-17: the blood stays, the players are told the hits land
@@ -95,7 +94,7 @@ Stage: active
 
 ## Checks
 
-- simplify: b2f315c7 2026-12-03 - since 3fd16839, the combat log change
+- simplify: f4b9a1d3 2026-12-17 - since b2f315c7, the health retune
 - reach: ee982c19 2026-12-04 - since 82aa8fbb (by hand: the combat log change after 3fd16839 waived by the user: "CO doesnt get a reach either")
 
 ## Release order
