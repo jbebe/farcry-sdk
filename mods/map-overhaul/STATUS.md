@@ -45,7 +45,7 @@ Stage: active
 
 ## Approvals
 
-- played: 9bc58bad 2026-12-01 - "yes its hold", over the dead area maps and town plans dropped, the held map seen by fc2drive showing the sheet in world 1; "from my end all is validated" at 894424bd
+- played: 221dbbf1 2026-12-17 - "ive seen enough, all works and good we can merge it back", with UFCP, the givers' icons while a job waits and the headquarters on the sheet
 - page text: 894424bd 2026-12-01 - "I read the page"
 
 ## Checks
