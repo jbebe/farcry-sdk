@@ -3,13 +3,13 @@
 Notable changes to Combat Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-17
 
 ### Added
 - **Your flashlight gives you away**, with the Flashlight mod. At night a soldier looking your way
   sees it from up to 60 m, one you shine it on sees you even with his back turned, and while it is on
-  the dark no longer hides you. Needs the next Flashlight, which hands this mod the guards' reaction
-  to its light.
+  the dark no longer hides you. Needs Flashlight 1.3.0 or later, which hands this mod the guards'
+  reaction to its light.
 - **Grenades in a fight.** Stay behind cover too long and a soldier within 30 m lobs a grenade at
   where he last saw you. Each soldier carries just one and only one throws at a time, at most every
   10 s, so a fight never sees a rain of them.
@@ -27,10 +27,9 @@ Notable changes to Combat Overhaul, loosely following
   or two to the body.
 - **The hit locations and the blood merge with other mods.** The mod ships only its block of
   `gamemodesconfig.xml` and its blood particle effect, where it shipped those files whole, so a mod
-  changing other game settings or other particle effects works beside it. Needs the next JackAll.
-- **Your health is the game's on every setting.** Only a gun hit on you is scaled, to a fifth on Easy
-  and Normal and two and a half times on Infamous, so you take as many AK-47 hits as before, while
-  falls, fire, explosions and the missions' own blows hurt as in the game: Defence Reversal's shots
+  changing other game settings or other particle effects works beside it. Needs JackAll 1.8.0 or later.
+- **Your health is the game's on every setting.** Only a gun hit on you is scaled by the difficulty,
+  while falls, fire, explosions and the missions' own blows hurt as in the game: Defence Reversal's shots
   still kill you when you leave the church, and a save from before this mod loads with its health
   whole.
 - **Normal is harder.** From full health the 14th AK-47 hit kills you on Normal, where it was the

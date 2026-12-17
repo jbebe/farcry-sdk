@@ -55,8 +55,8 @@ Stage: active
 - [done] Combat lines sent on FCSE's combat channel for DevTools' combat log, and nothing written when nobody hears - DevTools' log seen in game, GOG 2026-11-11
 - [postponed] Traces removed once tests read soldiers' sight and brain tasks through DevTools' remote control - plugins hold no test logic; after 0.1.0, user 2026-12-02
 - [done] Difficulty spread (item G): the damage the player takes and the cushion follow the setting, the mod's own rules are the same on every setting - user 2026-12-02: "no, same for all difficulties"
-- [new] Range falloff as data: each pistol, SMG and shotgun names its own archTargetDistanceCurve (the library's 14 unused per-weapon curves, knots rewritten), in place of the GetTargetDistanceFactor hook; the curve also reaches fights between soldiers - cheaper-route sweep 2026-12-09, code path verified
-- [new] No refill on Infamous as data: the Infamous DifficultyLevel in PlayerSickness/Health points RegenRate at a new one-knot curve of 0, in place of the UpdateHealth hook - cheaper-route sweep 2026-12-09, likely
+- [postponed] Range falloff as data: each pistol, SMG and shotgun names its own archTargetDistanceCurve (the library's 14 unused per-weapon curves, knots rewritten), in place of the GetTargetDistanceFactor hook; the curve also reaches fights between soldiers - cheaper-route sweep 2026-12-09, code path verified; after 0.2.0, user 2026-12-17
+- [postponed] No refill on Infamous as data: the Infamous DifficultyLevel in PlayerSickness/Health points RegenRate at a new one-knot curve of 0, in place of the UpdateHealth hook - cheaper-route sweep 2026-12-09, likely; after 0.2.0, user 2026-12-17
 - [on hold] How enemies differ (item C): skill by role, guard posts below patrols below bodyguards - "don't implement, just discuss"
 - [on hold] Blood drips from a wounded player - paused by the user
 - [postponed] Talking guards' sight (perception phase 2) - user: don't touch social posts
@@ -91,12 +91,12 @@ Stage: active
 - played: 3fd16839 2026-12-02 - world 1 on GOG, a drive past a rifleman, then squads and snipers: "yes", it played well (given at the worktree's 0e0fc843, the same code)
 - played: b2f315c7 2026-12-03 - the combat log off by default, approved without a game run: "Force an approval for this change"
 - played: ed2e5fbe 2026-12-17 - Normal at 14 AK-47 hits from full: "yes it does"
-- page text: 3fd16839 2026-12-02 - BBCode and short message: "both are read"
+- page text: 43eec16e 2026-12-17 - BBCode and short message: "they are good"
 
 ## Checks
 
 - simplify: ed2e5fbe 2026-12-17 - since b2f315c7, the health retune
-- reach: ee982c19 2026-12-04 - since 82aa8fbb (by hand: the combat log change after 3fd16839 waived by the user: "CO doesnt get a reach either")
+- reach: 43eec16e 2026-12-17 - since combat-overhaul-0.1.0 (by hand: the Normal retune ed2e5fbe waived by the user)
 
 ## Release order
 
