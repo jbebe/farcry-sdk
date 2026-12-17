@@ -19,6 +19,7 @@ Stage: unfinished
 
 ## To validate
 
+- World 1 save with a safe house unlocked: raise the watch so its dial shows, Esc, load a save from the pause menu; after the load you can walk and look
 
 ## Approvals
 
@@ -28,8 +29,8 @@ Stage: unfinished
 
 ## Checks
 
-- reach: a0b204f0 2026-12-13 - since df717f91 (wristwatch-1.0.0)
-- simplify: 011ef23b 2026-12-13 - since wristwatch-1.0.0; the save fix's pass, and the dispatcher lookup (775ef8f0, 011ef23b) reviewed inline, one lookup swapped for the shared one
+- reach: 94a7cede 2026-12-17 - since df717f91 (wristwatch-1.0.0); the stuck-controls fix reviewed over ae2bfdcd..94a7cede, the commits after a0b204f0 before it touch STATUS.md only
+- simplify: 94a7cede 2026-12-17 - since wristwatch-1.0.0; the stuck-controls fix's pass (54b610ac), and the pop moved into Clear by the reach pass reviewed inline
 
 
 ## Release order

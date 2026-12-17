@@ -26,6 +26,9 @@ bool Install() {
 }
 
 bool Run(const char* code) {
+    if (!g_getScriptSystem || !g_executeBuffer) {
+        return false;
+    }
     void* scripts = g_getScriptSystem();
     return scripts != nullptr && g_executeBuffer(scripts, code, std::strlen(code), kChunk);
 }

@@ -2,6 +2,7 @@
 #include "raise.h"
 
 #include "engine/entity.h"
+#include "engine/lua.h"
 #include "engine/memory.h"
 #include "engine/player.h"
 #include "fcse_api.h"
@@ -44,6 +45,7 @@ namespace {
     constexpr uint32_t kPauseMenu = FCSE::Crc32("show_pausemenu");
     // A signal no listener knows, which `usegadget` becomes while our raise is up.
     constexpr uint32_t kTaken = FCSE::Crc32("Wristwatch.Taken");
+    constexpr char kPopDialMap[] = "PopPlayerActionMap(\"watch\")";
 
     // The strategy's gadget, the bedroll's id, the dial's angle and its offset ahead of now, and the mode that has
     // the dial's action map pushed.
@@ -79,6 +81,8 @@ namespace {
     float g_wait = 0.0f;
     // Seconds to the next lowering signal, negative while not lowering.
     float g_lowerIn = -1.0f;
+    // Whether this raise has the dial's action map pushed, kept because the stock unequip clears the control mode.
+    bool g_hasDialMap = false;
 
     bool NamedEvent(const uint8_t* event, const char* name) {
         uint8_t* object = const_cast<uint8_t*>(event);
@@ -113,6 +117,7 @@ namespace {
         g_ours = ours;
         g_strategy = strategy;
         g_equip(strategy, unused);
+        g_hasDialMap = Field<int32_t>(strategy, kStrategyControlMode) == 1;
         if (uint8_t* gadget = Field<uint8_t*>(strategy, kStrategyGadget)) {
             Hide(gadget);
         }
@@ -140,6 +145,10 @@ namespace {
     }
 
     void Clear() {
+        // The stock unequip pops the dial's map only from the top of the action stack.
+        if (g_hasDialMap) {
+            Wristwatch::Lua::Run(kPopDialMap);
+        }
         g_strategy = nullptr;
         g_ours = false;
         g_pending = false;
@@ -148,6 +157,7 @@ namespace {
         g_wasLocked = false;
         g_wait = 0.0f;
         g_lowerIn = -1.0f;
+        g_hasDialMap = false;
     }
 
     // Where the watch cannot be up: at the wheel, swimming, or with the camera taken.

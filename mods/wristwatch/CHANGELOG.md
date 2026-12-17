@@ -3,6 +3,11 @@
 Notable changes to Wristwatch, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **You can move and look again after the watch is put away.** When something else took the controls while the watch's dial was up, such as a fast-forward cut short by a cutscene or a save loaded from the pause menu, the dial's controls stayed on, so you could not walk or look around.
+
 ## [1.0.1] - 2026-12-13
 
 ### Fixed

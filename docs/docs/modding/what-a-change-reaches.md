@@ -150,6 +150,10 @@ reason is known, the linked page has it.
 - **A mode held open until a close.** A mode one plugin opens and another follows, such as a selector
   that raises the gun and blocks the trigger, outlasts what should end it unless the opener closes it
   on every way out: a gun change, death or a load, a car, a heal, a grenade, a gadget.
+- **A gadget's action map under another.** The watch's unequip pops the dial's map only while it is
+  the top map, so a map pushed above it before the watch leaves the hand, a plugin's own lock or
+  another system's, leaves the dial's map on the stack: no walking and no looking (RE-verified).
+  Popping it by name takes it from anywhere in the stack.
 - **The pause menu** listens before the game and keeps keys such as Tab for itself.
 - **Missions name keys**: the opening's tutorial says "Press R to change scale" for the map.
 - **A gamepad** has its own look curves.
