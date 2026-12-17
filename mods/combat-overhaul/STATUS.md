@@ -15,6 +15,9 @@ Stage: active
 - [scrapped] Sniper rifles dropping a soldier in fewer torso hits, asked for on Nexus - user 2026-12-17: "only a leg shot or a headshot really makes them stop"
 - [scrapped] A rifle body hit throwing a little blood, so a hit shows (Nexus: the player's shots "disappear"; no code turns a still, scoped shot aside, a body hit only shows no blood) - user 2026-12-17: the blood stays, the players are told the hits land
 - [scrapped] Soldiers' aim lowered, asked for on Nexus - user 2026-12-17: "leave it as is"
+- [scrapped] Fewer syringes on Normal, a player's request after 0.2.0 - user 2026-12-17: the game's caps stay, the mod changes only damage
+- [scrapped] Hardcore at Normal's damage, a player's request after 0.2.0 - user 2026-12-17: Hardcore keeps the 3rd hit
+- [scrapped] Arm or torso hits downing a soldier again, so he can be finished off, a player's request after 0.2.0 - user 2026-12-17: only a leg hit downs him
 - [done] Last-bar cushion on Easy and Normal only - range-checked on Hardcore; on Easy an AK-47 hit on the last bar took 17-18, fc2drive 2026-12-02
 - [done] Healing: the game's own bar refill, none on Infamous - range-checked on Hardcore
 - [done] Going down: a leg or foot hit that would kill a soldier downs him instead, then limb hits on him do 0.11; the machete like any other hit, the game's knockdown on it dropped - range: "good like this" with arms downing too; legs only range-checked, unplayed; the machete the user's pick (2026-12-01)
