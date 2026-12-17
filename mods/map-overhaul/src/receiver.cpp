@@ -63,7 +63,6 @@ namespace {
     uint8_t* const* g_manager = nullptr;
     double g_lastClock = 0.0;
     float g_wait = 0.0f;
-    bool g_logged = false;
 
     uint8_t* PlayerEntity() {
         uint8_t* terminal = g_getTerminal();
@@ -136,10 +135,6 @@ namespace {
         }
         Sound::Play(kBeep, kFoleyPlayer);
         g_wait = 1.0f / (kFastest - (kFastest - kSlowest) * distance / kRange);
-        if (!g_logged) {
-            g_logged = true;
-            FCSE::Logf("receiver: a case %.0f m away, beeping", distance);
-        }
     }
 
     void __fastcall OnUpdate(void* game, void* unused) {
@@ -155,8 +150,9 @@ bool Install() {
         g_manager = *reinterpret_cast<uint8_t* const* const*>(g_locator.get() + kLocatorManager);
         hooked = Engine::Hook(g_update.address(), &OnUpdate, &g_originalUpdate);
     }
-    FCSE::Logf("receiver: %s", hooked ? "beeps for diamond cases within 50 m while the map is out"
-                                      : "a site was not found in this build, no diamond receiver");
+    if (!hooked) {
+        FCSE::Logf("receiver: a site was not found in this build, no diamond receiver");
+    }
     return hooked;
 }
 

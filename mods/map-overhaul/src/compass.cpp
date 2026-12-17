@@ -112,8 +112,9 @@ namespace {
 
 bool Install() {
     const bool found = g_equip && g_unequip && Engine::Found();
-    FCSE::Logf("compass: %s", found ? "in the right hand with the folded map, its needle holding north"
-                                    : "off, the map's compass calls were not found");
+    if (!found) {
+        FCSE::Logf("compass: off, the map's compass calls were not found");
+    }
     return found;
 }
 
@@ -174,7 +175,6 @@ void Take(uint8_t* strategy, uint8_t* pawn, bool left) {
     Engine::SetVisible(compass, true);
     g_left = left;
     g_bound = true;
-    FCSE::Logf("compass: in the %s hand", left ? "left" : "right");
 }
 
 void Forget() {
@@ -219,7 +219,6 @@ void GiveBackStray(uint8_t* strategy, uint8_t* pawn) {
     ++Field<int32_t>(handle, kHandleCount);
     g_unequip(strategy, nullptr, handle, pawn);
     Engine::SetVisible(compass, false);
-    FCSE::Logf("compass: one left in the hand by a save given back to the game");
 }
 
 void Pose(uint8_t* skeleton) {

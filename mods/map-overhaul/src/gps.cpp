@@ -37,7 +37,9 @@ namespace {
 
 bool Install() {
     const bool dashboard = Engine::Found() && Engine::Hook(g_attachSite.address(), &OnAttachToSeat, &g_attach);
-    FCSE::Logf("GPS: %s on the dashboard", dashboard ? "none" : "still");
+    if (!dashboard) {
+        FCSE::Logf("GPS: still on the dashboard, the seat binding was not found");
+    }
     return dashboard;
 }
 

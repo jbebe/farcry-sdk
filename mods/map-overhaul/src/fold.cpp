@@ -334,8 +334,9 @@ namespace {
 
 bool Install() {
     const bool found = g_setEnum && g_currentVehicle && g_signal && g_toggleGadget && g_setMapType && Engine::Found();
-    FCSE::Logf("fold: %s", found ? "the map comes out folded to the panel the player is in, R takes it out full"
-                                  : "off, the arm sets' switch was not found");
+    if (!found) {
+        FCSE::Logf("fold: off, the arm sets' switch was not found");
+    }
     return found;
 }
 

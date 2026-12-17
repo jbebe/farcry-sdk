@@ -143,8 +143,9 @@ namespace {
 bool Install() {
     const bool hooked = Engine::Found() && Engine::Hook(g_placeSite.address(), &OnPlace, &g_place) &&
                         Engine::Hook(g_processSite.address(), &OnProcess, &g_process);
-    FCSE::Logf("markers: %s", hooked ? "the map's icons at their places on the whole sheet, hung on its panels"
-                                     : "off, the map's marker placing was not found");
+    if (!hooked) {
+        FCSE::Logf("markers: off, the map's marker placing was not found");
+    }
     return hooked;
 }
 

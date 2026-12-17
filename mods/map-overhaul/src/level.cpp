@@ -239,8 +239,9 @@ bool Install() {
                         Hook(reinterpret_cast<uintptr_t>(g_updateBody.get() + kUpdateEntry), &OnUpdate, &g_update) &&
                         Hook(g_poseSite.address(), &OnPose, &g_pose) && Hook(g_poseJobSite.address(), &OnPoseJob, &g_poseJob) &&
                         Hook(g_unloadWorldSite.address(), &OnUnloadWorld, &g_unloadWorld);
-    FCSE::Logf("level: %s", hooked ? "the sheet stays level as the view looks up and down"
-                                    : "off, the map's update, the posing or the world's unloading was not found");
+    if (!hooked) {
+        FCSE::Logf("level: off, the map's update, the posing or the world's unloading was not found");
+    }
     return hooked;
 }
 

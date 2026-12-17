@@ -114,7 +114,9 @@ namespace {
 bool Install() {
     const bool hooked =
         Dunia::GameSignalDispatch && Engine::Hook(Dunia::GameSignalDispatch.address(), &OnSignal, &g_signal);
-    FCSE::Logf("read: %s", hooked ? "left mouse held reads the sheet close" : "off, the signals were not found");
+    if (!hooked) {
+        FCSE::Logf("read: off, the signals were not found");
+    }
     return hooked;
 }
 

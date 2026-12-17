@@ -11,6 +11,7 @@ Notable changes to Map Overhaul, loosely following
 
 ### Changed
 - **World 1's exit is no longer marked.** There is one road to Bowa-Seko.
+- **A quieter log.** Map Overhaul writes to `fcse.log` only when something does not work.
 - **Reading the sheet close keeps working alongside other mods.** Map Overhaul finds the game's key
   handling the way our other mods do, so another mod's hook there cannot stop it.
 
