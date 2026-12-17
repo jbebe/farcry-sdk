@@ -67,20 +67,20 @@ LENS = r"graphics\objects\mapcompass\compasslens.xbm"
 GLASS = 0.5
 DIMMED = ("DiffuseColor1", "SpecularColor1", "ReflectionPower")
 MARKS = "MULTIMARKER"
-# The map shows the mission targets and the mission givers, the headquarters too, which the game keeps to its town
-# plans; the sheet's print and notes show the rest. The town plans' icons of what lies about and the diamonds' go too.
-OTHER_MARKERS = ("PGP", "SafeHouse", "BusStation", "Other")
+# The marker kinds the map's visibility tables set apart from the game's: off where the sheet's print and notes show
+# them, and the headquarters on, which the game keeps to its town plans. The town plans' icons of what lies about and
+# the diamonds' go too.
+MARKER_KINDS = {"PGP": False, "SafeHouse": False, "BusStation": False, "Other": False, "HQ": True}
 OTHER_ICONS = ("archMedicKit", "archAmmoPile", "archExplosivePile", "archFuelPile", "archMountedWeapon",
                "archSniperPoint", "archLandVehicle", "archWaterVehicle", "archAirVehicle", "archDiamondMarker")
 # The GPS's icons of the objectives, which it spawns on the compass, and an arrow toward each one out of its screen's
 # range: emptied on every objective naming them, so the compass shows none.
 COMPASS_ICONS = re.compile(r'(<value name="(?:archCompass|archCompassDir|archCompassVehicle|archCompassDirVehicle|'
                            r'archBlinkCompass|archBlinkCompassVehicle)" type="String">)([^<]*)(</value>)')
-# A mission giver shows only while it has a mission waiting: its plain icon, which the game shows otherwise, is emptied
-# and its mission-available one kept, as NoIconObjective's marker names none. World 1's exit, one road away, shows not
-# at all.
-GIVERS = tuple(f"Domino.Objectives.{n}" for n in ("APR_HQ", "UFLL_HQ", "HUB", "CellTower", "WeaponShop", "GRINLocation",
-                                                  "MikesPlace", "WorldExit"))
+# The markers whose plain icon is emptied: the mission givers, which then show only their mission-available icon,
+# and world 1's exit, which has none.
+NO_PLAIN_ICON = tuple(f"Domino.Objectives.{n}" for n in ("APR_HQ", "UFLL_HQ", "HUB", "CellTower", "WeaponShop",
+                                                         "GRINLocation", "MikesPlace", "WorldExit"))
 PLAIN_ICON = re.compile(r'(<value name="archMapEnabled" type="String">)[^<]*(</value>)')
 # A road sign colours its arm toward the objective by the objective's kind; every kind takes the plain sign's colour.
 ROAD_SIGN = '<object type="CRoadSign">'
@@ -403,9 +403,9 @@ def held_sheet(text, sheet):
 def missions_only(text):
     start = text.index('<object type="MarkerVisibility">')
     end = text.index('<object type="MarkerRepository">', start)
-    kinds = "|".join(OTHER_MARKERS)
-    tables = re.sub(rf'(<value name="(?:{kinds})" type="Bool">)True(</value>)', r"\1False\2", text[start:end])
-    tables = re.sub(r'(<value name="HQ" type="Bool">)False(</value>)', r"\1True\2", tables)
+    kinds = "|".join(MARKER_KINDS)
+    tables = re.sub(rf'(<value name="({kinds})" type="Bool">)(?:True|False)(</value>)',
+                    lambda m: f"{m.group(1)}{MARKER_KINDS[m.group(2)]}{m.group(3)}", text[start:end])
     icons = "|".join(OTHER_ICONS)
     return re.sub(rf'(<value name="(?:{icons})" type="String">)[^<]*(</value>)', r"\1\2",
                   text[:start] + tables + text[end:])
@@ -448,6 +448,9 @@ def fragments(source, cli, work, sheet):
         lines = xml.read_text(encoding="utf-8").splitlines()
         for name, start, end in prototypes(lines):
             text = "\n".join(lines[start:end])
+            plain_gone = name in NO_PLAIN_ICON
+            if plain_gone:
+                text = PLAIN_ICON.sub(r"\1\2", text)
             if name == "gadgets.Equipped.Map":
                 text = missions_only(held_sheet(text.replace(*PLAYER_ARROW), sheet))
             elif name == GPS:
@@ -456,13 +459,11 @@ def fragments(source, cli, work, sheet):
                 text = text.replace(*VEHICLE_GPS)
             elif CASE_BEEP[0] in text:
                 text = text.replace(*CASE_BEEP)
-            elif name in GIVERS:
-                text = COMPASS_ICONS.sub(r"\1\3", PLAIN_ICON.sub(r"\1\2", text))
             elif any(found.group(2) for found in COMPASS_ICONS.finditer(text)):
                 text = COMPASS_ICONS.sub(r"\1\3", text)
             elif ROAD_SIGN in text:
                 text = plain_sign(text)
-            else:
+            elif not plain_gone:
                 continue
             write(fragment_path(LAYER, library, name), text.split("\n"))
             print(f"{'/'.join(library[:2])}: {name}")

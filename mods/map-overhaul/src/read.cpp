@@ -16,9 +16,7 @@ namespace MapOverhaul::Read {
 
 namespace {
     using Engine::Field;
-    using SignalFn = bool(__fastcall*)(void* dispatcher, void* unused, const uint32_t* signal, void* context);
-
-    SignalFn g_signal = nullptr;
+    Dunia::GameSignalDispatchFn g_signal = nullptr;
 
     constexpr uint32_t kStartShooting = FCSE::Crc32("startshooting");
     constexpr uint32_t kStopShooting = FCSE::Crc32("stopshooting");
@@ -63,9 +61,9 @@ namespace {
     float g_letGoTurn = 0.0f;
     float g_letGoAge = 0.0f;
 
-    bool __fastcall OnSignal(void* dispatcher, void* unused, const uint32_t* signal, void* context) {
+    bool __fastcall OnSignal(void* dispatcher, void* unused, uint32_t* signal, void* context) {
         if (signal != nullptr) {
-            uint32_t& id = *const_cast<uint32_t*>(signal);
+            uint32_t& id = *signal;
             switch (id) {
             case kStartShooting:
                 g_pressed = g_out.load();
