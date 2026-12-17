@@ -52,7 +52,7 @@ Stage: active
 
 ## Checks
 
-- reach: 780973f7 2026-12-17 - since map-overhaul-1.0.0; 8 situations: 4 unaffected (the log lines, the build rewrite, no collision on the objective archetypes, world 1's exit only ever enabled), 1 seen by script (no plain giver icon on the whole world-1 sheet), 3 needing eyes in 2 card lines (a job's target while it runs, the shared signal key with other mods); the icon-per-state situation added to the catalog
+- reach: 780973f7 2026-12-17 - since map-overhaul-1.0.0 ; 8 situations: 4 unaffected (the log lines, the build rewrite, no collision on the objective archetypes, world 1's exit only ever enabled), 1 seen by script (no plain giver icon on the whole world-1 sheet), 3 needing eyes in 2 card lines (a job's target while it runs, the shared signal key with other mods); the icon-per-state situation added to the catalog
 - simplify: 5e62afca 2026-12-17 - since map-overhaul-1.0.0; four reviews: one table of marker kinds, the plain icon emptied in its own pass, the shared signal type; logs only on failure (34620e60); the layer byte-identical
 
 ## Release order
