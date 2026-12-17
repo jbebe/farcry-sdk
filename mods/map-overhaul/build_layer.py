@@ -1,7 +1,7 @@
 # Builds layer/ from each world's sheet and the game's own files: the sheet in place of the world map the bus-stop,
 # desk, wall and rolled maps show, the sheet as the model held in the hand, open and folded, with
 # the folded hold's own arm set, and the archetype fragments that put that model on the map, take the GPS
-# out of the vehicles and the player's arrow off the map, leave the map only the mission targets' icons, and keep
+# out of the vehicles and the player's arrow off the map, leave the map only the missions' icons, and keep
 # the road signs plain; and the diamond receiver's beep, with the game's lines on the GPS's diamond light
 # telling of it instead.
 import argparse
@@ -67,16 +67,21 @@ LENS = r"graphics\objects\mapcompass\compasslens.xbm"
 GLASS = 0.5
 DIMMED = ("DiffuseColor1", "SpecularColor1", "ReflectionPower")
 MARKS = "MULTIMARKER"
-# The map shows only the mission targets, the markers its visibility tables call Objective: the sheet's
-# print and notes show the rest. The town plans' icons of what lies about and the diamonds' go too.
-OTHER_MARKERS = ("PGP", "SafeHouse", "CellTower", "WeaponShop", "BusStation", "Underground", "HQ", "MikesPlace",
-                 "Other", "City")
+# The map shows the mission targets and the mission givers, the headquarters too, which the game keeps to its town
+# plans; the sheet's print and notes show the rest. The town plans' icons of what lies about and the diamonds' go too.
+OTHER_MARKERS = ("PGP", "SafeHouse", "BusStation", "Other")
 OTHER_ICONS = ("archMedicKit", "archAmmoPile", "archExplosivePile", "archFuelPile", "archMountedWeapon",
                "archSniperPoint", "archLandVehicle", "archWaterVehicle", "archAirVehicle", "archDiamondMarker")
 # The GPS's icons of the objectives, which it spawns on the compass, and an arrow toward each one out of its screen's
 # range: emptied on every objective naming them, so the compass shows none.
 COMPASS_ICONS = re.compile(r'(<value name="(?:archCompass|archCompassDir|archCompassVehicle|archCompassDirVehicle|'
                            r'archBlinkCompass|archBlinkCompassVehicle)" type="String">)([^<]*)(</value>)')
+# A mission giver shows only while it has a mission waiting: its plain icon, which the game shows otherwise, is emptied
+# and its mission-available one kept, as NoIconObjective's marker names none. World 1's exit, one road away, shows not
+# at all.
+GIVERS = tuple(f"Domino.Objectives.{n}" for n in ("APR_HQ", "UFLL_HQ", "HUB", "CellTower", "WeaponShop", "GRINLocation",
+                                                  "MikesPlace", "WorldExit"))
+PLAIN_ICON = re.compile(r'(<value name="archMapEnabled" type="String">)[^<]*(</value>)')
 # A road sign colours its arm toward the objective by the objective's kind; every kind takes the plain sign's colour.
 ROAD_SIGN = '<object type="CRoadSign">'
 SIGN_KINDS = re.compile(r'(<value name="(?:Main|Subvert|Underground)" type="Vector4">).*?(</value>)', re.S)
@@ -395,11 +400,12 @@ def held_sheet(text, sheet):
     return replace_hashed(text, "fileSkeleton", r"graphics\objects\mapcompass\map_ref.skeleton", str(SKELETON))
 
 
-def targets_only(text):
+def missions_only(text):
     start = text.index('<object type="MarkerVisibility">')
     end = text.index('<object type="MarkerRepository">', start)
     kinds = "|".join(OTHER_MARKERS)
     tables = re.sub(rf'(<value name="(?:{kinds})" type="Bool">)True(</value>)', r"\1False\2", text[start:end])
+    tables = re.sub(r'(<value name="HQ" type="Bool">)False(</value>)', r"\1True\2", tables)
     icons = "|".join(OTHER_ICONS)
     return re.sub(rf'(<value name="(?:{icons})" type="String">)[^<]*(</value>)', r"\1\2",
                   text[:start] + tables + text[end:])
@@ -443,13 +449,15 @@ def fragments(source, cli, work, sheet):
         for name, start, end in prototypes(lines):
             text = "\n".join(lines[start:end])
             if name == "gadgets.Equipped.Map":
-                text = targets_only(held_sheet(text.replace(*PLAYER_ARROW), sheet))
+                text = missions_only(held_sheet(text.replace(*PLAYER_ARROW), sheet))
             elif name == GPS:
                 text = compass(lines[start:end], multi)
             elif VEHICLE_GPS[0] in text:
                 text = text.replace(*VEHICLE_GPS)
             elif CASE_BEEP[0] in text:
                 text = text.replace(*CASE_BEEP)
+            elif name in GIVERS:
+                text = COMPASS_ICONS.sub(r"\1\3", PLAIN_ICON.sub(r"\1\2", text))
             elif any(found.group(2) for found in COMPASS_ICONS.finditer(text)):
                 text = COMPASS_ICONS.sub(r"\1\3", text)
             elif ROAD_SIGN in text:

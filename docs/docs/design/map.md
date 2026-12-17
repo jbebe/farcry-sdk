@@ -129,8 +129,10 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
   (`Objective` only), and `MarkerVisibility`, which kinds show on each side of the map, `World`, `Area`
   and `KeyLocation` (the town plan) **(seen in data)**. The mission targets are all kind `Objective`:
   the mission's own, the Underground's, the subvert offer, the buddies' missions and their targets, and
-  the world exit; the mission givers are other kinds (`HQ`, `CellTower`, `WeaponShop`, `Underground`)
-  **(seen in data)**.
+  the world exit; the mission givers are other kinds (`HQ`, `CellTower`, `WeaponShop`, `Underground`,
+  `MikesPlace`, and `City` for the faction towns' hub) **(seen in data)**. A giver's archetype names two
+  icons, `archMapEnabled` and `archMapAvailable` (the `_MissionAvailable` one), and the map draws the second
+  while the mission scripts have set the giver Available **(RE-verified on Steam)**.
 - **The opening mission's map tutorial gates the story.** `a1bu00_storymission` has the player open the map
   (tutorial 1, `TutorialMapSelected`), then shows TU09, "Press `{flipside}` to change the scale of your map",
   and waits on tutorial 16, `TutorialToggleAreaMap`, then on 21, `TutorialCloseMap`; only after them does it
@@ -273,6 +275,15 @@ previous owner's notes, by `mods/map-overhaul`, and held in the game as **Built*
   hung on the fold panel it lies on, so it keeps its spot as the columns bow and flex and as the sheet
   is read close (seen in game, by script, with safe houses, arms dealers and bus stops shown for the
   check, each on its note, the bowed columns' too).
+- **The mission givers' icons back** (2026-12-17, the user's pick, from a player's report that no mission
+  could be found): every giver shown as the game shows it, its `_MissionAvailable` icon while a mission
+  waits; the guard posts, safe houses and bus stops stay off, the notes marking them.
+- **The givers only while a job waits, with the game's own icons** (2026-12-17, the user's word): a giver's
+  plain icon goes and its `_MissionAvailable` one stays, the headquarters shown on the sheet too, which the
+  game keeps to its town plans; world 1's exit is not marked, one road leading to Bowa-Seko. Marks drawn in
+  marker in place of the game's icons were built and dropped the same day - sharpie pictograms with an
+  arrow to the place, then a thick X and a word in the notes' handwriting: at the sheet's size the words
+  read either too small or crowding the print (user: "scrap the whole thing. it doesnt work").
 - **Sharp at the folds** (2026-11-26, at the user's word): the panels are flat and meet at a crease;
   the 4 cm rounding of the folds between the columns, built 2026-11-07, is gone. The paper's picture is
   2048 px, half what it was, since at 4096 it looked finer than the game around it (not yet seen in

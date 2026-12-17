@@ -8,7 +8,8 @@ takes out the whole sheet, held in both hands, or the folded one again; the map 
 GPS in the hand is the multiplayer compass, its needle holding north, and the plugin keeps the GPS off the
 dashboard (seen in game, 2026-11-07, from a save made with both). The sheet stays level as the view looks up and
 down past it, and left mouse held reads it close in either format; it creases at its folds, takes the world's
-light, and shows only the mission targets' icons, each at its place on the paper. In a vehicle it is folded only
+light, and shows only the game's own icons of the mission targets and of the places with a job waiting, each at
+its place on the paper. In a vehicle it is folded only
 and held behind the steering wheel in the right hand, read by looking down at it, and R has the right hand hold the
 compass there instead. In place of the GPS's diamond light, a receiver on the belt beeps near a diamond case still
 to open while the map is out, faster as it nears.
@@ -77,7 +78,8 @@ skipping a little on the grain, so it reads as written on the sheet rather than 
 | `Domino\Objectives\*` fragments | every objective that names the GPS's icons, five in world 1 and five in world 2, has `archCompass`, `archCompassDir`, `archBlinkCompass` and their vehicle twins emptied: the GPS's `CCompassObjectives` spawns an icon of each objective on the compass, and an arrow toward it when out of its screen's range, which with the screen gone was every one, a yellow arrow at the hand |
 | `gadgets\Equipped\Map` | the map pointed at the sheet, the same in both worlds: its descriptor, a graphic object per panel and bend and its skeleton, the four corner bones kept at the sheet's corners for the game's icons |
 | `player\MainCharacter\PawnPlayer*` fragments | `archGPSVehicleArchetype` emptied on the player and each character; a saved game's Datsun still showed its GPS |
-| `gadgets\Equipped\Map` fragments | also `archPlayerMarker` emptied: no arrow for the player on the map; the three `MarkerVisibility` tables keep only `Objective`, the mission targets, since the print and the notes show the rest; and the town plans' icons of what lies about and the diamonds' emptied |
+| `gadgets\Equipped\Map` fragments | also `archPlayerMarker` emptied: no arrow for the player on the map; the three `MarkerVisibility` tables turn off `PGP`, `SafeHouse`, `BusStation` and `Other`, which the print and the notes show, keep the mission targets and givers as the game has them and turn `HQ` on, which the game keeps to its town plans; and the town plans' icons of what lies about and the diamonds' emptied |
+| `Domino\Objectives\*` givers | `archMapEnabled` emptied on the seven givers (`APR_HQ`, `UFLL_HQ`, `HUB`, `CellTower`, `WeaponShop`, `GRINLocation`, `MikesPlace`), so the map draws one only in its Available state, its `archMapAvailable`; and on world 1's `WorldExit`, which it never draws |
 | `OA_MissionPickups\MissionPickups\DiamondBriefcase_*` fragments | each diamond case's own beep silenced, `fBeepRange` 5 to 0, in both worlds: the receiver beeps for it |
 | `soundbinary\00f80002.spk` | the diamond receiver's beep: the phone's message alert (`00455cff.spk`), its audio, sample and event given this mod's ids `0x00F80000` to `0x00F80002`, the audio unchanged |
 | `languages\*\oasisstrings.fragment.xml` | copied from `strings\`: the opening mission's objective and the two tutorial hints that sent the player to the GPS's diamond light (`A1BU00_07_ABM_01`, `A1BU00_07_UBM_01`, `TU30_MESSAGE`, `TU43_MESSAGE`) tell of the receiver, in all 11 languages |

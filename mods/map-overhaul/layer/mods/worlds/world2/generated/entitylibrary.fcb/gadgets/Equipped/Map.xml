@@ -330,38 +330,38 @@
                   <value name="Objective" type="Bool">True</value>
                   <value name="PGP" type="Bool">False</value>
                   <value name="SafeHouse" type="Bool">False</value>
-                  <value name="CellTower" type="Bool">False</value>
-                  <value name="WeaponShop" type="Bool">False</value>
+                  <value name="CellTower" type="Bool">True</value>
+                  <value name="WeaponShop" type="Bool">True</value>
                   <value name="BusStation" type="Bool">False</value>
-                  <value name="Underground" type="Bool">False</value>
-                  <value name="HQ" type="Bool">False</value>
-                  <value name="MikesPlace" type="Bool">False</value>
+                  <value name="Underground" type="Bool">True</value>
+                  <value name="HQ" type="Bool">True</value>
+                  <value name="MikesPlace" type="Bool">True</value>
                   <value name="Other" type="Bool">False</value>
-                  <value name="City" type="Bool">False</value>
+                  <value name="City" type="Bool">True</value>
                 </object>
                 <object type="Area">
                   <value name="Objective" type="Bool">True</value>
                   <value name="PGP" type="Bool">False</value>
                   <value name="SafeHouse" type="Bool">False</value>
-                  <value name="CellTower" type="Bool">False</value>
-                  <value name="WeaponShop" type="Bool">False</value>
+                  <value name="CellTower" type="Bool">True</value>
+                  <value name="WeaponShop" type="Bool">True</value>
                   <value name="BusStation" type="Bool">False</value>
-                  <value name="Underground" type="Bool">False</value>
-                  <value name="HQ" type="Bool">False</value>
-                  <value name="MikesPlace" type="Bool">False</value>
+                  <value name="Underground" type="Bool">True</value>
+                  <value name="HQ" type="Bool">True</value>
+                  <value name="MikesPlace" type="Bool">True</value>
                   <value name="Other" type="Bool">False</value>
-                  <value name="City" type="Bool">False</value>
+                  <value name="City" type="Bool">True</value>
                 </object>
                 <object type="KeyLocation">
                   <value name="Objective" type="Bool">True</value>
                   <value name="PGP" type="Bool">False</value>
                   <value name="SafeHouse" type="Bool">False</value>
                   <value name="CellTower" type="Bool">False</value>
-                  <value name="WeaponShop" type="Bool">False</value>
+                  <value name="WeaponShop" type="Bool">True</value>
                   <value name="BusStation" type="Bool">False</value>
-                  <value name="Underground" type="Bool">False</value>
-                  <value name="HQ" type="Bool">False</value>
-                  <value name="MikesPlace" type="Bool">False</value>
+                  <value name="Underground" type="Bool">True</value>
+                  <value name="HQ" type="Bool">True</value>
+                  <value name="MikesPlace" type="Bool">True</value>
                   <value name="Other" type="Bool">False</value>
                   <value name="City" type="Bool">False</value>
                 </object>

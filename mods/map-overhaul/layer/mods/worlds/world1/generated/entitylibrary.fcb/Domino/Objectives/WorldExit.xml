@@ -33,7 +33,7 @@
             <value name="selType" type="UInt32">0</value>
             <value name="selState" type="UInt32">0</value>
             <object type="Markers">
-              <value name="archMapEnabled" type="String">gadgets.ObjectiveIcons.HUB</value>
+              <value name="archMapEnabled" type="String"></value>
               <value name="archMapAvailable" type="String">gadgets.ObjectiveIcons.HUB</value>
               <value name="archMapDir" type="String">gadgets.ObjectiveIcons.MissionArrow</value>
               <value name="archCompass" type="String"></value>

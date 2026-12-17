@@ -10,7 +10,8 @@ and a compass, and you find yourself on the paper the way you would on a real on
   places by name. Leboa-Sako in the north and Bowa-Seko in the south are two sheets of one series.
 - **The previous owner's notes** in blue ballpoint: the guard posts, safe houses, arms dealers and bus
   stops, and a word on each place from the game's own text.
-- **No you-are-here arrow.** The map shows only your mission's targets, each at its place on the paper.
+- **No you-are-here arrow.** The map shows only your mission's targets and the places with a job waiting for
+  you, with the game's own icons, each at its place on the paper.
 - **Folded or open.** The map comes out folded down to the part of the sheet you are in, in your left
   hand, with the compass in your right. R puts it away and takes out the whole sheet, held open in both
   hands; R again folds it to where you are now. Running, you carry it folded.

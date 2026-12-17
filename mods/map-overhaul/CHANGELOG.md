@@ -5,7 +5,12 @@ Notable changes to Map Overhaul, loosely following
 
 ## [Unreleased]
 
+### Fixed
+- **The map shows where missions are given again.** A mast, an arms dealer, the Underground, Mike's bar,
+  either faction's headquarters or Pala carries the game's own icon while a job is waiting there.
+
 ### Changed
+- **World 1's exit is no longer marked.** There is one road to Bowa-Seko.
 - **Reading the sheet close keeps working alongside other mods.** Map Overhaul finds the game's key
   handling the way our other mods do, so another mod's hook there cannot stop it.
 
