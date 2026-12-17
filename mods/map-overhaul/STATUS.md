@@ -35,22 +35,24 @@ Stage: active
 - [scrapped] The GPS kept, as an option, to find yourself on the map - Nexus, MaxBaik; user 2026-12-17: declined, no GPS is the mod's purpose
 - [done] The opening mission's map tutorial completes, the story's phone call coming: R tells the game the map's scale changed, as its own flip did - user: "check the map tutorial so the tutorial completes"; user 2026-11-29: validated and working
 - [done] The phone with the map out, on foot and in a vehicle - user: "I tested the phone in every situation, it works"
-- [new] Each world's paper as data: one MapOverrides entry (Map mapcompass.png, ResPath the world's sheet) in each world's Map.xml fragment, in place of the UpdateMapTexture hook - cheaper-route sweep 2026-12-09, likely
-- [new] No dashboard GPS in old saves as data: gadgets.Equipped.Compass_Vehicle edited as CompassSingle is for the hand, in place of the AttachToSeat hook - cheaper-route sweep 2026-12-09, likely
+- [postponed] Each world's paper as data: one MapOverrides entry (Map mapcompass.png, ResPath the world's sheet) in each world's Map.xml fragment, in place of the UpdateMapTexture hook - cheaper-route sweep 2026-12-09, likely; user 2026-12-17: postponed past 1.0.1
+- [postponed] No dashboard GPS in old saves as data: gadgets.Equipped.Compass_Vehicle edited as CompassSingle is for the hand, in place of the AttachToSeat hook - cheaper-route sweep 2026-12-09, likely; user 2026-12-17: postponed past 1.0.1
 - [scrapped] Mast (cell tower) notes - user: useless info
 - [scrapped] Guard posts' supplies and gun counts - G.P. only, the user's pick
 
 ## To validate
 - With the map up, left mouse held brings the sheet close to read
+- In your own game, with jobs taken - an Underground medicine job, a convoy, an assassination contract, a faction job: each job's target stays marked while it runs, a place it sends you back to (the Underground's contact, a headquarters) is marked, and the giver's own icon goes once the job is taken
+- With Aiming Overhaul, Flashlight and Inventory Overhaul installed: read the sheet close with left mouse, put the map away, then fire, switch the flashlight on and open the notebook with Tab
 
 ## Approvals
 
 - played: 221dbbf1 2026-12-17 - "ive seen enough, all works and good we can merge it back", with UFCP, the givers' icons while a job waits and the headquarters on the sheet
-- page text: 894424bd 2026-12-01 - "I read the page"
+- page text: 3bf288e4 2026-12-17 - "read.", the no-you-are-here line for the givers
 
 ## Checks
 
-- reach: 9bc58bad 2026-12-01 - since 82aa8fbb ; the passes since 82aa8fbb and since 11f7cd10, the user: "reach is done"; the cleanup before release changes no behaviour, its layer byte-identical; 9bc58bad drops textures only UpdateMapTexture shows, which the paper hook never calls
+- reach: 3bf288e4 2026-12-17 - since map-overhaul-1.0.0; 8 situations: 4 unaffected (the log lines, the build rewrite, no collision on the objective archetypes, world 1's exit only ever enabled), 1 seen by script (no plain giver icon on the whole world-1 sheet), 3 needing eyes in 2 card lines (a job's target while it runs, the shared signal key with other mods); the icon-per-state situation added to the catalog
 - simplify: 5e62afca 2026-12-17 - since map-overhaul-1.0.0; four reviews: one table of marker kinds, the plain icon emptied in its own pass, the shared signal type; logs only on failure (34620e60); the layer byte-identical
 
 ## Release order

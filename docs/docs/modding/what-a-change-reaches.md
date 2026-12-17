@@ -410,6 +410,11 @@ reason is known, the linked page has it.
   The menu adds a Predecessor Files button when bonus content is unlocked, so a mod that lays out its
   buttons meets one more.
 - **The map in a vehicle**: the view tips with the car, and the vehicle banks hold no map clip.
+- **A map marker's icon per state.** A marker archetype names one icon for each state the mission
+  scripts set (`archMapEnabled` for Enable, `archMapAvailable` for Available), so a change to one icon
+  reaches every script that puts any marker of that archetype in that state, in both worlds: a giver
+  shown only while a job waits is also hidden wherever a script enables it as a place to go (read from
+  data). See [Objectives and map markers](../engine-internals/campaign.md#objectives-and-map-markers).
 - **The banner at the top of the screen** shows one message at a time from a queue the mission
   scripts' `Objective Popup` boxes fill too, so a plugin's message can wait behind a mission's, or hold
   one back for its seconds (read from code). See

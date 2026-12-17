@@ -3,7 +3,7 @@
 Notable changes to Map Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-17
 
 ### Fixed
 - **The map shows where missions are given again.** A mast, an arms dealer, the Underground, Mike's bar,
