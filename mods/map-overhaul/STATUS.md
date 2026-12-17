@@ -47,7 +47,7 @@ Stage: active
 
 ## Approvals
 
-- played: 221dbbf1 2026-12-17 - "ive seen enough, all works and good we can merge it back", with UFCP, the givers' icons while a job waits and the headquarters on the sheet
+- played: 101a9a06 2026-12-17 - "1 a": the play at 221dbbf1 ("ive seen enough, all works and good") stands for the log cleanup and simplify since, the layer byte-identical
 - page text: 3bf288e4 2026-12-17 - "read.", the no-you-are-here line for the givers
 
 ## Checks
