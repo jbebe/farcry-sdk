@@ -13,8 +13,6 @@ namespace {
     using WeaponCustomization::GunTypes::GunType;
     namespace GunTypes = WeaponCustomization::GunTypes;
 
-    constexpr const char* kSuppressorReach = "WeaponCustomization.SuppressorReach";
-
     std::string KeyOf(const GunType& type, const char* field) {
         return std::string("WeaponCustomization.") + type.archetype + "." + field;
     }
@@ -105,12 +103,11 @@ namespace {
         }
     }
 
-    // The gun in hand, its type, the index of its mode and how far its can reaches, read on the game
-    // thread and by the muzzle flash, which runs there too.
+    // The gun in hand, its type and the index of its mode, read on the game thread and by the muzzle
+    // flash, which runs there too.
     std::atomic<const void*> g_weapon{nullptr};
     const GunType* g_type = nullptr;
     std::atomic<int> g_mode{0};
-    std::atomic<float> g_reach{0.0f};
 
     // The type of the gun in hand when `weapon` is it and the mod knows the type, else null.
     const GunType* Current(void* weapon) { return weapon == g_weapon ? g_type : nullptr; }
@@ -133,14 +130,6 @@ void Equip(void* weapon) {
     Load();
     const int32_t mode = g_type != nullptr ? Saved(*g_type, "FireMode") : 0;
     g_mode = mode > 0 && mode < (g_type != nullptr ? g_type->modes : 0) ? mode : 0;
-    float reach = 0.0f;
-    if (g_type != nullptr && GunTypes::TakesSuppressor(*g_type)) {
-        const FCSE_EntityDataAPI* data = FCSE::ApiPointer()->EntityData;
-        if (void* entity = data->EntityOf(weapon)) {
-            data->GetFloat(entity, kSuppressorReach, &reach);
-        }
-    }
-    g_reach = reach;
     g_weapon = weapon;
 }
 
@@ -234,8 +223,8 @@ GunTypes::Sight SightOf(const GunTypes::GunType& type) {
     return type.sightCount > 0 ? type.sights[EffectiveSight(type)] : GunTypes::Sight::Irons;
 }
 
-float MuzzleReach(const void* weapon) {
-    return weapon == g_weapon && g_type != nullptr && SuppressorOn(*g_type) ? g_reach.load() : 0.0f;
+bool MuzzleSuppressed(const void* weapon) {
+    return weapon == g_weapon && g_type != nullptr && SuppressorOn(*g_type);
 }
 
 }

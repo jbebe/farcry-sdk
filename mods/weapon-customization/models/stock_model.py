@@ -164,6 +164,10 @@ class IslandSet:
             masks[slot] |= mask
         return masks
 
+    def cut(self, spec):
+        """`select`'s masks for a dict of its arguments, `pick`'s for a list of signatures."""
+        return self.select(**spec) if isinstance(spec, dict) else self.pick(spec)
+
 
 def subset(geometry, keep_tris):
     """A geometry entry holding only the triangles in the mask, vertices compacted in order."""
@@ -180,15 +184,24 @@ def subset(geometry, keep_tris):
     return out
 
 
-def turn(geometry, node, rotation, pivot):
-    """The geometry turned in model space by `rotation` about `pivot`, back in node space."""
+def turn(geometry, node, turns, owner):
+    """The geometry with each piece turned in model space, back in node space. `owner` is the piece each vertex
+    belongs to and `turns` a (rotation, pivot) per piece, or None for a piece that stays."""
     out = copy.deepcopy(geometry)
     model = node.to_model(np.array(geometry["positions"]).reshape(-1, 3))
-    out["positions"] = node.to_local((model - pivot) @ rotation.T + pivot).ravel().tolist()
-    local = node.rot.T @ rotation @ node.rot
-    for key in DIRECTIONS:
-        if key in geometry:
-            out[key] = (np.array(geometry[key]).reshape(-1, 3) @ local.T).ravel().tolist()
+    directions = {key: np.array(geometry[key]).reshape(-1, 3) for key in DIRECTIONS if key in geometry}
+    for piece, spin in enumerate(turns):
+        if spin is None:
+            continue
+        rotation, pivot = spin
+        rows = owner == piece
+        model[rows] = (model[rows] - pivot) @ rotation.T + pivot
+        local = node.rot.T @ rotation @ node.rot
+        for vectors in directions.values():
+            vectors[rows] = vectors[rows] @ local.T
+    out["positions"] = node.to_local(model).ravel().tolist()
+    for key, vectors in directions.items():
+        out[key] = vectors.ravel().tolist()
     return out
 
 
@@ -224,6 +237,45 @@ def add_part(mesh, name, node_index, geometries, donor_part):
     mesh["parts"].append({"name": name, "lod_metric": donor_part["lod_metric"], "bounds": bounds(points),
                           "placement_node": node_index, "clusters": clusters})
     return index
+
+
+# A part's stand-in at every LOD tier from this one up: STUB_TRIS degenerate triangle(s).
+STUB_FROM_TIER, STUB_TRIS = 1, 1
+
+
+def stub_geometry(geometry):
+    """The geometry entry as a degenerate stub: its first vertex three times."""
+    stub = dict(geometry)
+    for channel, width in CHANNELS.items():
+        if channel in stub:
+            stub[channel] = stub[channel][:width] * 3
+    stub.update(vertex_count=3, indices=[0, 1, 2])
+    return stub
+
+
+def parts_only(mesh, names):
+    """A copy of `mesh` cut down to a parts file holding the named parts, which the engine finds by name and part per
+    LOD tier: each is `<name>_LOD0` in full and `<name>_LOD<n>` a stub at every other tier, with the gun's nodes, LOD
+    distances and metrics kept and the materials the parts use. `mesh` is left as it was."""
+    tiers = len(mesh["lods"])
+    metrics = [mesh["parts"][part_index(mesh, "FRAME_LOD%d" % tier)]["lod_metric"] for tier in range(tiers)]
+    full = {name: (mesh["parts"][part_index(mesh, name + "_LOD0")],
+                   lod0_geometry(mesh, part_index(mesh, name + "_LOD0"))) for name in names}
+    used = sorted({c["material_index"] for part, _ in full.values() for c in part["clusters"]})
+    remap = {m: i for i, m in enumerate(used)}
+    parts = []
+    lods = [[] for _ in range(tiers)]
+    for name, (part, geometries) in full.items():
+        stub = stub_geometry(next(g for g in geometries if g["cluster"] == 0))
+        for tier in range(tiers):
+            clusters = part["clusters"] if tier < STUB_FROM_TIER else part["clusters"][:1]
+            tier_part = dict(part, name="%s_LOD%d" % (name, tier), lod_metric=metrics[tier],
+                             clusters=[dict(c, material_index=remap[c["material_index"]]) for c in clusters])
+            tier_geometries = geometries if tier < STUB_FROM_TIER else [stub]
+            lods[tier] += [dict(g, part=len(parts)) for g in tier_geometries]
+            parts.append(tier_part)
+    return dict(mesh, parts=parts, materials=[mesh["materials"][m] for m in used],
+                lods=[dict(lod, geometry=geometries) for lod, geometries in zip(mesh["lods"], lods)])
 
 
 def material_index(mesh, path):
@@ -273,35 +325,42 @@ def add_pieces(mesh, name, carrier, pieces, host_part="FRAME_LOD0", flags=None):
     return tris
 
 
-def split_stock(mesh, signatures, hinge, axis, variants):
+def split_stock(mesh, pieces, variants):
     """Lift the matching FRAME_LOD0 islands into new parts on copies of FRAME's node.
 
-    `signatures` is a list of (tris, xmin, ymin, zmin), or a dict of IslandSet.select's arguments.
-    `variants` is a list of (part name, degrees): each new part holds the same triangles turned
-    that many degrees about the line through `hinge` along `axis` (model space), 0 meaning as retail
-    has them. FRAME_LOD0 keeps everything else. Returns the triangle counts for a report.
+    Each of `pieces` is {"cut": ..., "turn": (pivot, axis, degrees)}: "cut" is a list of (tris, xmin, ymin,
+    zmin) signatures or a dict of IslandSet.select's arguments, "turn" (optional) the turn about the line through
+    `pivot` along `axis` (model space) that the piece takes in a turned variant. `variants` is a list of
+    (part name, turned): each new part holds all the pieces, turned if `turned`, else as retail has them.
+    FRAME_LOD0 keeps everything else. Returns the triangle counts for a report.
     """
     islands = IslandSet(mesh)
-    masks = islands.select(**signatures) if isinstance(signatures, dict) else islands.pick(signatures)
+    cuts = [islands.cut(p["cut"]) for p in pieces]
+    masks = [np.logical_or.reduce([c[slot] for c in cuts]) for slot in range(len(islands.geoms))]
     frame = mesh["parts"][islands.part_i]
-    pivot = np.array(hinge, float)
+    turns = [(axis_rotation(p["turn"][1], p["turn"][2]), np.array(p["turn"][0], float)) if "turn" in p else None
+             for p in pieces]
 
     lifted_parts = []
     for slot, geometry in enumerate(islands.geoms):
         cluster = frame["clusters"][geometry["cluster"]]
+        tris = np.array(geometry["indices"]).reshape(-1, 3)
+        owner = np.full(geometry["vertex_count"], -1)
+        for piece, cut in enumerate(cuts):
+            owner[tris[cut[slot]].ravel()] = piece
         lifted = subset(geometry, masks[slot])
         if lifted["vertex_count"]:
-            lifted_parts.append((cluster, lifted))
+            lifted_parts.append((cluster, lifted, owner[np.unique(tris[masks[slot]])]))
         remaining = subset(geometry, ~masks[slot])
         geometry.clear()
         geometry.update(remaining)
 
     total = sum(len(m) for m in masks)
     lifted = int(sum(m.sum() for m in masks))
-    for name, degrees in variants:
+    for name, turned in variants:
         node = node_index(mesh, "FRAME")
-        parts = [(cluster, turn(geometry, islands.node, axis_rotation(axis, degrees), pivot)
-                  if degrees else copy.deepcopy(geometry)) for cluster, geometry in lifted_parts]
+        parts = [(cluster, turn(geometry, islands.node, turns if turned else [None] * len(turns), owner))
+                 for cluster, geometry, owner in lifted_parts]
         add_part(mesh, name + "_LOD0", node, parts, frame)
     return {"frame_tris_before": total, "lifted_tris": lifted, "frame_tris_after": total - lifted}
 

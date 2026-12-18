@@ -61,7 +61,7 @@ namespace {
     void Announce(bool open) {
         if (g_open.exchange(open) != open) {
             const uint8_t state = open ? 1 : 0;
-            FCSE::ApiPointer()->Send("WeaponCustomization.Selector", &state, 1);
+            FCSE::ApiPointer()->Send("AimingOverhaul.Inspect", &state, 1);
         }
     }
 

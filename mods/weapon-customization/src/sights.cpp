@@ -6,6 +6,7 @@
 #include "gun_types.h"
 #include "parts.h"
 #include "setup.h"
+#include "sights_window.h"
 
 #include <string>
 
@@ -20,6 +21,7 @@ namespace {
 
     // The data the model build writes on each gun, metres in the gun's model space.
     constexpr const char* kIronsUp = "WeaponCustomization.IronsUp";
+    constexpr const char* kIronsRight = "WeaponCustomization.IronsRight";
     constexpr const char* kHoloUp = "WeaponCustomization.HoloUp";
     constexpr const char* kWindowParts[] = {"X", "Y", "Z", "HalfWidth", "HalfHeight"};
     constexpr const char* kOcularParts[] = {"X", "Y", "Z", "Radius"};
@@ -56,9 +58,14 @@ namespace {
         return sight == Sight::Ar16Scope ? &kAr16Scope : sight == Sight::PsoScope ? &kPsoScope : nullptr;
     }
 
-    // The eye's rise down the sights, and the field of view they are aimed with, 0 for the gun's own,
-    // both set when the sight is.
-    float g_rise = 0.0f;
+    // The eye's offset from the stock aim down the irons or the holo.
+    struct EyeOffset {
+        float right;
+        float rise;
+    };
+
+    // The eye's offset and the field of view the sight is aimed with, 0 for the gun's own, set when the sight is.
+    EyeOffset g_eye = {0.0f, 0.0f};
     float g_fov = 0.0f;
     bool g_fovForced = false;
 
@@ -173,6 +180,7 @@ namespace {
 namespace WeaponCustomization::Sights {
 
 void Apply(void* weapon) {
+    SightsWindow::Clear();
     const GunTypes::GunType* type = Setup::Type();
     if (type == nullptr || (type->sightCount == 0 && !GunTypes::TakesLaser(*type))) {
         return;
@@ -181,13 +189,17 @@ void Apply(void* weapon) {
     if (type->sightCount > 0) {
         const Sight sight = Setup::SightOf(*type);
         SetKeys(entity, sight, type->bloc);
-        g_rise = RiseFor(entity, sight);
+        g_eye = {sight == Sight::Irons ? Float(entity, kIronsRight) : 0.0f, RiseFor(entity, sight)};
+        if (!GunTypes::IsScope(sight)) {
+            SightsWindow::Publish(*type, sight, g_eye.right, g_eye.rise, Float(entity, kIronsUp),
+                                  sight == Sight::Irons ? Float(entity, kIronsPitch) : 0.0f);
+        }
         const char* donor = FovDonor(*type, sight);
         g_fov = donor != nullptr ? Aim::FieldOfView(donor) : 0.0f;
     }
     SetLaser(entity, Setup::LaserOn(*type), type->bloc);
     Parts::Reapply(weapon);
-    FCSE::ApiPointer()->Send("WeaponCustomization.Changed", nullptr, 0);
+    FCSE::ApiPointer()->Send("AimingOverhaul.GunChanged", nullptr, 0);
 }
 
 void Follow(void* weapon) {
@@ -200,7 +212,9 @@ void Follow(void* weapon) {
     Aim::SetScopePicture(weapon, scope);
     // Down a scope Aiming Overhaul settles the eye behind its lens itself.
     if (!scope) {
-        Aim::SetEyeRise(weapon, g_rise);
+        EyeOffset eye = g_eye;
+        SightsWindow::Follow(Data()->EntityOf(weapon), eye.right, eye.rise);
+        Aim::SetEye(weapon, eye.right, eye.rise);
     }
     if (g_fov > 0.0f) {
         Aim::SetSightsFieldOfView(g_fov);

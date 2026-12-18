@@ -199,7 +199,7 @@ bool Install() {
     // The frame is hooked, so a refusal below would unload the plugin with it live: these only log.
     Input::Install(&OnSignal);
     Selector::Install();
-    Muzzle::Install(&Setup::MuzzleReach);
+    Muzzle::Install(&Setup::MuzzleSuppressed);
     Parts::Install();
     return true;
 }

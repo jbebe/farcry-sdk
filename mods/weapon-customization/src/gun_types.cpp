@@ -20,6 +20,7 @@ namespace {
     constexpr ManagedPart kScopePso = Part("SCOPE_PSO_LOD0", kHidden, Shown::WithSight, Sight::PsoScope);
 
     constexpr ManagedPart kRearSight = Part("REAR_SIGHT_LOD0", kHidden, Shown::WithoutScope);
+    constexpr ManagedPart kFrontSight = Part("FRONT_SIGHT_LOD0", kHidden, Shown::WithoutScope);
 
     constexpr ManagedPart kLaser = Part("LASER_LOD0", kHidden, Shown::WithLaser);
     // The stock sight picture, a miniature scope at the eye. The engine hides it until the scope is up, but
@@ -32,7 +33,7 @@ namespace {
 
     // Every managed part once, which is all a hash has to be looked up in.
     constexpr ManagedPart kManaged[] = {kCan,   kScopeBody,   kHolo,        kScopeAr16, kScopePso,
-                                        kLaser, kScopePicture, kStockFolded, kStockOpen, kRearSight};
+                                        kLaser, kScopePicture, kStockFolded, kStockOpen, kRearSight, kFrontSight};
 
     // The rows the rifles share: the parts with and without a can, and the three sights. Which goes on
     // which gun is what a mercenary could have fitted in 2008: the AK's 4x scope is the Soviet PSO-1 on
@@ -54,8 +55,7 @@ namespace {
          {Sight::Irons, Sight::Holo, Sight::OwnScope}, 3, 2, nullptr},
         {"weapons.Primary.MP5", 2, {0, 1}, {kHolo, kLaser}, 2, Shot::Automatic, {Sight::Irons, Sight::Holo}, 2, 0,
          nullptr},
-        {"weapons.Primary.USAS12", 2, {0, 1}, {kHolo, kLaser}, 2, Shot::Automatic, {Sight::Irons, Sight::Holo}, 2, 0,
-         nullptr},
+        {"weapons.Primary.USAS12", 2, {0, 1}, {kLaser}, 1, Shot::Automatic},
         {"weapons.Primary.SPAS12", 1, {0, 0}, {kStockFolded, kStockOpen, kHolo, kLaser}, 4, Shot::Automatic,
          {Sight::Irons, Sight::Holo}, 2, 0, nullptr},
         {"weapons.Primary.Ithaca", 1, {0, 0}, {kHolo, kLaser}, 2, Shot::Single, {Sight::Irons, Sight::Holo}, 2, 0,
@@ -68,7 +68,9 @@ namespace {
          nullptr, Bloc::Soviet},
         {"weapons.Secondary.Uzi", 2, {0, 1}, {kCan, kLaser}, 2, Shot::Automatic},
         {"weapons.Secondary.MAC10", 2, {0, 1}, {kCan, kLaser}, 2, Shot::Automatic},
-        {"weapons.Special.M1903", 1, {0, 0}, {kCan}, 1, Shot::Single},
+        // The Springfield: its own iron sights by default, the scope an attachment; the irons use the AK's field of view.
+        {"weapons.Special.M1903", 1, {0, 0}, {kCan, kScopeBody, kScopePicture, kRearSight, kFrontSight}, 5,
+         Shot::Single, {Sight::Irons, Sight::OwnScope}, 2, 0, kAk47},
         // The pistols take a laser on the trigger guard; the 6P9 is the suppressed pistol.
         {"weapons.Secondary.DesertEagle", 1, {0, 0}, {kLaser}, 1, Shot::Single},
         {"weapons.Secondary.Star45", 1, {0, 0}, {kLaser}, 1, Shot::Single},

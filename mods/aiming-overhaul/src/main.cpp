@@ -165,19 +165,19 @@ namespace {
         FollowGlass();
     }
 
-    // Aim's count of weapon changes as last followed, and how many times Weapon Customization has
-    // said the gun in hand changed, and how many of those were followed.
+    // Aim's count of weapon changes as last followed, and how many times the gun in hand's data has
+    // been said to change, and how many of those were followed.
     uint32_t g_weaponChanges = 0;
     std::atomic<uint32_t> g_dataChanges{0};
     uint32_t g_dataFollowed = 0;
 
-    // Weapon Customization changes the gun's data in hand, from any thread.
-    void __cdecl OnWeaponChanged(const char*, const void*, size_t, void*) {
+    // The gun in hand's data changed, from any thread: read it again.
+    void __cdecl OnGunChanged(const char*, const void*, size_t, void*) {
         g_dataChanges++;
     }
 
-    // Weapon Customization's selector opens or closes, from any thread: one byte, 1 open.
-    void __cdecl OnSelector(const char*, const void* data, size_t size, void*) {
+    // The gun is raised to be looked at or lowered, from any thread: one byte, 1 raised.
+    void __cdecl OnInspect(const char*, const void* data, size_t size, void*) {
         AimingOverhaul::Inspect::SetOpen(size >= 1 && *static_cast<const uint8_t*>(data) != 0);
     }
 
@@ -395,8 +395,8 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
         g_hooked = false;
     }
     FollowGlass();
-    api->Listen("WeaponCustomization.Changed", &OnWeaponChanged, nullptr);
-    api->Listen("WeaponCustomization.Selector", &OnSelector, nullptr);
+    api->Listen("AimingOverhaul.GunChanged", &OnGunChanged, nullptr);
+    api->Listen("AimingOverhaul.Inspect", &OnInspect, nullptr);
     AimingOverhaul::SightEffects::Install();
     AimingOverhaul::Tracers::Install();
     AimingOverhaul::Streak::Install();

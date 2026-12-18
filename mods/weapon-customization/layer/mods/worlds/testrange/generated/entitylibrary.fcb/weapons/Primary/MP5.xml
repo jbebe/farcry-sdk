@@ -134,8 +134,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">5</value>
-              <value name="text_objModel" type="String">graphics\weapons\secondary\mp5_sd3\mp5_sd3.xbg</value>
-              <value name="objModel" type="Hash">F111BF5B</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\mp5_sd3_parts.xbg</value>
+              <value name="objModel" type="Hash">77491CF7</value>
               <value name="hidMeshName" type="String">HOLO</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -145,8 +145,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">6</value>
-              <value name="text_objModel" type="String">graphics\weapons\secondary\mp5_sd3\mp5_sd3.xbg</value>
-              <value name="objModel" type="Hash">F111BF5B</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\mp5_sd3_parts.xbg</value>
+              <value name="objModel" type="Hash">77491CF7</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">ACCESSORY02</value>
               <value name="hidNodeName" type="Hash">D8D2CBA5</value>
@@ -225,7 +225,7 @@
           </object>
           <object type="CFCSEDataComponent">
             <object type="WeaponCustomization.HoloUp">
-              <value name="Float" type="Float">0.0255</value>
+              <value name="Float" type="Float">0.0234</value>
             </object>
             <object type="WeaponCustomization.HoloWindow.X">
               <value name="Float" type="Float">-0.0</value>

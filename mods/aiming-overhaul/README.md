@@ -78,7 +78,7 @@ both field by field with other mods' edits, reporting any clash.
   It comes back up only once there has been 10 cm more room than it went down for, for 0.4 s, and
   then over 0.3 s, so a trunk or a branch swaying at the edge of its reach does not shake it.
 - **Inspect pose.** While Weapon Customization's accessory selector is open (its message
-  `WeaponCustomization.Selector`, one byte, 1 open and 0 closed) the arms and gun ease, over 0.35 s up and 0.25 s
+  `AimingOverhaul.Inspect`, one byte, 1 open and 0 closed) the arms and gun ease, over 0.35 s up and 0.25 s
   down, into a pose that holds the gun across the view, muzzle left, its left side and top toward the eye:
   turned 1.2 rad about its own middle, pitched up 0.15 rad, rolled 0.4 rad toward the eye, and moved 3 cm
   right, 8 cm out and 6 cm up. The shoulders stay where the animation holds them and each arm bends at

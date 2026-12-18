@@ -34,8 +34,11 @@
                   <object index="1" meshName="FRAME" boneName="FRAME" bboxMin="-0.0257926,-0.203426,-0.119656" bboxMax="0.0256497,1.01161,0.147233" />
                   <object index="2" meshName="SCOPE_HI" boneName="SCOPE_HI" bboxMin="-0.0165723,-0.017652,-0.0161532" bboxMax="0.016572,0.0400366,0.0161529" />
                   <object index="3" meshName="SLIDE" boneName="SLIDE" bboxMin="-0.0403765,-0.0383377,-0.0461942" bboxMax="0.0103946,0.144946,0.0104374" />
-                  <object index="4" meshName="SUPPRESSOR" boneName="FRAME" bboxMin="-0.0240305,0.961566,0.0561416" bboxMax="0.0239695,1.21157,0.104142" />
-                  <resource fileName="graphics\Weapons\Special\Sniper_M1903\Sniper_M1903.xbg" bboxMin="-0.0472083,-0.323564,-0.117807" bboxMax="0.0187235,1.09143,0.149082" />
+                  <object index="4" meshName="SCOPE_BODY" boneName="FRAME" bboxMin="-0.0190435,0.155522,0.0985748" bboxMax="0.0222175,0.447462,0.147221" />
+                  <object index="5" meshName="SUPPRESSOR" boneName="FRAME" bboxMin="-0.0160305,0.988067,0.0641416" bboxMax="0.0159695,1.23807,0.0961416" />
+                  <object index="6" meshName="REAR_SIGHT" boneName="FRAME" bboxMin="-0.0157352,-0.0346631,0.0935686" bboxMax="0.0118691,0.490418,0.11247" />
+                  <object index="7" meshName="FRONT_SIGHT" boneName="FRAME" bboxMin="-0.00990294,0.961053,0.0706429" bboxMax="0.00931086,0.985011,0.107253" />
+                  <resource fileName="graphics\weapons\weaponcustomization\sniper_m1903.xbg" bboxMin="-0.0472083,-0.323564,-0.117807" bboxMax="0.0187235,1.11793,0.149082" />
                   <skeleton name="Sniper_M1903" pos="0,0,0" rot="1,-0,-0,-0">
                     <bone name="CLIP" pos="-0.006926,0.158105,0.055863" rot="1,0,0,0" />
                     <bone name="FRAME" pos="-0.006926,-0.120138,0.001848" rot="1,0,0,0" />
@@ -75,8 +78,8 @@
             <value name="hidHasAmbientValues" type="Bool">False</value>
             <object type="object">
               <value name="hidIndex" type="UInt32">0</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_m1903\sniper_m1903.xbg</value>
-              <value name="objModel" type="Hash">8270FB80</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\sniper_m1903.xbg</value>
+              <value name="objModel" type="Hash">152711B5</value>
               <value name="hidMeshName" type="String">CLIP</value>
               <value name="text_hidNodeName" type="String">CLIP</value>
               <value name="hidNodeName" type="Hash">9BB5F9D3</value>
@@ -86,8 +89,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">1</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_m1903\sniper_m1903.xbg</value>
-              <value name="objModel" type="Hash">8270FB80</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\sniper_m1903.xbg</value>
+              <value name="objModel" type="Hash">152711B5</value>
               <value name="hidMeshName" type="String">FRAME</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -97,8 +100,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">2</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_m1903\sniper_m1903.xbg</value>
-              <value name="objModel" type="Hash">8270FB80</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\sniper_m1903.xbg</value>
+              <value name="objModel" type="Hash">152711B5</value>
               <value name="hidMeshName" type="String">SCOPE_HI</value>
               <value name="text_hidNodeName" type="String">SCOPE_HI</value>
               <value name="hidNodeName" type="Hash">F1FFCE61</value>
@@ -108,8 +111,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">3</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_m1903\sniper_m1903.xbg</value>
-              <value name="objModel" type="Hash">8270FB80</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\sniper_m1903.xbg</value>
+              <value name="objModel" type="Hash">152711B5</value>
               <value name="hidMeshName" type="String">SLIDE</value>
               <value name="text_hidNodeName" type="String">SLIDE</value>
               <value name="hidNodeName" type="Hash">85BB2CD2</value>
@@ -119,13 +122,46 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">4</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_m1903\sniper_m1903.xbg</value>
-              <value name="objModel" type="Hash">8270FB80</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\sniper_m1903.xbg</value>
+              <value name="objModel" type="Hash">152711B5</value>
+              <value name="hidMeshName" type="String">SCOPE_BODY</value>
+              <value name="text_hidNodeName" type="String">FRAME</value>
+              <value name="hidNodeName" type="Hash">42ACFE7D</value>
+              <value name="text_hidNodeNameLOD0" type="String">SCOPE_BODY_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">05FE1526</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">5</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\sniper_m1903.xbg</value>
+              <value name="objModel" type="Hash">152711B5</value>
               <value name="hidMeshName" type="String">SUPPRESSOR</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
               <value name="text_hidNodeNameLOD0" type="String">SUPPRESSOR_LOD0</value>
               <value name="hidNodeNameLOD0" type="Hash">47D70715</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">6</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\sniper_m1903.xbg</value>
+              <value name="objModel" type="Hash">152711B5</value>
+              <value name="hidMeshName" type="String">REAR_SIGHT</value>
+              <value name="text_hidNodeName" type="String">FRAME</value>
+              <value name="hidNodeName" type="Hash">42ACFE7D</value>
+              <value name="text_hidNodeNameLOD0" type="String">REAR_SIGHT_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">2EF19754</value>
+              <value name="hidDetailObject" type="Bool">False</value>
+            </object>
+            <object type="object">
+              <value name="hidIndex" type="UInt32">7</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\sniper_m1903.xbg</value>
+              <value name="objModel" type="Hash">152711B5</value>
+              <value name="hidMeshName" type="String">FRONT_SIGHT</value>
+              <value name="text_hidNodeName" type="String">FRAME</value>
+              <value name="hidNodeName" type="Hash">42ACFE7D</value>
+              <value name="text_hidNodeNameLOD0" type="String">FRONT_SIGHT_LOD0</value>
+              <value name="hidNodeNameLOD0" type="Hash">720CEAB6</value>
               <value name="hidDetailObject" type="Bool">False</value>
             </object>
           </object>
@@ -198,8 +234,14 @@
             </object>
           </object>
           <object type="CFCSEDataComponent">
-            <object type="WeaponCustomization.SuppressorReach">
-              <value name="Float" type="Float">0.2</value>
+            <object type="WeaponCustomization.IronsUp">
+              <value name="Float" type="Float">-0.0209</value>
+            </object>
+            <object type="WeaponCustomization.IronsPitch">
+              <value name="Float" type="Float">-0.071</value>
+            </object>
+            <object type="WeaponCustomization.IronsRight">
+              <value name="Float" type="Float">0.0025</value>
             </object>
           </object>
         </object>

@@ -121,8 +121,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">4</value>
-              <value name="text_objModel" type="String">graphics\weapons\secondary\uzi\uzi.xbg</value>
-              <value name="objModel" type="Hash">A9EEF519</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\uzi_parts.xbg</value>
+              <value name="objModel" type="Hash">35C1E9D2</value>
               <value name="hidMeshName" type="String">SUPPRESSOR</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -132,8 +132,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">5</value>
-              <value name="text_objModel" type="String">graphics\weapons\secondary\uzi\uzi.xbg</value>
-              <value name="objModel" type="Hash">A9EEF519</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\uzi_parts.xbg</value>
+              <value name="objModel" type="Hash">35C1E9D2</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -211,9 +211,6 @@
             </object>
           </object>
           <object type="CFCSEDataComponent">
-            <object type="WeaponCustomization.SuppressorReach">
-              <value name="Float" type="Float">0.124</value>
-            </object>
             <object type="WeaponCustomization.LaserX">
               <value name="Float" type="Float">-0.025</value>
             </object>

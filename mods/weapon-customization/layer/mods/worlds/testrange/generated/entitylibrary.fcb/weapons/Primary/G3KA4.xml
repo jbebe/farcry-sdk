@@ -136,8 +136,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">5</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\g3ka4\g3ka4.xbg</value>
-              <value name="objModel" type="Hash">F24B94E6</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\g3ka4_parts.xbg</value>
+              <value name="objModel" type="Hash">815F8C4C</value>
               <value name="hidMeshName" type="String">SUPPRESSOR</value>
               <value name="text_hidNodeName" type="String">ACCESSORY02</value>
               <value name="hidNodeName" type="Hash">D8D2CBA5</value>
@@ -147,8 +147,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">6</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\g3ka4\g3ka4.xbg</value>
-              <value name="objModel" type="Hash">F24B94E6</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\g3ka4_parts.xbg</value>
+              <value name="objModel" type="Hash">815F8C4C</value>
               <value name="hidMeshName" type="String">HOLO</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -158,8 +158,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">7</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\g3ka4\g3ka4.xbg</value>
-              <value name="objModel" type="Hash">F24B94E6</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\g3ka4_parts.xbg</value>
+              <value name="objModel" type="Hash">815F8C4C</value>
               <value name="hidMeshName" type="String">SCOPE_AR16</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -169,8 +169,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">8</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\g3ka4\g3ka4.xbg</value>
-              <value name="objModel" type="Hash">F24B94E6</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\g3ka4_parts.xbg</value>
+              <value name="objModel" type="Hash">815F8C4C</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">ACCESSORY02</value>
               <value name="hidNodeName" type="Hash">D8D2CBA5</value>
@@ -249,7 +249,7 @@
           </object>
           <object type="CFCSEDataComponent">
             <object type="WeaponCustomization.HoloUp">
-              <value name="Float" type="Float">0.0295</value>
+              <value name="Float" type="Float">0.0243</value>
             </object>
             <object type="WeaponCustomization.HoloWindow.X">
               <value name="Float" type="Float">-0.0021</value>
@@ -277,9 +277,6 @@
             </object>
             <object type="WeaponCustomization.ScopeOcularRadius">
               <value name="Float" type="Float">0.0121</value>
-            </object>
-            <object type="WeaponCustomization.SuppressorReach">
-              <value name="Float" type="Float">0.19</value>
             </object>
             <object type="WeaponCustomization.LaserX">
               <value name="Float" type="Float">-0.033</value>

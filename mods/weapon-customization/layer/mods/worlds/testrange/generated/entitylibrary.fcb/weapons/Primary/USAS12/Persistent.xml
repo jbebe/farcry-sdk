@@ -36,9 +36,8 @@
                   <object index="3" meshName="FRAME" boneName="FRAME" bboxMin="-0.0452224,-0.0811472,-0.0729311" bboxMax="0.020186,0.459646,0.180705" />
                   <object index="4" meshName="BULLET" boneName="BULLET" bboxMin="-0.00814233,-0.0118409,-0.00688763" bboxMax="0.00815567,0.0482286,0.010249" />
                   <object index="5" meshName="ACCESSORY02" boneName="ACCESSORY02" bboxMin="-0.0218852,-0.106069,-0.0428568" bboxMax="0.0218852,0.342706,0.0886409" />
-                  <object index="6" meshName="HOLO" boneName="FRAME" bboxMin="-0.0165271,0.303463,0.175853" bboxMax="0.0164635,0.407863,0.226238" />
-                  <object index="7" meshName="LASER" boneName="ACCESSORY02" bboxMin="-0.0429088,0.0197706,-0.0347795" bboxMax="-0.0159088,0.0959706,-0.0087795" />
-                  <resource fileName="graphics\Weapons\Primary\USAS12\USAS12.xbg" bboxMin="-0.0900134,-0.27961,-0.0859421" bboxMax="0.0899712,0.687935,0.248885" />
+                  <object index="6" meshName="LASER" boneName="ACCESSORY02" bboxMin="-0.0429088,0.0197706,-0.0347795" bboxMax="-0.0159088,0.0959706,-0.0087795" />
+                  <resource fileName="graphics\Weapons\Primary\USAS12\USAS12.xbg" bboxMin="-0.0900134,-0.27961,-0.0859421" bboxMax="0.0899712,0.687935,0.20742" />
                   <skeleton name="USAS12" pos="0,0,0" rot="1,-0,-0,-0">
                     <bone name="ACCESSORY" pos="-0.0317,0.444215,0.12379" rot="1,0,0,0" />
                     <bone name="SLIDE" pos="-0.010693,0.141134,0.108223" rot="1,0,0,0" />
@@ -147,19 +146,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">6</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\usas12\usas12.xbg</value>
-              <value name="objModel" type="Hash">C32E8B80</value>
-              <value name="hidMeshName" type="String">HOLO</value>
-              <value name="text_hidNodeName" type="String">FRAME</value>
-              <value name="hidNodeName" type="Hash">42ACFE7D</value>
-              <value name="text_hidNodeNameLOD0" type="String">HOLO_LOD0</value>
-              <value name="hidNodeNameLOD0" type="Hash">ACD00D8B</value>
-              <value name="hidDetailObject" type="Bool">False</value>
-            </object>
-            <object type="object">
-              <value name="hidIndex" type="UInt32">7</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\usas12\usas12.xbg</value>
-              <value name="objModel" type="Hash">C32E8B80</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\usas12_parts.xbg</value>
+              <value name="objModel" type="Hash">1BE3F826</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">ACCESSORY02</value>
               <value name="hidNodeName" type="Hash">D8D2CBA5</value>
@@ -237,24 +225,6 @@
             </object>
           </object>
           <object type="CFCSEDataComponent">
-            <object type="WeaponCustomization.HoloUp">
-              <value name="Float" type="Float">0.0395</value>
-            </object>
-            <object type="WeaponCustomization.HoloWindow.X">
-              <value name="Float" type="Float">-0.0</value>
-            </object>
-            <object type="WeaponCustomization.HoloWindow.Y">
-              <value name="Float" type="Float">0.1799</value>
-            </object>
-            <object type="WeaponCustomization.HoloWindow.Z">
-              <value name="Float" type="Float">0.2375</value>
-            </object>
-            <object type="WeaponCustomization.HoloWindow.HalfWidth">
-              <value name="Float" type="Float">0.0138</value>
-            </object>
-            <object type="WeaponCustomization.HoloWindow.HalfHeight">
-              <value name="Float" type="Float">0.0091</value>
-            </object>
             <object type="WeaponCustomization.LaserX">
               <value name="Float" type="Float">-0.0312</value>
             </object>

@@ -123,8 +123,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">4</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\ak47\ak47.xbg</value>
-              <value name="objModel" type="Hash">585ACE93</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\ak47_parts.xbg</value>
+              <value name="objModel" type="Hash">FC5F3D12</value>
               <value name="hidMeshName" type="String">SUPPRESSOR</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -134,8 +134,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">5</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\ak47\ak47.xbg</value>
-              <value name="objModel" type="Hash">585ACE93</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\ak47_parts.xbg</value>
+              <value name="objModel" type="Hash">FC5F3D12</value>
               <value name="hidMeshName" type="String">HOLO</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -145,8 +145,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">6</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\ak47\ak47.xbg</value>
-              <value name="objModel" type="Hash">585ACE93</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\ak47_parts.xbg</value>
+              <value name="objModel" type="Hash">FC5F3D12</value>
               <value name="hidMeshName" type="String">SCOPE_PSO</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -156,8 +156,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">7</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\ak47\ak47.xbg</value>
-              <value name="objModel" type="Hash">585ACE93</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\ak47_parts.xbg</value>
+              <value name="objModel" type="Hash">FC5F3D12</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -236,7 +236,7 @@
           </object>
           <object type="CFCSEDataComponent">
             <object type="WeaponCustomization.HoloUp">
-              <value name="Float" type="Float">0.0335</value>
+              <value name="Float" type="Float">0.0318</value>
             </object>
             <object type="WeaponCustomization.HoloWindow.X">
               <value name="Float" type="Float">0.0001</value>
@@ -264,9 +264,6 @@
             </object>
             <object type="WeaponCustomization.ScopeOcularRadius">
               <value name="Float" type="Float">0.0184</value>
-            </object>
-            <object type="WeaponCustomization.SuppressorReach">
-              <value name="Float" type="Float">0.235</value>
             </object>
             <object type="WeaponCustomization.LaserX">
               <value name="Float" type="Float">-0.0245</value>

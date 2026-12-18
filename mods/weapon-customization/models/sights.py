@@ -1,11 +1,13 @@
 """Sight parts for Weapon Customization: a holographic sight and the AR-16's scope on a rail, built from Far Cry 3's
-reflex_a and the AS50's rail bars, and the AR-16's rear sight, as new LOD0 parts that ride FRAME's node.
+reflex_a and the AS50's rail bars, the AR-16's rear sight and the user's M1903 iron sights, as new LOD0 parts that ride
+FRAME's node.
 
 A piece is a list of triangles in model space with the vertex channels of an .xbg geometry and a material game path;
 `stock_model.add_pieces` turns pieces into a part of the host's mesh. Nothing here knows a gun: the configuration is in
 build_layer.py's SIGHTS table.
 """
 import copy
+import json
 import os
 
 import numpy as np
@@ -18,6 +20,7 @@ SCOPE_AR16 = "SCOPE_AR16"
 # (5 mm across); the guard ears' rise above the handle's top and the base's; the span between the ears and their thickness;
 # the windage drum's radius, ridges and hub radius, its thickness along x; the segments round the aperture.
 REAR_SIGHT = "REAR_SIGHT"
+FRONT_SIGHT = "FRONT_SIGHT"
 LEAF_RING, LEAF_THICK, APERTURE_RADIUS = 0.002, 0.003, 0.0025
 EAR_RISE, BASE_RISE = 0.012, 0.0025
 EARS_APART, EAR_THICK = 0.014, 0.002
@@ -229,6 +232,68 @@ def rear_sight(metal, uv, cx, y, handle_top, aperture, foot):
     pieces.append(knurled_drum(cx + outer, cx + outer + DRUM_THICK, y + LEAF_THICK / 2, foot + DRUM_RADIUS + 0.001,
                                metal, uv))
     return pieces
+
+
+def user_irons(mesh, file):
+    """The user's M1903 iron sights from the JSON `file` made from their Blender scene (model space, metres; normals,
+    two UV sets, indices in file winding): REAR_SIGHT the triangles behind y 0.5, FRONT_SIGHT those
+    ahead of it, as pieces in the material the mesh holds under the JSON's name. Returns {part: pieces}."""
+    with open(file) as handle:
+        data = json.load(handle)
+    material = next(m for m in mesh["materials"] if m.lower().endswith("\\" + data["material"].lower() + ".xbm"))
+    pos, n = np.array(data["positions"]), np.array(data["normals"])
+    uv, uv1, idx = np.array(data["uv"]), np.array(data["uv1"]), np.array(data["indices"])
+    # Per-vertex tangent along +u and binormal along +v, from each triangle's edges, kept square to the normal.
+    e1, e2 = pos[idx[:, 1]] - pos[idx[:, 0]], pos[idx[:, 2]] - pos[idx[:, 0]]
+    d1, d2 = uv[idx[:, 1]] - uv[idx[:, 0]], uv[idx[:, 2]] - uv[idx[:, 0]]
+    det = d1[:, :1] * d2[:, 1:] - d1[:, 1:] * d2[:, :1]
+    det = np.where(np.abs(det) < 1e-12, 1e-12, det)
+    t = np.zeros_like(pos)
+    for corner in range(3):
+        np.add.at(t, idx[:, corner], (e1 * d2[:, 1:] - e2 * d1[:, 1:]) / det)
+    t -= n * np.einsum("ij,ij->i", t, n)[:, None]
+    t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
+    b = np.cross(n, t)
+    rear = pos[idx].mean(1)[:, 1] < 0.5
+    out = {}
+    for part, rows in ((REAR_SIGHT, idx[rear]), (FRONT_SIGHT, idx[~rear])):
+        used, local = np.unique(rows, return_inverse=True)
+        out[part] = [{"pos": pos[used], "n": n[used], "t": t[used], "b": b[used], "uv": uv[used], "uv1": uv1[used],
+                      "col": np.ones((len(used), 4)), "idx": local.reshape(-1, 3), "mat": material}]
+    return out
+
+
+def user_edit(mesh, file):
+    """The user's edit of a stock geometry entry (`file`: the JSON made from their Blender scene, in user_irons'
+    form plus the entry's "part" and "submesh"), same triangles as retail: every vertex they moved, and the normal of
+    each whose normal they changed, is written into the entry in its node's space, its tangent and binormal squared to the
+    new normal. Returns the number of vertices moved."""
+    with open(file) as handle:
+        data = json.load(handle)
+    g = mesh["lods"][0]["geometry"][data["submesh"]]
+    part_i = sm.part_index(mesh, data["part"])
+    if g["part"] != part_i or sorted(map(sorted, np.array(g["indices"]).reshape(-1, 3).tolist())) != \
+            sorted(map(sorted, data["indices"])):
+        raise SystemExit("%s is not the stock geometry entry %d of %s" % (file, data["submesh"], data["part"]))
+    node = sm.node_of(mesh, mesh["parts"][part_i])
+    pos = np.array(g["positions"]).reshape(-1, 3)
+    new_pos = node.to_local(np.array(data["positions"]))
+    moved = np.linalg.norm(new_pos - pos, axis=1) > 1e-4
+    pos[moved] = new_pos[moved]
+    n, t, b = (np.array(g[k]).reshape(-1, 3) for k in ("normals", "tangents", "binormals"))
+    new_n = np.array(data["normals"]) @ node.rot
+    turned = np.linalg.norm(new_n - n, axis=1) > 0.05
+    handed = np.sign(np.einsum("ij,ij->i", np.cross(n, t), b))
+    n[turned] = new_n[turned]
+    t[turned] -= n[turned] * np.einsum("ij,ij->i", t[turned], n[turned])[:, None]
+    t[turned] /= np.maximum(np.linalg.norm(t[turned], axis=1, keepdims=True), 1e-9)
+    b[turned] = np.cross(n[turned], t[turned]) * handed[turned, None]
+    for key, values in (("positions", pos), ("normals", n), ("tangents", t), ("binormals", b)):
+        g[key] = values.ravel().tolist()
+    part = mesh["parts"][part_i]
+    part["bounds"] = sm.bounds(np.concatenate([np.array(h["positions"]).reshape(-1, 3)
+                                               for h in sm.lod0_geometry(mesh, part_i)]))
+    return int(moved.sum())
 
 
 def rail(bar, x, y0, z_bed, metal, uv, half_bed):

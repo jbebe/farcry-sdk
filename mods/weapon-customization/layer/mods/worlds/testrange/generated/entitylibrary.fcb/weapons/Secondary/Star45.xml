@@ -120,8 +120,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">4</value>
-              <value name="text_objModel" type="String">graphics\weapons\secondary\starmodelp\star_model_p.xbg</value>
-              <value name="objModel" type="Hash">80BA2322</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\star_model_p_parts.xbg</value>
+              <value name="objModel" type="Hash">43AE05D8</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>

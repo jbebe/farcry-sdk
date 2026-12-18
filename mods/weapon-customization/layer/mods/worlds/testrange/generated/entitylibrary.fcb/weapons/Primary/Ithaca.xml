@@ -135,8 +135,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">5</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\ithaca37\ithaca.xbg</value>
-              <value name="objModel" type="Hash">3C1F6F46</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\ithaca_parts.xbg</value>
+              <value name="objModel" type="Hash">8AF6890D</value>
               <value name="hidMeshName" type="String">HOLO</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -146,8 +146,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">6</value>
-              <value name="text_objModel" type="String">graphics\weapons\primary\ithaca37\ithaca.xbg</value>
-              <value name="objModel" type="Hash">3C1F6F46</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\ithaca_parts.xbg</value>
+              <value name="objModel" type="Hash">8AF6890D</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -226,7 +226,7 @@
           </object>
           <object type="CFCSEDataComponent">
             <object type="WeaponCustomization.HoloUp">
-              <value name="Float" type="Float">0.034</value>
+              <value name="Float" type="Float">0.0342</value>
             </object>
             <object type="WeaponCustomization.HoloWindow.X">
               <value name="Float" type="Float">-0.0016</value>

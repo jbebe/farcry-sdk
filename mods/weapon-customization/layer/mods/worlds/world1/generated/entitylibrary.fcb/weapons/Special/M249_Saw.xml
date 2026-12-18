@@ -82,17 +82,17 @@
               <value name="hidIndex" type="UInt32">0</value>
               <value name="text_objModel" type="String">graphics\weapons\special\m249saw\m249.xbg</value>
               <value name="objModel" type="Hash">C461DCD8</value>
-              <value name="hidMeshName" type="String">FRAME</value>
+              <value name="hidMeshName" type="String"></value>
               <value name="text_hidNodeName" type="String"></value>
               <value name="hidNodeName" type="Hash">FFFFFFFF</value>
-              <value name="text_hidNodeNameLOD0" type="String">FRAME_LOD0</value>
-              <value name="hidNodeNameLOD0" type="Hash">117FF4BB</value>
+              <value name="text_hidNodeNameLOD0" type="String"></value>
+              <value name="hidNodeNameLOD0" type="Hash">FFFFFFFF</value>
               <value name="hidDetailObject" type="Bool">False</value>
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">1</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\m249saw\m249.xbg</value>
-              <value name="objModel" type="Hash">C461DCD8</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m249_parts.xbg</value>
+              <value name="objModel" type="Hash">0AC3BAA0</value>
               <value name="hidMeshName" type="String">HOLO</value>
               <value name="text_hidNodeName" type="String">M249</value>
               <value name="hidNodeName" type="Hash">8BFA15FD</value>
@@ -102,8 +102,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">2</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\m249saw\m249.xbg</value>
-              <value name="objModel" type="Hash">C461DCD8</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m249_parts.xbg</value>
+              <value name="objModel" type="Hash">0AC3BAA0</value>
               <value name="hidMeshName" type="String">SCOPE_AR16</value>
               <value name="text_hidNodeName" type="String">M249</value>
               <value name="hidNodeName" type="Hash">8BFA15FD</value>
@@ -113,8 +113,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">3</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\m249saw\m249.xbg</value>
-              <value name="objModel" type="Hash">C461DCD8</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m249_parts.xbg</value>
+              <value name="objModel" type="Hash">0AC3BAA0</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">M249</value>
               <value name="hidNodeName" type="Hash">8BFA15FD</value>
@@ -193,16 +193,16 @@
           </object>
           <object type="CFCSEDataComponent">
             <object type="WeaponCustomization.HoloUp">
-              <value name="Float" type="Float">0.03</value>
+              <value name="Float" type="Float">0.0212</value>
             </object>
             <object type="WeaponCustomization.HoloWindow.X">
               <value name="Float" type="Float">0.0</value>
             </object>
             <object type="WeaponCustomization.HoloWindow.Y">
-              <value name="Float" type="Float">0.1599</value>
+              <value name="Float" type="Float">0.1509</value>
             </object>
             <object type="WeaponCustomization.HoloWindow.Z">
-              <value name="Float" type="Float">0.2</value>
+              <value name="Float" type="Float">0.1895</value>
             </object>
             <object type="WeaponCustomization.HoloWindow.HalfWidth">
               <value name="Float" type="Float">0.0138</value>
@@ -214,10 +214,10 @@
               <value name="Float" type="Float">0.0001</value>
             </object>
             <object type="WeaponCustomization.ScopeOcularY">
-              <value name="Float" type="Float">0.0962</value>
+              <value name="Float" type="Float">0.0872</value>
             </object>
             <object type="WeaponCustomization.ScopeOcularZ">
-              <value name="Float" type="Float">0.2007</value>
+              <value name="Float" type="Float">0.192</value>
             </object>
             <object type="WeaponCustomization.ScopeOcularRadius">
               <value name="Float" type="Float">0.0121</value>

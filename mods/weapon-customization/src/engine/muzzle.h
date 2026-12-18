@@ -1,13 +1,12 @@
-// Where a gun's muzzle flash spawns.
+// Whether a gun's muzzle flash spawns.
 #pragma once
 
 namespace WeaponCustomization::Muzzle {
 
-// How far along the muzzle bone's forward axis to spawn the flash of the gun `weapon`, in metres: 0
-// to leave it at the muzzle. Called for every flash any gun makes.
-using ReachFn = float (*)(const void* weapon);
+// Whether the flash of the gun `weapon` is hidden by a suppressor. Called for every flash any gun makes.
+using SuppressedFn = bool (*)(const void* weapon);
 
-// Logged when a call cannot be hooked; the flash is then left at the muzzle.
-void Install(ReachFn reachFor);
+// Logged when the flash cannot be hooked; the flash is then always spawned.
+void Install(SuppressedFn suppressed);
 
 }

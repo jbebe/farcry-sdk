@@ -36,7 +36,7 @@
                   <object index="3" meshName="SLIDE" boneName="SLIDE" bboxMin="-0.0018222,-0.0887432,-0.0131266" bboxMax="0.0167113,0.028679,0.0132013" />
                   <object index="4" meshName="ACCESSORY02" boneName="ACCESSORY02" bboxMin="-0.0198667,-0.196956,-0.0362972" bboxMax="0.0198671,0.49311,0.040373" />
                   <object index="5" meshName="SCOPE_BODY" boneName="FRAME" bboxMin="-0.0299081,0.114994,0.139286" bboxMax="0.0416272,0.473342,0.255013" />
-                  <resource fileName="graphics\Weapons\Special\Sniper_Dragunov\Dragunov.xbg" bboxMin="-0.0350524,-0.255583,-0.0600801" bboxMax="0.0416769,0.975607,0.16223" />
+                  <resource fileName="graphics\weapons\weaponcustomization\dragunov.xbg" bboxMin="-0.0350524,-0.255583,-0.0600801" bboxMax="0.0416769,0.975607,0.16223" />
                   <skeleton name="Dragunov" pos="0,0,0" rot="1,-0,-0,-0">
                     <bone name="CLIP" pos="-2e-006,0.206563,-0.052321" rot="1,0,0,0" />
                     <bone name="FRAME" pos="-2e-006,-0.192031,-0.092823" rot="1,0,0,0" />
@@ -77,8 +77,8 @@
             <value name="hidHasAmbientValues" type="Bool">False</value>
             <object type="object">
               <value name="hidIndex" type="UInt32">0</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_dragunov\dragunov.xbg</value>
-              <value name="objModel" type="Hash">1B163B14</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\dragunov.xbg</value>
+              <value name="objModel" type="Hash">3A5A8D00</value>
               <value name="hidMeshName" type="String">CLIP</value>
               <value name="text_hidNodeName" type="String">CLIP</value>
               <value name="hidNodeName" type="Hash">9BB5F9D3</value>
@@ -88,8 +88,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">1</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_dragunov\dragunov.xbg</value>
-              <value name="objModel" type="Hash">1B163B14</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\dragunov.xbg</value>
+              <value name="objModel" type="Hash">3A5A8D00</value>
               <value name="hidMeshName" type="String">FRAME</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -99,8 +99,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">2</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_dragunov\dragunov.xbg</value>
-              <value name="objModel" type="Hash">1B163B14</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\dragunov.xbg</value>
+              <value name="objModel" type="Hash">3A5A8D00</value>
               <value name="hidMeshName" type="String">SCOPE_HI</value>
               <value name="text_hidNodeName" type="String">SCOPE_HI</value>
               <value name="hidNodeName" type="Hash">F1FFCE61</value>
@@ -110,8 +110,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">3</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_dragunov\dragunov.xbg</value>
-              <value name="objModel" type="Hash">1B163B14</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\dragunov.xbg</value>
+              <value name="objModel" type="Hash">3A5A8D00</value>
               <value name="hidMeshName" type="String">SLIDE</value>
               <value name="text_hidNodeName" type="String">SLIDE</value>
               <value name="hidNodeName" type="Hash">85BB2CD2</value>
@@ -121,8 +121,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">4</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_dragunov\dragunov.xbg</value>
-              <value name="objModel" type="Hash">1B163B14</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\dragunov.xbg</value>
+              <value name="objModel" type="Hash">3A5A8D00</value>
               <value name="hidMeshName" type="String">ACCESSORY02</value>
               <value name="text_hidNodeName" type="String">ACCESSORY02</value>
               <value name="hidNodeName" type="Hash">D8D2CBA5</value>
@@ -132,8 +132,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">5</value>
-              <value name="text_objModel" type="String">graphics\weapons\special\sniper_dragunov\dragunov.xbg</value>
-              <value name="objModel" type="Hash">1B163B14</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\dragunov.xbg</value>
+              <value name="objModel" type="Hash">3A5A8D00</value>
               <value name="hidMeshName" type="String">SCOPE_BODY</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -212,10 +212,13 @@
           </object>
           <object type="CFCSEDataComponent">
             <object type="WeaponCustomization.IronsUp">
-              <value name="Float" type="Float">-0.0258</value>
+              <value name="Float" type="Float">-0.0218</value>
             </object>
             <object type="WeaponCustomization.IronsPitch">
-              <value name="Float" type="Float">1.007</value>
+              <value name="Float" type="Float">0.828</value>
+            </object>
+            <object type="WeaponCustomization.IronsRight">
+              <value name="Float" type="Float">0.0</value>
             </object>
           </object>
         </object>

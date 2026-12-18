@@ -26,10 +26,10 @@ void SetScopePicture(void* weapon, bool on) {
     Field<uint8_t>(weapon, Dunia::CFCXWeapon::kUseHiResScope) = on ? 1 : 0;
 }
 
-void SetEyeRise(void* weapon, float rise) {
+void SetEye(void* weapon, float right, float rise) {
     auto* impl = Field<uint8_t*>(weapon, Dunia::CWeapon::kImplementation);
     if (impl != nullptr) {
-        Field<float>(impl, Impl::kCameraOffsetIronsight) = 0.0f;
+        Field<float>(impl, Impl::kCameraOffsetIronsight) = right;
         Field<float>(impl, Impl::kCameraOffsetIronsight + 4) = 0.0f;
         Field<float>(impl, Impl::kCameraOffsetIronsight + 8) = rise;
     }

@@ -16,6 +16,10 @@ are seen in game in scripted runs and wait for the user's play.
 - **The accessories are bought from the arms dealer**, as the game's own add-ons are.
 - **Nothing else in the game changes**: no gun is added or renamed, so missions, enemies' kits and saves
   see the stock game, the shop only gains the accessories, and enemies' guns keep their stock look.
+- **A suppressed gun shows no muzzle flash and no flash of light** (the user, 2026-12-18: "make it
+  realistic"): a suppressor hides the flash; the faint first-shot flash of a real can is left out.
+- **For the player's first-person view only** (the user, 2026-12-18): a gun in an NPC's hands, on the
+  ground or in the shop keeps its stock look, and a part needs to be seen only up close.
 
 ## Decisions
 
@@ -53,12 +57,14 @@ bolted on, not part of the game's interface):
   whole tree with any light touching it, and the dot drawn alone looked worse than the light).
 - **Key 3 is the sight, in order of zoom**, and only what fits the gun: no M1903 with a holo, no AR-16
   with a PSO.
-  - Dragunov: iron sights, then its own PSO.
-  - M1903, AS50: their own scope only; their models have no iron sights, as the real M1903A4 had none.
+  - Dragunov: iron sights, then its own PSO; no can (the user, 2026-12-18), its rear sight from the user's own model.
+  - M1903: the original Springfield's iron sights, then its own scope (the model is the scoped M1903A4, which has no irons, so the leaf rear sight and the front blade are built for it).
+  - AS50: its own scope only, a single non-customizable weapon.
   - AR-16: iron sights, the holo, then its own carry-handle scope.
   - AK-47: iron sights, the holo, then the Dragunov's PSO-1 on its side rail.
   - FAL, G3, M249: iron sights, the holo, then the AR-16's carry-handle scope on a mount.
-  - MP5, USAS-12, SPAS-12, Ithaca 37: iron sights, then the holo.
+  - MP5, SPAS-12, Ithaca 37: iron sights, then the holo.
+  - USAS-12: its iron sights only (the user, 2026-12-18).
   - PKM: iron sights, then the holo over the bore on a rail on the feed cover, lifting with the cover
     on a reload; no scope (the user's picks 2026-12-14: a sight beside the cover is not how a real
     PKM's sits).

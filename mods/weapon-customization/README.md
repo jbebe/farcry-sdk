@@ -27,7 +27,7 @@ The mod has no control of its own: it rides the stock reload and use controls.
   seven `Tutorial` strings, `WC_KEYS_` and the key digits (`123`, `12`, `13`, `23`, `1`, `2`, `3`), shown and hidden through the game's Lua
   (`CGameMessageBoxHelper`) from the frame. An id missing from a language shows an empty band.
 - Opening and closing, by any path, is sent to Aiming Overhaul as the message
-  `WeaponCustomization.Selector`, one byte, 1 open and 0 closed; Aiming Overhaul raises and turns the gun
+  `AimingOverhaul.Inspect`, one byte, 1 open and 0 closed; Aiming Overhaul raises and turns the gun
   for a look while it is open (Aiming Overhaul's Inspect pose).
 
 ## Fire modes
@@ -78,6 +78,12 @@ selector opens (`dunia/economy.h`, shared with Inventory Overhaul). Fire modes, 
 scope and the SPAS-12's stock need nothing bought. DevTools' `buy <name>` records an item without the
 shop, for tests.
 
+## Sights window
+
+Developer-only: with DevTools installed, its overlay has a "Weapon Customization" window that moves the
+eye and tilt of the gun in hand's irons or holo live (sliders for eye right and up in mm and tilt in
+degrees, Reset, and the values as the data keys hold them to copy). Changes live in memory only.
+
 ## Properties copy
 
 Every gun of an archetype shares one `CWeaponFireBulletProperties` (0x508 bytes), which its
@@ -105,9 +111,9 @@ parts at once and plays the weapon pickup grab (`Suppressor::kToggleSound`, one 
   it gives its per-round single shot, which its hook plays. The banks of every id copied are held
   (`Sound::Hold`) when the copy is made. A donor the game does not have is logged once and the gun
   keeps its own sounds.
-- **Flash**: `engine/muzzle.cpp` hooks `SpawnMuzzleFlash` and `GetNodeWorldMatrix`; while the player's
-  suppressed gun spawns its flash, the muzzle bone's matrix is moved along its Y axis by the type's
-  reach, so the flash sits at the end of the can.
+- **Flash**: `engine/muzzle.cpp` hooks `SpawnMuzzleFlash` and the muzzle light request that follows it;
+  the player's gun with its suppressor on spawns no flash particle and no light, as a real suppressor
+  hides them. Every other gun flashes as stock.
 
 ## Sights
 
@@ -117,10 +123,11 @@ once and plays the fitting sound. A type with no sights, or one, takes no key 3.
 | Gun | Sights, in order | Stock |
 |---|---|---|
 | Dragunov | irons, own PSO | own PSO |
+| M1903 | irons (the Springfield's peep leaf and blade), own scope | irons |
 | AR-16 (M16) | irons, holo, own carry-handle scope | own scope |
 | AK-47 (+gold) | irons, holo, the Dragunov's PSO-1 on its side rail | irons |
 | FN FAL, G3KA4, M249 | irons, holo, AR-16 scope | irons |
-| MP5, SPAS-12, USAS-12, Ithaca 37 | irons, holo | irons |
+| MP5, SPAS-12, Ithaca 37 | irons, holo | irons |
 | PKM | irons, holo on a rail on the feed cover (part bound to the cover's `CASING` bone) | irons |
 
 Which gun takes what is what a mercenary could have had fitted in 2008: the AK's 4x scope is the Soviet
@@ -140,8 +147,9 @@ engine can overwrite).
 | PSO-1 (AK) | `SCOPE_PSO` | on | the Dragunov's |
 
 - **Eye**: the gun instance's `CameraOffsetIronsight` (`*(weapon+0x24)+0x78`), which the camera reads
-  every frame and nothing but a debug console command writes, is set to (0, 0, rise): the gun's
-  `WeaponCustomization.IronsUp`, plus `HoloUp` for the holo. A key the data lacks is 0. Down a scope the
+  every frame and nothing but a debug console command writes, is set to (right, 0, rise): the gun's
+  `WeaponCustomization.IronsUp`, plus `HoloUp` for the holo, and down the irons `IronsRight` (the M1903's
+  eye stands 2.5 mm left of its sight line). A key the data lacks is 0. Down a scope the
   plugin leaves it alone: Aiming Overhaul settles the eye behind the scope's lens itself.
 - **Field of view**: `CWeapon::OnEquip` copies the gun's `fIronsightFOV` into the pawn's iron-sight
   transition (pawn data +0xF4) once, and the camera reads it every frame, so a change shows at once. A
@@ -158,7 +166,7 @@ engine can overwrite).
   `WeaponCustomization.ScopeOcular*` (the lens on that host, model space, metres) and, for the AR-16's
   scope, `ScopeFree` 1 (the scope keeps the host gun's own movement); own scope none. Irons
   also set `SightPitch` from the gun's `WeaponCustomization.IronsPitch` (degrees; the Dragunov's and
-  AR-16's irons tilt), absent meaning 0. Then the message `WeaponCustomization.Changed` goes out, which Aiming Overhaul answers by
+  AR-16's irons tilt), absent meaning 0. Then the message `AimingOverhaul.GunChanged` goes out, which Aiming Overhaul answers by
   reading the gun again.
 - **A scope picture hides a sight's part**: while the engine itself shows and hides parts, a part to be
   drawn is left to it, so `SCOPE_BODY` is not in front of the Dragunov's picture.
@@ -174,13 +182,13 @@ saves it, applies it at once and plays the fitting sound (`Suppressor::kToggleSo
 While it is on, `sights.cpp` sets `AimingOverhaul.Laser` 1 and `AimingOverhaul.LaserX/Y/Z`, copied from
 the gun's `WeaponCustomization.LaserX/Y/Z` (the emitter, model space, metres), and on a Soviet type
 `AimingOverhaul.LaserGreen` 1 (a green dot, light and beam), on the gun's entity in the
-same set-and-remove as the sights' keys, and sends `WeaponCustomization.Changed`. Off, the keys are
+same set-and-remove as the sights' keys, and sends `AimingOverhaul.GunChanged`. Off, the keys are
 removed. Aiming Overhaul draws the dot and aims the shots along the barrel; the plugin draws nothing.
 
 ## Model parts
 
 A gun's mesh is made of parts, each drawn or hidden on its own, and the mod knows each by its `_LOD0`
-name (the mesh detail it draws), which no stock part shares. gun_types.cpp holds the one table of gun
+name (its entry's `hidNodeNameLOD0`), which no stock part shares. gun_types.cpp holds the one table of gun
 types: each one's fire modes, sights and the parts it manages. A part is added (hidden by default) or cut
 (shown by default); the SPAS-12 has `STOCK_FOLDED` and `STOCK_OPEN`, and on the player's guns the stock
 is unfolded. `SCOPE_BODY` (the Dragunov's PSO and the AR-16's scope, shown by default), `HOLO`,
@@ -189,6 +197,17 @@ suppressor. `REAR_SIGHT` (hidden by default, the AR-16 only) is the M16A2's rear
 gun under the irons and the holo and hidden under its own scope, so a soldier's AR-16 and a pickup keep the
 scope. It is a 9 mm flip leaf, an upside-down U round its 5 mm aperture, between two guard ears on the carry handle's top, and the
 windage drum on the right ear; the AR-16's irons line runs from the aperture's centre to the front post.
+The M1903 is the scoped M1903A4, so its `SCOPE_BODY` is cut out and the original Springfield's irons are its own
+parts, named the same: `REAR_SIGHT`, a flip leaf with a 2 mm peep aperture on the receiver, and `FRONT_SIGHT`, a ring over the
+muzzle with a blade; both are modelled by hand and read from `tmp\derived\weapon-parts\m1903_irons.json`. The irons are its
+default sight, the scope an attachment on key 3.
+
+The four guns whose own mesh is cut (SPAS-12, AR-16, Dragunov, M1903) are shipped as models of their own in
+`graphics\weapons\weaponcustomization\`, which only the player's guns' archetypes (`weapons.*`, not `_Merc` or `.AI`)
+draw; every other archetype, and the stock model's path, stay as retail. The other guns' parts are `<gun>_parts.xbg`
+files drawn by the same archetypes alongside the untouched stock model: each part is full in LOD0 and one
+degenerate triangle in the further tiers, as the engine draws a part from a second file only when every tier
+lists it, and the parts are for the first-person view only.
 
 The plugin hooks the engine's three places that set a part: `CGraphicComponent::SetObjectVisible`,
 which every runtime show and hide goes through, so a scope exit's show-all cannot undo it;

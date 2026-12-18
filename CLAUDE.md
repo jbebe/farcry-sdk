@@ -168,7 +168,8 @@ Each project's `README.md` covers what it is and how to build it.
   layer: the stock watch remade for the wrist and its eight arm banks; design log in
   `docs/docs/design/wristwatch.md`, unfinished (C++/CMake)
 - `mods/weapon-customization/` - the player's guns take a fire mode, a suppressor, a laser and a sight,
-  chosen on one key, with no gun added or renamed; an FCSE plugin plus a data layer of model parts, and
+  chosen on one key, with no gun added or renamed; for the player's first-person view only, never NPCs'
+  or a gun on the ground; an FCSE plugin plus a data layer of model parts, and
   it needs Aiming Overhaul to draw the sights and the laser; design log in
   `docs/docs/design/weapon-customization.md` (C++/CMake)
 - `tools/JackAll/` - JackAll, a mod manager for FC2 (C#)

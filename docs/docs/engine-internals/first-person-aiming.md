@@ -782,22 +782,33 @@ whose `objModel` is -1 makes none. Of an entry:
 
 | Field | Becomes |
 |---|---|
-| `hidMeshName` | the part's name hash, at the part's `+0x0C`: what `ShowHiResScope` finds `SCOPE_HI` by |
+| `objModel` | the `.xbg` the part comes from, its path's CRC32; each entry names its own |
+| `hidMeshName` | the mesh it draws: the file's parts whose name, cut at `_LOD`, is this name (an empty one draws the whole model); its hash is at the part's `+0x0C`, what `ShowHiResScope` finds `SCOPE_HI` by |
 | `hidNodeName` | the skeleton node the part binds to; the bound index is at `+0x08`, and a name the skeleton does not know leaves `-2`, so the part is drawn at the root |
-| `hidNodeNameLOD0` | the mesh detail it draws, at `+0x04` |
+| `hidNodeNameLOD0` | a node name tried before `hidNodeName`, at `+0x04` |
 
-`FinalizeLoad` (`0x1051CC90`) binds the nodes, once per entity after its parts are made. A node in
-the `.xbg` that no entry lists is a skeleton bone and is not drawn, so a part can be added to a stock
-gun by data alone: a node in its `.xbg` and an entry on each of its archetypes. A weapon's parts are
-not skinned (every palette is -1): a part follows its node, and `FRAME` does not move against the
-gun's root in any clip (measured over every clip of eight guns).
+`FinalizeLoad` (`0x1051CC90`) binds the nodes, once per entity after its parts are made, against
+the component's one skeleton, whichever file a part came from (RE-verified). A node in the `.xbg`
+that no entry lists is a skeleton bone and is not drawn, so a part can be added to a stock gun by data
+alone: in the gun's own `.xbg`, or in a `.xbg` of its own that the part's entry names. A weapon's
+parts are not skinned (every palette is -1): a part follows its node, and `FRAME` does not move
+against the gun's root in any clip (measured over every clip of eight guns).
+
+**A part from a file of its own must be in every LOD tier of that file.** The file carries the gun's
+own LOD tables (the AK-47's switch at 1, 2.5, 5, 8 and 55), and a part listed in LOD0 alone is drawn
+at no distance; with the part in all five it draws, rides its node through the recoil and hides with
+`SetObjectVisible`. A tier the view never reaches can hold a stub: one degenerate triangle in the
+part's material **(seen in game, GOG v1.03: Weapon Customization's parts files, full in LOD0 for the
+first-person view and stubbed beyond)**. The file needs no `depload` entry and no change to
+`hidResourceCount`, which only reserves room in the entity's list of resources.
 
 The two belt-fed machine guns are the exception. The M249's and the PKM's archetypes have one entry
 with no mesh name and no node (`hidNodeName` `FFFFFFFF`), which draws the whole model as a single
 skinned mesh: the PKM's feed cover is skinned to its `CASING` bone and swings up about 100° about its
 front hinge on a reload, its charging handle to `SLIDE`, and the belt's rounds to `Bullet_01` to
 `Bullet_10` (seen in data). A part added to either still rides one node, of its own choosing: on the
-PKM, one bound to `CASING` lifts with the cover. The M249's skeleton has no `FRAME` bone, so a part
+PKM, one bound to `CASING` lifts with the cover, and a part on the cover's top face turns away from
+the eye with it, so the raised plate hides it until the cover comes down. The M249's skeleton has no `FRAME` bone, so a part
 bound to `FRAME` there stays unbound and draws at the root.
 
 :::info[Seen in a running game]
@@ -956,7 +967,9 @@ only caller. When the iron-sight flag changes, `CFCXMainHudUI::ToggleIronSightCr
 `SpawnMuzzleFlash` (`0x10111E40`, `__fastcall(strategy)`) puts the flash's particle at
 `CGraphicComponent::GetNodeWorldMatrix` (`0x1051D2F0`, `__thiscall(component, node, float[16])`,
 `RET 8`) of the strategy's muzzle node, at the strategy's `+0x54`. The bone's Y axis is the barrel
-(RE-verified).
+(RE-verified). It spawns the particle only. `ApplyDelayBullet` calls it, then asks the muzzle flash
+manager for the shot's scene light at `0x1016A3A0` (`__thiscall`, `RET 0x28`, its only caller), so hiding
+the flash takes a hook on each.
 
 ## Recoil
 

@@ -37,6 +37,8 @@ Notable changes to Aiming Overhaul, loosely following
   AS50 hardest, back in a second. Down their scopes the gun kicks as hard and as slowly.
 
 ### Changed
+- **The selector's messages are this mod's own**: it listens for `AimingOverhaul.Inspect` and
+  `AimingOverhaul.GunChanged`, which Weapon Customization sends from this version on.
 - **Scopes in the glass.** Down a scope the gun stays in view at your eye, and the magnified view
   shows only in the scope's lens, with its reticle, the lens 35% of the screen's height on every
   scope; around it the view is unmagnified, and the world and the gun are softly out of focus, the

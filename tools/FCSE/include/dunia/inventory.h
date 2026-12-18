@@ -172,6 +172,12 @@ inline constexpr ptrdiff_t kMuzzleNode = 0x54;
 using SpawnMuzzleFlashFn = void(__fastcall*)(uint8_t* strategy);
 inline FCSE::Relocation<SpawnMuzzleFlashFn> SpawnMuzzleFlash{FCSE::Uplay(0x00111E40)};
 
+// Asks the muzzle flash manager (this) for the shot's scene light; ApplyDelayBullet is its only caller,
+// right after SpawnMuzzleFlash. Ten stack arguments (RET 0x28), none read here.
+using RequestMuzzleLightFn = void(__fastcall*)(void* manager, void* unused, uint32_t, uint32_t, uint32_t, uint32_t,
+                                               uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+inline FCSE::Relocation<RequestMuzzleLightFn> RequestMuzzleLight{FCSE::Uplay(0x0016A3A0)};
+
 }
 
 namespace Dunia::CWeaponProperties {

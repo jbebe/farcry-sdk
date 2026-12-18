@@ -7,8 +7,9 @@ namespace WeaponCustomization::Aim {
 // Whether `weapon`, a CWeapon, may show its scope picture (bUseHiResScope).
 void SetScopePicture(void* weapon, bool on);
 
-// Puts the eye `rise` metres above where the weapon's stock aim has it while the sights are up.
-void SetEyeRise(void* weapon, float rise);
+// Puts the eye `right` metres to the right of and `rise` metres above where the weapon's stock aim has it
+// while the sights are up.
+void SetEye(void* weapon, float right, float rise);
 
 // The iron-sight field of view, in radians, of `weapon`, or of the weapon archetype `archetype`
 // (such as "weapons.Primary.AK47") loaded if no gun of it has been; 0 when it is not known.

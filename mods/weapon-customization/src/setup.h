@@ -60,7 +60,7 @@ bool LaserOn(const GunTypes::GunType& type);
 // Irons for a type with none.
 GunTypes::Sight SightOf(const GunTypes::GunType& type);
 
-// How far past the muzzle the can of `weapon` ends: 0 unless it is the gun in hand and suppressed.
-float MuzzleReach(const void* weapon);
+// Whether `weapon` is the gun in hand with its suppressor on.
+bool MuzzleSuppressed(const void* weapon);
 
 }

@@ -120,8 +120,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">4</value>
-              <value name="text_objModel" type="String">graphics\weapons\secondary\deserteagle\deserteagle.xbg</value>
-              <value name="objModel" type="Hash">363D7D52</value>
+              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\deserteagle_parts.xbg</value>
+              <value name="objModel" type="Hash">797AAF94</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>

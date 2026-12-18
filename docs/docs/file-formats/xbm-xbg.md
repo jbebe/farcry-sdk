@@ -117,6 +117,10 @@ near plane. A part fitted to a few centimetres just ahead of the eye, such as a 
 gun, goes undrawn while the shot throws the gun back, though the larger parts beside it at the same
 depth stay drawn. Bounds stretched along the bore keep it drawn **(seen in game, GOG v1.03)**.
 
+A part an entity draws from an `.xbg` of its own is drawn only if the file lists it in each of its LOD
+tiers; one degenerate triangle stands for it in a tier never seen
+([a weapon's parts](../engine-internals/first-person-aiming.md#a-weapons-parts)).
+
 The community reads these ten as a bare min/max pair, which holds for 18 of 18,533 — that reading
 takes the sphere for the box.
 

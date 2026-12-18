@@ -177,6 +177,11 @@ reason is known, the linked page has it.
   mod that keeps the gun drawn there meets what the hidden gun did unseen: a scoped rifle's fire
   animation throws it several centimetres back toward the eye within a few frames, and the gun's own
   glass and reticle are drawn in a later pass than its body.
+- **A gun variant the fragments do not cover.** A mod that edits the archetypes of a gun reaches only
+  the variants its fragments name: a DLC's or another mod's variant of the same gun draws the stock
+  model, while a plugin that knows the gun by its archetype's name treats it as the modded one.
+- **A part on a moving piece of the gun.** A part that rides a bone the reload swings, such as the PKM's
+  feed cover, turns with it and can end up behind it from the eye while it stands open.
 - **A small part close to the eye, through a shot.** A part added to a gun and fitted to its own few
   centimetres, such as a rear sight just ahead of the eye, goes undrawn while the shot throws the gun
   back, as the engine culls it whole by its bounds

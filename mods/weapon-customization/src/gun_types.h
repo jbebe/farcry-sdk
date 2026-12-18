@@ -66,9 +66,9 @@ enum class Shot : uint8_t {
 
 // A gun type, and its archetype's variants (such as AK47_gold). `bursts` are the rounds a pull fires
 // in each fire mode, the gun's own first: 0 automatic. `sights` are in the order key 3 steps through
-// them, `stockSight` the gun's own; `fovDonor` is the archetype whose iron-sight field of view the
-// irons and the holographic sight are aimed with, null for the gun's own. `bloc` says which of the
-// arms dealer's accessories fit it.
+// them, `stockSight` the one a new or unsaved setup has (the gun's own, but for the M1903's irons);
+// `fovDonor` is the archetype whose iron-sight field of view the irons and the holographic sight are
+// aimed with, null for the gun's own. `bloc` says which of the arms dealer's accessories fit it.
 struct GunType {
     static constexpr size_t kMostParts = 6;
     static constexpr size_t kMostSights = 3;
