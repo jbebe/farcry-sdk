@@ -124,7 +124,7 @@ Stage: active
 
 ## Checks
 
-- simplify: b4086c1e 2026-12-18 - since 40562a16 (aiming-scope's worktree; left: the free scope's flag threaded through six places in place of one held-to-the-eye quantity, the arms' pose scale applied in Body::Follow and read again for the shot, the lens placed from two sources, the softness raised in one consumer, each a restructure past the size of the gain)
+- simplify: 8462541e 2026-12-18 - since 40562a16 (aiming-scope's worktree; left: the free scope's flag threaded through six places in place of one held-to-the-eye quantity, the arms' pose scale applied in Body::Follow and read again for the shot, the lens placed from two sources, the softness raised in one consumer, each a restructure past the size of the gain)
 - reach: 88832a88 2026-12-14 - since da4b8b61 (Weapon Customization's worktree, the scope in the glass included; before it, 3116a052 2026-12-04 since 82aa8fbb)
 
 ## Release order
