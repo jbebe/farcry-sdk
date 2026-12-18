@@ -85,7 +85,7 @@ Stage: active
 - [scrapped] Grit, chips and dust sprites in dirt in the eye - user wanted only blurry blobs
 - [scrapped] Operation manual extras: burst fade, new bonus attributes, window values, zeroing challenges - user rejected
 - [new] The aim's field of view as the hip view narrowed by one factor, the same for every gun and set in the window (1.1x to start), in place of the fixed 74 degrees: a slight change as in Tarkov - user 2026-12-18: "a very slight fov change, not a very strong one that we have now", 1a
-- [new] Guns held alike rebuilt from the stock pose: per gun, the arms and gun brought closer to the eye at the hip and down the sights and moved up or down, never sideways, each starting at the game's own place - user 2026-12-18: "I still want the weapon and the camera to be closer together", 2a, start from the base values
+- [new] Guns held alike rebuilt from the stock pose: per gun, the arms and gun brought closer to the eye and moved up or down, never sideways, at the hip and down the sights (a finer step down the sights, already about right there), each starting at the game's own place; one set per gun whatever its sight, a scope keeping the eye at its eye relief - user 2026-12-18: "I still want the weapon and the camera to be closer together", 2a, 1b, start from the base values
 - [in progress] The two messages Weapon Customization sends renamed to this mod's own, AimingOverhaul.Inspect (the gun raised to be looked at) and AimingOverhaul.GunChanged (the gun in hand's data changed), so this mod's code names no other mod; the pose and how each gun is held stay here, as how the body holds a gun is this mod's (user 2026-12-18: "a")
 
 ## To validate
