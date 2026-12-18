@@ -59,8 +59,8 @@ Stage: active
 
 ## Checks
 
-- simplify: 012dce50 2026-12-18 - since 71b12b65 in three passes (9fbff9d2, 87937708, 012dce50): the standalone parts, the rebuilt models' paths, the user's SPAS-12, M1903 and Dragunov edits, the holo's eye and mounts, no flash with a can, the sights window (its values held once), the rifle can an explicit column; left: the holo's axis_z and the M1903's irons_axis measured per gun, the two muzzle detours with their per-shot flag, the cut signatures in the config; before it 466c5be0 since c1a681d3
-- reach: 012dce50 2026-12-18 - since 71b12b65 in three passes: the release order with Aiming Overhaul, a gun variant the fragments miss and a part on a moving piece in the catalog, the USAS-12's field of view cleared by OnEquip, the sights window without DevTools as Aiming Overhaul's, all collisions decided; before it 466c5be0 since c1a681d3
+- simplify: ee773018 2026-12-18 - since 71b12b65 in three passes, the last at worktree commit 012dce50 (9fbff9d2, 87937708, 012dce50): the standalone parts, the rebuilt models' paths, the user's SPAS-12, M1903 and Dragunov edits, the holo's eye and mounts, no flash with a can, the sights window (its values held once), the rifle can an explicit column; left: the holo's axis_z and the M1903's irons_axis measured per gun, the two muzzle detours with their per-shot flag, the cut signatures in the config; before it 466c5be0 since c1a681d3
+- reach: ee773018 2026-12-18 - since 71b12b65 in three passes, the last at worktree commit 012dce50: the release order with Aiming Overhaul, a gun variant the fragments miss and a part on a moving piece in the catalog, the USAS-12's field of view cleared by OnEquip, the sights window without DevTools as Aiming Overhaul's, all collisions decided; before it 466c5be0 since c1a681d3
 
 ## Release order
 
