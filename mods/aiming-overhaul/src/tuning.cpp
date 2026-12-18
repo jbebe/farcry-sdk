@@ -138,21 +138,22 @@ namespace {
 
     // A weapon the window lists: its section in the file, its archetype under weapons or
     // DLC1Weapons, which its variants are named under too, its values until the file gives it its
-    // own, and whether it is held in one hand.
+    // own, whether it is held in one hand, and whether that hand is the right at the side of the view.
     struct Weapon {
         const char* name;
         const char* archetype;
         Values defaults;
         bool oneHanded = false;
+        bool atTheSide = false;
     };
 
     constexpr Weapon kWeapons[] = {
-        {"Makarov", "Secondary.Makarov", SingleShot(Values{}, 0.016f, 0.5f, 0.27f)},
-        {"6P9", "Secondary.SilencedMakarov_6P9", SingleShot(Values{}, 0.012f, 0.5f, 0.26f)},
-        {"Star .45", "Secondary.Star45", SingleShot(Values{}, 0.027f, 1.0f, 0.33f)},
-        {"Eagle .50", "Secondary.DesertEagle", SingleShot(Values{}, 0.042f, 2.4f, 0.52f)},
-        {"MAC-10", "Secondary.MAC10", FullAuto(kLongGun, 8.8f, 0.064f, 2.1f), true},
-        {"Uzi", "Secondary.Uzi", FullAuto(kLongGun, 3.5f, 0.04f, 1.6f), true},
+        {"Makarov", "Secondary.Makarov", SingleShot(Values{}, 0.016f, 0.5f, 0.27f), false, true},
+        {"6P9", "Secondary.SilencedMakarov_6P9", SingleShot(Values{}, 0.012f, 0.5f, 0.26f), false, true},
+        {"Star .45", "Secondary.Star45", SingleShot(Values{}, 0.027f, 1.0f, 0.33f), false, true},
+        {"Eagle .50", "Secondary.DesertEagle", SingleShot(Values{}, 0.042f, 2.4f, 0.52f), false, true},
+        {"MAC-10", "Secondary.MAC10", FullAuto(kLongGun, 8.8f, 0.064f, 2.1f), true, true},
+        {"Uzi", "Secondary.Uzi", FullAuto(kLongGun, 3.5f, 0.04f, 1.6f), true, true},
         {"MP5", "Primary.MP5", FullAuto(kLongGun, 2.4f, 0.021f, 0.8f)},
         {"AK-47", "Primary.AK47", FullAuto(kLongGun, 1.5f, 0.03f, 1.5f)},
         {"FAL", "Primary.FNFAL", FullAuto(kLongGun, 1.7f, 0.037f, 2.0f)},
@@ -327,6 +328,11 @@ const Values& AimingOverhaul::Tuning::InHand() {
 bool AimingOverhaul::Tuning::OneHanded() {
     const size_t weapon = g_inHand;
     return weapon < kOther && kWeapons[weapon].oneHanded;
+}
+
+bool AimingOverhaul::Tuning::AtTheSide() {
+    const size_t weapon = g_inHand;
+    return weapon < kOther && kWeapons[weapon].atTheSide;
 }
 
 void AimingOverhaul::Tuning::Load() {

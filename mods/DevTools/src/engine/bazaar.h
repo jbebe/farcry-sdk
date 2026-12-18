@@ -11,4 +11,8 @@ namespace DevTools::Bazaar {
 // thread only.
 std::string Buy(std::string_view name);
 
+// Buys each of Weapon Customization's dealer items the wallet does not hold yet. Empty when all are
+// held, else the first refusal. Game thread only.
+std::string BuyAccessories();
+
 }

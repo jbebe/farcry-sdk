@@ -108,6 +108,18 @@ rules, as its makers would have added them):
   bought for its kind, as a manual works on every gun of its type.
 - **Use with nothing to change does nothing**, as stock; the hint names only the keys bought or free.
 
+Dated 2026-12-15, the fire mode seen and the sidearms' pose:
+
+- **The weapon panel's bullet icon shows how the weapon fires**, on every weapon: the stock four bullets
+  for full auto, three for a burst, one for a round a pull, the launchers, crossbow and dart rifle
+  included. The three and the one are cut from the stock icon in the HUD's package, no new art (the
+  user's picks: "1 a", every gun its real mode "2 b").
+- **The switch brings the HUD up as R does**: ammo, health, syringes and grenades, fading as stock
+  ("3 b"), so the change is seen.
+- **Pistols and one-handed guns turn in the hand** in the selector: the Desert Eagle, Star .45, Uzi
+  and MAC-10 turn about the right hand, which stays on its side, with no lift toward the eye; the
+  rifles keep their pose across the view (the user: the whole right hand curved to the left).
+
 ## How it is built
 
 - **A gun's model parts are its permutations.** The archetype lists the parts of its `.xbg` it draws,

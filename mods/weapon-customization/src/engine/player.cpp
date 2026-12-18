@@ -38,7 +38,7 @@ namespace WeaponCustomization::Player {
 bool Install() {
     const bool found = Dunia::CFCXEditor::GetTerminal && Dunia::CPawn::GetClassHierarchyInfoDecl &&
                        Dunia::CEntity::Lock && Dunia::CEntity::GetComponent &&
-                       Dunia::CInventoryViewPawn::GetEquippedWeapon;
+                       Dunia::CInventoryViewPawn::GetEquippedWeapon && Dunia::CWeapon::IsFireModeNotFullAuto;
     if (!found) {
         FCSE::Logf("player: the player or its inventory calls were not found in this build");
     }

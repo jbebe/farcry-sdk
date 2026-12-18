@@ -30,6 +30,10 @@ inline Offset operator+(const Offset& a, const Offset& b) {
 // other, rather than swung about the shoulders.
 Offset AboutGun(float yaw, float pitch);
 
+// A gun held in the right hand at the side turned `yaw` left, `pitch` up and `roll` right about that
+// hand, which stays where the animation holds it.
+Offset AboutGrip(float yaw, float pitch, float roll);
+
 // The arms and gun turned `pitch` up about the eye, which stays where it is.
 Offset AboutEye(float pitch);
 

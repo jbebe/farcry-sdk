@@ -377,6 +377,21 @@ stop again. Code shows the icon by jumping the area to frame 1 and playing it, t
 [engine interop](./engine-interop.md#driving-an-areas-timeline-from-code) describes, for example
 when [R shows the HUD](./engine-interop.md#what-r-shows); the playhead
 then advances in real time **(measured)**, though the finished fade has not yet been seen in game.
+
+## Another form of a stock image
+
+The ammo group's bullet icon is one image, `#4143B0F3` in the area `a_ammo_bullet_fade` (`#2BE1806F`),
+on the material `hud_icon_bullets`: four bullets on a 32×32 texture, drawn at `LEFT 84 RIGHT 116`, the
+same for every weapon; no engine code sets it. It shows for the RPG-7, M79, crossbow and dart rifle as
+for the guns, and the flamethrower shows no ammo group at all **(seen in game, GOG v1.03)**. A copy of the image's element in the same area, with
+its `ImageState`s' `TILING.x` and `OFFSET.x` set to a span of texel columns and `LEFT` and `RIGHT`
+narrowed to match, draws part of the texture where the stock image draws it, and fades with the area
+on the stock keyframes: `OFFSET.x 0.125` with `TILING.x 0.5625` at `LEFT 88 RIGHT 106` keeps the left
+three bullets, with `TILING.x 0.1875` at `RIGHT 94` the left one. No new material or texture is
+needed. Exported by name, the stock image and its copies are shown one at a time from code with
+`Element::SetVisible`; author the copies visible and hide them from code, as an element authored
+`HIDDEN` crashes when shown ([engine interop](./engine-interop.md)) **(seen in game, GOG v1.03: Weapon
+Customization's fire-mode icon)**.
 Export the
 area and each image in the `GENERICOBJECTTABLE` through the page's instance, as the stock exports do:
 `IDS="hud <page> <instance> <area> <image>"`. Two images on one timeline give two states; hide one

@@ -26,3 +26,4 @@ Stage: on hold
 
 - inventory-overhaul: merged by JackAll, no shared field - both edit hud.mgb; this mod adds its own pictures, materials and exports to Inventory Overhaul's `a_io_paper_pictures`, and every name both ship is identical
 - dialog-system: merged by JackAll, no shared field - both edit hud.mgb; each adds its own areas and exports, Dialog System its list of answers to the page #F2CDBA4C, and JackAll pairs elements by name (merge build in copy 3, 2026-11-24)
+- weapon-customization: merged by JackAll, no shared field - both edit hud.mgb; Weapon Customization adds two images to the ammo group's a_ammo_bullet_fade and three exports, this mod its pictures and exports, and JackAll pairs them by name (user 2026-12-15)

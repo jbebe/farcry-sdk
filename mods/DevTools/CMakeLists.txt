@@ -40,6 +40,7 @@ include("${DEVTOOLS_INCLUDE_DIR}/devtools_imgui.cmake")
 
 add_library(DevTools SHARED
   "src/main.cpp"
+  "src/commands/accessories.cpp"
   "src/commands/catalog.cpp"
   "src/commands/guns.cpp"
   "src/commands/scenarios.cpp"

@@ -122,6 +122,11 @@ namespace Dunia::CWeapon {
 // The SWeaponImpl.
 inline constexpr ptrdiff_t kImplementation = 0x24;
 
+// Nonzero when the weapon's fire mode is a round a pull, single shot or with a bolt worked between; 0 for
+// full auto.
+using IsFireModeNotFullAutoFn = uint32_t(__fastcall*)(const uint8_t* weapon);
+inline FCSE::Relocation<IsFireModeNotFullAutoFn> IsFireModeNotFullAuto{FCSE::Uplay(0x0012EEC0)};
+
 // The rounds in the clip.
 using GetAmmoInClipFn = int32_t(__fastcall*)(uint8_t* weapon, void* unused);
 inline FCSE::Relocation<GetAmmoInClipFn> GetAmmoInClip{FCSE::Uplay(0x0012E950)};

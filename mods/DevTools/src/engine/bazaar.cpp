@@ -2,6 +2,7 @@
 // docs/docs/engine-internals/cheat-flags-and-economy.md.
 #include "engine/bazaar.h"
 
+#include "commands/accessories.h"
 #include "dunia/economy.h"
 #include "dunia/game.h"
 #include "dunia/memory.h"
@@ -86,6 +87,19 @@ std::string Buy(std::string_view name) {
     }
 
     g_addBought(wallet, nullptr, &Field<const EngineString<char>>(record, kRecordName));
+    return "";
+}
+
+std::string BuyAccessories() {
+    const uint8_t* wallet = Dunia::CEconomyComponent::Wallet(Player::Entity());
+    for (const char* item : Accessories::All()) {
+        if (wallet != nullptr && Dunia::CEconomyComponent::IsBought(wallet, item)) {
+            continue;
+        }
+        if (std::string refused = Buy(item); !refused.empty()) {
+            return refused;
+        }
+    }
     return "";
 }
 

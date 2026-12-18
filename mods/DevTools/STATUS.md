@@ -45,9 +45,11 @@ Stage: active
 - [in progress] Remote control: `buy <item>` marks an arms dealer's item bought through the engine's own purchase record (the name on the wallet's bought list and its "bought_item" signal), no diamonds, refusing a name the shop does not list or one already bought; for Weapon Customization's tests - built, not run
 - [new] Remote control: entities of an archetype near the player, through the engine's sphere query - deferred, no test needs it yet
 - [new] Remote control: each soldier's current brain task, to replace Combat Overhaul's -braintrace in tests
+- [in progress] A button on the Armory tab, "Buy all accessories", and the remote command `buyaccessories`, that buy all eight of Weapon Customization's arms-dealer accessories in the current save, free, through the shop's own purchase record, skipping those already bought; they stay bought in that save (user 2026-12-15: "1 b", rather than a toggle that leaves the save alone) - the remote's path seen to open every key on the AK-47 and FAL (fc2drive)
 - [done] Combat log (-combatlog): hits on the player, his hits on soldiers and deaths, and every mod's lines from FCSE's combat channel, in one session file; fight_report.py moved here - fc2drive damage run, GOG 2026-11-11
 
 ## To validate
+- Test range with Weapon Customization: the overlay's Armory tab, "Buy all accessories": then use on the AK-47 names keys 1, 2 and 3; a second click changes nothing; without Weapon Customization a line under the button says the item is not in the shop - the remote command's path seen (fc2drive), the click not tried
 
 - On the shared Dunia bindings everything works as before: console, free camera, god mode, weather and time, spawning, the Range tab, the AI sight and hit logs - fc2drive on GOG: state, give, entity, spawn, sight, invincibility, time of day and Lua held; console, free camera, Range tab and hit log not driven
 - A second copy of the game starting beside the first - unseen

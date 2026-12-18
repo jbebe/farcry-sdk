@@ -1,0 +1,185 @@
+<Area slot="44" type="Area" FRAMERATE="30" CURRENTFRAME="0" STATICBOX="0 113 0 30">
+  <USERDATA name="#2BE1806F">
+    <PROPERTIES />
+  </USERDATA>
+  <CHILDREN>
+    <Element slot="77" type="Placeholder" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="#47CC8C92">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="#D427AD4D" IDX="0" INTERPOLATION="None">
+          <ACTIONEXECUTER slot="133" type="ActionExecuter">
+            <ACTIONS>
+              <ACTION ACTIONNAME="#1964B988">
+                <USERDATA name="#1964B988">
+                  <PROPERTIES>
+                    <PROPERTY key="#4BAB415E" type="17">
+                      <LINK slot="44" LASTOBJECTTYPE="Area" IDS="#A1126B78 #2BE1806F" />
+                    </PROPERTY>
+                  </PROPERTIES>
+                </USERDATA>
+              </ACTION>
+            </ACTIONS>
+          </ACTIONEXECUTER>
+          <RectState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="10" ORIGIN.y="10" LEFT="0" RIGHT="0" TOP="0" BOTTOM="0" />
+        </Keyframe>
+        <Keyframe name="#A3209DDB" IDX="1" INTERPOLATION="None">
+          <RectState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="10" ORIGIN.y="10" LEFT="0" RIGHT="0" TOP="0" BOTTOM="0" />
+        </Keyframe>
+        <Keyframe name="#A44D59C2" IDX="5" INTERPOLATION="None">
+          <ACTIONEXECUTER slot="133" type="ActionExecuter">
+            <ACTIONS>
+              <ACTION ACTIONNAME="#1964B988">
+                <USERDATA name="#1964B988">
+                  <PROPERTIES>
+                    <PROPERTY key="#4BAB415E" type="17">
+                      <LINK slot="44" LASTOBJECTTYPE="Area" IDS="#A1126B78 #2BE1806F" />
+                    </PROPERTY>
+                  </PROPERTIES>
+                </USERDATA>
+              </ACTION>
+            </ACTIONS>
+          </ACTIONEXECUTER>
+          <RectState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="10" ORIGIN.y="10" LEFT="0" RIGHT="0" TOP="0" BOTTOM="0" />
+        </Keyframe>
+        <Keyframe name="#3D440878" IDX="6" INTERPOLATION="None">
+          <RectState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="10" ORIGIN.y="10" LEFT="0" RIGHT="0" TOP="0" BOTTOM="0" />
+        </Keyframe>
+        <Keyframe name="#927EC476" IDX="11" INTERPOLATION="None">
+          <ACTIONEXECUTER slot="133" type="ActionExecuter">
+            <ACTIONS>
+              <ACTION ACTIONNAME="#1964B988">
+                <USERDATA name="#1964B988">
+                  <PROPERTIES>
+                    <PROPERTY key="#4BAB415E" type="17">
+                      <LINK slot="44" LASTOBJECTTYPE="Area" IDS="#A1126B78 #2BE1806F" />
+                    </PROPERTY>
+                  </PROPERTIES>
+                </USERDATA>
+              </ACTION>
+            </ACTIONS>
+          </ACTIONEXECUTER>
+          <RectState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="10" ORIGIN.y="10" LEFT="0" RIGHT="0" TOP="0" BOTTOM="0" />
+        </Keyframe>
+      </KEYFRAMES>
+      <Placeholder />
+    </Element>
+    <Element slot="74" type="Image" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="#CB2D676F">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="#E3C37D63" IDX="0" INTERPOLATION="None">
+          <ImageState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="65528" RIGHT="129" TOP="65526" BOTTOM="45" SHADOWCOLOR="FF000000" SHADOWOFFSETX="0" SHADOWOFFSETY="0" TILING.x="1" TILING.y="1" OFFSET.x="0" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="00FFFFFF" COLOR2="00FFFFFF" COLOR3="00FFFFFF" COLOR4="00FFFFFF" />
+        </Keyframe>
+        <Keyframe name="#93A989EC" IDX="5" INTERPOLATION="Linear">
+          <ImageState INTERPOLATIONFLAGS="125829121" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="65528" RIGHT="129" TOP="65526" BOTTOM="45" SHADOWCOLOR="FF000000" SHADOWOFFSETX="0" SHADOWOFFSETY="0" TILING.x="1" TILING.y="1" OFFSET.x="0" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="FFFFFFFF" COLOR2="FFFFFFFF" COLOR3="FFFFFFFF" COLOR4="FFFFFFFF" />
+        </Keyframe>
+        <Keyframe name="#5EB9A2B4" IDX="11" INTERPOLATION="Linear">
+          <ImageState INTERPOLATIONFLAGS="125829121" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="65528" RIGHT="129" TOP="65526" BOTTOM="45" SHADOWCOLOR="FF000000" SHADOWOFFSETX="0" SHADOWOFFSETY="0" TILING.x="1" TILING.y="1" OFFSET.x="0" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="00FFFFFF" COLOR2="00FFFFFF" COLOR3="00FFFFFF" COLOR4="00FFFFFF" />
+        </Keyframe>
+      </KEYFRAMES>
+      <Image BLENDINGMODE="Normal" ALPHABLENDFIRST="false" ADDRESSINGMODEU="Clamp" ADDRESSINGMODEV="Clamp">
+        <MATERIALLINK present="true" id="hud_gun_stain" PACKAGE="" />
+      </Image>
+    </Element>
+    <Element slot="33" type="AreaInstance" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="#E290AD8A">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="#CBB0628A" IDX="0" INTERPOLATION="None">
+          <ScaleState INTERPOLATIONFLAGS="0" STATECOLOR="00FFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="37" POSITION.y="0" SCALEX="1" SCALEY="1" />
+        </Keyframe>
+        <Keyframe name="#BBDA9605" IDX="5" INTERPOLATION="Linear">
+          <ScaleState INTERPOLATIONFLAGS="1" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="37" POSITION.y="0" SCALEX="1" SCALEY="1" />
+        </Keyframe>
+        <Keyframe name="#976104AA" IDX="11" INTERPOLATION="Linear">
+          <ScaleState INTERPOLATIONFLAGS="1" STATECOLOR="00FFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="37" POSITION.y="0" SCALEX="1" SCALEY="1" />
+        </Keyframe>
+      </KEYFRAMES>
+      <AreaInstance LABEL="" INDEXOFFSET="0">
+        <MATERIALLINK present="false" />
+        <LINK slot="150" TIMING="TickTimingStrategy" PACKAGE="#A1126B78" AREA="#E290AD8A" ISUSINGDUPLICATEDAREA="false" />
+      </AreaInstance>
+    </Element>
+    <Element slot="33" type="AreaInstance" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="#97D00697">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="#BA70764E" IDX="0" INTERPOLATION="None">
+          <ScaleState INTERPOLATIONFLAGS="0" STATECOLOR="00FFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="65535" POSITION.y="1" SCALEX="1" SCALEY="1" />
+        </Keyframe>
+        <Keyframe name="#CA1A82C1" IDX="5" INTERPOLATION="Linear">
+          <ScaleState INTERPOLATIONFLAGS="1" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="65535" POSITION.y="1" SCALEX="1" SCALEY="1" />
+        </Keyframe>
+        <Keyframe name="#0B19C217" IDX="11" INTERPOLATION="Linear">
+          <ScaleState INTERPOLATIONFLAGS="1" STATECOLOR="00FFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" POSITION.x="65535" POSITION.y="1" SCALEX="1" SCALEY="1" />
+        </Keyframe>
+      </KEYFRAMES>
+      <AreaInstance LABEL="" INDEXOFFSET="0">
+        <MATERIALLINK present="false" />
+        <LINK slot="150" TIMING="TickTimingStrategy" PACKAGE="#A1126B78" AREA="#97D00697" ISUSINGDUPLICATEDAREA="false" />
+      </AreaInstance>
+    </Element>
+    <Element slot="74" type="Image" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="#4143B0F3">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="#9C835555" IDX="0" INTERPOLATION="None">
+          <ImageState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="84" RIGHT="116" TOP="1" BOTTOM="33" SHADOWCOLOR="00000000" SHADOWOFFSETX="2" SHADOWOFFSETY="2" TILING.x="1" TILING.y="1" OFFSET.x="0" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="008CBED2" COLOR2="008CBED2" COLOR3="008CBED2" COLOR4="008CBED2" />
+        </Keyframe>
+        <Keyframe name="#ECE9A1DA" IDX="5" INTERPOLATION="Linear">
+          <ImageState INTERPOLATIONFLAGS="260046849" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="84" RIGHT="116" TOP="1" BOTTOM="33" SHADOWCOLOR="78000000" SHADOWOFFSETX="2" SHADOWOFFSETY="2" TILING.x="1" TILING.y="1" OFFSET.x="0" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="FF8CBED2" COLOR2="FF8CBED2" COLOR3="FF8CBED2" COLOR4="FF8CBED2" />
+        </Keyframe>
+        <Keyframe name="#815AF8D8" IDX="11" INTERPOLATION="Linear">
+          <ImageState INTERPOLATIONFLAGS="260046849" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="84" RIGHT="116" TOP="1" BOTTOM="33" SHADOWCOLOR="00000000" SHADOWOFFSETX="2" SHADOWOFFSETY="2" TILING.x="1" TILING.y="1" OFFSET.x="0" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="008CBED2" COLOR2="008CBED2" COLOR3="008CBED2" COLOR4="008CBED2" />
+        </Keyframe>
+      </KEYFRAMES>
+      <Image BLENDINGMODE="Normal" ALPHABLENDFIRST="false" ADDRESSINGMODEU="Clamp" ADDRESSINGMODEV="Clamp">
+        <MATERIALLINK present="true" id="hud_icon_bullets" PACKAGE="" />
+      </Image>
+    </Element>
+    <Element slot="74" type="Image" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="wc_firemode_three">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="#9C835555" IDX="0" INTERPOLATION="None">
+          <ImageState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="88" RIGHT="106" TOP="1" BOTTOM="33" SHADOWCOLOR="00000000" SHADOWOFFSETX="2" SHADOWOFFSETY="2" TILING.x="0.5625" TILING.y="1" OFFSET.x="0.125" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="008CBED2" COLOR2="008CBED2" COLOR3="008CBED2" COLOR4="008CBED2" />
+        </Keyframe>
+        <Keyframe name="#ECE9A1DA" IDX="5" INTERPOLATION="Linear">
+          <ImageState INTERPOLATIONFLAGS="260046849" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="88" RIGHT="106" TOP="1" BOTTOM="33" SHADOWCOLOR="78000000" SHADOWOFFSETX="2" SHADOWOFFSETY="2" TILING.x="0.5625" TILING.y="1" OFFSET.x="0.125" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="FF8CBED2" COLOR2="FF8CBED2" COLOR3="FF8CBED2" COLOR4="FF8CBED2" />
+        </Keyframe>
+        <Keyframe name="#815AF8D8" IDX="11" INTERPOLATION="Linear">
+          <ImageState INTERPOLATIONFLAGS="260046849" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="88" RIGHT="106" TOP="1" BOTTOM="33" SHADOWCOLOR="00000000" SHADOWOFFSETX="2" SHADOWOFFSETY="2" TILING.x="0.5625" TILING.y="1" OFFSET.x="0.125" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="008CBED2" COLOR2="008CBED2" COLOR3="008CBED2" COLOR4="008CBED2" />
+        </Keyframe>
+      </KEYFRAMES>
+      <Image BLENDINGMODE="Normal" ALPHABLENDFIRST="false" ADDRESSINGMODEU="Clamp" ADDRESSINGMODEV="Clamp">
+        <MATERIALLINK present="true" id="hud_icon_bullets" PACKAGE="" />
+      </Image>
+    </Element>
+    <Element slot="74" type="Image" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+      <USERDATA name="wc_firemode_one">
+        <PROPERTIES />
+      </USERDATA>
+      <KEYFRAMES>
+        <Keyframe name="#9C835555" IDX="0" INTERPOLATION="None">
+          <ImageState INTERPOLATIONFLAGS="0" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="88" RIGHT="94" TOP="1" BOTTOM="33" SHADOWCOLOR="00000000" SHADOWOFFSETX="2" SHADOWOFFSETY="2" TILING.x="0.1875" TILING.y="1" OFFSET.x="0.125" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="008CBED2" COLOR2="008CBED2" COLOR3="008CBED2" COLOR4="008CBED2" />
+        </Keyframe>
+        <Keyframe name="#ECE9A1DA" IDX="5" INTERPOLATION="Linear">
+          <ImageState INTERPOLATIONFLAGS="260046849" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="88" RIGHT="94" TOP="1" BOTTOM="33" SHADOWCOLOR="78000000" SHADOWOFFSETX="2" SHADOWOFFSETY="2" TILING.x="0.1875" TILING.y="1" OFFSET.x="0.125" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="FF8CBED2" COLOR2="FF8CBED2" COLOR3="FF8CBED2" COLOR4="FF8CBED2" />
+        </Keyframe>
+        <Keyframe name="#815AF8D8" IDX="11" INTERPOLATION="Linear">
+          <ImageState INTERPOLATIONFLAGS="260046849" STATECOLOR="FFFFFFFF" ROTATION="0" ORIGIN.x="0" ORIGIN.y="0" LEFT="88" RIGHT="94" TOP="1" BOTTOM="33" SHADOWCOLOR="00000000" SHADOWOFFSETX="2" SHADOWOFFSETY="2" TILING.x="0.1875" TILING.y="1" OFFSET.x="0.125" OFFSET.y="0" FLIPHORIZONTAL="false" FLIPVERTICAL="false" ACTUALSIZE="false" COLOR1="008CBED2" COLOR2="008CBED2" COLOR3="008CBED2" COLOR4="008CBED2" />
+        </Keyframe>
+      </KEYFRAMES>
+      <Image BLENDINGMODE="Normal" ALPHABLENDFIRST="false" ADDRESSINGMODEU="Clamp" ADDRESSINGMODEV="Clamp">
+        <MATERIALLINK present="true" id="hud_icon_bullets" PACKAGE="" />
+      </Image>
+    </Element>
+  </CHILDREN>
+</Area>

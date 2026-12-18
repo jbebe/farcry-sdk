@@ -222,6 +222,16 @@ namespace {
         });
     }
 
+    std::string BuyAccessories() {
+        return OnFrame([] {
+            const std::string refused = Bazaar::BuyAccessories();
+            if (!refused.empty()) {
+                Console::Print("buyaccessories: %s", refused.c_str());
+            }
+            return Result(refused);
+        });
+    }
+
     // The state a frame after a turn or a move that went through, once the body has taken the look's
     // facing; or why it did not.
     std::string StateAfter(const std::string& done) { return done == Ok() ? OnFrame(State) : done; }
@@ -410,6 +420,9 @@ namespace {
         }
         if (verb == "buy") {
             return Buy(rest);
+        }
+        if (verb == "buyaccessories") {
+            return BuyAccessories();
         }
         if (verb == "spawnpickup") {
             Spawn::Pickup(rest.c_str());

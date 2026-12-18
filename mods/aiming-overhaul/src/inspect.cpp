@@ -2,6 +2,7 @@
 #include "inspect.h"
 
 #include "ease.h"
+#include "tuning.h"
 
 #include <atomic>
 
@@ -39,6 +40,9 @@ void AimingOverhaul::Inspect::Update(float seconds, bool carried) {
 
 AimingOverhaul::Body::Offset AimingOverhaul::Inspect::Posed() {
     const float t = Ease(g_amount);
+    if (Tuning::AtTheSide()) {
+        return Body::AboutGrip(kYaw * t, kPitch * t, kRoll * t);
+    }
     return Body::AboutGun(kYaw * t, kPitch * t) +
            Body::Offset{0.0f, 0.0f, kRoll * t, kRight * t, kAhead * t, kUp * t};
 }

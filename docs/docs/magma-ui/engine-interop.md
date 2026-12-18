@@ -612,6 +612,11 @@ ammo group only for a weapon with an ammo counter **(RE-verified: both writes, t
 syringes in the Steam build, the ammo and grenade groups and the reload state's event in the server
 build; a mod's HUD icon shown from both writes, seen in game)**.
 
+A plugin reaches the HUD through the engine's registry: the pointer at Steam `0x116454D0` holds an
+object whose slot at `+0x08` the HUD's constructor (`0x1080DFF0`) fills with its second base,
+`this + 0x74`, and its destructor (`0x1080DC50`) clears. Writing 1 to the tried-reload byte from there
+brings up what R brings up, the HUD's own fade included **(RE-verified; seen in game, GOG v1.03)**.
+
 ### Sounds a layout plays
 
 The `SoundEvent` action is handled by `CSoundMenuManager::OnActionSignal` (Steam `0x100BD220`)

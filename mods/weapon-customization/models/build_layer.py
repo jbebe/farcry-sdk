@@ -6,6 +6,8 @@ part riding the bone that carries the barrel, and makes the can's material. It w
 the layer, adds the resource entries to every single-player archetype that draws the model, checks the
 rebuilt .xbg against its source, and renders check sheets into work\\.
 
+It also makes the weapon HUD's bullet icons, as fragments of every retail hud.mgb (hud_layer.py).
+
 Inputs (made once, see tmp\\derived\\weapon-parts\\SOURCE.txt, tmp\\derived\\fc3-weapons\\SOURCE.txt and
 tmp\\derived\\*-entitylibrary\\SOURCE.txt):
     tmp\\derived\\weapon-parts\\fc2model\\<gun>.fc2model
@@ -33,6 +35,7 @@ REPO = os.path.abspath(os.path.join(MOD, "..", ".."))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "scripts"))
 import fc3_material
+import hud_layer
 import laser as ls
 import sights as sg
 import stock_model as sm
@@ -1113,6 +1116,11 @@ def report_gun(name, cfg, info):
 
 
 def main(names):
+    # The HUD's icons come with a whole build, not with one gun's.
+    if not names:
+        variants = hud_layer.build(CLI, os.path.join(TMP, "gamefiles", "common", "ui", "localized"),
+                                   os.path.join(LAYER, "ui", "localized"), WORK)
+        print("hud icons: %d hud.mgb fragment folders" % len(variants))
     names = names or list(GUNS)
     if any(GUNS[n].get("rifle_can") is False or "laser" in GUNS[n] for n in names):
         level = fc3_material.build(CLI, TEXCONV, os.path.join(FC3, "png", "textures"), GAME, MATERIAL_TEMPLATE, LAYER)

@@ -1,6 +1,7 @@
 // Whether a weapon can fire, and how. See fire.h.
 #include "engine/fire.h"
 
+#include "dunia/inventory.h"
 #include "engine/memory.h"
 #include "fcse_api.h"
 
@@ -9,10 +10,6 @@
 
 namespace {
     using AimingOverhaul::Field;
-
-    // Whether the weapon's fire mode is a round a pull, single shot or with a bolt worked between.
-    using SingleShotFn = uint32_t(__fastcall*)(uint8_t* weapon);
-    FCSE::Relocation<SingleShotFn> g_singleShot{FCSE::Uplay(0x0012EEC0)};
 
     // CWeaponState::CanFire(float), __thiscall, whose weapon is at the state's +0x00; and the
     // weapon's wielder, CEquipmentBase::GetWielder, the pawn holding it or null.
@@ -44,11 +41,11 @@ bool AimingOverhaul::Fire::Install(RefuseFn refuse) {
 }
 
 bool AimingOverhaul::Fire::FullAuto(uint8_t* weapon) {
-    if (weapon == nullptr || !g_singleShot) {
+    if (weapon == nullptr || !Dunia::CWeapon::IsFireModeNotFullAuto) {
         return false;
     }
     __try {
-        return g_singleShot(weapon) == 0;
+        return Dunia::CWeapon::IsFireModeNotFullAuto(weapon) == 0;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
     }

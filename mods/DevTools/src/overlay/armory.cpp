@@ -2,11 +2,14 @@
 #include "overlay/armory.h"
 
 #include "commands/guns.h"
+#include "engine/bazaar.h"
+#include "engine/game_thread.h"
 #include "engine/inventory.h"
 
 #include "imgui.h"
 
 #include <algorithm>
+#include <mutex>
 #include <string>
 
 namespace DevTools::Armory {
@@ -14,6 +17,10 @@ namespace DevTools::Armory {
 namespace {
     constexpr float kWidth = 160.0f;
     constexpr float kSliderWidth = 320.0f;
+
+    // The first refusal of the last accessory purchase, written on the game thread.
+    std::mutex g_refusalLock;
+    std::string g_refusal;
 
     void DrawHeld(const Inventory::Held& held) {
         ImGui::SeparatorText(held.name.c_str());
@@ -62,6 +69,23 @@ void Draw() {
         DrawHeld(held);
     } else {
         ImGui::TextDisabled("No gun in your hands.");
+    }
+
+    if (ImGui::Button("Buy all accessories")) {
+        GameThread::Post([] {
+            std::lock_guard<std::mutex> locked(g_refusalLock);
+            g_refusal = Bazaar::BuyAccessories();
+        });
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Marks Weapon Customization's eight arms-dealer accessories bought in this save, "
+                          "without diamonds. They stay bought.");
+    }
+    {
+        std::lock_guard<std::mutex> locked(g_refusalLock);
+        if (!g_refusal.empty()) {
+            ImGui::TextDisabled("%s", g_refusal.c_str());
+        }
     }
 
     for (const Guns::Class& gunClass : Guns::All()) {

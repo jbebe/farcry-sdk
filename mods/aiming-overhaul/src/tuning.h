@@ -93,6 +93,10 @@ const Values& InHand();
 // as they do a gun held in two.
 bool OneHanded();
 
+// Whether the weapon in hand is held in the right hand at the side of the view, a pistol or a
+// one-handed submachine gun, rather than across its middle.
+bool AtTheSide();
+
 // Reads bin\aiming-overhaul.ini over the defaults and writes it back complete.
 void Load();
 

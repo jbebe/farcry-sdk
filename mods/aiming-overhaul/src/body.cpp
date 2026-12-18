@@ -92,8 +92,32 @@ namespace {
     std::atomic<int> g_current{0};
     std::atomic<ULONGLONG> g_followed{0};
 
+    // The right hand as the animation last held it, in the view's axes; the gun's middle until it is seen.
+    std::atomic<float> g_hand[3] = {kGunMiddle[0], kGunMiddle[1], kGunMiddle[2]};
+
     bool StillWritten(uint32_t i, const float* model) {
         return std::equal(model, model + 16, g_written[i].begin());
+    }
+
+    // Takes the right hand's place in the view's axes from a bone the animation has just posed; one
+    // still holding this mod's pose is left, so the pose never feeds back into the place.
+    void MeasureHand(uint8_t* skeleton) {
+        const int hand = g_armJoints[1].hand;
+        if (hand < 0) {
+            return;
+        }
+        const float* model = Skeleton::At(skeleton, hand).model;
+        if (StillWritten(hand, model)) {
+            return;
+        }
+        const float* camera = Skeleton::At(skeleton, g_camera).model;
+        for (int j = 0; j < 3; ++j) {
+            float along = 0.0f;
+            for (int k = 0; k < 3; ++k) {
+                along += (model[12 + k] - camera[12 + k]) * camera[4 * j + k];
+            }
+            g_hand[j] = along;
+        }
     }
 
     // Marks the bones `tops` and every one below them in the tree as `set`'s, and no others; bones
@@ -155,20 +179,23 @@ namespace {
         return true;
     }
 
+    // A turn in the view's axes: rolled right about ahead, then pitched up about right, then turned left
+    // about up.
+    using ViewTurn = std::array<std::array<float, 3>, 3>;
+    ViewTurn TurnInView(float yaw, float pitch, float roll) {
+        const float cy = std::cos(yaw), sy = std::sin(yaw);
+        const float cp = std::cos(pitch), sp = std::sin(pitch);
+        const float cr = std::cos(roll), sr = std::sin(roll);
+        return {{{cy * cr - sy * sp * sr, -sy * cp, cy * sr + sy * sp * cr},
+                 {sy * cr + cy * sp * sr, cy * cp, sy * sr - cy * sp * cr},
+                 {-cp * sr, sp, cp * cr}}};
+    }
+
     // The arms' offset as a move in the body's axes about the view, `camera` its posed matrix.
     class ArmsMove {
     public:
         ArmsMove(const float* camera, const Offset& offset) {
-            const float cy = std::cos(offset.yaw), sy = std::sin(offset.yaw);
-            const float cp = std::cos(offset.pitch), sp = std::sin(offset.pitch);
-            const float cr = std::cos(offset.roll), sr = std::sin(offset.roll);
-            // In the view's axes: rolled right about ahead, then pitched up about right, then turned
-            // left about up.
-            const float turn[3][3] = {
-                {cy * cr - sy * sp * sr, -sy * cp, cy * sr + sy * sp * cr},
-                {sy * cr + cy * sp * sr, cy * cp, sy * sr - cy * sp * cr},
-                {-cp * sr, sp, cp * cr},
-            };
+            const ViewTurn turn = TurnInView(offset.yaw, offset.pitch, offset.roll);
             // The same turn in the body's axes, the view's axes being the camera's rows.
             const float shift[3] = {offset.right, offset.ahead, offset.up};
             for (int k = 0; k < 3; ++k) {
@@ -426,17 +453,30 @@ namespace {
         }
         return true;
     }
+
+    // A turn about the pivot as ArmsMove turns it, then moved back so `point`, in the view's axes,
+    // stays put.
+    Offset About(const float point[3], float yaw, float pitch, float roll) {
+        const ViewTurn turn = TurnInView(yaw, pitch, roll);
+        float from[3];
+        float moved[3];
+        for (int j = 0; j < 3; ++j) {
+            from[j] = point[j] - kPivot[j];
+        }
+        for (int a = 0; a < 3; ++a) {
+            moved[a] = from[a] - (turn[a][0] * from[0] + turn[a][1] * from[1] + turn[a][2] * from[2]);
+        }
+        return {yaw, pitch, roll, moved[0], moved[1], moved[2]};
+    }
 }
 
 AimingOverhaul::Body::Offset AimingOverhaul::Body::AboutGun(float yaw, float pitch) {
-    // Turned about the pivot as ArmsMove turns it, then moved back so the gun's middle stays put.
-    const float cy = std::cos(yaw), sy = std::sin(yaw);
-    const float cp = std::cos(pitch), sp = std::sin(pitch);
-    const float ahead = kGunMiddle[1] - kPivot[1];
-    const float up = kGunMiddle[2] - kPivot[2];
-    const float turned[3] = {-sy * cp * ahead + sy * sp * up, cy * cp * ahead - cy * sp * up,
-                             sp * ahead + cp * up};
-    return {yaw, pitch, 0.0f, -turned[0], ahead - turned[1], up - turned[2]};
+    return About(kGunMiddle, yaw, pitch, 0.0f);
+}
+
+AimingOverhaul::Body::Offset AimingOverhaul::Body::AboutGrip(float yaw, float pitch, float roll) {
+    const float grip[3] = {g_hand[0], g_hand[1], g_hand[2]};
+    return About(grip, yaw, pitch, roll);
 }
 
 AimingOverhaul::Body::Offset AimingOverhaul::Body::AboutEye(float pitch) {
@@ -472,8 +512,12 @@ bool AimingOverhaul::Body::Found() {
 }
 
 void AimingOverhaul::Body::OnPosed(uint8_t* skeleton) {
+    if (skeleton != g_skeleton) {
+        return;
+    }
+    MeasureHand(skeleton);
     Applied applied;
-    if (skeleton != g_skeleton || !Prepare(skeleton, applied)) {
+    if (!Prepare(skeleton, applied)) {
         return;
     }
     const Pose& pose = applied.pose;

@@ -36,6 +36,15 @@ Fire mode is the burst length of the gun's fire strategy: 0 automatic, 1 a round
 three. `gun_types.cpp` holds the table of gun types; a variant of an archetype such as
 `weapons.Primary.AK47.AK47_gold` is its base type.
 
+The weapon panel's bullet icon shows the gun in hand's mode, on every gun: four bullets for full auto,
+three for a burst, one for a round a pull (`hud.cpp`). The layer adds two images to the HUD package's
+`a_ammo_bullet_fade`, the stock icon cropped to its left three bullets and its left one
+(`models/hud_layer.py`, fragments of the ten `hud.mgb`), and exports them with the stock icon as
+`WC_FIREMODE_THREE`, `WC_FIREMODE_ONE` and `WC_FIREMODE_FOUR`; the plugin shows one and hides the
+others. A gun the mod gives modes to shows its mode's burst; any other, the engine's own fire rate
+mode. A reload hold that cycles the mode sets the HUD's tried-reload byte, so the panel comes up as it
+does for a reload.
+
 ## Setup
 
 `setup.cpp` keeps one setup per gun type, shared by every gun of it and saved on the player's entity:

@@ -2,6 +2,7 @@
 #include "customization.h"
 
 #include "engine/frame.h"
+#include "engine/hud.h"
 #include "engine/input.h"
 #include "engine/muzzle.h"
 #include "engine/player.h"
@@ -9,6 +10,7 @@
 #include "engine/sound.h"
 #include "fcse_api.h"
 #include "hint.h"
+#include "hud.h"
 #include "parts.h"
 #include "selector.h"
 #include "setup.h"
@@ -135,6 +137,7 @@ namespace {
     void OnUnload() {
         g_unloaded = true;
         ForgetPresses();
+        WeaponCustomization::Hud::Forget();
     }
 
     void Tick() {
@@ -158,6 +161,7 @@ namespace {
             Parts::Reapply(weapon);
         }
         Hint::Follow(Selector::IsOpen());
+        Hud::Follow(weapon);
         if (weapon == nullptr) {
             ForgetPresses();
             return;
@@ -173,6 +177,7 @@ namespace {
         if (g_reloadHeld && !g_reloadSpent && GetTickCount64() - g_reloadAt >= kHoldMilliseconds) {
             g_reloadSpent = true;
             if (Setup::CycleMode(weapon)) {
+                MainHud::ShowAsReload();
                 const Player::Click click = Player::ClickOf(weapon);
                 Sound::Play(click.id, click.type);
             }
@@ -188,7 +193,7 @@ namespace {
 namespace WeaponCustomization {
 
 bool Install() {
-    if (!Player::Install() || !Frame::Install(&Tick, &OnUnload)) {
+    if (!Player::Install() || !MainHud::Install() || !Frame::Install(&Tick, &OnUnload)) {
         return false;
     }
     // The frame is hooked, so a refusal below would unload the plugin with it live: these only log.

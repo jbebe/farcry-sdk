@@ -420,6 +420,12 @@ reason is known, the linked page has it.
   one back for its seconds (read from code). See
   [Objectives and map markers](../engine-internals/campaign.md#objectives-and-map-markers).
 - **Quitting** crashes in the stock game, and the crash is logged on every quit without UFCP.
+- **A HUD element a plugin shows or hides** goes back to its authored state when the HUD's package is
+  made again, on a load or a quit to the menu, possibly at the same address, so a plugin that set it
+  once sets it again after every load ([Magma patterns](../magma-ui/patterns.md#another-form-of-a-stock-image)).
+- **The HUD's tried-reload byte** acts on the HUD's next update whenever it is set, so a plugin that sets
+  it outside the HUD's own condition for R (in a cinematic, with the HUD off) brings the panels up later,
+  where R would not ([What R shows](../magma-ui/engine-interop.md#what-r-shows)).
 
 ## Mission scripts
 

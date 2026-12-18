@@ -15,7 +15,9 @@ Notable changes to Weapon Customization, loosely following
 - **Fire modes on the reload key**: hold reload for a second to change the fire mode of the gun in hand,
   with its click: auto or semi for the AK-47, FN FAL, G3KA4, MP5, USAS-12, Uzi and MAC-10, burst or semi
   for the M16. On those guns a tap reloads as you let go; every other gun reloads as before. The mode is
-  saved with the game.
+  saved with the game. The switch brings the HUD up as reload does, so you see it.
+- **The fire mode in the HUD**: the bullet icon beside the ammo count shows how the weapon in hand
+  fires, four bullets for full auto, three for a burst and one for a round a pull, on every weapon.
 - **An accessory selector**, opened by pressing use with nothing in reach to use, on a gun with
   something bought or free to change. The game's own hint at the top of the screen names those keys,
   such as "Key 2: laser   Key 3: optics", unless one of the tutorial's hints is up. With Aiming Overhaul the gun comes up held across the view, its left
