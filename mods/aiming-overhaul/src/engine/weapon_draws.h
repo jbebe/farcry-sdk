@@ -29,10 +29,12 @@ struct Depth {
     Projection projection;
 };
 
-// One of the gun's draws: its first index, and whether it is of the gun's depth rather than its
-// colour.
+// One of the gun's draws: its first index, primitives and vertices, and whether it is of the gun's
+// depth rather than its colour.
 struct Call {
     UINT startIndex;
+    UINT primitiveCount;
+    UINT numVertices;
     bool depthPass;
 };
 
@@ -59,7 +61,7 @@ struct Listener {
 // still be drawing. False when they cannot be hooked.
 bool Install(const Listener& listener);
 
-// Render thread: whether this frame draws the gun, and so the world, zoomed past the unzoomed field of
+// Render thread: whether this frame draws the gun, and so the world, zoomed past the aim's field of
 // view while SetWideGun is on, as known from the frame's first gun draw on. A frame drawn behind
 // the game's own state, as when the scope has just gone down, answers for itself.
 bool ZoomedFrame();
@@ -68,8 +70,8 @@ bool ZoomedFrame();
 // in a frame without it.
 bool GunDepth(Depth& out);
 
-// While on, the gun and arms are drawn at the field of view the camera had unzoomed, whatever the
-// world is zoomed to, as a scope whose picture is in its lens wants them; from any thread.
+// While on, the gun and arms are drawn at the aim's field of view, whatever the world is zoomed to,
+// as a scope whose picture is in its lens wants them; from any thread.
 void SetWideGun(bool on);
 
 // Render thread, as the gun's colour pass begins: how far the gun and arms drawn wide are moved, in

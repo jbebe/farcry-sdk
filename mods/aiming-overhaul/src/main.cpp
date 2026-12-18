@@ -28,6 +28,7 @@
 #include "engine/world_unload.h"
 #include "eyepiece.h"
 #include "fcse_api.h"
+#include "gun_pose.h"
 #include "health.h"
 #include "heart.h"
 #include "hit.h"
@@ -37,6 +38,7 @@
 #include "laser.h"
 #include "lean.h"
 #include "manual.h"
+#include "place.h"
 #include "ready.h"
 #include "recoil.h"
 #include "scope_shadow.h"
@@ -94,9 +96,20 @@ namespace {
         AimingOverhaul::Surroundings::BeforeColour(device);
     }
 
+    // Whether the gun as drawn is followed: a scope's lens or a holographic sight in hand.
+    bool PoseWanted() {
+        const AimingOverhaul::Scopes::Scope* scope = AimingOverhaul::Scopes::InHand();
+        return AimingOverhaul::Eyepiece::LensCarried() ||
+               (scope != nullptr && scope->holo && AimingOverhaul::Laser::Carried());
+    }
+
     // While a lens is up the gun writes no depth before the world is drawn, so the world is shaded
     // behind it too, where the lens shows it; the world outside the lens is hidden there instead.
     bool BeforeGunDraw(IDirect3DDevice9* device, const AimingOverhaul::WeaponDraws::Call& call) {
+        if (!call.depthPass && PoseWanted()) {
+            AimingOverhaul::GunPose::OnColourDraw(device, call.startIndex, call.primitiveCount,
+                                                  call.numVertices);
+        }
         if (!call.depthPass || !AimingOverhaul::WeaponDraws::ZoomedFrame()) {
             return true;
         }
@@ -107,6 +120,9 @@ namespace {
     // The laser first: it reads the gun's matrix afresh for the others.
     void OnCameraPlaced(const float eye[3], const float forward[3]) {
         AimingOverhaul::Laser::OnCameraPlaced(eye, forward);
+        alignas(16) float root[16];
+        const bool found = PoseWanted() && AimingOverhaul::Laser::PlacedFrame(root);
+        AimingOverhaul::GunPose::OnCameraPlaced(eye, forward, found ? root : nullptr);
         AimingOverhaul::Holo::OnCameraPlaced(eye, forward);
         AimingOverhaul::Eyepiece::OnCameraPlaced(eye, forward);
     }
@@ -297,6 +313,7 @@ namespace {
         Recoil::Update(seconds);
         const ShotShake::Turn shake = ShotShake::Update(seconds);
         const Hit::Punch punch = Hit::Update(seconds);
+        Place::Update(seconds, gunCarried);
         Body::Follow(pawn);
         Heart::Update(seconds, sprinting, stamina, health, Pawn::Shake(pawn));
         Breath::Update(seconds, Aim::Aiming(), stamina);
@@ -308,14 +325,17 @@ namespace {
         return GunDown() && OnFoot(pawn);
     }
 
-    // A laser's shot leaves along the barrel, which the arms' recoil and the wall already turn.
+    // A laser's shot, and one down a scope the gun moves freely, leaves along the barrel, which the
+    // arms' recoil and the wall already turn. Down a scope held to the eye the arms hold the gun still.
     void MoveShot(uint8_t* pawn, uint8_t* strategy, float origin[3], float direction[3]) {
         float look[3];
         AimingOverhaul::Aim::Forward(look);
         if (OnFoot(pawn) && !AimingOverhaul::Laser::MoveShot(strategy, look, origin, direction)) {
             AimingOverhaul::Body::MoveShot(pawn, origin);
-            AimingOverhaul::Recoil::Bend(direction);
-            AimingOverhaul::Wall::Bend(direction);
+            if (AimingOverhaul::Eyepiece::Held() < 0.5f) {
+                AimingOverhaul::Recoil::Bend(direction);
+                AimingOverhaul::Wall::Bend(direction);
+            }
         }
     }
 
@@ -406,6 +426,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
          Toggles(&AimingOverhaul::Wall::SetEnabled)},
         {"Inertia", FCSE_CHECKBOX(true), &OnToggled,
          Toggles(&AimingOverhaul::Inertia::SetEnabled)},
+        {"Guns held alike", FCSE_CHECKBOX(true), &OnToggled, Toggles(&AimingOverhaul::Place::SetEnabled)},
         {"Gun low after sprint", FCSE_CHECKBOX(true), &OnToggled,
          Toggles(&AimingOverhaul::Ready::SetEnabled)},
         {"Recoil that stays", FCSE_CHECKBOX(true), &OnToggled,

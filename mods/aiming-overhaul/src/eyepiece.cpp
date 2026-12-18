@@ -1,6 +1,6 @@
-// The lens is the scope's ocular placed with the gun's root matrix on the game thread and projected
-// as the gun is drawn, at the unzoomed field of view; the picture in it is the zoomed world's
-// middle, where a shot goes, copied before the gun's colour pass lays anything over it.
+// The lens is the scope's ocular placed off the camera from the gun as its colour pass drew it, at the
+// aim's field of view; the picture in it is the zoomed world copied before the gun's colour pass lays
+// anything over it, at its middle, where a shot goes, or where a free scope points.
 #include "eyepiece.h"
 
 #include "dunia/inventory.h"
@@ -15,6 +15,7 @@
 #include "engine/shader.h"
 #include "engine/weapon_draws.h"
 #include "fcse_api.h"
+#include "gun_pose.h"
 #include "laser.h"
 #include "math3.h"
 
@@ -26,7 +27,6 @@
 #include <cmath>
 #include <cstring>
 #include <map>
-#include <numbers>
 #include <string>
 
 namespace {
@@ -41,14 +41,9 @@ namespace {
     constexpr float kRimDarkening = 0.5f;
     constexpr float kTint[3] = {0.92f, 0.96f, 0.93f};
 
-    // The zoomed view's vertical scale against the unzoomed one past which it counts as zoomed.
-    constexpr float kZoomed = 1.05f;
-
-    // Every scope's apparent field, a common rifle scope's, the angle its lens fills for the eye
-    // behind it; and the share of the screen's height the lens fills, the same on every gun, which the
-    // field of view down a scope is eased to as it comes up.
-    constexpr float kApparentField = 24.0f * std::numbers::pi_v<float> / 180.0f;
-    constexpr float kLensShare = 0.5f;
+    // The share of the screen's height every scope's lens fills at the aim's field of view, and so the
+    // angle it fills for the eye behind it, about 17 degrees.
+    constexpr float kLensShare = 0.35f;
 
     // The eye settling behind the lens: across the view, the share of what is left that it moves
     // each frame until it first sits within kSettled metres of its place, and after that, so that
@@ -83,8 +78,9 @@ namespace {
     };
     AimingOverhaul::CameraRing<Placement> g_placements;
 
-    // The camera's vertical scale as it last was unzoomed, on the render thread.
-    float g_wideScaleY = 0.0f;
+    // How far the gun drawn this frame is moved along the view, in the world's axes, on the render
+    // thread.
+    float g_shift[3] = {};
 
     // The ocular this frame and the frame it was measured in; the frame the lens's picture was copied
     // in, and the frame the reticle was drawn in.
@@ -116,9 +112,9 @@ namespace {
                    : nullptr;
     }
 
-    // How far behind the lens the eye sees it fill the apparent field, in metres.
+    // How far behind the lens the eye sees it fill kLensShare of the screen's height, in metres.
     float EyeRelief(const Scope& scope) {
-        return scope.ocularRadius / std::tan(0.5f * kApparentField);
+        return scope.ocularRadius * AimingOverhaul::Aim::AimScaleY() / kLensShare;
     }
 
     // A point on screen, off the screen's centre in screen heights, y down, and its depth; false
@@ -195,18 +191,19 @@ namespace {
         std::copy(offset, offset + 3, g_settled->begin());
     }
 
-    // The lens on screen for this frame's camera.
-    bool Measure(const Placement& placement, const AimingOverhaul::Frame::Camera& camera,
-                 AimingOverhaul::Eyepiece::Opening& opening) {
-        using namespace AimingOverhaul;
-        if (g_wideScaleY <= 0.0f || camera.scaleY < g_wideScaleY * kZoomed) {
-            return false;
-        }
-        // The gun, and so its lens, is drawn as the unzoomed camera would draw it.
-        Frame::Camera wide = camera;
-        const float widen = g_wideScaleY / camera.scaleY;
+    // The camera the gun, and so its lens, is drawn with: the frame's, at the aim's field of view.
+    AimingOverhaul::Frame::Camera Wide(const AimingOverhaul::Frame::Camera& camera) {
+        AimingOverhaul::Frame::Camera wide = camera;
+        const float widen = AimingOverhaul::Aim::AimScaleY() / camera.scaleY;
         wide.scaleX *= widen;
         wide.scaleY *= widen;
+        return wide;
+    }
+
+    // The lens on screen for this frame's camera, from the game thread's placement.
+    bool Measure(const Placement& placement, const AimingOverhaul::Frame::Camera& camera,
+                 AimingOverhaul::Eyepiece::Opening& opening) {
+        const AimingOverhaul::Frame::Camera wide = Wide(camera);
         float centre[2];
         float depth;
         if (!OnScreen(wide, placement.ocular, centre, depth)) {
@@ -214,10 +211,54 @@ namespace {
         }
         opening = {.x = centre[0],
                    .y = centre[1],
-                   .radius = 0.5f * std::tan(0.5f * kApparentField) * wide.scaleY,
+                   .radius = 0.5f * kLensShare,
                    .eyeOffX = placement.eyeOff[0] / kExitPupil,
                    .eyeOffY = -placement.eyeOff[1] / kExitPupil,
-                   .widen = widen};
+                   .widen = wide.scaleY / camera.scaleY};
+        return true;
+    }
+
+    // The lens, or while the scope is raised its ocular, placed off the camera from the gun as drawn
+    // this frame; and for a scope the gun moves freely, where its axis points in the zoomed world.
+    bool MeasureDrawn(const Scope& scope, bool zoomed, AimingOverhaul::Eyepiece::Opening& opening) {
+        using namespace AimingOverhaul;
+        GunPose::Pose pose;
+        if (!GunPose::Drawn(pose)) {
+            return false;
+        }
+        const Frame::Camera& camera = Frame::WorldCamera();
+        float ocular[3];
+        GunPose::ToWorld(pose, scope.ocular, ocular);
+        for (int i = 0; i < 3 && zoomed; i++) {
+            ocular[i] += g_shift[i];
+        }
+        Frame::Camera drawn = zoomed ? Wide(camera) : camera;
+        std::fill(drawn.position, drawn.position + 3, 0.0f);
+        float centre[2];
+        float depth;
+        if (!OnScreen(drawn, ocular, centre, depth)) {
+            return false;
+        }
+        // How far the eye, at the camera, is off the place on the axis behind the lens it sees through
+        // from.
+        const float* axis = pose.axes[1];
+        const float relief = EyeRelief(scope);
+        const float place[3] = {ocular[0] - axis[0] * relief, ocular[1] - axis[1] * relief,
+                                ocular[2] - axis[2] * relief};
+        opening = {.x = centre[0],
+                   .y = centre[1],
+                   .radius = zoomed ? 0.5f * kLensShare
+                                    : 0.5f * drawn.scaleY * scope.ocularRadius / depth,
+                   .eyeOffX = -Dot(place, camera.right) / kExitPupil,
+                   .eyeOffY = Dot(place, camera.up) / kExitPupil,
+                   .widen = drawn.scaleY / camera.scaleY,
+                   .free = scope.free};
+        const float ahead = Dot(axis, camera.direction);
+        if (zoomed && scope.free && ahead > 0.0f) {
+            opening.pictureX = 0.5f * camera.scaleX * Dot(axis, camera.right) / ahead *
+                               static_cast<float>(Frame::Width()) / static_cast<float>(Frame::Height());
+            opening.pictureY = -0.5f * camera.scaleY * Dot(axis, camera.up) / ahead;
+        }
         return true;
     }
 
@@ -313,46 +354,45 @@ void AimingOverhaul::Eyepiece::OnCameraPlaced(const float eye[3], const float fo
 
 void AimingOverhaul::Eyepiece::Refollow() {
     g_settledFor = nullptr;
+    GunPose::Forget();
 }
 
 void AimingOverhaul::Eyepiece::BeforeColour(IDirect3DDevice9* device) {
-    constexpr float kStill[3] = {};
-    WeaponDraws::SetWideShift(kStill);
+    std::fill(g_shift, g_shift + 3, 0.0f);
+    WeaponDraws::SetWideShift(g_shift);
     const Frame::Camera& camera = Frame::WorldCamera();
     Placement placement;
     const Scope* scope = LensInHand();
     const bool found = scope != nullptr && g_placements.Nearest(camera, placement);
-    // The frame drawn decides, not the game's state, which can be a frame or two ahead of it.
+    // The frame drawn decides, not the game's state, which can be a frame or two ahead of it. The
+    // game thread's placement places the lens until the gun as drawn does, after its colour pass.
     if (!WeaponDraws::ZoomedFrame()) {
-        if (camera.frame == Frame::Number()) {
-            g_wideScaleY = camera.scaleY;
-        }
         if (found && MeasureRaised(placement, *scope, camera, g_ocular)) {
             g_ocularFrame = Frame::Number();
         }
         return;
     }
-    if (!found) {
+    if (scope == nullptr) {
         return;
     }
-    // The gun moved along the view to keep the eye its distance behind the lens, whatever the gun's
-    // own animation does: a shot's throws it back at the eye faster than the eye can settle.
-    const float back = EyeRelief(*scope);
-    float shift[3];
-    float along = 0.0f;
-    for (int i = 0; i < 3; i++) {
-        along += (placement.eye[i] - placement.ocular[i] + placement.axis[i] * back) *
-                 placement.forward[i];
+    if (found) {
+        // The gun moved along the view to keep the eye its distance behind the lens, whatever the
+        // gun's own animation does: a shot's throws it back at the eye faster than the eye can settle.
+        const float back = EyeRelief(*scope);
+        float along = 0.0f;
+        for (int i = 0; i < 3; i++) {
+            along += (placement.eye[i] - placement.ocular[i] + placement.axis[i] * back) *
+                     placement.forward[i];
+        }
+        for (int i = 0; i < 3; i++) {
+            g_shift[i] = placement.forward[i] * along;
+            placement.ocular[i] += g_shift[i];
+        }
+        WeaponDraws::SetWideShift(g_shift);
+        if (Measure(placement, camera, g_ocular)) {
+            g_ocularFrame = Frame::Number();
+        }
     }
-    for (int i = 0; i < 3; i++) {
-        shift[i] = placement.forward[i] * along;
-        placement.ocular[i] += shift[i];
-    }
-    if (!Measure(placement, camera, g_ocular)) {
-        return;
-    }
-    WeaponDraws::SetWideShift(shift);
-    g_ocularFrame = Frame::Number();
     IDirect3DSurface9* target = nullptr;
     if (FAILED(device->GetRenderTarget(0, &target))) {
         return;
@@ -364,6 +404,11 @@ void AimingOverhaul::Eyepiece::BeforeColour(IDirect3DDevice9* device) {
 }
 
 void AimingOverhaul::Eyepiece::OnGunPass(const Frame::Pass& pass) {
+    const Scope* scope = LensInHand();
+    const bool zoomed = WeaponDraws::ZoomedFrame();
+    if (scope != nullptr && (!zoomed || g_openFrame == Frame::Number()) && MeasureDrawn(*scope, zoomed, g_ocular)) {
+        g_ocularFrame = Frame::Number();
+    }
     const std::optional<Opening> opening = Open();
     IDirect3DPixelShader9* shader = opening ? g_glassShader.Get(pass.device) : nullptr;
     IDirect3DTexture9* copy = g_copy.Texture();
@@ -372,14 +417,15 @@ void AimingOverhaul::Eyepiece::OnGunPass(const Frame::Pass& pass) {
     }
     const float width = static_cast<float>(Frame::Width());
     const float height = static_cast<float>(Frame::Height());
-    const float constants[12] = {
+    const float constants[16] = {
         kPincushion, kFringePerMagnification * Aim::Magnification(), kRimDarkening, 0.0f,
         width / height, opening->x, opening->y, opening->radius,
         kTint[0], kTint[1], kTint[2], 0.0f,
+        opening->pictureX * height / width, opening->pictureY, 0.0f, 0.0f,
     };
     IDirect3DDevice9* device = pass.device;
-    ScreenDraw draw(device, 0, 3);
-    device->SetPixelShaderConstantF(0, constants, 3);
+    ScreenDraw draw(device, 0, 4);
+    device->SetPixelShaderConstantF(0, constants, 4);
     device->SetTexture(0, copy);
     draw.Linear(0);
     draw.KeepAlpha();
@@ -408,19 +454,31 @@ void AimingOverhaul::Eyepiece::OnLateComposite(IDirect3DDevice9* device, IDirect
     if (g_composedFrame != Frame::Number()) {
         OnComposite(device, frame);
     }
-    // The field of view down a scope that has the lens fill kLensShare of the screen's height, from
-    // the camera's own unaimed.
     const Frame::Camera& camera = Frame::WorldCamera();
     if (camera.frame == Frame::Number() && camera.scaleY > 0.0f && !Aim::Aiming()) {
-        Aim::SetScopeView(camera.scaleY * std::tan(0.5f * kApparentField) / kLensShare);
+        Aim::SetUnaimedScale(camera.scaleY);
     }
 }
 
 std::optional<AimingOverhaul::Eyepiece::Opening> AimingOverhaul::Eyepiece::Open() {
-    if (g_openFrame != Frame::Number() || LensInHand() == nullptr) {
+    if (!Opened() || g_ocularFrame != Frame::Number()) {
         return std::nullopt;
     }
     return g_ocular;
+}
+
+bool AimingOverhaul::Eyepiece::Opened() {
+    return g_openFrame == Frame::Number() && LensInHand() != nullptr;
+}
+
+float AimingOverhaul::Eyepiece::Held() {
+    const Scope* scope = LensInHand();
+    return scope != nullptr && !scope->free && Laser::Carried() ? Aim::Scoped() : 0.0f;
+}
+
+bool AimingOverhaul::Eyepiece::FreeUp() {
+    const Scope* scope = LensInHand();
+    return scope != nullptr && scope->free && Laser::Carried() && Aim::ScopeUp();
 }
 
 std::optional<AimingOverhaul::Eyepiece::Opening> AimingOverhaul::Eyepiece::LastOpen() {
@@ -432,8 +490,8 @@ std::optional<AimingOverhaul::Eyepiece::Opening> AimingOverhaul::Eyepiece::LastO
 
 bool AimingOverhaul::Eyepiece::ThroughLens(const Opening& lens, float pixel[2]) {
     const float height = static_cast<float>(Frame::Height());
-    pixel[0] += lens.x * height;
-    pixel[1] += lens.y * height;
+    pixel[0] += (lens.x - lens.pictureX) * height;
+    pixel[1] += (lens.y - lens.pictureY) * height;
     const float fromCentre[2] = {pixel[0] - 0.5f * static_cast<float>(Frame::Width()) - lens.x * height,
                                  pixel[1] - 0.5f * height - lens.y * height};
     return std::hypot(fromCentre[0], fromCentre[1]) <= lens.radius * height;

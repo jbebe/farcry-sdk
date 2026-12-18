@@ -51,13 +51,17 @@ SOVIET_TRACER_KEY = "AimingOverhaul.SovietTracer"
 # entity data src\scopes.h's Scope is read from; the plugin takes their iron-sight post effect and spread
 # off while they are up (src\sight_effects.cpp). A reticle is an image under bin\plugins, which
 # layer\plugins\ installs. The ocular lens's centre and radius are in the gun's model space, metres,
-# measured on each model's nearest detail.
+# measured on each model's nearest detail. A free scope is a short carbine scope the gun moves under on
+# its own, where every other is held still to the eye.
 RETICLES = "aiming-overhaul\\reticles\\"
 
 
-def lens(reticle, x, y, z, radius, lit=0):
-    return {"Reticle": RETICLES + reticle, "ReticleLit": lit, "OcularX": x, "OcularY": y,
-            "OcularZ": z, "OcularRadius": radius}
+def lens(reticle, x, y, z, radius, lit=0, free=False):
+    scope = {"Reticle": RETICLES + reticle, "ReticleLit": lit, "OcularX": x, "OcularY": y,
+             "OcularZ": z, "OcularRadius": radius}
+    if free:
+        scope["Free"] = 1
+    return scope
 
 
 SCOPES = {
@@ -65,7 +69,7 @@ SCOPES = {
     "Special.M1903": lens("hunter.png", -0.0078, 0.0599, 0.1311, 0.0156),
     "Primary.Dragunov": lens("pso.png", -0.0001, -0.0459, 0.1264, 0.0184),
     "Primary.AS50": lens("tactical.png", -0.0009, -0.0026, 0.2343, 0.0198),
-    "Primary.M16": lens("holosight.png", 0.0047, -0.0123, 0.1705, 0.0121, lit=1),
+    "Primary.M16": lens("holosight.png", 0.0047, -0.0123, 0.1705, 0.0121, lit=1, free=True),
     "Primary.MGL140": lens("holosight.png", 0.0, 0.1519, 0.2257, 0.0159, lit=1),
     # Left of the launcher's tube.
     "Special.Carl_Gustaf": lens("carlgm4.png", -0.0962, -0.0449, 0.1099, 0.0159),

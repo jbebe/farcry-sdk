@@ -1,6 +1,6 @@
-// How each weapon's shots shake the view, how much of the sway is left down the sights, and how dirt
-// in the eye and being hit look, kept in bin\aiming-overhaul.ini and edited in Aiming Overhaul's
-// window in DevTools' overlay.
+// How far forward of each weapon the eye is at the hip and down its sights and how its shots shake
+// the view, how much of the sway is left down the sights, and how dirt in the eye and being hit look,
+// kept in bin\aiming-overhaul.ini and edited in Aiming Overhaul's window in DevTools' overlay.
 #pragma once
 
 #include <cstdint>
@@ -27,6 +27,10 @@ struct Values {
     float kickBack = 0.0f;
     float kickWiden = 0.0f;
     float kickReturn = 0.18f;
+    // How far forward of the gun the eye is at the hip and down the iron sights, in metres, against
+    // the game's hold: the gun and arms move back as far.
+    float hipEyeAhead = 0.0f;
+    float aimEyeAhead = 0.0f;
 };
 
 // How much of the sway down the sights is left, standing and crouched, the same for every weapon.

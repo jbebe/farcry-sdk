@@ -430,7 +430,7 @@ void AimingOverhaul::Laser::Forget() {
 bool AimingOverhaul::Laser::MoveShot(uint8_t* strategy, const float look[3], float origin[3],
                                      float direction[3]) {
     namespace Strategy = Dunia::CWeaponFireBulletStrategy;
-    if (!g_on || !g_carried || strategy == nullptr ||
+    if (!(g_on || Eyepiece::FreeUp()) || !g_carried || strategy == nullptr ||
         Field<uint8_t*>(strategy, Strategy::kWeapon) != g_weapon) {
         return false;
     }

@@ -1,7 +1,7 @@
 // The second view is shrunk to half its size and blurred across and down, as the other eye sees
-// past the scope, before it is laid down outside the lens; the gun is drawn over it after. The
-// zoomed world is drawn only where the lens shows it: everywhere else the gun's depth pass leaves
-// depth just behind the gun, nearer than the world.
+// past the scope, before it is laid over the screen; the gun and the lens are drawn over it after.
+// The zoomed world is drawn only where the lens takes its picture from: everywhere else the gun's
+// depth pass leaves depth just behind the gun, nearer than the world.
 #include "surroundings.h"
 
 #include "ease.h"
@@ -27,7 +27,9 @@ namespace {
     // to clear as it goes down.
     constexpr float kSoftening = 1.5f;
     constexpr float kClearing = 0.3f;
-    // A field of view narrower than the eye's own by this share is a scope's.
+    // How soft the view is by the time the scope is wholly raised, whatever the time taken.
+    constexpr float kRaiseSoftness = 0.7f;
+    // A field of view narrower than the aim's by this share is a scope's.
     constexpr float kZoomed = 1.05f;
 
     AimingOverhaul::PixelShader g_shader{"surroundings", g_surroundingsPixelShader};
@@ -35,20 +37,16 @@ namespace {
 
     // The world's hole in the depth: its sides, how much wider it is than the lens, as the glass
     // fringes, in a share and in pixels, and the depth around it, which the gun's squeezed depth
-    // range stays nearer than.
+    // range stays nearer than; a free scope's hole is wider still.
     constexpr int kHoleSides = 96;
     constexpr float kHoleWider = 1.1f;
+    constexpr float kFreeHoleWider = 1.6f;
     constexpr float kHoleMargin = 4.0f;
     constexpr float kHiddenDepth = 0.5f;
 
-    // The frame the world outside the lens was hidden in, and the lens it was hidden around, which
-    // the surroundings then cover.
+    // The frame the world outside the lens was hidden in, which the surroundings then cover.
     uint32_t g_hiddenFrame = AimingOverhaul::Frame::kNever;
-    AimingOverhaul::Eyepiece::Opening g_hiddenAround = {};
 
-    // The camera's field of view the last time a frame was asked for unzoomed, in radians: down a
-    // scope, the field of view the view eased to as the scope came up.
-    float g_wideFov = 0.0f;
     // On the render thread, how soft the view is, nought to one, and when that was last worked out.
     float g_softness = 0.0f;
     double g_softenedAt = 0.0;
@@ -67,16 +65,16 @@ namespace {
         return soft;
     }
 
-    // Depth over the screen, all but a hole around the zoomed world's middle, which the lens shows.
+    // Depth over the screen, all but a hole around where the lens takes its picture from.
     void HideOutside(IDirect3DDevice9* device, const AimingOverhaul::Eyepiece::Opening& lens) {
         const float width = static_cast<float>(AimingOverhaul::Frame::Width());
         const float height = static_cast<float>(AimingOverhaul::Frame::Height());
-        const float centreX = width / 2.0f;
-        const float centreY = height / 2.0f;
+        const float centreX = width / 2.0f + lens.pictureX * height;
+        const float centreY = height / 2.0f + lens.pictureY * height;
         // The polygon's sides lie outside the circle they are drawn around.
         const float step = 2.0f * std::numbers::pi_v<float> / kHoleSides;
-        const float inner =
-            (lens.radius * kHoleWider * height + kHoleMargin) / std::cos(step / 2.0f);
+        const float wider = lens.free ? kFreeHoleWider : kHoleWider;
+        const float inner = (lens.radius * wider * height + kHoleMargin) / std::cos(step / 2.0f);
         const float outer = 2.0f * (width + height);
         AimingOverhaul::ScreenDraw::Vertex in[kHoleSides + 1];
         AimingOverhaul::ScreenDraw::Vertex out[kHoleSides + 1];
@@ -109,46 +107,44 @@ void AimingOverhaul::Surroundings::OnGunDepth(IDirect3DDevice9* device) {
     }
     if (const std::optional<Eyepiece::Opening> lens = Eyepiece::LastOpen()) {
         g_hiddenFrame = frame;
-        g_hiddenAround = *lens;
         HideOutside(device, *lens);
     }
 }
 
 float AimingOverhaul::Surroundings::Want(float cameraFov) {
-    // The frame asked for decides, not the game's state, which can be a frame or two ahead of it.
-    const bool zoomed = Eyepiece::LensCarried() && g_wideFov > 0.0f && cameraFov * kZoomed < g_wideFov;
-    if (!zoomed) {
-        g_wideFov = cameraFov;
-    }
-    return zoomed ? g_wideFov : 0.0f;
+    // The renderer's field of view is the angle across the screen. The frame asked for decides, not
+    // the game's state, which can be a frame or two ahead of it.
+    const float aspect = static_cast<float>(Frame::Width()) / static_cast<float>(Frame::Height());
+    const float aimed = 2.0f * std::atan(aspect / Aim::AimScaleY());
+    return Eyepiece::LensCarried() && cameraFov * kZoomed < aimed ? aimed : 0.0f;
 }
 
 void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
-    std::optional<Eyepiece::Opening> opening = Eyepiece::Open();
-    // What the depth pass hid is covered even where the lens did not open this frame.
-    if (!opening && g_hiddenFrame == Frame::Number()) {
-        opening = g_hiddenAround;
-    }
+    // The lens draws its own picture over what is here from a copy taken before, so the whole screen
+    // is covered; what the depth pass hid is covered even where the lens did not open this frame.
+    const bool covered = Eyepiece::Opened() || g_hiddenFrame == Frame::Number();
     const double now = Now();
     const float seconds = static_cast<float>(std::clamp(now - g_softenedAt, 0.0, 0.1));
     g_softenedAt = now;
-    const bool raised = opening || (Eyepiece::LensCarried() && Aim::Aiming());
+    const bool raised = covered || (Eyepiece::LensCarried() && Aim::Aiming());
     g_softness = Approach(g_softness, raised ? 1.0f : 0.0f, seconds / (raised ? kSoftening : kClearing));
+    // As soft as the raise has come at least, so the half-size view the lens opens on is not told from
+    // the view before it.
+    if (Eyepiece::LensCarried()) {
+        g_softness = (std::max)(g_softness, kRaiseSoftness * Aim::Raised());
+    }
     const float width = static_cast<float>(Frame::Width());
     const float height = static_cast<float>(Frame::Height());
 
     IDirect3DTexture9* view = nullptr;
     IDirect3DTexture9* soft = nullptr;
-    float constants[8] = {width / height, 0.0f, 0.0f, 0.0f, Ease(g_softness), 1.0f, 0.0f, 0.0f};
+    float soften[4] = {Ease(g_softness), 1.0f, 0.0f, 0.0f};
     IDirect3DPixelShader9* shader = nullptr;
-    if (opening) {
-        // The world outside the lens, all of it covered: left sharp where it cannot be softened.
+    if (covered) {
+        // Left sharp where it cannot be softened.
         shader = Shader(device);
         view = SecondView::Latest();
         soft = shader != nullptr ? Soften(device, view) : nullptr;
-        constants[1] = opening->x;
-        constants[2] = opening->y;
-        constants[3] = opening->radius;
     } else if (g_softness > 0.0f && (shader = g_shader.Get(device)) != nullptr) {
         // The scope coming up or going down: the unzoomed world as drawn, softened by as much.
         IDirect3DSurface9* target = nullptr;
@@ -157,15 +153,15 @@ void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
             AimingOverhaul::Release(target);
         }
         view = soft;
-        constants[4] = 1.0f;
-        constants[5] = Ease(g_softness);
+        soften[0] = 1.0f;
+        soften[1] = Ease(g_softness);
     }
     if (shader == nullptr || view == nullptr) {
         return;
     }
 
     ScreenDraw draw(device, 0, 2);
-    device->SetPixelShaderConstantF(0, constants, 2);
+    device->SetPixelShaderConstantF(1, soften, 1);
     device->SetTexture(0, soft != nullptr ? soft : view);
     device->SetTexture(1, view);
     draw.Linear(0);

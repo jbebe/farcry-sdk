@@ -1,5 +1,5 @@
-// The sway down the sights, dirt in the eye, being hit and each weapon's shot shake, and the window
-// and file they are kept in. See tuning.h.
+// The sway down the sights, dirt in the eye, being hit, and each weapon's place and shot shake, and
+// the window and file they are kept in. See tuning.h.
 #include "tuning.h"
 
 #include "dirt.h"
@@ -93,6 +93,8 @@ namespace {
     HealthLook g_health;
 
     constexpr Parameter<Values> kParameters[] = {
+        {"HipEyeAhead", "Eye forward at the hip", &Values::hipEyeAhead, -0.2f, 0.2f, "%.3f m"},
+        {"AimEyeAhead", "Eye forward down the sights", &Values::aimEyeAhead, -0.3f, 0.3f, "%.3f m"},
         {"KickPerImpulse", "Single shot kick", &Values::kickPerImpulse, 0.0f, 0.6f,
          "%.3f deg per N s"},
         {"KickTime", "Single shot time", &Values::kickTime, 0.05f, 1.0f, "%.2f s"},
@@ -136,6 +138,12 @@ namespace {
         return base;
     }
 
+    // `base` with the eye `ahead` metres forward of the game's hold down the iron sights.
+    constexpr Values Sights(Values base, float ahead) {
+        base.aimEyeAhead = ahead;
+        return base;
+    }
+
     // A weapon the window lists: its section in the file, its archetype under weapons or
     // DLC1Weapons, which its variants are named under too, its values until the file gives it its
     // own, whether it is held in one hand, and whether that hand is the right at the side of the view.
@@ -148,33 +156,39 @@ namespace {
     };
 
     constexpr Weapon kWeapons[] = {
-        {"Makarov", "Secondary.Makarov", SingleShot(Values{}, 0.016f, 0.5f, 0.27f), false, true},
-        {"6P9", "Secondary.SilencedMakarov_6P9", SingleShot(Values{}, 0.012f, 0.5f, 0.26f), false, true},
-        {"Star .45", "Secondary.Star45", SingleShot(Values{}, 0.027f, 1.0f, 0.33f), false, true},
-        {"Eagle .50", "Secondary.DesertEagle", SingleShot(Values{}, 0.042f, 2.4f, 0.52f), false, true},
-        {"MAC-10", "Secondary.MAC10", FullAuto(kLongGun, 8.8f, 0.064f, 2.1f), true, true},
-        {"Uzi", "Secondary.Uzi", FullAuto(kLongGun, 3.5f, 0.04f, 1.6f), true, true},
+        {"Makarov", "Secondary.Makarov", Sights(SingleShot(Values{}, 0.016f, 0.5f, 0.27f), 0.0629f), false, true},
+        {"6P9", "Secondary.SilencedMakarov_6P9", Sights(SingleShot(Values{}, 0.012f, 0.5f, 0.26f), 0.0633f), false,
+         true},
+        {"Star .45", "Secondary.Star45", Sights(SingleShot(Values{}, 0.027f, 1.0f, 0.33f), 0.0389f), false, true},
+        {"Eagle .50", "Secondary.DesertEagle", Sights(SingleShot(Values{}, 0.042f, 2.4f, 0.52f), -0.0004f), false,
+         true},
+        {"MAC-10", "Secondary.MAC10", Sights(FullAuto(kLongGun, 8.8f, 0.064f, 2.1f), -0.0898f), true, true},
+        {"Uzi", "Secondary.Uzi", Sights(FullAuto(kLongGun, 3.5f, 0.04f, 1.6f), -0.089f), true, true},
         {"MP5", "Primary.MP5", FullAuto(kLongGun, 2.4f, 0.021f, 0.8f)},
-        {"AK-47", "Primary.AK47", FullAuto(kLongGun, 1.5f, 0.03f, 1.5f)},
-        {"FAL", "Primary.FNFAL", FullAuto(kLongGun, 1.7f, 0.037f, 2.0f)},
-        {"G3", "Primary.G3KA4", FullAuto(kLongGun, 2.4f, 0.033f, 1.7f)},
+        {"AK-47", "Primary.AK47", Sights(FullAuto(kLongGun, 1.5f, 0.03f, 1.5f), 0.0283f)},
+        {"FAL", "Primary.FNFAL", Sights(FullAuto(kLongGun, 1.7f, 0.037f, 2.0f), -0.0168f)},
+        {"G3", "Primary.G3KA4", Sights(FullAuto(kLongGun, 2.4f, 0.033f, 1.7f), 0.0993f)},
         {"AR-16", "Primary.M16", FullAuto(kLongGun, 2.0f, 0.022f, 1.0f)},
-        {"Homeland 37", "Primary.Ithaca", SingleShot(kShotgun, 0.044f, 2.9f, 0.64f)},
+        {"Homeland 37", "Primary.Ithaca", Sights(SingleShot(kShotgun, 0.044f, 2.9f, 0.64f), -0.1246f)},
         {"SPAS-12", "Primary.SPAS12", SingleShot(kShotgun, 0.04f, 2.9f, 0.64f)},
-        {"USAS-12", "Primary.USAS12", FullAuto(kShotgun, 0.8f, 0.041f, 2.9f)},
+        {"USAS-12", "Primary.USAS12", Sights(FullAuto(kShotgun, 0.8f, 0.041f, 2.9f), 0.1017f)},
         {"Sawed-off shotgun", "DLC1.SawedOffShotgun", SingleShot(kShotgun, 0.039f, 2.6f, 0.59f)},
         {"Silenced shotgun", "DLC1.SilencedShotgun", SingleShot(kShotgun, 0.038f, 2.5f, 0.56f)},
         {"Dart Rifle", "Special.Dart_Rifle", kLongGun},
         {"M1903", "Special.M1903", SingleShot(kLongGun, 0.028f, 2.1f, 0.49f)},
         {"Dragunov", "Primary.Dragunov", SingleShot(kLongGun, 0.026f, 2.0f, 0.48f)},
         {"AS50", "Primary.AS50", SingleShot(kLongGun, 0.056f, 4.8f, 1.0f)},
-        {"M249", "Special.M249_Saw", FullAuto(kLongGun, 0.3f, 0.008f, 1.0f)},
-        {"PKM", "Special.PKM", FullAuto(kLongGun, 0.6f, 0.02f, 2.0f)},
-        {"M79", "Secondary.M79"},
+        {"M249", "Special.M249_Saw", Sights(FullAuto(kLongGun, 0.3f, 0.008f, 1.0f), 0.05f)},
+        {"PKM", "Special.PKM", Sights(FullAuto(kLongGun, 0.6f, 0.02f, 2.0f), 0.1038f)},
+        {"M79", "Secondary.M79", Sights(Values{}, -0.0696f)},
         {"MGL-140", "Primary.MGL140"},
         {"RPG-7", "Special.RPG7"},
         {"Carl Gustaf", "Special.Carl_Gustaf"},
         {"Crossbow", "DLC1.Crossbow"},
+        {"LPO-50", "Special.LPO50"},
+        {"Flare gun", "Special.Flare_Gun", Sights(Values{}, -0.0437f)},
+        {"Mortar", "Special.Mortar"},
+        {"Machete", "HandToHand"},
     };
 
     // A set for each weapon in kWeapons, in its order, then one for the weapons it leaves out.
@@ -409,7 +423,7 @@ void AimingOverhaul::Tuning::DrawWindow(void*) {
     }
     ImGui::SetItemTooltip("Shows a health level whatever the player's health, until Health is picked.");
 
-    ImGui::SeparatorText("Shot shake");
+    ImGui::SeparatorText("Each weapon");
     if (g_inHand != g_followed) {
         g_followed = g_inHand;
         g_edited = g_followed;

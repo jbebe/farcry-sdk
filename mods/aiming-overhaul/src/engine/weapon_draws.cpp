@@ -164,30 +164,23 @@ namespace {
     // x, y, z and w: the view's rotation times the projection.
     constexpr UINT kPlacingRegister = 0;
 
-    // Whether the gun is drawn at the unzoomed field of view, the vertical scale its projection had
-    // last unzoomed, past kZoomed times which it counts as zoomed, the last frame drawn zoomed so,
-    // and how far the gun is moved.
+    // Whether the gun is drawn at the aim's field of view; the last frame the world drew zoomed past
+    // kZoomed times the aim's vertical scale; and how far the gun is moved.
     std::atomic<bool> g_wideGun{false};
-    float g_wideScale = 0.0f;
     constexpr float kZoomed = 1.05f;
     uint32_t g_zoomedFrame = AimingOverhaul::Frame::kNever;
     float g_wideShift[3] = {};
 
-    // Notes whether `frame` draws the gun, and so the world, zoomed past its unzoomed field of view
-    // while a gun to be drawn wide is in hand.
+    // Notes whether `frame` draws the gun, and so the world, zoomed past the aim's field of view while
+    // a gun to be drawn wide is in hand.
     void NoteZoom(uint32_t frame, const Projection& projection) {
-        if (!g_wideGun) {
-            return;
-        }
-        if (g_wideScale <= 0.0f || projection.verticalScale < g_wideScale * kZoomed) {
-            g_wideScale = projection.verticalScale;
-        } else {
+        if (g_wideGun && projection.verticalScale > AimingOverhaul::Aim::AimScaleY() * kZoomed) {
             g_zoomedFrame = frame;
         }
     }
 
     // For a gun drawn wide under a zoomed world: moves it by g_wideShift and scales clip space's x
-    // and y back to the unzoomed field of view, keeping the engine's four registers in `rows`, and
+    // and y back to the aim's field of view, keeping the engine's four registers in `rows`, and
     // `projection` with them. False where nothing was changed.
     bool Widen(IDirect3DDevice9* device, Projection& projection, float rows[16]) {
         if (g_zoomedFrame != AimingOverhaul::Frame::Number()) {
@@ -196,7 +189,8 @@ namespace {
         if (FAILED(device->GetVertexShaderConstantF(kPlacingRegister, rows, 4))) {
             return false;
         }
-        const float widen = g_wideScale / projection.verticalScale;
+        const float wideScale = AimingOverhaul::Aim::AimScaleY();
+        const float widen = wideScale / projection.verticalScale;
         float wider[16];
         for (int i = 0; i < 4; i++) {
             const float* row = rows + 4 * i;
@@ -209,7 +203,7 @@ namespace {
             wider[4 * i + 3] = moved * scale;
         }
         device->SetVertexShaderConstantF(kPlacingRegister, wider, 4);
-        projection.verticalScale = g_wideScale;
+        projection.verticalScale = wideScale;
         return true;
     }
 
@@ -317,7 +311,7 @@ namespace {
             g_lastFrame = frame;
             g_lastPass = AimingOverhaul::Frame::PassSerial();
         }
-        if (g_listener.beforeDraw(device, {startIndex, squeezed})) {
+        if (g_listener.beforeDraw(device, {startIndex, primitiveCount, numVertices, squeezed})) {
             drawn = draw();
         }
         if (widened) {

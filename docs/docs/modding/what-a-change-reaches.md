@@ -395,6 +395,8 @@ reason is known, the linked page has it.
   engine's own and an injector's shaders.
 - **A device reset** frees `D3DPOOL_DEFAULT` resources.
 - **Foliage in rays and camera booms**: leaves and swaying trunks come in and out of a ray's reach.
+- **What crosses a ray's reach for a moment** and is gone: whatever the ray moved has to come back
+  once the ray finds nothing, however little it moved.
 - **The player camera's field of view** at `+0x108`, changed after the engine works it out: the
   scene camera takes it that frame, so every pass drawn from it does too, the sky, grass and lens
   flare among them, and so does what another mod draws from the camera (a scope's second view, a

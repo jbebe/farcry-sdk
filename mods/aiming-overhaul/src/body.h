@@ -26,6 +26,11 @@ inline Offset operator+(const Offset& a, const Offset& b) {
             a.right + b.right, a.ahead + b.ahead, a.up + b.up};
 }
 
+inline Offset operator*(const Offset& a, float share) {
+    return {a.yaw * share,   a.pitch * share, a.roll * share,
+            a.right * share, a.ahead * share, a.up * share};
+}
+
 // The gun turned `yaw` left and `pitch` up about its own middle, its muzzle one way and its stock the
 // other, rather than swung about the shoulders.
 Offset AboutGun(float yaw, float pitch);

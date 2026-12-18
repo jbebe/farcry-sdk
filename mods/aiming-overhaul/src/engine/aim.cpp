@@ -94,8 +94,15 @@ namespace {
     AimingOverhaul::Aim::FrameFn g_frame = nullptr;
     AimingOverhaul::Aim::FollowWeaponFn g_followWeapon = nullptr;
     AimingOverhaul::Aim::PlacedFn g_placed = nullptr;
+    // Every gun's aimed field of view, 74 degrees across a 16:9 screen, as a vertical scale, so a
+    // scope's lens fills the same share of the screen's height on any screen.
+    constexpr float kAimScaleY = 2.3592f;
+    // The share of the raise by which the view is at the aim's field of view: the engine's weight
+    // jumps to one from about 0.85 as a scope's sight picture comes up.
+    constexpr float kAimedAt = 0.85f;
     std::atomic<bool> g_zoomAtOnce{true};
-    std::atomic<float> g_scopeView{1.0f};
+    std::atomic<float> g_unaimedScale{0.0f};
+    std::atomic<float> g_raised{0.0f};
     std::atomic<bool> g_ironsightZoom{true};
     // Whether the gun's iron-sight flag started the iron-sight field of view under way.
     bool g_gunSights = false;
@@ -235,34 +242,42 @@ namespace {
         g_addedTo = camera;
     }
 
-    // The field of view worked out again: with a scope's magnification wholly in while its sight
-    // picture is up and wholly out while it is not, so that it never eases in over the raise, the
-    // view easing instead to the scope view's field of view; and with no iron-sight zoom at all for a
-    // gun where that is switched off.
+    // The field of view worked out again: every gun's sights ease the view to the one aim's field of
+    // view, or keep it unaimed where the iron-sight zoom is switched off, and a scope's magnification
+    // is wholly in while its sight picture is up and wholly out while it is not.
     void Rezoom(uint8_t* camera, uint8_t* pawn) {
         uint8_t* data = AimingOverhaul::Pawn::Data(pawn);
         uint8_t* weapon = g_equippedWeapon(data + kInventory);
-        if (Field<float>(data, kIronsightWeight) <= 0.0f) {
+        const float raised = (std::min)(1.0f, Field<float>(data, kIronsightWeight) / kAimedAt);
+        g_raised = (std::max)(raised, 0.0f);
+        if (raised <= 0.0f) {
             g_gunSights = false;
             return;
         }
         g_gunSights |= AimingOverhaul::Pawn::Is(pawn, AimingOverhaul::Pawn::kIronsight);
         const bool scope = HasScope(weapon);
-        if (!scope && (g_ironsightZoom || !g_gunSights)) {
+        if (!scope && !g_gunSights) {
             return;
         }
         const float base = Field<float>(camera, kBaseFov);
         const float scoped = Field<float>(data, Dunia::CPawn::kIronsightFieldOfView);
-        float fov = base;
-        fov += (Field<float>(data, kOtherFov) - fov) * Field<float>(data, kOtherWeight);
         if (scope) {
             g_magnification = std::tan(0.5f * base) / std::tan(0.5f * scoped);
             if (!g_zoomAtOnce) {
                 return;
             }
-            const float view = 2.0f * std::atan(std::tan(0.5f * fov) * g_scopeView);
-            fov += (view - fov) * Field<float>(data, kIronsightWeight);
-            fov += (scoped - fov) * (SightPictureUp(weapon, data) ? 1.0f : 0.0f);
+        }
+        float fov = base;
+        fov += (Field<float>(data, kOtherFov) - fov) * Field<float>(data, kOtherWeight);
+        const float unaimed = g_unaimedScale;
+        if ((scope || g_ironsightZoom) && unaimed > 0.0f) {
+            // The scale on screen goes as one over the tangent of half the angle, whichever way the
+            // engine fits the angle to a wide screen.
+            const float view = 2.0f * std::atan(std::tan(0.5f * fov) * unaimed / AimingOverhaul::Aim::AimScaleY());
+            fov += (view - fov) * raised;
+        }
+        if (scope && SightPictureUp(weapon, data)) {
+            fov = scoped;
         }
         Field<float>(camera, kFov) = fov + Field<float>(camera, kFovNoise);
     }
@@ -328,8 +343,16 @@ void AimingOverhaul::Aim::SetZoomAtOnce(bool atOnce) {
     g_zoomAtOnce = atOnce;
 }
 
-void AimingOverhaul::Aim::SetScopeView(float ratio) {
-    g_scopeView = ratio;
+void AimingOverhaul::Aim::SetUnaimedScale(float scaleY) {
+    g_unaimedScale = scaleY;
+}
+
+float AimingOverhaul::Aim::AimScaleY() {
+    return (std::max)(kAimScaleY, g_unaimedScale.load());
+}
+
+float AimingOverhaul::Aim::Raised() {
+    return g_raised;
 }
 
 void AimingOverhaul::Aim::SetIronsightZoom(bool enabled) {

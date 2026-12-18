@@ -243,6 +243,9 @@
             <object type="AimingOverhaul.ScopeOcularRadius">
               <value name="Float" type="Float">0.0121</value>
             </object>
+            <object type="AimingOverhaul.ScopeFree">
+              <value name="Int" type="Int32">1</value>
+            </object>
             <object type="AimingOverhaul.Weight">
               <value name="Float" type="Float">4.0</value>
             </object>

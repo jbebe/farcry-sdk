@@ -4,11 +4,13 @@
 #include "engine/aim.h"
 #include "engine/pawn.h"
 #include "engine/skeleton.h"
+#include "eyepiece.h"
 #include "fcse_api.h"
 #include "inertia.h"
 #include "inspect.h"
 #include "lean.h"
 #include "math3.h"
+#include "place.h"
 #include "ready.h"
 #include "recoil.h"
 #include "shot_shake.h"
@@ -487,10 +489,12 @@ AimingOverhaul::Body::Offset AimingOverhaul::Body::AboutEye(float pitch) {
 }
 
 void AimingOverhaul::Body::Follow(uint8_t* pawn) {
-    // The arms reach for the gun, shoulders kept, while it is held up to be looked at.
+    // The arms reach for the gun, shoulders kept, while it is held up to be looked at; and hold it
+    // still to the eye down a scope held so.
     const Pose pose = {Lean::Posed(),
-                       Ready::Posed() + Wall::Posed() + Inspect::Posed() + Inertia::Posed() + Recoil::Posed() +
-                           ShotShake::Posed() + SightPitch::Posed(),
+                       (Place::Posed() + Ready::Posed() + Wall::Posed() + Inspect::Posed() + Inertia::Posed() +
+                        Recoil::Posed() + ShotShake::Posed() + SightPitch::Posed()) *
+                           (1.0f - Eyepiece::Held()),
                        Inspect::Blocked()};
     uint8_t* skeleton = Skeleton::Of(pawn, !(pose == g_poses[g_current]));
     if (skeleton != g_skeleton) {

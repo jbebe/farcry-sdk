@@ -6,6 +6,10 @@ Notable changes to Aiming Overhaul, loosely following
 ## [Unreleased]
 
 ### Added
+- **Guns held alike.** Down the iron sights your cheek rests on the stock at the same distance
+  from the butt on every rifle, with pistols at the same arm's length, and scopes keep your eye
+  behind the lens. At the hip each gun sits as near as suits it. The guns move, never your eye, so
+  you stand as tall as the game made you. Its own setting, Guns held alike.
 - **An inspect pose for Weapon Customization's selector.** While the accessory selector is open the gun
   comes up held across the view, muzzle left, its left side and top toward you, your arms bending at
   the elbows to hold it with the shoulders kept, the game's own idle animation held off, and fire and
@@ -34,16 +38,25 @@ Notable changes to Aiming Overhaul, loosely following
 
 ### Changed
 - **Scopes in the glass.** Down a scope the gun stays in view at your eye, and the magnified view
-  shows only in the scope's lens, with its reticle, the lens half the screen's height on every
+  shows only in the scope's lens, with its reticle, the lens 35% of the screen's height on every
   scope; around it the view is unmagnified, and the world and the gun are softly out of focus, the
   eye focused on the distance. While the scope comes up you see only its dark tube and the view
-  goes slowly out of focus, and the picture opens from its middle as your eye settles behind the
-  lens; lowering it, the view comes back into focus, with no frame of the magnified world over the
-  whole screen. A shot throws the gun back and your
-  head rides with it. A fitted laser's dot shows in the lens. This replaces the black eyepiece drawn
-  over a zoomed view, on every magnifying scope; the holographic sight is unchanged. The zoomed
-  world is drawn only where the lens shows it, so it costs no more than it must. One setting,
-  Scope in the glass, takes the place of Scope eyepiece and Scope surroundings.
+  goes slowly out of focus, already soft enough as the lens opens that you don't see the view behind
+  it change, and the picture opens from its middle as your eye settles behind the lens; lowering it,
+  the view comes back into focus, with no frame of the magnified world over the whole screen. The
+  picture holds still on the scope's glass anywhere in the world. A sniper's scope is held still to
+  your eye and moves only with your breath and sway; the AR-16's short scope moves with the gun, so
+  in full auto it shakes off your eye and darkens, its picture follows where it points, and the
+  shots go there. A shot throws the gun back and your head rides with it. A fitted laser's dot
+  shows in the lens. This replaces the black eyepiece drawn over a zoomed view, on every magnifying
+  scope; the holographic sight is unchanged. The zoomed world is drawn only where the lens shows it,
+  so it costs no more than it must. One setting, Scope in the glass, takes the place of Scope
+  eyepiece and Scope surroundings.
+- **One field of view for aiming.** Every gun aims at the same field of view, 74 degrees across a
+  16:9 screen, down its iron sights, a holographic sight and around a scope's lens, instead of each
+  gun's own. Iron sight zoom off still keeps your own field of view down iron sights.
+- **Scopes have solid glass.** A scope's lenses are dark coated glass with a faint reflection
+  instead of see-through, so a scope at the hip no longer looks hollow.
 - **A scope's lost iron-sight effect and spread are decided in the plugin.** The scoped guns lose
   them while their scope is drawn, as before, and the weapon data keeps the game's own values, so
   the same gun on its iron sights has them back. A scoped shot has no spread from the moment the
@@ -62,6 +75,9 @@ Notable changes to Aiming Overhaul, loosely following
   like the rifles.
 
 ### Fixed
+- **A gun brushed by something comes back up.** When something passed close in front for a moment,
+  the gun near walls could swing down a little and stay down for good. It now comes back up once
+  nothing is in its way.
 - **A mounted gun is left with the key that mounts it.** After rebinding Interact, a mounted gun
   could still only be left, and a downed buddy healed, with F. Both now follow Interact.
 - **Hits in a row keep the view dark.** A hit while the view was still dark from the last one

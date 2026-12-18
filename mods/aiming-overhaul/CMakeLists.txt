@@ -72,6 +72,8 @@ add_library(AimingOverhaul SHARED
   "src/body.cpp"
   "src/breath.cpp"
   "src/eyepiece.cpp"
+  "src/gun_pose.cpp"
+  "src/place.cpp"
   "src/heart.cpp"
   "src/holo.cpp"
   "src/health.cpp"

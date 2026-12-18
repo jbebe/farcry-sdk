@@ -16,6 +16,9 @@ struct Scope {
     // the scope's axis, and its radius. A radius of nought is no lens.
     float ocular[3];
     float ocularRadius;
+    // Whether the gun moves on its own down the scope, as a short carbine scope is held, rather than
+    // being held still to the eye, as a sniper's is.
+    bool free = false;
     // Whether the sight is seen through: a holographic sight fitted to the gun, drawn as a reticle
     // in `window` while the gun stays drawn.
     bool holo = false;

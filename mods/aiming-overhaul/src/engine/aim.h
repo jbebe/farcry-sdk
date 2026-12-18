@@ -112,11 +112,19 @@ void Forward(float out[3]);
 // over the raise, so the view outside the lens keeps the field of view it eased to.
 void SetZoomAtOnce(bool atOnce);
 
-// With the magnification at once, the field of view the view eases to as a scope comes up, as the
-// tangent of half of it over that of the field of view unaimed; one keeps the unaimed one.
-void SetScopeView(float ratio);
+// From the render thread while not aiming: the camera's vertical scale unaimed.
+void SetUnaimedScale(float scaleY);
 
-// Whether the view zooms in down a gun's iron sights, as the game does. A scope is not affected.
+// The vertical scale every gun is aimed at, down its sights and around a scope's lens: one over
+// the tangent of half the angle up, never wider than the view unaimed.
+float AimScaleY();
+
+// How far the sights are raised, nought to one, as far as the view has eased to the aim's field of
+// view; from any thread.
+float Raised();
+
+// Whether the view eases to the aim's field of view down a gun's iron sights; off, it keeps the field
+// of view unaimed. A scope always eases to it.
 void SetIronsightZoom(bool enabled);
 
 }

@@ -1,6 +1,6 @@
-// The sight's window is the gun's root matrix applied to the window's corners on the game
-// thread, and projected with the camera the frame is drawn with. The dot is the view's own direction,
-// the screen's middle.
+// The sight's window is the window's corners placed off the camera from the gun as its colour pass drew
+// it, and projected with the camera the frame is drawn with. The dot is the view's own direction, the
+// screen's middle.
 #include "holo.h"
 
 #include "engine/aim.h"
@@ -10,6 +10,7 @@
 #include "engine/screen_draw.h"
 #include "engine/shader.h"
 #include "eyepiece.h"
+#include "gun_pose.h"
 #include "laser.h"
 #include "math3.h"
 
@@ -48,6 +49,16 @@ namespace {
 
     // The nearest the window's corners are drawn to the camera's plane, in metres.
     constexpr float kNearest = 0.02f;
+
+    // The window's corners in the gun's model space.
+    void Corners(const AimingOverhaul::Scopes::Scope::Window& w, float corners[4][3]) {
+        const float sides[4][2] = {{-1.0f, 1.0f}, {1.0f, 1.0f}, {1.0f, -1.0f}, {-1.0f, -1.0f}};
+        for (int i = 0; i < 4; i++) {
+            corners[i][0] = w.x + sides[i][0] * w.halfWidth;
+            corners[i][1] = w.y;
+            corners[i][2] = w.z + sides[i][1] * w.halfHeight;
+        }
+    }
 
     // Works out what the window puts on the screen; false when a corner is behind the camera.
     bool Place(const AimingOverhaul::Frame::Camera& camera, const Window& window, Placed& placed) {
@@ -100,13 +111,8 @@ void AimingOverhaul::Holo::OnCameraPlaced(const float eye[3], const float forwar
         g_windows.Clear();
         return;
     }
-    const Scopes::Scope::Window& w = scope->window;
-    const float corners[4][3] = {
-        {w.x - w.halfWidth, w.y, w.z + w.halfHeight},
-        {w.x + w.halfWidth, w.y, w.z + w.halfHeight},
-        {w.x + w.halfWidth, w.y, w.z - w.halfHeight},
-        {w.x - w.halfWidth, w.y, w.z - w.halfHeight},
-    };
+    float corners[4][3];
+    Corners(scope->window, corners);
     Window window;
     std::copy(eye, eye + 3, window.eye);
     std::copy(forward, forward + 3, window.forward);
@@ -115,12 +121,28 @@ void AimingOverhaul::Holo::OnCameraPlaced(const float eye[3], const float forwar
     }
     g_windows.Push(window);
 }
+
 void AimingOverhaul::Holo::OnComposite(IDirect3DDevice9* device, IDirect3DSurface9*) {
     const Scopes::Scope* scope = Scopes::InHand();
+    if (scope == nullptr || !scope->holo) {
+        return;
+    }
+    // Off the camera from the gun as drawn, or failing that, in the world as the game thread found it.
+    Frame::Camera camera = Frame::WorldCamera();
     Window window;
+    GunPose::Pose pose;
+    if (GunPose::Drawn(pose)) {
+        float corners[4][3];
+        Corners(scope->window, corners);
+        for (int i = 0; i < 4; i++) {
+            GunPose::ToWorld(pose, corners[i], window.corners[i]);
+        }
+        std::fill(camera.position, camera.position + 3, 0.0f);
+    } else if (!g_windows.Nearest(camera, window)) {
+        return;
+    }
     Placed placed;
-    if (scope == nullptr || !scope->holo || !g_windows.Nearest(Frame::WorldCamera(), window) ||
-        !Place(Frame::WorldCamera(), window, placed)) {
+    if (!Place(camera, window, placed)) {
         return;
     }
     IDirect3DPixelShader9* shader = g_shader.Get(device);

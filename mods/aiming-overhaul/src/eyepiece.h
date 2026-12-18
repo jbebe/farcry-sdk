@@ -1,5 +1,5 @@
-// A magnifying scope seen as in life: the gun stays drawn at the unzoomed field of view, and the game's
-// own zoomed view shows only inside the scope's ocular, through its glass, under its reticle, the eye
+// A magnifying scope seen as in life: the gun stays drawn at the aim's field of view, and the game's own
+// zoomed view shows only inside the scope's ocular, through its glass, under its reticle, the eye
 // settled behind the lens.
 #pragma once
 
@@ -13,9 +13,11 @@
 namespace AimingOverhaul::Eyepiece {
 
 // The lens on screen: its centre off the screen's, x right and y down, and its radius, in screen
-// heights; it shows the zoomed view's middle, where a shot goes, at its centre. Then how far the eye
-// is off the scope's exit pupil, right and down, in the pupil's radii, and what the world camera's
-// scale is multiplied by to draw as the gun is drawn, unzoomed.
+// heights. Then how far the eye is off the scope's exit pupil, right and down, in the pupil's radii,
+// and what the world camera's scale is multiplied by to draw as the gun is drawn, at the aim's field
+// of view. The lens shows at its centre the zoomed world at `picture`, off the screen's centre in
+// screen heights: the view's middle, where a shot goes, unless the gun moves its scope `free`ly, when
+// it is where the scope points.
 struct Opening {
     float x;
     float y;
@@ -23,6 +25,9 @@ struct Opening {
     float eyeOffX;
     float eyeOffY;
     float widen;
+    float pictureX = 0.0f;
+    float pictureY = 0.0f;
+    bool free = false;
 };
 
 // An illuminated reticle's light: how much it spreads around its strokes, and how far their insides
@@ -39,6 +44,14 @@ IDirect3DTexture9* ReticleFor(IDirect3DDevice9* device, const Scopes::Scope& sco
 bool LensCarried();
 bool KeepsSwap(const uint8_t* weapon);
 
+// Game thread: how far a scope held to the eye is up, nought to one, which holds the gun still in the
+// arms; nought for a scope the gun moves freely.
+float Held();
+
+// Game thread: whether a scope the gun moves freely is up, so its shots leave along the barrel, where
+// it points.
+bool FreeUp();
+
 // Game thread, once the camera is placed: finds the lens on the gun, and settles the eye behind it.
 void OnCameraPlaced(const float eye[3], const float forward[3]);
 
@@ -49,8 +62,12 @@ void Refollow();
 // anything is laid over it.
 void BeforeColour(IDirect3DDevice9* device);
 
-// As the gun's colour pass ends: the lens's picture through its glass, over the gun's own lens.
+// As the gun's colour pass ends: the lens measured from the gun as drawn, and its picture through its
+// glass over the gun's own lens.
 void OnGunPass(const Frame::Pass& pass);
+
+// Whether the lens opens this frame, its zoomed world copied; known as the gun's colour pass begins.
+bool Opened();
 
 // The reticle over the finished frame.
 void OnComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame);

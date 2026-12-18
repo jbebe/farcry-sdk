@@ -33,8 +33,9 @@ bool Carried();
 void OnCameraPlaced(const float eye[3], const float forward[3]);
 
 // Moves a first-person shot the bullet strategy `strategy` sets up to leave from the muzzle along the
-// barrel, with the spread the game gave it; false, and nothing moved, where the laser is not on its
-// gun. `look` is the unit direction the game's shot starts from, before its spread.
+// barrel, with the spread the game gave it; false, and nothing moved, where neither the laser is on
+// its gun nor a scope the gun moves freely is up. `look` is the unit direction the game's shot starts
+// from, before its spread.
 bool MoveShot(uint8_t* strategy, const float look[3], float origin[3], float direction[3]);
 
 // Over the finished frame: the dot, and the beam.

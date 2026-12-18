@@ -214,6 +214,18 @@ plus the arms, which are drawn but land off screen.
   and the generic `aaa.fx` among them, project through `ViewRotProjectionMatrix` at `c0`, one register
   for each of clip space's x, y, z and w. Changing `c8` for a draw moves nothing; changing `c0` and
   `c1` scales or shifts it in clip space.
+- **The first-person gun's vertex shader places a part off the camera in fractions.** A point `p`
+  of a part goes to `c0`..`c3` applied to `(T − c45) − c59 + c77 + R·p`: `c45` the camera's place,
+  `c59` its fraction (`CameraPositionFractions`), `c71`..`c73` the part's world matrix, each register
+  a row of `R` with that coordinate of `T` in `w`, and `c77` the part's own fraction
+  (`WorldPositionFractions`); `p` is the vertex decompressed by `c78` (`x` + `y`·the stored
+  position). The arms' skinned shader adds the same two fractions to the body's matrix at `c218`..`c220`
+  (its fraction `c225`). With both fractions the gun holds still against the camera far out in a
+  world, where the world's floats step by 0.12 mm at 1,400 m and 0.24 mm at 3,500 m. Each of the gun's
+  parts has its own `T` off the gun's root bone, constant in the part's axes, which lie along the
+  root's to within 0.0001. These registers hold in the colour pass; the gun's depth pass draws with
+  another shader. (Disassembled from the shaders bound, and measured against the root bone frame by
+  frame in world 1; GOG v1.03.)
 - **A user clip plane cuts the scope by distance.** Given in clip space as (0, 0, −1, d), with d the
   stored depth `c10.z·c11.z + c10.w / metres` of a distance, it keeps what lies nearer than that
   distance, in both the depth and the colour pass.

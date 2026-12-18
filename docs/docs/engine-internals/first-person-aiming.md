@@ -108,7 +108,8 @@ properties: its `fIronsightTransitionTime`, its transition curve, and its `fIron
 in the weapon's properties). A scoped weapon's zoom is that same transition, so the whole view zooms
 in as the scope comes up. The field of view is copied once, at `OnEquip`, into the transition's
 `+0x1C` (the pawn data's `+0xF4`), and `UpdateCurrentFOV` reads it from there every frame
-(RE-verified).
+(RE-verified). Raising a scope, the iron-sight weight climbs to about 0.85 and jumps to one in the
+frame the scope's sight picture comes up (seen in game on the Dragunov and the M16, GOG v1.03).
 
 `Update` then hands `+0x108` to the scene camera at `+0x28`, and the unaimed `+0x70` as its typical
 field of view at `+0x30`. A debug field of view at `+0x10C` takes both instead while it is above

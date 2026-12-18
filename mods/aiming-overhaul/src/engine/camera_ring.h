@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 
 namespace AimingOverhaul {
 
@@ -31,19 +32,34 @@ public:
         }
     }
 
-    // Render thread: the entry found nearest the camera the frame is drawn with; false for none.
-    bool Nearest(const Frame::Camera& camera, T& out) const {
+    // Render thread: the entry found nearest the camera the frame is drawn with, and if asked how far
+    // its camera is from the frame's and how far the next nearest one's is, infinite for none; false
+    // for none.
+    bool Nearest(const Frame::Camera& camera, T& out, float* apart = nullptr, float* runnerUp = nullptr) const {
         Ring ring;
         if (camera.frame != Frame::Number() || !m_published.Latest(ring) || ring.count == 0) {
             return false;
         }
+        float nearest = Apart(ring.items[0], camera);
+        float next = std::numeric_limits<float>::infinity();
         size_t best = 0;
         for (size_t i = 1; i < ring.count; i++) {
-            if (Apart(ring.items[i], camera) < Apart(ring.items[best], camera)) {
+            const float distance = Apart(ring.items[i], camera);
+            if (distance < nearest) {
+                next = nearest;
+                nearest = distance;
                 best = i;
+            } else {
+                next = (std::min)(next, distance);
             }
         }
         out = ring.items[best];
+        if (apart != nullptr) {
+            *apart = nearest;
+        }
+        if (runnerUp != nullptr) {
+            *runnerUp = next;
+        }
         return true;
     }
 

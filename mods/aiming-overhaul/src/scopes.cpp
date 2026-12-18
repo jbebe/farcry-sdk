@@ -34,6 +34,9 @@ namespace {
         data->GetFloat(entity, "AimingOverhaul.ScopeOcularY", &scope.ocular[1]);
         data->GetFloat(entity, "AimingOverhaul.ScopeOcularZ", &scope.ocular[2]);
         data->GetFloat(entity, "AimingOverhaul.ScopeOcularRadius", &scope.ocularRadius);
+        int32_t free = 0;
+        data->GetInt(entity, "AimingOverhaul.ScopeFree", &free);
+        scope.free = free != 0;
         int32_t holo = 0;
         data->GetInt(entity, "AimingOverhaul.Holo", &holo);
         scope.holo = holo != 0;
