@@ -83,6 +83,11 @@ namespace {
             }
         }
     };
+
+    // How far the upper body slides to the side, in metres, right positive, as it bends by `angle`.
+    float SlideFor(float angle) {
+        return angle / kMostBend * kMostSlide;
+    }
 }
 
 void AimingOverhaul::Lean::OnSignal(uint32_t signal) {
@@ -146,8 +151,4 @@ void AimingOverhaul::Lean::Apply(float* model, const float pivot[3], Bend bend) 
         place[k] += pivot[k];
     }
     place[0] += SlideFor(bend.angle);
-}
-
-float AimingOverhaul::Lean::SlideFor(float angle) {
-    return angle / kMostBend * kMostSlide;
 }

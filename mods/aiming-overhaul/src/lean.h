@@ -34,7 +34,4 @@ Bend Posed();
 // Bends a posed matrix about `pivot`, the spine's unbent place, and slides it.
 void Apply(float* model, const float pivot[3], Bend bend);
 
-// How far the upper body slides to the side, in metres, right positive, as it bends by `angle`.
-float SlideFor(float angle);
-
 }

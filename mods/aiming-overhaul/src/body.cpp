@@ -453,12 +453,10 @@ namespace {
         }
         std::copy_n(Skeleton::At(skeleton, g_camera).model, 16, out.camera);
         if (out.pose.bend.angle != 0.0f) {
-            // The spine's place before the bend, which turns it about that place but slides it.
+            // The spine's place before the bend: the animation's own, where the bone still holds the pose.
             const float* spine = Skeleton::At(skeleton, g_spine).model;
-            std::copy_n(spine + 12, 3, out.pivot);
-            if (StillWritten(g_spine, spine)) {
-                out.pivot[0] -= AimingOverhaul::Lean::SlideFor(out.pose.bend.angle);
-            }
+            const float* unbent = StillWritten(g_spine, spine) ? g_animated[g_spine].data() : spine;
+            std::copy_n(unbent + 12, 3, out.pivot);
             AimingOverhaul::Lean::Apply(out.camera, out.pivot, out.pose.bend);
         }
         return true;
