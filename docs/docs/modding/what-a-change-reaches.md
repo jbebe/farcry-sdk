@@ -182,6 +182,9 @@ reason is known, the linked page has it.
 - **A gun's properties written while it is in hand.** A weapon's properties are shared by every
   holder of its archetype, soldiers included, and a load can free them: a value written back through a
   pointer kept from before the gun in hand changed can land in freed memory.
+- **A sight swapped while the gun is held.** A mod that changes a gun's sight sets that sight's data
+  keys on the gun's instance and clears only the keys it knows; a key another mod puts on the
+  archetype shows through on every sight the instance is given, unless the swapping mod clears it too.
 - **A gun drawn where the game hides it.** Down a scope the game shows only its sight picture, so a
   mod that keeps the gun drawn there meets what the hidden gun did unseen: a scoped rifle's fire
   animation throws it several centimetres back toward the eye within a few frames, and the gun's own
@@ -385,7 +388,8 @@ reason is known, the linked page has it.
   weather and time of day, and the engine blends a scripted storm only into its own light and fog.
 - **The hour against the sun's height**: dawn, dusk, the hours around midnight, and full night, where
   the engine's own night dome takes over. See [Time of day and lighting](../engine-internals/time-of-day-and-lighting.md).
-- **Indoors and caves.** A screen pass sees an interior the same as the open air.
+- **Indoors and caves.** A screen pass sees an interior the same as the open air, and so does anything
+  keyed to the sun's height: a cave at noon counts as full day.
 - **The world's edge**, where painted land fills the horizon.
 - **Zone weather**: the desert and the jungle blend weather apart.
 - **Graphics options below high**: cloud shadows need the depth pass at high.

@@ -29,6 +29,7 @@ Stage: active
 - [done] The M1903's can slimmer, 32 mm across as the Maxim silencer made for the Springfield, seated over the bare muzzle ahead of the front sight, the blade's tip 11 mm clear above it (user 2026-12-18: the can hid the front sight) - seen in the selector and down the irons (fc2drive) - works 2026-12-20
 
 ## To validate
+- Warsaw Pact names in another language: steps: set the game to French, open the arms dealer's Equipment tab: "Viseur holographique du Pacte de Varsovie" fits its row - not seen
 
 ## Approvals
 
@@ -37,7 +38,7 @@ Stage: active
 ## Checks
 
 - simplify: 695451f0 2026-12-20 - since 65fe3586, in two passes: b0d7e196 over the aim-gun-place squash, and this one over 879a9aa7..695451f0, the day's fixes: the AR-16 scope's tint a named constant beside its reticle, the scope's rise gate and turn share tidied; left: the holo dot from the gun's drawn axis (would follow recoil and shake, beyond the user's 1b), an absolute per-frame scope turn (would chase its own measurement), per-frame repeats too cheap to matter
-- reach: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: a held reload never waits past 1.5 s, the sights' forced values reset on unload; the DLC library draws none of the five models; an old save's AK-47 on the PSO falls back to its irons; three situations in the catalog
+- reach: b5560b98 2026-12-20 - since 65fe3586, in two passes: b0d7e196 over the aim-gun-place squash, and this one over 879a9aa7..b5560b98: 8 situations, 7 unaffected (parts found by name and hidden on soldiers' guns, Mike's Rusty PKM keeps its laser, the tint keys cleared on every sight change, no undecided clash), the longer Warsaw Pact names in other languages on the card
 
 ## Release order
 

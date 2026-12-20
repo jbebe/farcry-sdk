@@ -93,6 +93,7 @@ Stage: active
 - [done] The two messages Weapon Customization sends renamed to this mod's own, AimingOverhaul.Inspect (the gun raised to be looked at) and AimingOverhaul.GunChanged (the gun in hand's data changed), so this mod's code names no other mod; the pose and how each gun is held stay here, as how the body holds a gun is this mod's (user 2026-12-18: "a") - works 2026-12-20
 
 ## To validate
+- Held scope from a sprint or at a wall: test range, Dragunov: sprint, then raise the scope at once, and raise it again standing close to a wall: it comes up smoothly into its place both times, not jumping or poking through the wall; sprint along a wall with the AS50: the lowered gun stays clear of it - not played
 - Green Soviet tracers as data: the PKM's tracers still green, the other belts orange-red - not tried
 
 ## Approvals
@@ -103,7 +104,7 @@ Stage: active
 ## Checks
 
 - simplify: 695451f0 2026-12-20 - since 65fe3586, in two passes: b0d7e196 over the aim-gun-place squash, and this one over 879a9aa7..695451f0, the day's fixes: the AR-16 scope's tint a named constant beside its reticle, the scope's rise gate and turn share tidied; left: the holo dot from the gun's drawn axis (would follow recoil and shake, beyond the user's 1b), an absolute per-frame scope turn (would chase its own measurement), per-frame repeats too cheap to matter
-- reach: 61e612c7 2026-12-20 - since 879a9aa7, the gun blur's composite: 6 unaffected, the irons with Weapon Customization's parts seen in play, the scope's gun blur on the card
+- reach: b5560b98 2026-12-20 - since 65fe3586, in two passes: b0d7e196 over the aim-gun-place squash, and this one over 879a9aa7..b5560b98, the day's fixes: 23 situations, 20 unaffected (the M16 and MGL tint only colours a lens picture; a raise cancelled before the picture takes the turn afresh), the held scope raised right after a sprint or at a wall on the card, the laser keyed to the sun's height indoors asked; two situations added to the catalog
 
 ## Release order
 
