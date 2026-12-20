@@ -16,18 +16,18 @@ namespace {
     constexpr float kSlowest = 1.0f * kDegree;
     // Radians a second below which the followed turn is at rest.
     constexpr float kRest = 0.01f * kDegree;
-    // Metres the arms slide for each radian a second: twice the game's sideways slide, which is
+    // Metres the arms slide for each radian a second: three times the game's sideways slide, which is
     // 1.1 cm at 126 degrees a second.
-    constexpr float kSlidePerRate = 2.0f * 0.011f / (126.0f * kDegree);
-    // Radians the arms point behind the turn for each radian a second, 4 degrees at 126 degrees a
+    constexpr float kSlidePerRate = 3.0f * 0.011f / (126.0f * kDegree);
+    // Radians the arms point behind the turn for each radian a second, 6 degrees at 126 degrees a
     // second, and at most kMostLag.
-    constexpr float kLagPerRate = 4.0f / 126.0f;
-    constexpr float kMostLag = 8.0f * kDegree;
+    constexpr float kLagPerRate = 6.0f / 126.0f;
+    constexpr float kMostLag = 12.0f * kDegree;
     // Down the sights the gun turns about its own middle instead, its muzzle leading the turn and its
-    // stock trailing: radians per radian a second, 1.5 degrees at 126 degrees a second, and at most
+    // stock trailing: radians per radian a second, 2.25 degrees at 126 degrees a second, and at most
     // kMostSightTurn.
-    constexpr float kSightTurnPerRate = 1.5f / 126.0f;
-    constexpr float kMostSightTurn = 4.0f * kDegree;
+    constexpr float kSightTurnPerRate = 2.25f / 126.0f;
+    constexpr float kMostSightTurn = 6.0f * kDegree;
     // Seconds the slide takes to follow the turn and come back: kLightBack for a gun of kLight
     // kilograms up to kHeavyBack for one of kHeavy, stretched up to kTwitch times after a turn at
     // kFastest, which is forgotten over kTwitchFade seconds.

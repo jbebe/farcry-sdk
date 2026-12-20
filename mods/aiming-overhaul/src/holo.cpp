@@ -25,7 +25,7 @@ namespace {
     // drawn never under kLeastDotPixels across, as the eye sees a lit dot.
     constexpr float kImageMinutes = 16.0f;
     constexpr float kDotMinutes = 3.0f;
-    constexpr float kLeastDotPixels = 4.0f;
+    constexpr float kLeastDotPixels = 2.5f;
     constexpr float kMinute = std::numbers::pi_v<float> / (180.0f * 60.0f);
 
     AimingOverhaul::PixelShader g_shader{"holo reticle", g_holoPixelShader};

@@ -24,7 +24,7 @@ namespace {
     // How many times further the iron sights' wander reaches than the eye's drift standing still, and
     // how much quicker the wander runs moving.
     constexpr float kStandingFront = 1.6f;
-    constexpr float kMovingPace = 1.0f;
+    constexpr float kMovingPace = 2.0f;
 
     // The breath at rest: seconds drawing in, letting out and resting at the bottom, how far it
     // lifts the aim against the wander's weights, the share of the wander left in the rest, and the

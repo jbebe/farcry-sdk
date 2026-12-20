@@ -44,9 +44,8 @@ Notable changes to Weapon Customization, loosely following
   each what a mercenary could have had fitted in 2008: the Dragunov's irons, its rear leaf raised to a
   notch the post sits level with, or its PSO; the AR-16's
   irons, a holo sight or its own scope; the AK-47's irons or a holo sight; irons, a holo sight or the AR-16's scope on the FN FAL, G3KA4 and M249; irons
-  or a holo sight on the MP5, SPAS-12 and Ithaca 37, and on a rail on the PKM's feed
-  cover, which lifts it with the cover on a reload. The holo sight is an open window with a lit dot,
-  green on the AK-47 and PKM and red on the others, Aiming Overhaul drawing the dot, the dot in the middle
+  or a holo sight on the MP5, SPAS-12 and Ithaca 37 (the PKM takes only the laser). The holo sight is an open window with a lit dot,
+  green on the AK-47 and red on the others, Aiming Overhaul drawing the dot, the dot in the middle
   of the window, and clamped straight onto the AR-16's and M249's own rails. Each sight sets the eye and field of view the gun is aimed
   with. A scope on another gun shows the zoomed world in its glass with the gun still in view, as
   Aiming Overhaul does for every scope, and the Dragunov's and AR-16's iron sights are tilted to their

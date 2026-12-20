@@ -21,6 +21,8 @@ struct Scope {
     bool free = false;
     // The scope's exit pupil's diameter in millimetres: its objective's over its magnification.
     float exitPupil = 6.0f;
+    // What the lens's coating lets through of each colour, a little less light with a faint green.
+    float tint[3] = {0.92f, 0.96f, 0.93f};
     // Whether the sight is seen through: a holographic sight fitted to the gun, drawn as a reticle
     // in `window` while the gun stays drawn.
     bool holo = false;

@@ -40,12 +40,10 @@ namespace {
     using AimingOverhaul::Scopes::Scope;
 
     // The glass, at the lens's rim: how far the view is pulled in, how far red and blue part from
-    // green for each time the scope magnifies, and how much the view darkens; and what the coating
-    // lets through, a little less light with a faint green.
+    // green for each time the scope magnifies, and how much the view darkens.
     constexpr float kPincushion = 0.12f;
     constexpr float kFringePerMagnification = 0.004f;
     constexpr float kRimDarkening = 0.5f;
-    constexpr float kTint[3] = {0.92f, 0.96f, 0.93f};
 
     // The share of the screen's height every scope's lens fills at the aim's field of view, and so the
     // angle it fills for the eye behind it, about 17 degrees.
@@ -551,7 +549,7 @@ void AimingOverhaul::Eyepiece::OnGunPass(const Frame::Pass& pass) {
     const std::optional<Opening> opening = Open();
     IDirect3DPixelShader9* shader = opening ? g_glassShader.Get(pass.device) : nullptr;
     IDirect3DTexture9* copy = g_copy.Texture();
-    if (shader == nullptr || copy == nullptr) {
+    if (shader == nullptr || copy == nullptr || scope == nullptr) {
         return;
     }
     const float width = static_cast<float>(Frame::Width());
@@ -559,7 +557,7 @@ void AimingOverhaul::Eyepiece::OnGunPass(const Frame::Pass& pass) {
     const float constants[16] = {
         kPincushion, kFringePerMagnification * Aim::Magnification(), kRimDarkening, 0.0f,
         width / height, opening->x, opening->y, opening->radius,
-        kTint[0], kTint[1], kTint[2], 0.0f,
+        scope->tint[0], scope->tint[1], scope->tint[2], 0.0f,
         opening->pictureX * height / width, opening->pictureY, 0.0f, 0.0f,
     };
     IDirect3DDevice9* device = pass.device;

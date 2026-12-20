@@ -40,7 +40,7 @@ namespace {
     // glare is drawn, in pixels across.
     constexpr float kSpotMetres = 0.002f;
     constexpr float kDivergence = 0.0005f;
-    constexpr float kLeastPixels = 5.0f;
+    constexpr float kLeastPixels = 2.5f;
     // How bright the dot is against a sunlit surface at its smallest, and the most.
     constexpr float kPower = 7.0f;
     constexpr float kMostSignal = 6.0f;

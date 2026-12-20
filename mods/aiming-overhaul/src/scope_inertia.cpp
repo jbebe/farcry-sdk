@@ -39,7 +39,7 @@ namespace {
     AimingOverhaul::Spring g_slideAhead;
     AimingOverhaul::Spring g_rise;
     // How far the held scope is turned about the eye to bring its axis onto the view, up and left in
-    // radians, and how fast it comes there each frame.
+    // radians, and the share of the way it comes there each sixtieth of a second.
     float g_alignPitch = 0.0f;
     float g_alignYaw = 0.0f;
     constexpr float kAlignShare = 0.2f;
@@ -86,14 +86,14 @@ void AimingOverhaul::ScopeInertia::Update(float seconds) {
 
         // The scope's axis is brought onto the view, so the lens sits at the screen's middle with the
         // reticle: what is left of the gun's own pitch and yaw is what the turn so far did not take out.
-        if (held > 0.5f) {
+        // Only once the scope is fully up, as the game's raise would otherwise be chased and overshot.
+        if (held >= 1.0f) {
             float axisPitch, axisYaw, lagPitch, lagYaw;
             Eyepiece::AxisOffView(axisPitch, axisYaw);
             Angles(lagPitch, lagYaw);
-            const float pitch = axisPitch - held * g_alignPitch - lagPitch;
-            const float yaw = axisYaw - held * g_alignYaw - lagYaw;
-            g_alignPitch += kAlignShare * (-pitch - g_alignPitch);
-            g_alignYaw += kAlignShare * (-yaw - g_alignYaw);
+            const float share = PerFrameShare(kAlignShare, seconds);
+            g_alignPitch += share * (lagPitch - axisPitch);
+            g_alignYaw += share * (lagYaw - axisYaw);
         }
     }
     g_held = held;

@@ -15,14 +15,14 @@ Notable changes to Aiming Overhaul, loosely following
   aim wait until it is lowered. A pistol, the Uzi or the MAC-10 turns in your right hand instead, the
   hand staying on its side. Nothing
   changes without Weapon Customization.
-- **A laser pointer for Weapon Customization's guns.** A red spot of real light where the barrel
+- **A laser pointer for Weapon Customization's guns.** A small red spot of real light where the barrel
   points, green on the Soviet guns it marks, lighting the first thing in its way, grass blades too, but not the trees around it, with a
   glare washed out against bright surroundings and hidden behind the gun down the sights; it dims past 20 m, faint at 80 m even at night; and
   a very faint beam. While it is fitted, shots leave the muzzle along the barrel. Nothing changes
   without Weapon Customization's laser.
 - **Follows the sights Weapon Customization fits.** The gun in hand's data is read again when
   Weapon Customization changes it. A scope fitted to a gun with no sight picture of its own shows
-  its zoomed view in its glass as every scope does; a holographic sight is seen through, its lit red dot staying on the middle of the view
+  its zoomed view in its glass as every scope does; a holographic sight is seen through, its small lit red dot staying on the middle of the view
   inside the sight's window as sway moves the gun, and a gun whose iron sight line rises from its
   bore (`AimingOverhaul.SightPitch`) is turned about the eye so the line lies along the view.
   Nothing changes without Weapon Customization.
@@ -36,6 +36,8 @@ Notable changes to Aiming Overhaul, loosely following
   AS50 hardest, back in a second. Down their scopes the gun kicks as hard and as slowly.
 
 ### Changed
+- **The ACOG's picture is tinted green and the MGL's orange.** The coating on the AR-16's scope and
+  the MGL-140's sight colours what you see through it; every other scope is tinted as before.
 - **The selector's messages are this mod's own**: it listens for `AimingOverhaul.Inspect` and
   `AimingOverhaul.GunChanged`, which Weapon Customization sends from this version on.
 - **Scopes in the glass.** Down a scope the gun stays in view at your eye, and the magnified view
@@ -77,6 +79,12 @@ Notable changes to Aiming Overhaul, loosely following
 - **Shotguns don't throw the view up.** The game's own climb and drop after each shotgun shot is
   gone; the shot's short kick stays. The USAS-12 now shakes, pulls back and widens in full auto
   like the rifles.
+- **Quicker sway on the move.** Walking, the sway runs three times as fast as standing still, where
+  it ran twice as fast.
+- **Turns leave the gun further behind.** At the hip the gun points up to 6° behind a quick turn,
+  12° at most, and down the iron sights it turns 2.25° about its middle, 6° at most: half again as
+  far as before.
+- **The gun is carried higher after a sprint**, so it stays in sight at the bottom of the screen.
 
 ### Fixed
 - **A gun brushed by something comes back up.** When something passed close in front for a moment,

@@ -38,6 +38,9 @@ namespace {
         data->GetInt(entity, "AimingOverhaul.ScopeFree", &free);
         scope.free = free != 0;
         data->GetFloat(entity, "AimingOverhaul.ScopeExitPupil", &scope.exitPupil);
+        data->GetFloat(entity, "AimingOverhaul.ScopeTintR", &scope.tint[0]);
+        data->GetFloat(entity, "AimingOverhaul.ScopeTintG", &scope.tint[1]);
+        data->GetFloat(entity, "AimingOverhaul.ScopeTintB", &scope.tint[2]);
         int32_t holo = 0;
         data->GetInt(entity, "AimingOverhaul.Holo", &holo);
         scope.holo = holo != 0;

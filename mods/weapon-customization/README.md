@@ -133,7 +133,7 @@ once and plays the fitting sound. A type with no sights, or one, takes no key 3.
 | AK-47 (+gold) | irons, holo | irons |
 | FN FAL, G3KA4, M249 | irons, holo, AR-16 scope | irons |
 | MP5, SPAS-12, Ithaca 37 | irons, holo | irons |
-| PKM | irons, holo on a rail on the feed cover (part bound to the cover's `CASING` bone) | irons |
+| PKM | irons only: it takes the laser but no holo (the user 2026-12-20) | irons |
 
 Which gun takes what is what a mercenary could have had fitted in 2008: the AK takes no scope (the user
 2026-12-18), no 4x scope goes on a 9 mm gun or the PKM, and the pistols take only a

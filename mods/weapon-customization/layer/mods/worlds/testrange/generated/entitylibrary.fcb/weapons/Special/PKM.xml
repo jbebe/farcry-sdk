@@ -94,17 +94,6 @@
               <value name="hidIndex" type="UInt32">1</value>
               <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\pkm_parts.xbg</value>
               <value name="objModel" type="Hash">0F8A88D0</value>
-              <value name="hidMeshName" type="String">HOLO</value>
-              <value name="text_hidNodeName" type="String">CASING</value>
-              <value name="hidNodeName" type="Hash">7D2C0823</value>
-              <value name="text_hidNodeNameLOD0" type="String">HOLO_LOD0</value>
-              <value name="hidNodeNameLOD0" type="Hash">ACD00D8B</value>
-              <value name="hidDetailObject" type="Bool">False</value>
-            </object>
-            <object type="object">
-              <value name="hidIndex" type="UInt32">2</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\pkm_parts.xbg</value>
-              <value name="objModel" type="Hash">0F8A88D0</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">PKM</value>
               <value name="hidNodeName" type="Hash">881D5C41</value>
@@ -182,24 +171,6 @@
             </object>
           </object>
           <object type="CFCSEDataComponent">
-            <object type="WeaponCustomization.HoloUp">
-              <value name="Float" type="Float">0.0325</value>
-            </object>
-            <object type="WeaponCustomization.HoloWindow.X">
-              <value name="Float" type="Float">-0.0165</value>
-            </object>
-            <object type="WeaponCustomization.HoloWindow.Y">
-              <value name="Float" type="Float">0.3249</value>
-            </object>
-            <object type="WeaponCustomization.HoloWindow.Z">
-              <value name="Float" type="Float">0.196</value>
-            </object>
-            <object type="WeaponCustomization.HoloWindow.HalfWidth">
-              <value name="Float" type="Float">0.0138</value>
-            </object>
-            <object type="WeaponCustomization.HoloWindow.HalfHeight">
-              <value name="Float" type="Float">0.0091</value>
-            </object>
             <object type="WeaponCustomization.LaserX">
               <value name="Float" type="Float">-0.0315</value>
             </object>

@@ -272,7 +272,7 @@ both field by field with other mods' edits, reporting any clash.
   its strokes burn toward a hotter shade of their colour inside and glow past their edges, adding
   light rather than covering. The view inside is seen through glass: lines bow slightly toward the
   rim, colours part there the more the scope magnifies, the rim darkens, and the coating tints it
-  faintly. Weapon Customization's AR-16 scope on another gun shows its zoomed view in its glass as
+  faintly, green on the AR-16's scope and orange on the MGL-140's sight (`ScopeTintR/G/B`). Weapon Customization's AR-16 scope on another gun shows its zoomed view in its glass as
   every scope does. The crossbow, whose mesh is one part with no `SCOPE_HI` and which the game aims
   as iron sights down the scope on its model, gets the lens once its sights are wholly raised. A
   laser down a scope shows its dot only through the lens, where the lens shows its spot; the beam

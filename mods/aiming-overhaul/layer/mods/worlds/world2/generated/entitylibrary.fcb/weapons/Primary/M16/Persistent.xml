@@ -246,6 +246,15 @@
             <object type="AimingOverhaul.ScopeFree">
               <value name="Int" type="Int32">1</value>
             </object>
+            <object type="AimingOverhaul.ScopeTintR">
+              <value name="Float" type="Float">0.8</value>
+            </object>
+            <object type="AimingOverhaul.ScopeTintG">
+              <value name="Float" type="Float">0.95</value>
+            </object>
+            <object type="AimingOverhaul.ScopeTintB">
+              <value name="Float" type="Float">0.78</value>
+            </object>
             <object type="AimingOverhaul.Weight">
               <value name="Float" type="Float">4.0</value>
             </object>

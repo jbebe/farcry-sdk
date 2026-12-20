@@ -13,8 +13,8 @@ namespace {
     constexpr float kRaisePerKilogram = 0.03f;
     constexpr float kLower = 0.2f;
     // How far the gun is held low, in radians down and in metres.
-    constexpr float kLoweredPitch = 0.35f;
-    constexpr float kLoweredDrop = 0.04f;
+    constexpr float kLoweredPitch = 0.2f;
+    constexpr float kLoweredDrop = 0.03f;
 
     std::atomic<bool> g_enabled{true};
     // How far the gun is lowered, from nought to one; whether a raise was asked for since the sprint

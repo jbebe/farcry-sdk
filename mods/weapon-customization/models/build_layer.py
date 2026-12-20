@@ -244,12 +244,6 @@ SIGHTS = {
     # stands in place of the one in SCOPE_BODY.
     "m16": {"y0": 0.085, "z": 0.1454, "half": 0.0135, "mount": "own_rail", "scope": False, "axis_z": 0.1694,
             "irons": SCOPES["m16"]["irons"], "rear_sight": M16_REAR_SIGHT},
-    # The feed cover (CASING, x -0.038..0.005 over the receiver) swings up 100 degrees about its front hinge at y 0.398;
-    # the holo and its rail ride the CASING bone, on the cover's flat top (z 0.157, y 0.25..0.37) ahead of the rear
-    # leaf (ears y 0.177..0.243). Irons: the leaf's notch (floor z 0.1517..0.1577, ears' tops z 0.1636) and the front
-    # blade's top (y 0.897).
-    "pkm": {"y0": 0.25, "z": 0.157, "half": 0.0165, "mount": "plate", "bone": "CASING", "axis_z": 0.1635,
-            "scope": False, "irons": {"rear": (-0.0165, 0.21, 0.1603), "front": (-0.0165, 0.897, 0.1505)}},
     # On the receiver's flat top (z 0.0964, y 0.16..0.25) ahead of the rear aperture ring (y 0.133..0.144, centre z
     # 0.1014); the front bead tops at z 0.0968 (y 0.8125). The pump's fore-end lies below, at z 0.019..0.072.
     "ithaca": {"y0": 0.155, "z": 0.0964, "mount": "plate", "scope": False, "axis_z": 0.1012,

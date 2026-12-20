@@ -217,6 +217,15 @@
             <object type="AimingOverhaul.ScopeOcularRadius">
               <value name="Float" type="Float">0.0159</value>
             </object>
+            <object type="AimingOverhaul.ScopeTintR">
+              <value name="Float" type="Float">1.0</value>
+            </object>
+            <object type="AimingOverhaul.ScopeTintG">
+              <value name="Float" type="Float">0.8</value>
+            </object>
+            <object type="AimingOverhaul.ScopeTintB">
+              <value name="Float" type="Float">0.55</value>
+            </object>
             <object type="AimingOverhaul.RecoilReturns">
               <value name="Int" type="Int32">1</value>
             </object>

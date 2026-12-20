@@ -63,8 +63,7 @@ namespace {
          {Sight::Irons, Sight::OwnScope}, 2, 1, kAk47, Bloc::Soviet, kAk47},
         {"weapons.Special.M249_Saw", 1, {0, 0}, {kHolo, kScopeAr16, kLaser}, 3, Shot::Automatic, kHoloAr16Sights,
          3, 0, nullptr},
-        {"weapons.Special.PKM", 1, {0, 0}, {kHolo, kLaser}, 2, Shot::Automatic, {Sight::Irons, Sight::Holo}, 2, 0,
-         nullptr, Bloc::Soviet},
+        {"weapons.Special.PKM", 1, {0, 0}, {kLaser}, 1, Shot::Automatic, {}, 0, 0, nullptr, Bloc::Soviet},
         {"weapons.Secondary.Uzi", 2, {0, 1}, {kCan, kLaser}, 2, Shot::Automatic},
         {"weapons.Secondary.MAC10", 2, {0, 1}, {kCan, kLaser}, 2, Shot::Automatic},
         // The Springfield: its own iron sights by default, the scope an attachment; the irons use the AK's field of view.

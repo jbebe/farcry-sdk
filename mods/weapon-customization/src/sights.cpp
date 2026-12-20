@@ -34,6 +34,7 @@ namespace {
         "HoldBreath",   "Holo",       "HoloWindow.X", "HoloWindow.Y", "HoloWindow.Z",  "HoloWindow.HalfWidth",
         "HoloWindow.HalfHeight",      "ScopeReticle", "ScopeReticleLit", "ScopeOcularX", "ScopeOcularY",
         "ScopeOcularZ", "ScopeOcularRadius",          "SightPitch",   "SightYaw",   "ScopeFree",
+        "ScopeTintR",   "ScopeTintG", "ScopeTintB",
     };
     constexpr const char* kLaserKeys[] = {"Laser", "LaserGreen", "LaserX", "LaserY", "LaserZ"};
 
@@ -162,6 +163,9 @@ namespace {
             }
             // The AR-16's scope on another gun keeps that gun's own movement.
             Data()->SetInt(entity, "AimingOverhaul.ScopeFree", 1);
+            Data()->SetFloat(entity, "AimingOverhaul.ScopeTintR", 0.80f);
+            Data()->SetFloat(entity, "AimingOverhaul.ScopeTintG", 0.95f);
+            Data()->SetFloat(entity, "AimingOverhaul.ScopeTintB", 0.78f);
             break;
         case Sight::OwnScope:
             break;

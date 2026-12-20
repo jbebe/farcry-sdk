@@ -56,11 +56,13 @@ SOVIET_TRACER_KEY = "AimingOverhaul.SovietTracer"
 RETICLES = "aiming-overhaul\\reticles\\"
 
 
-def lens(reticle, x, y, z, radius, lit=0, free=False):
+def lens(reticle, x, y, z, radius, lit=0, free=False, tint=None):
     scope = {"Reticle": RETICLES + reticle, "ReticleLit": lit, "OcularX": x, "OcularY": y,
              "OcularZ": z, "OcularRadius": radius}
     if free:
         scope["Free"] = 1
+    if tint:
+        scope.update(zip(("TintR", "TintG", "TintB"), tint))
     return scope
 
 
@@ -69,8 +71,10 @@ SCOPES = {
     "Special.M1903": lens("hunter.png", -0.0078, 0.0599, 0.1311, 0.0156),
     "Primary.Dragunov": lens("pso.png", -0.0001, -0.0459, 0.1264, 0.0184),
     "Primary.AS50": lens("tactical.png", -0.0009, -0.0026, 0.2343, 0.0198),
-    "Primary.M16": lens("holosight.png", 0.0047, -0.0123, 0.1705, 0.0121, lit=1, free=True),
-    "Primary.MGL140": lens("holosight.png", 0.0, 0.1519, 0.2257, 0.0159, lit=1),
+    "Primary.M16": lens("holosight.png", 0.0047, -0.0123, 0.1705, 0.0121, lit=1, free=True,
+                         tint=(0.80, 0.95, 0.78)),
+    "Primary.MGL140": lens("holosight.png", 0.0, 0.1519, 0.2257, 0.0159, lit=1,
+                           tint=(1.0, 0.80, 0.55)),
     # Left of the launcher's tube.
     "Special.Carl_Gustaf": lens("carlgm4.png", -0.0962, -0.0449, 0.1099, 0.0159),
     # The crossbow's model lies on its side: its up is -x.
