@@ -29,7 +29,6 @@ Stage: active
 - [done] The M1903's can slimmer, 32 mm across as the Maxim silencer made for the Springfield, seated over the bare muzzle ahead of the front sight, the blade's tip 11 mm clear above it (user 2026-12-18: the can hid the front sight) - seen in the selector and down the irons (fc2drive) - works 2026-12-20
 
 ## To validate
-- Warsaw Pact names in another language: steps: set the game to French, open the arms dealer's Equipment tab: "Viseur holographique du Pacte de Varsovie" fits its row - not seen
 
 ## Approvals
 

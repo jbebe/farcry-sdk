@@ -93,7 +93,6 @@ Stage: active
 - [done] The two messages Weapon Customization sends renamed to this mod's own, AimingOverhaul.Inspect (the gun raised to be looked at) and AimingOverhaul.GunChanged (the gun in hand's data changed), so this mod's code names no other mod; the pose and how each gun is held stay here, as how the body holds a gun is this mod's (user 2026-12-18: "a") - works 2026-12-20
 
 ## To validate
-- Held scope from a sprint or at a wall: test range, Dragunov: sprint, then raise the scope at once, and raise it again standing close to a wall: it comes up smoothly into its place both times, not jumping or poking through the wall; sprint along a wall with the AS50: the lowered gun stays clear of it - not played
 - Green Soviet tracers as data: the PKM's tracers still green, the other belts orange-red - not tried
 
 ## Approvals
