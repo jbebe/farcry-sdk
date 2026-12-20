@@ -5,116 +5,162 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aiming Overhaul and Weapon Customization - features</title>
 <style>
-:root{--bg:#14161a;--line:#2c313a;--fg:#d9dde3;--dim:#8d96a3;--acc:#6aa6ff}
+:root{--bg:#14161a;--line:#2c313a;--fg:#d9dde3;--dim:#8d96a3;--acc:#6aa6ff;--ok:#4cc27a;--bad:#e5564b;--rm:#d9a441}
 *{box-sizing:border-box}
-body{margin:0;padding:12px 16px 40px;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif;max-width:900px}
-h1{font-size:18px;margin:0 0 10px}
+body{margin:0;padding:0 16px 40px;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif;max-width:900px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0}
+h1{font-size:18px;margin:0 0 6px}
 h2{font-size:16px;color:var(--acc);margin:18px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
 details{margin:4px 0}
 summary{cursor:pointer;font-weight:600;padding:3px 0}
 ul{list-style:none;margin:2px 0 6px;padding:0 0 0 14px}
-li{padding:3px 0;border-top:1px solid #20242b}
+li{padding:4px 0;border-top:1px solid #20242b}
 b{font-weight:600}
 .k{display:block;font-size:11.5px;color:var(--dim)}
+.row{display:flex;gap:4px;align-items:center;margin-top:3px;flex-wrap:wrap}
+button{background:#1c1f25;color:var(--fg);border:1px solid var(--line);border-radius:3px;padding:1px 8px;font:12px system-ui,sans-serif;cursor:pointer}
+button.on[data-s=works]{background:var(--ok);color:#000;border-color:var(--ok)}
+button.on[data-s=broken]{background:var(--bad);color:#000;border-color:var(--bad)}
+button.on[data-s=remove]{background:var(--rm);color:#000;border-color:var(--rm)}
+button.on[data-s=untested]{background:#3a4150}
+input.n{flex:1;min-width:140px;background:#101216;color:var(--fg);border:1px solid var(--line);border-radius:3px;padding:2px 6px;font:12px system-ui,sans-serif}
+#count{font-size:12px;color:var(--dim);margin-left:8px}
+#out{display:none;width:100%;height:160px;margin-top:6px;background:#101216;color:var(--fg);border:1px solid var(--line);font:12px Consolas,monospace}
 </style>
 </head>
 <body>
-<h1>Aiming Overhaul and Weapon Customization: features</h1>
+<header><h1>Aiming Overhaul and Weapon Customization: features</h1>
+<button id="export">Export</button> <button id="reset">Reset</button><span id="count"></span>
+<textarea id="out" readonly></textarea></header>
 <h2>Aiming Overhaul</h2>
 <details open><summary>Holding the gun</summary>
 <ul>
-<li><b>Sway</b>. A breath cycle and a slow wander move the aim, and down the iron sights the sights drift out of line.<span class="k">Mod Configuration Menu: Sway</span></li>
-<li><b>Steadier down the sights</b>. Part of the sway is left standing and crouched down the sights, so aimed shots are steadier.<span class="k">Window: Sway standing, Sway crouched</span></li>
-<li><b>Heartbeat in the aim</b>. Your heart rate (70 to 170) jolts the aim with each beat, and a faint beat is heard down magnifying scopes.<span class="k">Sway switch</span></li>
-<li><b>Stance changes the sway</b>. Crouched and still halves the sway; moving is worse than standing still, and standing moving is worst.<span class="k">Sway switch</span></li>
-<li><b>Inertia when turning</b>. The arms and gun lag behind a turn, more at the hip and by the gun&#x27;s weight.<span class="k">Mod Configuration Menu: Inertia</span></li>
-<li><b>Guns placed per gun and per sight</b>. Each gun can be nudged toward the eye at the hip, down the irons, down a holo and behind a scope&#x27;s lens.<span class="k">Mod Configuration Menu: Guns held alike; window</span></li>
-<li><b>Aim zoom, 1.1x of your view</b>. Aiming narrows the view by the same factor for every gun, easing in as a scope comes up.<span class="k">Window: Aim zoom</span></li>
-<li><b>Crouch and stand dip</b>. Every crouch and stand dips the gun a little and lets it recover.</li>
-<li><b>Gun near walls</b>. The gun swings down out of a wall and will not fire until it is back up.<span class="k">Mod Configuration Menu: Gun near walls</span></li>
-<li><b>Gun low after a sprint</b>. The gun is carried low in a sprint and comes up slower the heavier it is.<span class="k">Mod Configuration Menu: Gun low after sprint</span></li>
-<li><b>Getting going</b>. A walk takes 0.5 s and a sprint 1.5 s to reach pace; stopping is instant.</li>
+<li data-id="Aiming Overhaul|Holding the gun|Sway" data-path="AO / Holding the gun / Sway"><b>Sway</b>. A breath cycle and a slow wander move the aim, and down the iron sights the sights drift out of line.<span class="k">Mod Configuration Menu: Sway</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Holding the gun|Steadier down the sights" data-path="AO / Holding the gun / Steadier down the sights"><b>Steadier down the sights</b>. Part of the sway is left standing and crouched down the sights, so aimed shots are steadier.<span class="k">Window: Sway standing, Sway crouched</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Holding the gun|Heartbeat in the aim" data-path="AO / Holding the gun / Heartbeat in the aim"><b>Heartbeat in the aim</b>. Your heart rate (70 to 170) jolts the aim with each beat, and a faint beat is heard down magnifying scopes.<span class="k">Sway switch</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Holding the gun|Stance changes the sway" data-path="AO / Holding the gun / Stance changes the sway"><b>Stance changes the sway</b>. Crouched and still halves the sway; moving is worse than standing still, and standing moving is worst.<span class="k">Sway switch</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Holding the gun|Inertia when turning" data-path="AO / Holding the gun / Inertia when turning"><b>Inertia when turning</b>. The arms and gun lag behind a turn, more at the hip and by the gun&#x27;s weight.<span class="k">Mod Configuration Menu: Inertia</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Holding the gun|Guns placed per gun and per sight" data-path="AO / Holding the gun / Guns placed per gun and per sight"><b>Guns placed per gun and per sight</b>. Each gun can be nudged toward the eye at the hip, down the irons, down a holo and behind a scope&#x27;s lens.<span class="k">Mod Configuration Menu: Guns held alike; window</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Holding the gun|Aim zoom, 1.1x of your view" data-path="AO / Holding the gun / Aim zoom, 1.1x of your view"><b>Aim zoom, 1.1x of your view</b>. Aiming narrows the view by the same factor for every gun, easing in as a scope comes up.<span class="k">Window: Aim zoom</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Holding the gun|Crouch and stand dip" data-path="AO / Holding the gun / Crouch and stand dip"><b>Crouch and stand dip</b>. Every crouch and stand dips the gun a little and lets it recover.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Holding the gun|Gun near walls" data-path="AO / Holding the gun / Gun near walls"><b>Gun near walls</b>. The gun swings down out of a wall and will not fire until it is back up.<span class="k">Mod Configuration Menu: Gun near walls</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Holding the gun|Gun low after a sprint" data-path="AO / Holding the gun / Gun low after a sprint"><b>Gun low after a sprint</b>. The gun is carried low in a sprint and comes up slower the heavier it is.<span class="k">Mod Configuration Menu: Gun low after sprint</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Holding the gun|Getting going" data-path="AO / Holding the gun / Getting going"><b>Getting going</b>. A walk takes 0.5 s and a sprint 1.5 s to reach pace; stopping is instant.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
 <details open><summary>Lean</summary>
 <ul>
-<li><b>Lean on Q/E</b>. The upper body slides 10 cm and bends 15 degrees, held or tapped; a load, vehicle or mounted gun ends it.<span class="k">Keys: Q, E</span></li>
-<li><b>Shots from the leaned eye</b>. Shots, muzzle flash and scope all come from where the eye now is.</li>
-<li><b>Default keys moved for the lean</b>. Interact goes to F, throw grenade to G, next throwable to T; one key mounts and leaves a mounted gun.<span class="k">Keys: F, G, T</span></li>
+<li data-id="Aiming Overhaul|Lean|Lean on Q/E" data-path="AO / Lean / Lean on Q/E"><b>Lean on Q/E</b>. The upper body slides 10 cm and bends 15 degrees, held or tapped; a load, vehicle or mounted gun ends it.<span class="k">Keys: Q, E</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Lean|Shots from the leaned eye" data-path="AO / Lean / Shots from the leaned eye"><b>Shots from the leaned eye</b>. Shots, muzzle flash and scope all come from where the eye now is.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Lean|Default keys moved for the lean" data-path="AO / Lean / Default keys moved for the lean"><b>Default keys moved for the lean</b>. Interact goes to F, throw grenade to G, next throwable to T; one key mounts and leaves a mounted gun.<span class="k">Keys: F, G, T</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
 <details open><summary>Shooting</summary>
 <ul>
-<li><b>Recoil that stays</b>. The game&#x27;s kick stays in the aim, and a burst spreads from its fourth shot, also down scopes.<span class="k">Mod Configuration Menu: Recoil that stays</span></li>
-<li><b>Shot shake per gun</b>. Each shot shakes the view by the round&#x27;s push, fading into a roll in full auto.<span class="k">Mod Configuration Menu: Shot shake; window</span></li>
-<li><b>Full-auto spread, shake, pull-back and view widening</b>. In a burst the gun shakes, pulls back with the hands, spreads and widens the view, sized per gun.<span class="k">Window: shot shake sliders</span></li>
-<li><b>Single-shot kick</b>. One shot kicks the gun back and widens the view, with a slow comeback for the heavy guns.<span class="k">Mod Configuration Menu: Shot shake</span></li>
-<li><b>Shotguns without camera climb</b>. Shotguns lose the camera&#x27;s climb and return and keep the mod&#x27;s shake.</li>
-<li><b>Operation manual tightens iron-sight spread</b>. With the manual, iron-sight spread halves standing and quarters crouched.</li>
+<li data-id="Aiming Overhaul|Shooting|Recoil that stays" data-path="AO / Shooting / Recoil that stays"><b>Recoil that stays</b>. The game&#x27;s kick stays in the aim, and a burst spreads from its fourth shot, also down scopes.<span class="k">Mod Configuration Menu: Recoil that stays</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Shooting|Shot shake per gun" data-path="AO / Shooting / Shot shake per gun"><b>Shot shake per gun</b>. Each shot shakes the view by the round&#x27;s push, fading into a roll in full auto.<span class="k">Mod Configuration Menu: Shot shake; window</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Shooting|Full-auto spread, shake, pull-back and view widening" data-path="AO / Shooting / Full-auto spread, shake, pull-back and view widening"><b>Full-auto spread, shake, pull-back and view widening</b>. In a burst the gun shakes, pulls back with the hands, spreads and widens the view, sized per gun.<span class="k">Window: shot shake sliders</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Shooting|Single-shot kick" data-path="AO / Shooting / Single-shot kick"><b>Single-shot kick</b>. One shot kicks the gun back and widens the view, with a slow comeback for the heavy guns.<span class="k">Mod Configuration Menu: Shot shake</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Shooting|Shotguns without camera climb" data-path="AO / Shooting / Shotguns without camera climb"><b>Shotguns without camera climb</b>. Shotguns lose the camera&#x27;s climb and return and keep the mod&#x27;s shake.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Shooting|Operation manual tightens iron-sight spread" data-path="AO / Shooting / Operation manual tightens iron-sight spread"><b>Operation manual tightens iron-sight spread</b>. With the manual, iron-sight spread halves standing and quarters crouched.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
 <details open><summary>Scopes and sights</summary>
 <ul>
-<li><b>Scope in the glass</b>. The gun stays in view and the magnified picture shows only inside the scope&#x27;s lens.<span class="k">Mod Configuration Menu: Scope in the glass</span></li>
-<li><b>Smooth scope raise and lowering</b>. The surroundings blur in over their own time and the picture fades across the cut.<span class="k">Window: blur time</span></li>
-<li><b>Scope inertia</b>. The held scope lags behind turns and steps on a spring, and the lens goes with it.<span class="k">Window: Scope inertia</span></li>
-<li><b>Real optics: crescent, ring, parallax</b>. An eye off the exit pupil shows a dark crescent, too far back a closing ring, and the reticle shifts off axis.<span class="k">Mod Configuration Menu: Scope shadow</span></li>
-<li><b>Reticle marks the shot</b>. A shot lands where the reticle was, and the reticle stays up after it.</li>
-<li><b>Opaque scope glass</b>. The front and rear lenses are dark coated glass instead of the game&#x27;s see-through glass.</li>
-<li><b>Lens glass</b>. Lines bow at the edge, colours fringe and the rim darkens, with a faint tint.</li>
-<li><b>Replaceable reticles</b>. Reticles are PNG files you can swap, and the holographic chevron is lit.</li>
-<li><b>Hold breath down scopes</b>. Sprint steadies the aim down the scopes, drawn in and let out by the heartbeat.<span class="k">Mod Configuration Menu: Hold breath; sprint key</span></li>
-<li><b>Focus down iron sights</b>. Sprint while aimed darkens the view&#x27;s edges and narrows it for a while, set by the heartbeat.<span class="k">Mod Configuration Menu: Focus; sprint key</span></li>
-<li><b>Iron sight zoom switch</b>. Off, the view keeps its field of view down the iron sights.<span class="k">Mod Configuration Menu: Iron sight zoom</span></li>
-<li><b>Scopes on the Carl Gustaf and crossbow</b>. The Carl Gustaf has an M4 reticle and the DLC crossbow a hunting duplex.</li>
-<li><b>Follows Weapon Customization&#x27;s sights and laser</b>. Red dot, holo, the AR-16&#x27;s scope and the laser are drawn with a lit, parallax-free reticle and dot.</li>
-<li><b>Gun blur on the front sight</b>. Down the iron sights the gun is blurred, in focus on the front sight.<span class="k">Mod Configuration Menu: Gun blur</span></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Scope in the glass" data-path="AO / Scopes and sights / Scope in the glass"><b>Scope in the glass</b>. The gun stays in view and the magnified picture shows only inside the scope&#x27;s lens.<span class="k">Mod Configuration Menu: Scope in the glass</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Smooth scope raise and lowering" data-path="AO / Scopes and sights / Smooth scope raise and lowering"><b>Smooth scope raise and lowering</b>. The surroundings blur in over their own time and the picture fades across the cut.<span class="k">Window: blur time</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Scope inertia" data-path="AO / Scopes and sights / Scope inertia"><b>Scope inertia</b>. The held scope lags behind turns and steps on a spring, and the lens goes with it.<span class="k">Window: Scope inertia</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Real optics: crescent, ring, parallax" data-path="AO / Scopes and sights / Real optics: crescent, ring, parallax"><b>Real optics: crescent, ring, parallax</b>. An eye off the exit pupil shows a dark crescent, too far back a closing ring, and the reticle shifts off axis.<span class="k">Mod Configuration Menu: Scope shadow</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Reticle marks the shot" data-path="AO / Scopes and sights / Reticle marks the shot"><b>Reticle marks the shot</b>. A shot lands where the reticle was, and the reticle stays up after it.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Opaque scope glass" data-path="AO / Scopes and sights / Opaque scope glass"><b>Opaque scope glass</b>. The front and rear lenses are dark coated glass instead of the game&#x27;s see-through glass.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Lens glass" data-path="AO / Scopes and sights / Lens glass"><b>Lens glass</b>. Lines bow at the edge, colours fringe and the rim darkens, with a faint tint.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Replaceable reticles" data-path="AO / Scopes and sights / Replaceable reticles"><b>Replaceable reticles</b>. Reticles are PNG files you can swap, and the holographic chevron is lit.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Hold breath down scopes" data-path="AO / Scopes and sights / Hold breath down scopes"><b>Hold breath down scopes</b>. Sprint steadies the aim down the scopes, drawn in and let out by the heartbeat.<span class="k">Mod Configuration Menu: Hold breath; sprint key</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Focus down iron sights" data-path="AO / Scopes and sights / Focus down iron sights"><b>Focus down iron sights</b>. Sprint while aimed darkens the view&#x27;s edges and narrows it for a while, set by the heartbeat.<span class="k">Mod Configuration Menu: Focus; sprint key</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Iron sight zoom switch" data-path="AO / Scopes and sights / Iron sight zoom switch"><b>Iron sight zoom switch</b>. Off, the view keeps its field of view down the iron sights.<span class="k">Mod Configuration Menu: Iron sight zoom</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Scopes on the Carl Gustaf and crossbow" data-path="AO / Scopes and sights / Scopes on the Carl Gustaf and crossbow"><b>Scopes on the Carl Gustaf and crossbow</b>. The Carl Gustaf has an M4 reticle and the DLC crossbow a hunting duplex.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Follows Weapon Customization&#x27;s sights and laser" data-path="AO / Scopes and sights / Follows Weapon Customization&#x27;s sights and laser"><b>Follows Weapon Customization&#x27;s sights and laser</b>. Red dot, holo, the AR-16&#x27;s scope and the laser are drawn with a lit, parallax-free reticle and dot.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Scopes and sights|Gun blur on the front sight" data-path="AO / Scopes and sights / Gun blur on the front sight"><b>Gun blur on the front sight</b>. Down the iron sights the gun is blurred, in focus on the front sight.<span class="k">Mod Configuration Menu: Gun blur</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
 <details open><summary>What you see</summary>
 <ul>
-<li><b>Dirt in the eye</b>. Rounds landing in dirt within 3 m throw black blurry blobs onto the view.<span class="k">Mod Configuration Menu: Dirt in the eye; window</span></li>
-<li><b>Being hit</b>. A hit punches the view and darkens its edges; a head hit adds a double image.<span class="k">Mod Configuration Menu: Being hit; window</span></li>
-<li><b>Health in the picture</b>. The picture loses colour, then goes black and white with grain and glow as health falls.<span class="k">Mod Configuration Menu: Health in the picture; window</span></li>
-<li><b>No red hit markers</b>. No red marks point to who hit you and no red flash rims the edges.</li>
+<li data-id="Aiming Overhaul|What you see|Dirt in the eye" data-path="AO / What you see / Dirt in the eye"><b>Dirt in the eye</b>. Rounds landing in dirt within 3 m throw black blurry blobs onto the view.<span class="k">Mod Configuration Menu: Dirt in the eye; window</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|What you see|Being hit" data-path="AO / What you see / Being hit"><b>Being hit</b>. A hit punches the view and darkens its edges; a head hit adds a double image.<span class="k">Mod Configuration Menu: Being hit; window</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|What you see|Health in the picture" data-path="AO / What you see / Health in the picture"><b>Health in the picture</b>. The picture loses colour, then goes black and white with grain and glow as health falls.<span class="k">Mod Configuration Menu: Health in the picture; window</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|What you see|No red hit markers" data-path="AO / What you see / No red hit markers"><b>No red hit markers</b>. No red marks point to who hit you and no red flash rims the edges.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
 <details open><summary>Tracers and muzzle</summary>
 <ul>
-<li><b>Belt-fed tracers by cartridge colour</b>. Belt-fed machine guns fire tracers, 1 in 5 or 1 in 4; Soviet rounds are green and NATO orange-red.<span class="k">Mod Configuration Menu: Tracers</span></li>
-<li><b>Muzzle flash per gun</b>. Each gun&#x27;s flash is sized and brightened to its round, barrel and muzzle device.</li>
-<li><b>Muzzle light to 5 m</b>. A shot lights the surroundings out to 5 m, two and a half times the game&#x27;s.</li>
+<li data-id="Aiming Overhaul|Tracers and muzzle|Belt-fed tracers by cartridge colour" data-path="AO / Tracers and muzzle / Belt-fed tracers by cartridge colour"><b>Belt-fed tracers by cartridge colour</b>. Belt-fed machine guns fire tracers, 1 in 5 or 1 in 4; Soviet rounds are green and NATO orange-red.<span class="k">Mod Configuration Menu: Tracers</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Tracers and muzzle|Muzzle flash per gun" data-path="AO / Tracers and muzzle / Muzzle flash per gun"><b>Muzzle flash per gun</b>. Each gun&#x27;s flash is sized and brightened to its round, barrel and muzzle device.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Tracers and muzzle|Muzzle light to 5 m" data-path="AO / Tracers and muzzle / Muzzle light to 5 m"><b>Muzzle light to 5 m</b>. A shot lights the surroundings out to 5 m, two and a half times the game&#x27;s.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
 <details open><summary>Setup</summary>
 <ul>
-<li><b>Aiming Overhaul window</b>. With DevTools, a window sets sway, dirt, hits, health and each gun&#x27;s values live; saved in aiming-overhaul.ini.<span class="k">DevTools overlay</span></li>
-<li><b>Sway and idle-inspection toggles</b>. Two checkboxes hold the gun still while it is set up: sway off, and the game&#x27;s idle gun inspection off.<span class="k">Window, top</span></li>
-<li><b>A switch per effect in the Mod Configuration Menu</b>. Every effect has its own Yes/No switch on the plugin&#x27;s menu page.<span class="k">Mod Configuration Menu</span></li>
-<li><b>Inspect pose for Weapon Customization&#x27;s selector</b>. While the selector is open the gun is turned across the view so its parts can be seen.<span class="k">With Weapon Customization</span></li>
-<li><b>Works under dgVoodoo and DLSS</b>. Everything is drawn through the engine with no Direct3D hooks, so injectors keep working.</li>
+<li data-id="Aiming Overhaul|Setup|Aiming Overhaul window" data-path="AO / Setup / Aiming Overhaul window"><b>Aiming Overhaul window</b>. With DevTools, a window sets sway, dirt, hits, health and each gun&#x27;s values live; saved in aiming-overhaul.ini.<span class="k">DevTools overlay</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Setup|Sway and idle-inspection toggles" data-path="AO / Setup / Sway and idle-inspection toggles"><b>Sway and idle-inspection toggles</b>. Two checkboxes hold the gun still while it is set up: sway off, and the game&#x27;s idle gun inspection off.<span class="k">Window, top</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Setup|A switch per effect in the Mod Configuration Menu" data-path="AO / Setup / A switch per effect in the Mod Configuration Menu"><b>A switch per effect in the Mod Configuration Menu</b>. Every effect has its own Yes/No switch on the plugin&#x27;s menu page.<span class="k">Mod Configuration Menu</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Setup|Inspect pose for Weapon Customization&#x27;s selector" data-path="AO / Setup / Inspect pose for Weapon Customization&#x27;s selector"><b>Inspect pose for Weapon Customization&#x27;s selector</b>. While the selector is open the gun is turned across the view so its parts can be seen.<span class="k">With Weapon Customization</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Aiming Overhaul|Setup|Works under dgVoodoo and DLSS" data-path="AO / Setup / Works under dgVoodoo and DLSS"><b>Works under dgVoodoo and DLSS</b>. Everything is drawn through the engine with no Direct3D hooks, so injectors keep working.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
 <h2>Weapon Customization</h2>
 <details open><summary>Controls</summary>
 <ul>
-<li><b>Accessory view on reload held 0.4 s</b>. Hold reload on a gun that takes something to open a selector and look at the gun.<span class="k">Hold the reload key, then 1, 2, 3</span></li>
-<li><b>Fire mode on its own key</b>. Switches full auto, burst and single shot per gun type, remembered in the save.<span class="k">Middle mouse (rebindable)</span></li>
-<li><b>Fire mode shown in the HUD</b>. The ammo icon shows the mode, and the HUD comes up when you switch.</li>
+<li data-id="Weapon Customization|Controls|Accessory view on reload held 0.4 s" data-path="WC / Controls / Accessory view on reload held 0.4 s"><b>Accessory view on reload held 0.4 s</b>. Hold reload on a gun that takes something to open a selector and look at the gun.<span class="k">Hold the reload key, then 1, 2, 3</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Controls|Fire mode on its own key" data-path="WC / Controls / Fire mode on its own key"><b>Fire mode on its own key</b>. Switches full auto, burst and single shot per gun type, remembered in the save.<span class="k">Middle mouse (rebindable)</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Controls|Fire mode shown in the HUD" data-path="WC / Controls / Fire mode shown in the HUD"><b>Fire mode shown in the HUD</b>. The ammo icon shows the mode, and the HUD comes up when you switch.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
 <details open><summary>Accessories</summary>
 <ul>
-<li><b>Suppressor</b>. Fits seven guns with a quiet shot and no muzzle flash or light.<span class="k">Selector key 1</span></li>
-<li><b>Laser</b>. A red or green dot and beam from the barrel, lighting what it hits.<span class="k">Selector key 2</span></li>
-<li><b>Sights: irons, holo, the AR-16&#x27;s scope</b>. Steps a gun through its irons, a holo sight and, on some guns, a scope.<span class="k">Selector key 3</span></li>
-<li><b>Holo on the gun&#x27;s own rail</b>. The holo clamps straight onto the AR-16&#x27;s and M249&#x27;s own rail with no added mount.</li>
-<li><b>Accessories sold by the arms dealer</b>. Suppressor, holo sight, laser and a scope mount are bought in diamonds at the end of the Equipment tab.<span class="k">Arms dealer</span></li>
+<li data-id="Weapon Customization|Accessories|Suppressor" data-path="WC / Accessories / Suppressor"><b>Suppressor</b>. Fits seven guns with a quiet shot and no muzzle flash or light.<span class="k">Selector key 1</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Accessories|Laser" data-path="WC / Accessories / Laser"><b>Laser</b>. A red or green dot and beam from the barrel, lighting what it hits.<span class="k">Selector key 2</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Accessories|Sights: irons, holo, the AR-16&#x27;s scope" data-path="WC / Accessories / Sights: irons, holo, the AR-16&#x27;s scope"><b>Sights: irons, holo, the AR-16&#x27;s scope</b>. Steps a gun through its irons, a holo sight and, on some guns, a scope.<span class="k">Selector key 3</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Accessories|Holo on the gun&#x27;s own rail" data-path="WC / Accessories / Holo on the gun&#x27;s own rail"><b>Holo on the gun&#x27;s own rail</b>. The holo clamps straight onto the AR-16&#x27;s and M249&#x27;s own rail with no added mount.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Accessories|Accessories sold by the arms dealer" data-path="WC / Accessories / Accessories sold by the arms dealer"><b>Accessories sold by the arms dealer</b>. Suppressor, holo sight, laser and a scope mount are bought in diamonds at the end of the Equipment tab.<span class="k">Arms dealer</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
 <details open><summary>Guns</summary>
 <ul>
-<li><b>M1903 as the original Springfield</b>. Original iron sights by default, its scope an attachment, and a slim can.</li>
-<li><b>Faster irons raise on scoped guns</b>. The irons come up quicker than the scope on guns that carry both.</li>
-<li><b>AR-16&#x27;s M16A2 rear sight</b>. A two-aperture peep sight sits where its scope was, shown with the irons.</li>
-<li><b>SPAS-12&#x27;s stock unfolded</b>. The stock is open on your gun and folded on every other, in every detail level.</li>
-<li><b>Your Dragunov and AK-47 sight edits</b>. The Dragunov&#x27;s rear leaf and the AK-47&#x27;s lowered sight tops follow your own models.</li>
-<li><b>Rebuilt guns replace the stock models</b>. The five rebuilt guns stand in place of the stock ones, with the parts as separate models.</li>
+<li data-id="Weapon Customization|Guns|M1903 as the original Springfield" data-path="WC / Guns / M1903 as the original Springfield"><b>M1903 as the original Springfield</b>. Original iron sights by default, its scope an attachment, and a slim can.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Guns|Faster irons raise on scoped guns" data-path="WC / Guns / Faster irons raise on scoped guns"><b>Faster irons raise on scoped guns</b>. The irons come up quicker than the scope on guns that carry both.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Guns|AR-16&#x27;s M16A2 rear sight" data-path="WC / Guns / AR-16&#x27;s M16A2 rear sight"><b>AR-16&#x27;s M16A2 rear sight</b>. A two-aperture peep sight sits where its scope was, shown with the irons.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Guns|SPAS-12&#x27;s stock unfolded" data-path="WC / Guns / SPAS-12&#x27;s stock unfolded"><b>SPAS-12&#x27;s stock unfolded</b>. The stock is open on your gun and folded on every other, in every detail level.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Guns|Your Dragunov and AK-47 sight edits" data-path="WC / Guns / Your Dragunov and AK-47 sight edits"><b>Your Dragunov and AK-47 sight edits</b>. The Dragunov&#x27;s rear leaf and the AK-47&#x27;s lowered sight tops follow your own models.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
+<li data-id="Weapon Customization|Guns|Rebuilt guns replace the stock models" data-path="WC / Guns / Rebuilt guns replace the stock models"><b>Rebuilt guns replace the stock models</b>. The five rebuilt guns stand in place of the stock ones, with the parts as separate models.<div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
 <details open><summary>Setup</summary>
 <ul>
-<li><b>Sights window</b>. A developer window to move the eye and tilt of a gun&#x27;s irons or holo live.<span class="k">DevTools overlay</span></li>
+<li data-id="Weapon Customization|Setup|Sights window" data-path="WC / Setup / Sights window"><b>Sights window</b>. A developer window to move the eye and tilt of a gun&#x27;s irons or holo live.<span class="k">DevTools overlay</span><div class="row"><button data-s="untested">Untested</button><button data-s="works">Works</button><button data-s="broken">Broken</button><button data-s="remove">Remove</button><input class="n" placeholder="Note"></div></li>
 </ul></details>
+<script>
+(function(){
+var KEY='featurecheck.v1',st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
+var items=[].slice.call(document.querySelectorAll('li[data-id]'));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function get(id){return st[id]||{s:'untested',n:''}}
+function paint(li){var v=get(li.dataset.id);
+ [].forEach.call(li.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.s===v.s)});
+ li.querySelector('input').value=v.n}
+function count(){var c={works:0,broken:0,remove:0};
+ items.forEach(function(li){var s=get(li.dataset.id).s;if(c[s]!==undefined)c[s]++});
+ document.getElementById('count').textContent=(c.works+c.broken+c.remove)+' of '+items.length+' checked, '+c.broken+' broken, '+c.remove+' to remove'}
+items.forEach(function(li){
+ li.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  var v=get(li.dataset.id);v.s=b.dataset.s;st[li.dataset.id]=v;save();paint(li);count()});
+ li.querySelector('input').addEventListener('input',function(e){
+  var v=get(li.dataset.id);v.n=e.target.value;st[li.dataset.id]=v;save()});
+ paint(li)});
+count();
+document.getElementById('reset').onclick=function(){
+ if(!confirm('Clear every mark and note?'))return;st={};save();items.forEach(paint);count()};
+document.getElementById('export').onclick=function(){
+ var L=[],u=0;
+ items.forEach(function(li){var v=get(li.dataset.id);
+  if(v.s==='untested'){u++;return}
+  L.push(li.dataset.path+': '+v.s.toUpperCase()+(v.n.trim()?' - '+v.n.trim():''))});
+ L.push('Untested: '+u);
+ var t=L.join('\n'),o=document.getElementById('out');
+ o.style.display='block';o.value=t;o.focus();o.select();
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(function(){try{document.execCommand('copy')}catch(e){}})}
+ else{try{document.execCommand('copy')}catch(e){}}};
+})();
+</script>
 </body>
 </html>
