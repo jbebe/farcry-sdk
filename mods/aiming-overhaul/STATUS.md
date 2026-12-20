@@ -97,7 +97,7 @@ Stage: active
 ## Approvals
 
 - played: 9042ba74 2026-12-20 - "all is good": the lean and the gun at walls after the arms' pose change; the Star .45's inspect pose before it at 56ba16c7 ("now it works perfectly"), and the release card at 2b4fae8b ("All is verified and good")
-- page text: e013d33a 2026-12-04 - "page text is accepted"
+- page text: 06e6ed9c 2026-12-20 - "1. a": the 1.6.0 page and summary approved
 
 ## Checks
 

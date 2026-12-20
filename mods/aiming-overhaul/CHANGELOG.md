@@ -3,7 +3,7 @@
 Notable changes to Aiming Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.6.0] - 2026-12-20
 
 ### Added
 - **Guns held alike.** Each gun sits where it suits it, at the hip, down its iron sights, down a

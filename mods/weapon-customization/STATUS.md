@@ -33,6 +33,7 @@ Stage: active
 ## Approvals
 
 - played: 695451f0 2026-12-20 - "everything is validated and works now both in WC and AO": the feature checklist and the fixes it asked for; given at 1ccce20f, carried past the simplify pass (no change in behaviour)
+- page text: 06e6ed9c 2026-12-20 - "1. a": the first page and summary approved
 
 ## Checks
 
