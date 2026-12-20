@@ -185,6 +185,9 @@ reason is known, the linked page has it.
 - **A sight swapped while the gun is held.** A mod that changes a gun's sight sets that sight's data
   keys on the gun's instance and clears only the keys it knows; a key another mod puts on the
   archetype shows through on every sight the instance is given, unless the swapping mod clears it too.
+- **A state another mod switches on by message.** A pose or a refusal one plugin holds while another
+  plugin says so lasts until that plugin says otherwise, so a load, a death or a gun change has to end
+  it, on the sender's side or the holder's.
 - **A gun drawn where the game hides it.** Down a scope the game shows only its sight picture, so a
   mod that keeps the gun drawn there meets what the hidden gun did unseen: a scoped rifle's fire
   animation throws it several centimetres back toward the eye within a few frames, and the gun's own
@@ -396,7 +399,9 @@ reason is known, the linked page has it.
 - **Zoom and the gun in frame.** A screen effect sized for the plain view is wrong through a scope,
   and the first-person gun is nearer than anything else.
 - **Trees near an added light.** A scene light a mod adds lights a whole RealTree evenly once its
-  cone touches the tree's bounds, so a coloured or narrow light tints trees beside where it falls.
+  cone touches the tree's bounds, so a coloured or narrow light tints trees beside where it falls. The
+  engine's unload and saves know nothing of such a light, so the mod removes it at a load, in a
+  vehicle and on a mounted gun itself.
   See [Entity instancing](../engine-internals/entity-instancing.md).
 - **A new game's first day** opens on a fixed sky.
 - **The clock run fast.** A bed's sleep, a mod's own skip and DevTools' time-scale setting all raise
