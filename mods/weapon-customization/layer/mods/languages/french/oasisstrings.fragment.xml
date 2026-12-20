@@ -12,11 +12,11 @@
     <string enum="WC_KEYS_3" value="Touche 3 : optique" />
   </section>
   <section name="WeaponBazaar">
-    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Silencieux soviétique" />
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Silencieux du Pacte de Varsovie" />
     <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="Silencieux OTAN" />
-    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Viseur holographique soviétique" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Viseur holographique du Pacte de Varsovie" />
     <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Viseur holographique OTAN" />
-    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Laser soviétique" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Laser du Pacte de Varsovie" />
     <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Laser OTAN" />
     <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Support d'optique OTAN" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Accessoire" />

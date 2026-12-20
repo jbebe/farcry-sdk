@@ -11,19 +11,19 @@ sampler2D Reticle : register(s0);
 // A stroke's inside is where it still covers wholly blurred over a couple of pixels; it burns
 // brighter than its edge, past its colour toward white. Its light is its own colour blurred wide,
 // added where nothing is covered too.
-float4 Lit(float2 uv) {
+float4 Lit(float2 uv, float reach) {
     float4 texel = tex2D(Reticle, uv);
     float inside = smoothstep(0.5f, 1.0f, tex2Dbias(Reticle, float4(uv, 0.0f, 1.0f)).a);
     float3 hot = saturate(texel.rgb * 2.0f + 0.2f * texel.a);
     float3 halo = tex2Dbias(Reticle, float4(uv, 0.0f, 2.5f)).rgb +
                   tex2Dbias(Reticle, float4(uv, 0.0f, 4.0f)).rgb;
-    return float4(lerp(texel.rgb, hot, inside * Light.y) + halo * Light.x, texel.a);
+    return float4(lerp(texel.rgb, hot, inside * Light.y) + halo * Light.x * reach, texel.a);
 }
 
 // Within the lens only; `at` is the point from the lens's centre, in lens radii.
 float4 ReticlePS(float2 uv : TEXCOORD0, float2 at : TEXCOORD1) : COLOR0 {
     clip(1.0f - length(at));
-    return Lit(uv);
+    return Lit(uv, 1.0f);
 }
 
 // The four edges of a holo window's opening, each as (normal x, normal y, offset, 0) so that a point
@@ -39,5 +39,7 @@ float4 HoloPS(float2 uv : TEXCOORD0, float2 px : TEXCOORD1) : COLOR0 {
                        min(dot(Edge2.xy, px) + Edge2.z, dot(Edge3.xy, px) + Edge3.z));
     float cover = saturate(inside + 0.5f);
     clip(cover - 0.002f);
-    return Lit(uv) * cover;
+    // The light fades to nothing toward the image's edge, or its blur over a small image shows as a
+    // square.
+    return Lit(uv, smoothstep(0.0f, 1.0f, 1.0f - 2.0f * length(uv - 0.5f))) * cover;
 }

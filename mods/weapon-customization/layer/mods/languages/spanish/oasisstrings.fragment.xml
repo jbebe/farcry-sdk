@@ -12,11 +12,11 @@
     <string enum="WC_KEYS_3" value="Tecla 3: mira" />
   </section>
   <section name="WeaponBazaar">
-    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Silenciador soviético" />
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Silenciador del Pacto de Varsovia" />
     <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="Silenciador OTAN" />
-    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Mira holográfica soviética" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Mira holográfica del Pacto de Varsovia" />
     <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Mira holográfica OTAN" />
-    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Láser soviético" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Láser del Pacto de Varsovia" />
     <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Láser OTAN" />
     <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Montura de mira OTAN" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Accesorio" />

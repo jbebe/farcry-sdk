@@ -12,7 +12,7 @@ Notable changes to Weapon Customization, loosely following
 - **The AK-47's iron sights remodelled**: the rear sight's and the front post's tops are about 1.5 mm lower on
   the AK-47, soldiers' and dropped ones included (the gold AK-47 keeps its stock sights).
 - **Accessories from the arms dealer**: seven new items at the end of the shop's Equipment tab, each
-  accessory once for the Soviet guns (AK-47, PKM) and once for the NATO ones: a suppressor for 12
+  accessory once for the Soviet guns (AK-47, PKM), sold as Warsaw Pact, and once for the NATO ones: a suppressor for 12
   diamonds, a holo sight for 10, a laser for 7, and for the NATO guns a scope mount for 15, which
   comes with the AR-16 in act 2. The rest are on sale from act 1. What you have bought fits every gun of its
   kind you carry, a picked-up one too, and goes into your save; soldiers' guns carry none. Fire modes,

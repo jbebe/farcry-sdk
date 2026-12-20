@@ -6,6 +6,8 @@
 #include "dunia/entity.h"
 #include "dunia/inventory.h"
 #include "dunia/light.h"
+#include "dunia/world.h"
+#include "ease.h"
 #include "engine/aim.h"
 #include "engine/camera_ring.h"
 #include "engine/frame.h"
@@ -67,6 +69,11 @@ namespace {
     constexpr uint32_t kGameLights = 0x80;
     constexpr uint32_t kDotMark = 0x00000100;
     constexpr uint32_t kTreeBit = 0x08;
+    // The sun's height, the Z of its direction, at and below which the dot is at its night strength, and
+    // at and above which it is at its day share of it.
+    constexpr float kDarkSun = -0.05f;
+    constexpr float kBrightSun = 0.35f;
+    constexpr float kDayShare = 0.33f;
     // A beam is cut where it comes within this of the camera's plane.
     constexpr float kNearest = 0.1f;
     // The frame around the dot that its washing out is read from, in pixels square, and the copy's size.
@@ -148,6 +155,17 @@ namespace {
     float Fade(float distance) {
         const float closeness = distance > kFullMetres ? kFullMetres / distance : 1.0f;
         return closeness * std::sqrt(closeness);
+    }
+
+    // The laser as the player sees it: fitted, and not while aiming down the sights or a scope.
+    bool Lit() { return g_on && !AimingOverhaul::Aim::Aiming(); }
+
+    // The share of the dot's, glare's and beam's strength the light of the day leaves: all of it at
+    // night, a third in full day, eased between by the sun's height.
+    float Daylight() {
+        const float day = std::clamp((Dunia::CDynamicEnvironmentManager::SunHeight() - kDarkSun) /
+                                         (kBrightSun - kDarkSun), 0.0f, 1.0f);
+        return 1.0f - (1.0f - kDayShare) * AimingOverhaul::Ease(day);
     }
 
     bool NodeMatrix(int32_t node, float m[16]) {
@@ -325,7 +343,7 @@ namespace {
             return;
         }
         const float signal = (std::min)(kPower * kSpotMetres / diameter, kMostSignal);
-        const float constants[4] = {radius, signal,
+        const float constants[4] = {radius, signal * Daylight(),
                                     static_cast<float>(AimingOverhaul::Frame::Number() % 1024),
                                     Fade(beam.distance)};
         device->SetPixelShaderConstantF(0, constants, 1);
@@ -389,7 +407,7 @@ void AimingOverhaul::Laser::OnCameraPlaced(const float eye[3], const float forwa
     Beam beam = {};
     float barrel[3];
     alignas(16) float root[16];
-    if (!g_on || !g_carried || !PlacedFrame(root) || !Gun(root, beam.emitter, barrel)) {
+    if (!Lit() || !g_carried || !PlacedFrame(root) || !Gun(root, beam.emitter, barrel)) {
         g_beams.Clear();
         LightDot(false, nullptr, nullptr, nullptr);
         return;
@@ -404,7 +422,7 @@ void AimingOverhaul::Laser::OnCameraPlaced(const float eye[3], const float forwa
     g_beams.Push(beam);
     float up[3] = {root[8], root[9], root[10]};
     if (Normalise(up)) {
-        LightDot(true, beam.emitter, barrel, up, Fade(beam.distance));
+        LightDot(true, beam.emitter, barrel, up, Fade(beam.distance) * Daylight());
     }
 }
 
@@ -430,7 +448,7 @@ void AimingOverhaul::Laser::Forget() {
 bool AimingOverhaul::Laser::MoveShot(uint8_t* strategy, const float look[3], float origin[3],
                                      float direction[3]) {
     namespace Strategy = Dunia::CWeaponFireBulletStrategy;
-    if (!(g_on || Eyepiece::BarrelUp()) || !g_carried || strategy == nullptr ||
+    if (!(Lit() || Eyepiece::BarrelUp()) || !g_carried || strategy == nullptr ||
         Field<uint8_t*>(strategy, Strategy::kWeapon) != g_weapon) {
         return false;
     }
@@ -500,7 +518,7 @@ void AimingOverhaul::Laser::OnComposite(IDirect3DDevice9* device, IDirect3DSurfa
     float depth;
     if (ClipToView(seen, a, b) && Project(seen, a, pa, depth) && Project(seen, b, pb, depth)) {
         device->SetPixelShader(beam);
-        DrawBeam(draw, device, pa, pb, kBeamStrength);
+        DrawBeam(draw, device, pa, pb, kBeamStrength * Daylight());
     }
     DrawDot(draw, device, camera, best, frame, dot, lens);
 }
