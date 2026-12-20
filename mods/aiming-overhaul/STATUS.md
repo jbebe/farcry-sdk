@@ -93,17 +93,17 @@ Stage: active
 - [done] The two messages Weapon Customization sends renamed to this mod's own, AimingOverhaul.Inspect (the gun raised to be looked at) and AimingOverhaul.GunChanged (the gun in hand's data changed), so this mod's code names no other mod; the pose and how each gun is held stay here, as how the body holds a gun is this mod's (user 2026-12-18: "a") - works 2026-12-20
 
 ## To validate
-- Inspect pose held on every frame: test range, Star .45, then the AK-47: hold reload to open the selector and keep it up for ten seconds: the gun holds the pose and never flicks back to the game's idle for a frame; then lean both ways and walk the gun into a wall: the arms move as before - not played
+- Lean and the gun at walls after the arms' pose change: test range, AK-47: lean both ways standing and crouched, walk the gun into a wall and fire a burst: the arms and the gun move as before, with no flick or shimmer - not played
 
 ## Approvals
 
-- played: 2b4fae8b 2026-12-20 - "All is verified and good": the release reach's five-line card, with Sky Overhaul and Third Person in copy 1; the feature checklist before it at 695451f0
+- played: 56ba16c7 2026-12-20 - "now it works perfectly": the Star .45's inspect pose held on every frame, Third Person in copy 1; the release card before it at 2b4fae8b ("All is verified and good"); carried past e10709be (the lean's pivot read rather than rebuilt, no change in behaviour)
 - page text: e013d33a 2026-12-04 - "page text is accepted"
 
 ## Checks
 
-- simplify: 695451f0 2026-12-20 - since 65fe3586, in two passes: b0d7e196 over the aim-gun-place squash, and this one over 879a9aa7..695451f0, the day's fixes: the AR-16 scope's tint a named constant beside its reticle, the scope's rise gate and turn share tidied; left: the holo dot from the gun's drawn axis (would follow recoil and shake, beyond the user's 1b), an absolute per-frame scope turn (would chase its own measurement), per-frame repeats too cheap to matter
-- reach: ffbdc0f7 2026-12-20 - since aiming-overhaul-1.5.0: 23 situations, 18 unaffected (every new hook guarded to the player's gun or pawn; the inspect pose closed by Weapon Customization on the first frame after a load or any gun change; the rebound Interact maps, the soldier and Merc variants, CO's M16 fields, saves, scripted scenes and mission nodes cleared by the code or played), 5 on the card; two situations added to the catalog
+- simplify: e10709be 2026-12-20 - since 65fe3586, in three passes: b0d7e196 over the aim-gun-place squash, 695451f0 over 879a9aa7..695451f0 (the AR-16 scope's tint a named constant, the scope's rise gate and turn share tidied; left: the holo dot from the gun's drawn axis, an absolute per-frame scope turn, per-frame repeats), and this one over the arms' pose fix: the lean's pivot taken from the animation's own spine, SlideFor kept in the lean; left: the hand measured from the animation's last pose (would change behaviour), a repeated 16-float compare
+- reach: e10709be 2026-12-20 - since aiming-overhaul-1.5.0, in two passes: ffbdc0f7 over the release (23 situations, 18 unaffected, 5 on the card, played; two situations added to the catalog), and this one over 7bcd8eee..e10709be, the arms' pose fix: 10 situations, 6 unaffected (other skeletons kept out by the player's skeleton; a second posing pass starts from the animation's pose; a pose's end unchanged; stale bones after a load never match a write; no Weapon Customization, no pose; mission scripts), the inspect and Third Person played, lean, walls and recoil on the card; one situation added to the catalog
 
 ## Release order
 

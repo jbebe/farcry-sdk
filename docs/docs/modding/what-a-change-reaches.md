@@ -101,6 +101,11 @@ reason is known, the linked page has it.
   turrets, boats and the hang glider each take the camera. The opening taxi ride is a passenger seat.
 - **Movement banks.** Sprinting, walking, crouching, jumping and landing each have their own arm
   animations, with the hands in other places.
+- **Bones the animation skips.** The engine does not pose every bone of the player's arms anew each
+  frame: with the Star .45 held still, some go unposed on about one frame in twenty (logged in game,
+  GOG). A pose a mod adds after the animation finds those bones still holding its own last write, so
+  it starts every bone from the animation's last pose of it, or the arm shows the game's own pose for
+  that frame.
 - **Gadgets in the hand.** The map, the monocular and the phone hang from the same bones as a gun, so a
   hook that takes every equipped item for a gun moves them too. The monocular is a gadget with a zoom of
   its own, not a gun with sights.
