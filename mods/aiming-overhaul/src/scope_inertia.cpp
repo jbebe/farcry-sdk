@@ -28,6 +28,8 @@ namespace {
     // How many exit pupil radii below the eye the scope is brought up to, rising from there once its
     // picture is up.
     constexpr float kStartBelow = 1.5f;
+    // The share of the way the scope's turn onto the view comes each sixtieth of a second.
+    constexpr float kAlignShare = 0.2f;
 
     // The most the body's speed changes in a frame, in metres a second.
     constexpr float kMostStep = 3.0f;
@@ -40,10 +42,9 @@ namespace {
     AimingOverhaul::Spring g_slideAhead;
     AimingOverhaul::Spring g_rise;
     // How far the held scope is turned about the eye to bring its axis onto the view, up and left in
-    // radians, and the share of the way it comes there each sixtieth of a second.
+    // radians.
     float g_alignPitch = 0.0f;
     float g_alignYaw = 0.0f;
-    constexpr float kAlignShare = 0.2f;
     const uint8_t* g_alignedFor = nullptr;
     bool g_alignTaken = false;
     // How far short of the whole turn a turn just taken is, from -1, eased in as the scope rises.
@@ -118,7 +119,9 @@ void AimingOverhaul::ScopeInertia::Update(float seconds) {
     for (Spring* spring : {&g_turnRight, &g_turnUp, &g_slideRight, &g_slideAhead, &g_alignIn}) {
         spring->Settle(kOmega, seconds);
     }
-    if (held > 0.0f || holding == 0.0f) {
+    // The rise waits at its start through the game's raise.
+    const bool raising = holding > 0.0f && held == 0.0f;
+    if (!raising) {
         g_rise.Settle(kOmega, seconds);
     }
 }

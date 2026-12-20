@@ -46,10 +46,11 @@ namespace {
     constexpr const char* kHoloReticle[] = {"aiming-overhaul\\reticles\\red-dot.png",
                                             "weapon-customization\\reticles\\green-dot.png"};
 
-    // The AR-16's scope borrowed by another gun: its lit reticle as Aiming Overhaul's data gives it to the
-    // AR-16, and the archetype whose field of view it is aimed with. The lens is where the host's own data
-    // puts it.
+    // The AR-16's scope borrowed by another gun: its lit reticle and its glass's tint as Aiming Overhaul's
+    // data gives them to the AR-16, and the archetype whose field of view it is aimed with. The lens is
+    // where the host's own data puts it.
     constexpr const char* kAr16Reticle = "aiming-overhaul\\reticles\\holosight.png";
+    constexpr float kAr16Tint[3] = {0.80f, 0.95f, 0.78f};
     constexpr const char* kAr16Archetype = "weapons.Primary.M16";
 
     // The eye's offset from the stock aim down the irons or the holo.
@@ -163,9 +164,9 @@ namespace {
             }
             // The AR-16's scope on another gun keeps that gun's own movement.
             Data()->SetInt(entity, "AimingOverhaul.ScopeFree", 1);
-            Data()->SetFloat(entity, "AimingOverhaul.ScopeTintR", 0.80f);
-            Data()->SetFloat(entity, "AimingOverhaul.ScopeTintG", 0.95f);
-            Data()->SetFloat(entity, "AimingOverhaul.ScopeTintB", 0.78f);
+            Data()->SetFloat(entity, "AimingOverhaul.ScopeTintR", kAr16Tint[0]);
+            Data()->SetFloat(entity, "AimingOverhaul.ScopeTintG", kAr16Tint[1]);
+            Data()->SetFloat(entity, "AimingOverhaul.ScopeTintB", kAr16Tint[2]);
             break;
         case Sight::OwnScope:
             break;
