@@ -93,11 +93,10 @@ Stage: active
 - [done] The two messages Weapon Customization sends renamed to this mod's own, AimingOverhaul.Inspect (the gun raised to be looked at) and AimingOverhaul.GunChanged (the gun in hand's data changed), so this mod's code names no other mod; the pose and how each gun is held stay here, as how the body holds a gun is this mod's (user 2026-12-18: "a") - works 2026-12-20
 
 ## To validate
-- Lean and the gun at walls after the arms' pose change: test range, AK-47: lean both ways standing and crouched, walk the gun into a wall and fire a burst: the arms and the gun move as before, with no flick or shimmer - not played
 
 ## Approvals
 
-- played: 56ba16c7 2026-12-20 - "now it works perfectly": the Star .45's inspect pose held on every frame, Third Person in copy 1; the release card before it at 2b4fae8b ("All is verified and good"); carried past e10709be (the lean's pivot read rather than rebuilt, no change in behaviour)
+- played: 9042ba74 2026-12-20 - "all is good": the lean and the gun at walls after the arms' pose change; the Star .45's inspect pose before it at 56ba16c7 ("now it works perfectly"), and the release card at 2b4fae8b ("All is verified and good")
 - page text: e013d33a 2026-12-04 - "page text is accepted"
 
 ## Checks
