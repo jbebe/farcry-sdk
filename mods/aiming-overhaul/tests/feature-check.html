@@ -3,308 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AO and WC - feature check</title>
+<title>Aiming Overhaul and Weapon Customization - features</title>
 <style>
-:root{--bg:#14161a;--panel:#1c1f25;--line:#2c313a;--fg:#d9dde3;--dim:#8d96a3;--ok:#4cc27a;--bad:#e5564b;--rm:#d9a441;--acc:#6aa6ff}
+:root{--bg:#14161a;--line:#2c313a;--fg:#d9dde3;--dim:#8d96a3;--acc:#6aa6ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 10px}
-h1{font-size:16px;margin:0 0 6px}
-.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.bar .sp{flex:1}
-button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:3px 9px;cursor:pointer}
-button:hover{border-color:var(--dim)}
-button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-h2.mh{font-size:15px;margin:16px 0 4px;color:var(--acc)}
-.tag.c{color:var(--ok);border-color:var(--ok)}
-.m[aria-pressed=true],.f[aria-pressed=true]{background:var(--acc);color:#07101c;border-color:var(--acc)}
-#count{color:var(--dim);margin-top:6px}
-main{padding:8px 10px 40px;max-width:900px}
-details.g{margin:8px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
-details.g>summary{cursor:pointer;padding:7px 10px;font-weight:600;list-style:none}
-details.g>summary::before{content:"\25B8  ";color:var(--dim)}
-details.g[open]>summary::before{content:"\25BE  "}
-summary .gc{font-weight:400;color:var(--dim);margin-left:8px}
-.e{border-top:1px solid var(--line);padding:7px 10px;border-left:3px solid transparent}
-.e[data-s=works]{border-left-color:var(--ok)}
-.e[data-s=broken]{border-left-color:var(--bad)}
-.e[data-s=remove]{border-left-color:var(--rm)}
-.top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.t{font-weight:600;flex:1;min-width:150px}
-.tag{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:0 6px;color:var(--dim);white-space:nowrap}
-.tag.p{color:var(--rm);border-color:var(--rm)}
-.tag.w{color:var(--acc);border-color:var(--acc)}
-.st button{padding:2px 7px;font-size:13px}
-.st button[aria-pressed=true][data-v=works]{background:var(--ok);color:#06150c;border-color:var(--ok)}
-.st button[aria-pressed=true][data-v=broken]{background:var(--bad);color:#1a0705;border-color:var(--bad)}
-.st button[aria-pressed=true][data-v=remove]{background:var(--rm);color:#1a1203;border-color:var(--rm)}
-.st button[aria-pressed=true][data-v=untested]{background:#3a404b}
-.d{margin:4px 0 0;color:var(--fg)}
-.d b{color:var(--dim);font-weight:600}
-.d .sw{color:var(--dim)}
-textarea.n{width:100%;margin-top:5px;background:#101216;color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:3px 6px;font:inherit;resize:vertical;min-height:26px}
-#out{width:100%;height:160px;margin-top:8px;background:#101216;color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:6px;font:12px/1.4 Consolas,monospace}
-#outwrap{display:none;padding:0 10px 30px;max-width:900px}
-.hide{display:none!important}
+body{margin:0;padding:12px 16px 40px;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif;max-width:900px}
+h1{font-size:18px;margin:0 0 10px}
+h2{font-size:16px;color:var(--acc);margin:18px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+details{margin:4px 0}
+summary{cursor:pointer;font-weight:600;padding:3px 0}
+ul{list-style:none;margin:2px 0 6px;padding:0 0 0 14px}
+li{padding:3px 0;border-top:1px solid #20242b}
+b{font-weight:600}
+.k{display:block;font-size:11.5px;color:var(--dim)}
 </style>
 </head>
 <body>
-<header>
-  <h1>Aiming Overhaul and Weapon Customization - feature check</h1>
-  <div class="bar"><span id="mods" class="bar" role="group" aria-label="Mod"></span><span class="sp"></span><span id="filters" class="bar" role="group" aria-label="Filter"></span></div>
-  <div class="bar" style="margin-top:6px">
-    <button id="collapse">Collapse all</button>
-    <button id="expand">Expand all</button>
-    <span class="sp"></span>
-    <button id="export">Export results</button>
-    <button id="reset">Reset</button>
-  </div>
-  <div id="count" aria-live="polite"></div>
-</header>
-<main id="main"></main>
-<div id="outwrap"><div id="copied" style="color:var(--dim)"></div><textarea id="out" readonly aria-label="Exported results"></textarea></div>
-
-<script>
-"use strict";
-// Entry: [group, title, try, expect, switch, flags]  flags: p = built, not yet played; w = needs Weapon Customization
-var GROUPS = [["AO","Holding the gun"],["AO","Lean"],["AO","Shooting"],["AO","Scopes and sights"],["AO","What you see"],["AO","Tracers and muzzle"],["AO","Setup and windows"],
-["WC","Fire modes"],["WC","Selector and HUD"],["WC","Suppressor"],["WC","Laser"],["WC","Sights and optics"],["WC","Model work"],["WC","Shop and saves"]];
-// Aiming Overhaul lines STATUS marks done with the user's word
-var CONF_AO = ["Breath sway","Sway share down the sights","Heart rate","Stance sway","Hold breath","Turn inertia","Gun low after sprint","Getting going","Gun near walls","Lean left and right","Lean ends","Shots from the leaned eye","Default keys moved","Recoil that stays","Full auto spread","Full auto gun shake","Full auto pull-back","Full auto view widening","Full auto per gun","Single shot knock","Shotguns without camera climb","Shot shake","Operation manual","Gun blur down the irons","Scope shadow","Glass in the lens","Reticles","No spread down scopes","Carl Gustaf and crossbow scopes","Focus down the iron sights","Dirt in the eye","Head hit","Hits in a row","No red hit markers","Health in the picture","Belt-fed tracers","Tracer colour","Muzzle light","Muzzle flash per gun","Mod Configuration Menu switches","Aiming Overhaul window"];
-var E = [
-// ---- Holding the gun
-[0,"Breath sway","Range, any rifle: stand still at the hip for 30 s, then go down the iron sights.","Aim rises with a breath: in 1.5 s, out 2 s, rest 1.5 s (the wander calms at the bottom). Down the irons the rear and front sights drift out of line.","MCM: Sway",""],
-[0,"Sway share down the sights","Range, AK-47, down the irons. Window: Sway standing and Sway crouched, try 0 and 1.","Lower is steadier. Default 0.5 each. Standing, the front sight never quite settles on the mark.","Window: Sway standing, Sway crouched",""],
-[0,"Heart rate","Sprint until stamina runs low, stop, aim. Then aim down the Dragunov scope.","Heart 70 at rest up to 170; beats jolt the aim, more as it races, and settle as stamina returns. Down a magnifying scope a faint beat past 130, silent below 80. Irons and holo never hear it.","",""],
-[0,"Stance sway","Down the irons: stand still, crouch still, then move standing and crouched.","Crouched still is half of standing still. Moving: crouched sways as standing still, standing twice that, wander faster. A creep counts as still.","",""],
-[0,"Hold breath","Range, Dragunov: aim down the scope, hold sprint. Also Dart Rifle, M1903, AS50, crossbow (not Carl Gustaf).","Breath settles within 0.5 s, wander eases to a sixth. Lasts 4 s at rest heart, 2 s racing, then hands shake harder. Breath drawn in and let out audibly, beats heard. Sprint does nothing else down these scopes.","MCM: Hold breath",""],
-[0,"Turn inertia","Turn fast at the hip with an AK-47, a pistol and the PKM. Then turn fast down the irons.","Arms slide and point up to 4 deg behind the turn (8 deg max), back in 0.2 s (pistol) to 0.6 s (PKM). Down the irons the gun turns about its middle, muzzle leading, 1.5 deg at 126 deg/s. Mounted gun, vehicle: the game's own slide.","MCM: Inertia",""],
-[0,"Guns held alike","Window, Each weapon, AK-47: move At the hip Closer and Up; Down the irons the same; fit a holo; with the PSO try Down the scope Closer; then switch guns.","Gun moves toward the eye and up, view height unchanged. Irons Up works in fine steps. Holo values add to the irons'. Scope: eye nearer the lens. New gun appears at its own place, no jump. Starts as the game holds it. Aiming goes from the hip place straight to the sight place in one motion.","MCM: Guns held alike","p"],
-[0,"Crouch and stand dip","Crouch and stand at the hip, down the irons and down the Dragunov PSO.","Crouch: gun dips 1.5 cm and tips down over about 0.4 s. Stand: lifts 6 mm and settles. Once each. Down the PSO the picture drifts at its edge.","Window: Stance sway (0 = none)","p"],
-[0,"Gun low after sprint","Sprint with an AK-47 and a PKM, stop, then press fire or aim. Also press aim during the sprint.","Gun is carried low and stays low until fire or aim is pressed. Rises in 0.25 s plus 0.03 s per kg (AK-47 0.38 s, PKM 0.5 s). Pressed in the sprint: sights come up by themselves when it ends. Switching gun, map, vehicle, mounted gun, syringe put it up at once. Reload while low works.","MCM: Gun low after sprint",""],
-[0,"Getting going","Walk from a standstill, sprint from a standstill, then let go of all keys.","Walk reaches pace in 0.5 s, sprint reaches top speed in 1.5 s. Letting go stops you at once.","",""],
-[0,"Gun near walls","Walk up to a wall with a rifle, then back off. Also let something pass close in front for a moment.","Gun swings down up to 34 deg, view holds still. Mostly down: it will not aim or fire; back up after 0.4 s once there is 10 cm more room, over 0.3 s. Sights return if aim is held. A passing object: swings down and comes back, no stuck swing. Not for mounted guns, car, boat, glider.","MCM: Gun near walls",""],
-[0,"Inspect pose","With Weapon Customization: press use facing nothing with a rifle that takes accessories. Hold it, press 1, 2, 3, then B, aim or fire.","Gun eases up in 0.35 s across the view, muzzle left, left side and top toward the eye. Both forearms come up from below, no bent wrist, no stretched arm. Stays still however long. Parts change visibly. B, aim or fire lowers it in 0.25 s; no shot leaves while up.","","pw"],
-// ---- Lean
-[1,"Lean left and right","Hold Q, release; then tap E (under 0.25 s) and tap E again.","Upper body slides 10 cm and bends 15 deg in 0.25 s, eye moves out about 25 cm, view, arms and gun go with it. Held: leans while held. Tapped: stays until tapped again. Other key leans the other way.","Options > Controls: rebind Lean left / Lean right",""],
-[1,"Lean ends","Lean, then sprint. Lean, then load a save, get in a vehicle, mount a gun. Lean, then use a syringe or critical heal.","Sprint ends the lean. Load, vehicle, mounted gun end it at once. A syringe or critical heal eases you upright.","",""],
-[1,"Shots from the leaned eye","Lean at a mark and fire, hip and down the irons. Watch the muzzle flash.","Shots leave from where the eye now is. Muzzle flash is right while leaning.","",""],
-[1,"Default keys moved","Check Options > Controls, then use F, G and T in play.","Interact F, throw grenade G, next throwable T, leave vehicle F, heal a downed buddy F. E and Q keep the game's role for the machete finish and the watch.","",""],
-// ---- Shooting
-[2,"Recoil that stays","Range, AK-47: fire bursts at a wall, hip and down the irons. Then down a scope.","Aim stays where the kick put it, does not drop back after the burst. First two kicks of a burst a quarter size so the first three shots land together. New AK-47: 0.6 deg a shot down the sights, 1.1 deg at the hip. Down scopes a shot lands where the reticle was.","MCM: Recoil that stays",""],
-[2,"Full auto spread","AK-47, long burst down the irons.","From the 4th shot each shot strays further, up to 8 shots' worth (AK-47 irons up to 1.2 deg on top of 0.4 deg). Taps under 4 per second start fresh.","MCM: Recoil that stays",""],
-[2,"Full auto gun shake","AK-47 burst from the 4th shot: moving standing, standing still, crouched still.","Gun points off at random, each round to a new spot 50 ms later, up to 1.5x the kick by the 8th. Full on the move standing, half still, a quarter crouched still. View does not shake. Back onto the aim when the trigger is let go.","MCM: Recoil that stays; Window: Full auto shake and spread",""],
-[2,"Full auto pull-back","AK-47 burst at the hip and down the irons; MAC-10 and M249.","Gun and arms go a third of the way back per round, all the way by the 3rd, held while firing, forward in 0.15 s after. AK-47 3 cm, MAC-10 6.4 cm, M249 under 1 cm. Down a scope the gun stays put and the scope does not vanish.","Window: Full auto pull-back",""],
-[2,"Full auto view widening","AK-47 and USAS-12 bursts.","View widens with each round and springs back in about 0.17 s: AK-47 1.5 %, USAS-12 2.9 %, MP5 0.8 %. A scope picture does not widen.","Window: Full auto view widening",""],
-[2,"Full auto per gun","Compare the Uzi, MAC-10, MP5, PKM and M249 in bursts.","Shake and pull-back scale with push over weight, twice for one-handed guns. Against the AK-47: MAC-10 2.1x, Uzi 1.3x, MP5 0.7x, PKM 0.67x, M249 0.28x. Uzi and MAC-10 shake in full on the move from the hip, half still or aimed.","Window: Each weapon sliders",""],
-[2,"Single shot knock","Fire single shots: Makarov, Dragunov, AS50.","Gun knocks back and view widens within 0.03 s, comes back slower for harder rounds: Makarov 1.6 cm 0.27 s, Dragunov 2.6 cm 0.48 s, AS50 5.6 cm 1 s. Down a scope the head rides back with the gun.","Window: Single shot kickback, widening, comeback",""],
-[2,"Shotguns without camera climb","Fire the SPAS-12 and USAS-12 (full auto).","The view neither climbs nor drops back; only the shot shake kick and the gun's knock move it (SPAS-12 4 cm, 2.9 %). USAS-12 full-auto shake, pull-back and widening work.","MCM: Recoil that stays",""],
-[2,"Shot shake","Fire a Makarov, AK-47, PKM, AS50, SPAS-12 at the hip and down the sights.","View kicks up and springs straight back by the round's push: Makarov 0.28 deg, AR-16 0.26, AK-47 0.38, PKM 0.51, AS50 1.03, SPAS-12 2.07. In full auto the kick fades into a roll in 0.11 s (AK-47 +/-0.72 deg) that stops with the rounds.","MCM: Shot shake; Window: Single shot and Full auto roll sliders",""],
-[2,"Operation manual","A gun with its operation manual, down the irons standing and crouched. Compare a gun without.","Random spread is half the game's standing and a quarter crouched (new AK-47: 0.2 and 0.095 deg instead of 0.4 and 0.38). Hip, air and recoil are the game's.","",""],
-// ---- Scopes and sights
-[3,"Focus down the iron sights","Range, Dragunov, M1903 or AR-16 (stock or Weapon Customization irons): aim down the irons, hold sprint; then fire a shot.","Edges of the view darken and the field of view narrows to 2x over 2 s, the breath heard, the aim steadier; a shot cancels the focus, so full auto with it is not possible; the scope hold breath is unchanged.","Window: focus sliders",""],
-[3,"Gun blur down the irons","Aim down the irons of a rifle; also a pistol.","Front sight stays sharp, the rest of the gun is out of focus by distance, the rear sight most, fading in as you settle. Holds focus during a fast turn. A pistol gets none.","MCM: Gun blur",""],
-[3,"Aim zoom","Aim down irons and a holo; move the Aim zoom slider; turn off Iron sight zoom; aim with a scope.","View narrows only slightly (Aim zoom 1.10: 91 to 86 degrees across 16:9 at 75). Slider changes it live. Iron sight zoom off keeps the hip view on irons and holo. Down a scope, the view around the lens at the same slight zoom. The monocular still magnifies.","MCM: Iron sight zoom; Window: Aim zoom","p"],
-[3,"Scope in the glass","Range: raise and look through the Dragunov, AR-16, M1903, AS50, Dart Rifle, Carl Gustaf, MGL-140, crossbow.","Gun stays in view, softly out of focus. Zoomed picture and reticle only in the scope's rear lens, at the view's middle, 35 % of the screen's height on every scope. Every shot lands on the reticle's centre. No dark blurred scope body behind the picture. Gun and arms at the wide view. A shot knocks the gun and the head rides back; no radial blur, no spread. A quickload while scoped, then the scope again: the same.","MCM: Scope in the glass","p"],
-[3,"Raising a scope","Aim with the Dragunov, then the AR-16 scope on a G3KA4 (Weapon Customization). Watch the whole raise, then lower.","Only the dark tube in the ocular at first; the lens grows as it comes to the eye, no pop. The view goes soft slowly, 1.2 s, no field-of-view snap as the lens opens, no jump in detail at the cut (about 0.3 s fade). Lowering: no frame of the zoomed world over the whole screen, focus back in 0.3 s.","Window: Scope blur (seconds)","p"],
-[3,"Scope lag","Dragunov PSO: a brisk turn, then a few steps.","The scope and its picture lag a little behind the turn and body movement on a smooth spring (about 0.3 s, half a degree at 2 rad/s). Shots land where the reticle is. Not for the AR-16's scope, which keeps the gun's own movement.","Window: Scope inertia (0 = none)","p"],
-[3,"Losing the picture, as optics do","Dragunov PSO: move the eye off to a side; step back; turn fast.","Eye to a side: a dark crescent comes in from the far side, picture stays sharp. Eye too far back: a black ring closing on a smaller picture. Off the axis the reticle shifts against the target. A fast turn brings the crescent.","MCM: Scope shadow","p"],
-[3,"Scope shadow","Turn the look fast and slowly down a scope.","A soft crescent from the rim as the look turns, slow turns included; ocular dark while the scope is raised.","MCM: Scope shadow",""],
-[3,"Glass in the lens","Look through a scope, watch the edge of the picture.","Lines bow slightly toward the rim, colours part there more with magnification, the rim darkens, faint tint.","",""],
-[3,"Reticles","Look through each scope.","Duplex on Dart Rifle, M1903 and crossbow; M4 range marks on the Carl Gustaf; PSO-1 with rangefinder on the Dragunov; red mil-scale on the AS50; lit holographic chevron on the AR-16 and MGL-140.","",""],
-[3,"Opaque scope glass","A scope at the hip, by day and at night, also the monocular.","Front and rear lenses are dark coated glass with a faint tint and a faint reflection, not see-through, no picture in it at the hip.","","p"],
-[3,"No spread down scopes","Down the AR-16 and MGL-140 scopes, and any scope, fire several shots.","No random spread and no radial edge blur; the shot lands on the reticle (check at 25 m and 100 m).","",""],
-[3,"Carl Gustaf and crossbow scopes","Aim the Carl Gustaf and the DLC crossbow.","Carl Gustaf shows its M4 reticle. Crossbow: hunting duplex, hold breath, lens appears once its sights are wholly up.","",""],
-[3,"Holographic sight","With Weapon Customization: AK-47 with the holo, aim by day and night, swing the gun.","Red dot only inside the sight's window, dot stays at the view's middle while the window moves with sway. Dot about 3 minutes, never under 4 px, faint glow. Seen through, no lens or surroundings view. Far out in world 1 the window and dot hold still.","","pw"],
-[3,"AR-16 scope on other guns","With Weapon Customization: fit the AR-16 scope on the AK-47, FN FAL, G3KA4, MP5, M249.","Gun stays in view with the zoomed view and lit chevron in its lens. A burst shakes the gun, the lens slides and darkens off the eye, shots land on the reticle. The M16 set to its irons shows no lens.","","pw"],
-// ---- What you see
-[4,"Dirt in the eye","Range: fire at the ground within 3 m, also at metal and water. Use Throw dirt in the window.","Black see-through blurry blobs on the side it came from, bigger and darker the closer; overlapping blobs darken each other. Hold 0.6 s, gone in 3 s. Metal, water, glass, flesh, plants throw none.","MCM: Dirt in the eye; Window: Dirt sliders",""],
-[4,"Being hit","Range: let a soldier shoot you (body).","Drawn again after the screen-layer fix (it was missing before). View punches back 8 cm and tips 5 deg, peaks at 0.07 s. Whole view dims up to 0.35, gone by 1 s. Edges go dark as rounded rectangles following the screen's sides, nearly black in the corners, gone in 1.3 s. A big hit does all of it, a graze 0.4.","MCM: Being hit; Window: Being hit sliders","p"],
-[4,"Head hit","Be shot in the head.","Dark edges as the hardest body hit and at once a double image, a little to the side, fading over 5 s. Punch back and down as for a body hit. No muting of sound.","MCM: Being hit",""],
-[4,"No red hit markers","Get shot from different sides.","No red marks pointing to the shooter and no red flash around the edges, with Being hit on or off. The game's hit sound stays.","",""],
-[4,"Health in the picture","Lose health step by step, then heal.","Three full bars are healthy. Into the 3rd bar a third of the colour gone; 2nd, two thirds with light grain and slight glow; last bar black and white with heavy grain and strong glow. Each fades over 1 s, back when healed. Soft 3 px specks, no stripes or hard squares. Also in vehicles.","MCM: Health in the picture; Window: Health sliders and Show",""],
-// ---- Tracers and muzzle
-[5,"Belt-fed tracers","Fire the M249, a mounted M249 or M2, the PKM; also the Dragunov, AS50 and a rifle.","Tracers on belt-fed MGs only: 1 in 5 from M249 and mounted M249/M2, 1 in 4 from the PKM. Your own shots included. None from the Dragunov, AS50 or rifles. Some ricochet (about 1 in 6), never back.","MCM: Tracers",""],
-[5,"Tracer colour","Fire the PKM and the M249 side by side.","PKM (Soviet) tracers green, NATO ones orange-red; the core takes the round's colour; ricochets keep it.","MCM: Tracers",""],
-[5,"Muzzle light","Fire at night beside a wall.","The shot's light reaches 5 m, lighting walls and ground around you.","",""],
-[5,"Muzzle flash per gun","Fire several guns, first person, and watch an NPC fire.","Flash sized to the round, barrel and muzzle device: prongs on M16, FAL, G3, Dragunov, M249, PKM; bigger ball for .45s, Eagle, sawed-off; largest on AS50 and M2; Dragunov and M1903 flash. Same length as the game's.","",""],
-[5,"Laser dot","With Weapon Customization at night on the range: buy a laser, aim at walls at 4, 20, 40, 80, 130 m.","Dot sits where the barrel points, steady as the view turns, hip and aimed. Lights grass blades; trees stay untinted. Full to 20 m, dimmer at 40, faint at 80, nearly gone at 130; gone on a sunlit wall past a few dozen metres. Hidden where the gun covers it down the sights.","","pw"],
-// ---- Setup and windows
-[6,"Mod Configuration Menu switches","Open the plugin's MCM page; flip each switch and test it.","Sixteen switches, all Yes by default: Sway, Hold breath, Gun near walls, Inertia, Guns held alike, Gun low after sprint, Recoil that stays, Shot shake, Dirt in the eye, Being hit, Health in the picture, Gun blur, Iron sight zoom, Scope shadow, Scope in the glass, Tracers. Each off returns the game's own behaviour.","MCM page",""],
-[6,"Aiming Overhaul window","Press Home for DevTools' overlay and open the Aiming Overhaul window.","Sections: sights, moving, dirt, being hit, health, each weapon. Changes apply while the game runs; values are kept in bin\\aiming-overhaul.ini.","Home key",""],
-[6,"Sway off while setting up","In the window's top checkboxes, untick Sway; aim at the hip, down the irons and down a scope.","Breath, wander and heartbeat stop everywhere; the menu's Sway shows off; the game's own scope wiggle stays. Back on after a relaunch.","Window: Sway checkbox","p"],
-[6,"Idle inspection off","In the window's top checkboxes, untick Idle inspection; stand still over 25 s.","The player never turns the gun over by itself. Back on after a relaunch.","Window: Idle inspection checkbox","p"],
-// ---- Aiming Overhaul, added later
-// ---- Weapon Customization
-[7,"Fire mode on reload held","Range, AK-47: tap reload with a full magazine; shoot a few rounds and tap; then hold reload for 1 s, and hold again.","Full magazine tap does nothing; after shots the tap reloads as the key comes up. A 1 s hold clicks the gun's empty-chamber sound, switches full auto to semi and reloads nothing; again back. Also FN FAL, G3KA4, MP5, USAS-12, Uzi, MAC-10.","Key: reload held 1 s","pc"],
-[7,"Fire mode in the HUD icon","Range: look at the bullet icon by the ammo count on the AK-47, M16, a pistol, a shotgun, a sniper rifle, the M249; hold reload.","AK-47 four bullets, M16 three, pistol, shotgun and sniper one, M249 four. The icon follows the mode on hold and after a load. Bullets sit where the stock icon has them.","","p"],
-[7,"HUD on the reload hold","Hold reload on the AK-47 to change mode.","The HUD comes up as for a reload press: ammo, health, syringes and grenades.","","p"],
-[8,"Opening the selector","Range: press use (F) facing nothing with the AK-47; then try with the Makarov or the machete.","Gun comes up across the view, left side and top toward you, sights down. Nothing opens with the Makarov or machete, or with the sights up.","Key: use (F)","p"],
-[8,"Selector pose, sidearms","With a laser bought: Desert Eagle, Star .45, Uzi, MAC-10, press use. Then the AK-47.","The gun turns in the right hand, which stays at the right; the AK-47 comes up across the view as before.","","p"],
-[9,"Suppressor fit","Range, key 1 in the selector on the AK-47, FN FAL, G3KA4, M16, Uzi, MAC-10, M1903.","Can slides over the flash hider or bare barrel to the front sight, nut or nosecap; rifles' can black 4.8 x 25 cm, Uzi and MAC-10 a tube. Fitting sound plays. Kept in the save. Dragunov takes none.","Key 1 in the selector","pc"],
-[9,"No flash with a can","Range at night: fire the AK-47 with and without the can.","With the can no muzzle flash and no light on the ground; casings and a little smoke still fly. Without it the stock flash and light.","","p"],
-[9,"M1903 slim can","M1903 with a can, in the selector and down the irons.","Can is 32 mm across, over the bare muzzle ahead of the front sight; the blade's tip clear above it.","","p"],
-[10,"Laser fit","Range, key 2 in the selector on each gun that takes it: AK-47, FN FAL, G3KA4, AR-16, MP5, Uzi, MAC-10, M249, PKM, SPAS-12, USAS-12, Ithaca 37.","A tube on the left of the handguard with a fitting sound; off again with key 2. The dot (see Aiming Overhaul) is where the barrel points.","Key 2 in the selector","p"],
-[11,"Sights by key 3","Range, key 3 on each gun, stepping through all its sights.","Dragunov irons then PSO; AR-16 irons, holo, own scope; AK-47 irons, holo; FN FAL, G3KA4, M249 irons, holo, AR-16 scope; MP5, SPAS-12, Ithaca 37 irons, holo; PKM irons, holo. Eye, field of view and the scope all follow each step; wraps round.","Key 3 in the selector","p"],
-[11,"Holo dot centred","Down the holo on the AK-47, FN FAL, G3KA4, MP5, AR-16, M249, PKM, SPAS-12, Ithaca 37.","The dot sits in the middle of the sight's window, within a pixel.","","p"],
-[11,"Holo on the guns' own rail","Fit the holo on the AR-16 and the M249; see it from the selector and down it.","Holo clamps straight onto the AR-16's flat top and the M249's feed cover, no added rail; other guns keep the mount. Dot centred.","","p"],
-[11,"Dragunov irons","Dragunov on its irons at rest and after a shot.","Post sits in the rear notch, flat top level with the notch's top edges, centred; PSO clear of the leaf.","","p"],
-[11,"AR-16 rear sight","AR-16 down its irons; fire three bursts.","An upside-down U leaf round the aperture, sky between its top and the ears; front post seen through it; it stays drawn through every shot; hidden under the scope; with the holo only where clear of it. Shots land on the front post.","","p"],
-[11,"M1903 irons","M1903 on its original irons at rest; then use the Turn slider.","Blade's tip in the middle of the peep at rest (eye right 2.10 mm, up -21.45 mm, tilt -0.070, turn -0.465). The sights line up with where the shots go.","","pc"],
-[11,"Sights window (dev)","DevTools overlay (Home): open the Weapon Customization window on a gun on its irons or holo.","Eye right, eye up, tilt and turn move the sights live; a line of values can be copied. Developer-only, kept in memory only.","Home key","p"],
-[12,"SPAS-12 stock","SPAS-12 at the hip and in the selector; then slung; a soldier's; one on the ground.","Stock unfolded on yours (also slung in Third Person), folded on every other, the same shape in every level of detail at a distance.","","p"],
-[12,"Models in place of stock","Buy all accessories (DevTools Armory tab) and look at each gun at the hip and down each sight, the gold AK-47 too.","Every accessory drawn in place; the gold AK-47's too; pickups stock. Game still loads quickly: one model per gun.","","p"],
-[12,"AK-47 lower sight tops","AK-47 down the irons; the gold AK-47.","Rear sight and front post tops 1.4 to 1.9 mm lower; the post still in the notch once the aiming height is set in Aiming Overhaul's window. Gold AK-47 keeps the stock frame.","","p"],
-[12,"M1903 Springfield","A fresh M1903: irons, key 3 to the scope and back; with the can.","Comes up on the original Springfield irons: leaf with a 3 mm peep on the receiver and a front blade on a ring at the muzzle; scope is an attachment on key 3. Soldiers' and shop M1903s keep the scoped look.","Key 3","p"],
-[13,"Buying accessories","Arms dealer, end of Equipment tab: look at the seven items and buy some.","Suppressor 12, holo 10, laser 7 diamonds per bloc (Soviet and NATO), NATO scope mount 15 (act 2); no gun needed, no picture, no new-items notice. A gun wears what was bought for its bloc.","Shop","p"]
-];
-var KEY = "aoFeatureCheck.v1";
-var STATES = [["untested","Untested"],["works","Works"],["broken","Broken"],["remove","Remove"]];
-var FILTERS = [["all","All"]].concat(STATES);
-var state = {}; // id -> {s, n}
-var filter = "all";
-
-var modFilter = "all";
-function mod(e){ return GROUPS[e[0]][0]; }
-// Aiming Overhaul ids keep their first form so earlier marks survive
-function id(e){ return (mod(e) === "AO" ? "" : "WC / ") + GROUPS[e[0]][1] + " / " + e[1]; }
-function label(e){ return mod(e) + " / " + GROUPS[e[0]][1] + " / " + e[1]; }
-function load(){ try { var r = localStorage.getItem(KEY); if (r) { var o = JSON.parse(r); if (o && o.v === 1 && o.d) state = o.d; } } catch (x) {} }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({v:1, d:state})); } catch (x) {} }
-function get(k){ return state[k] || {s:"untested", n:""}; }
-function put(k, s, n){ if (s === "untested" && !n) delete state[k]; else state[k] = {s:s, n:n}; save(); }
-function el(tag, cls, text){ var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
-
-var main = document.getElementById("main");
-var rows = []; // {e, k, node, btns, ta}
-var groupNodes = [];
-var modHeads = {};
-
-function build(){
-  GROUPS.forEach(function(gdef, gi){
-    var gn = gdef[1];
-    if (!modHeads[gdef[0]]) { var h = el("h2", "mh", gdef[0] === "AO" ? "Aiming Overhaul (AO)" : "Weapon Customization (WC)"); modHeads[gdef[0]] = h; main.appendChild(h); }
-    var det = el("details", "g"); det.open = true;
-    var sum = el("summary"); var gt = el("span", null, gn); var gc = el("span", "gc"); sum.appendChild(gt); sum.appendChild(gc); det.appendChild(sum);
-    groupNodes[gi] = {det:det, gc:gc, rows:[], mod:gdef[0]};
-    E.forEach(function(e){
-      if (e[0] !== gi) return;
-      var k = id(e);
-      var node = el("div", "e");
-      var top = el("div", "top");
-      top.appendChild(el("span", "t", e[1]));
-      var fl = e[5] || "";
-      if (gdef[0] === "AO" && CONF_AO.indexOf(e[1]) >= 0) fl += "c";
-      if (fl.indexOf("w") >= 0) top.appendChild(el("span", "tag w", "Needs Weapon Customization"));
-      if (fl.indexOf("c") >= 0) top.appendChild(el("span", "tag c", "Confirmed by you earlier"));
-      if (fl.indexOf("p") >= 0) top.appendChild(el("span", "tag p", "Built, not yet played"));
-      var st = el("span", "st"); var btns = {};
-      STATES.forEach(function(s){
-        var b = el("button", null, s[1]); b.type = "button"; b.dataset.v = s[0];
-        b.addEventListener("click", function(){ setState(k, s[0]); });
-        st.appendChild(b); btns[s[0]] = b;
-      });
-      top.appendChild(st); node.appendChild(top);
-      function line(lbl, txt, cls){ var p = el("p", "d" + (cls ? " " + cls : "")); p.appendChild(el("b", null, lbl + " ")); p.appendChild(document.createTextNode(txt)); node.appendChild(p); }
-      line("Try:", e[2]); line("Expect:", e[3]); if (e[4]) line("Switch:", e[4], "sw");
-      var ta = el("textarea", "n"); ta.rows = 1; ta.placeholder = "Notes"; ta.setAttribute("aria-label", "Notes for " + e[1]);
-      ta.value = get(k).n;
-      ta.addEventListener("input", function(){ put(k, get(k).s, ta.value); refresh(); });
-      node.appendChild(ta);
-      det.appendChild(node);
-      var r = {e:e, k:k, node:node, btns:btns, ta:ta}; rows.push(r); groupNodes[gi].rows.push(r);
-    });
-    main.appendChild(det);
-  });
-  var fb = document.getElementById("filters");
-  FILTERS.forEach(function(f){
-    var b = el("button", "f", f[1]); b.type = "button"; b.dataset.f = f[0];
-    b.addEventListener("click", function(){ filter = f[0]; refresh(); });
-    fb.appendChild(b);
-  });
-  var mb = document.getElementById("mods");
-  [["all","Both"],["AO","AO"],["WC","WC"]].forEach(function(m){
-    var b = el("button", "m", m[1]); b.type = "button"; b.dataset.m = m[0];
-    b.addEventListener("click", function(){ modFilter = m[0]; refresh(); });
-    mb.appendChild(b);
-  });
-}
-
-function setState(k, s){
-  var cur = get(k);
-  put(k, s, cur.n);
-  refresh();
-}
-
-function refresh(){
-  var c = {untested:0, works:0, broken:0, remove:0};
-  var total = 0;
-  rows.forEach(function(r){
-    var s = get(r.k).s;
-    var inMod = modFilter === "all" || modFilter === mod(r.e);
-    if (inMod) { c[s]++; total++; }
-    r.node.dataset.s = s;
-    for (var v in r.btns) r.btns[v].setAttribute("aria-pressed", v === s ? "true" : "false");
-    r.node.classList.toggle("hide", !inMod || (filter !== "all" && filter !== s));
-  });
-  for (var mk in modHeads) {
-    modHeads[mk].classList.toggle("hide", modFilter !== "all" && modFilter !== mk);
-  }
-  groupNodes.forEach(function(g){
-    var n = g.rows.length, ch = 0, vis = 0;
-    g.rows.forEach(function(r){ if (get(r.k).s !== "untested") ch++; if (!r.node.classList.contains("hide")) vis++; });
-    g.gc.textContent = ch + " of " + n + " checked";
-    g.det.classList.toggle("hide", vis === 0);
-  });
-  var checked = total - c.untested;
-  document.getElementById("count").textContent = checked + " of " + total + " checked, " + c.works + " work, " + c.broken + " broken, " + c.remove + " to remove";
-  Array.prototype.forEach.call(document.querySelectorAll("#filters .f"), function(b){ b.setAttribute("aria-pressed", b.dataset.f === filter ? "true" : "false"); });
-  Array.prototype.forEach.call(document.querySelectorAll("#mods .m"), function(b){ b.setAttribute("aria-pressed", b.dataset.m === modFilter ? "true" : "false"); });
-}
-
-function exportText(){
-  var lines = [], un = 0;
-  rows.forEach(function(r){
-    var g = get(r.k);
-    if (g.s === "untested") { un++; return; }
-    var note = g.n.replace(/\s*\n\s*/g, " ").trim();
-    lines.push(label(r.e) + ": " + g.s.toUpperCase() + " - " + (note || "(no note)"));
-  });
-  lines.push("Untested: " + un + " of " + rows.length);
-  return lines.join("\n");
-}
-
-function copyText(t){
-  var out = document.getElementById("out");
-  function fallback(){
-    out.focus(); out.select();
-    var ok = false; try { ok = document.execCommand("copy"); } catch (x) {}
-    return ok;
-  }
-  function msg(ok){ document.getElementById("copied").textContent = ok ? "Copied to the clipboard." : "Copy failed: select the text below and copy it."; }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(t).then(function(){ msg(true); }, function(){ msg(fallback()); });
-  } else msg(fallback());
-}
-
-document.getElementById("export").addEventListener("click", function(){
-  var t = exportText();
-  var out = document.getElementById("out");
-  document.getElementById("outwrap").style.display = "block";
-  out.value = t;
-  copyText(t);
-  out.scrollIntoView({block:"nearest"});
-});
-document.getElementById("reset").addEventListener("click", function(){
-  if (!confirm("Reset every state and note?")) return;
-  state = {}; save();
-  rows.forEach(function(r){ r.ta.value = ""; });
-  refresh();
-});
-document.getElementById("collapse").addEventListener("click", function(){ groupNodes.forEach(function(g){ g.det.open = false; }); });
-document.getElementById("expand").addEventListener("click", function(){ groupNodes.forEach(function(g){ g.det.open = true; }); });
-
-load(); build(); refresh();
-</script>
+<h1>Aiming Overhaul and Weapon Customization: features</h1>
+<h2>Aiming Overhaul</h2>
+<details open><summary>Holding the gun</summary>
+<ul>
+<li><b>Sway</b>. A breath cycle and a slow wander move the aim, and down the iron sights the sights drift out of line.<span class="k">Mod Configuration Menu: Sway</span></li>
+<li><b>Steadier down the sights</b>. Part of the sway is left standing and crouched down the sights, so aimed shots are steadier.<span class="k">Window: Sway standing, Sway crouched</span></li>
+<li><b>Heartbeat in the aim</b>. Your heart rate (70 to 170) jolts the aim with each beat, and a faint beat is heard down magnifying scopes.<span class="k">Sway switch</span></li>
+<li><b>Stance changes the sway</b>. Crouched and still halves the sway; moving is worse than standing still, and standing moving is worst.<span class="k">Sway switch</span></li>
+<li><b>Inertia when turning</b>. The arms and gun lag behind a turn, more at the hip and by the gun&#x27;s weight.<span class="k">Mod Configuration Menu: Inertia</span></li>
+<li><b>Guns placed per gun and per sight</b>. Each gun can be nudged toward the eye at the hip, down the irons, down a holo and behind a scope&#x27;s lens.<span class="k">Mod Configuration Menu: Guns held alike; window</span></li>
+<li><b>Aim zoom, 1.1x of your view</b>. Aiming narrows the view by the same factor for every gun, easing in as a scope comes up.<span class="k">Window: Aim zoom</span></li>
+<li><b>Crouch and stand dip</b>. Every crouch and stand dips the gun a little and lets it recover.</li>
+<li><b>Gun near walls</b>. The gun swings down out of a wall and will not fire until it is back up.<span class="k">Mod Configuration Menu: Gun near walls</span></li>
+<li><b>Gun low after a sprint</b>. The gun is carried low in a sprint and comes up slower the heavier it is.<span class="k">Mod Configuration Menu: Gun low after sprint</span></li>
+<li><b>Getting going</b>. A walk takes 0.5 s and a sprint 1.5 s to reach pace; stopping is instant.</li>
+</ul></details>
+<details open><summary>Lean</summary>
+<ul>
+<li><b>Lean on Q/E</b>. The upper body slides 10 cm and bends 15 degrees, held or tapped; a load, vehicle or mounted gun ends it.<span class="k">Keys: Q, E</span></li>
+<li><b>Shots from the leaned eye</b>. Shots, muzzle flash and scope all come from where the eye now is.</li>
+<li><b>Default keys moved for the lean</b>. Interact goes to F, throw grenade to G, next throwable to T; one key mounts and leaves a mounted gun.<span class="k">Keys: F, G, T</span></li>
+</ul></details>
+<details open><summary>Shooting</summary>
+<ul>
+<li><b>Recoil that stays</b>. The game&#x27;s kick stays in the aim, and a burst spreads from its fourth shot, also down scopes.<span class="k">Mod Configuration Menu: Recoil that stays</span></li>
+<li><b>Shot shake per gun</b>. Each shot shakes the view by the round&#x27;s push, fading into a roll in full auto.<span class="k">Mod Configuration Menu: Shot shake; window</span></li>
+<li><b>Full-auto spread, shake, pull-back and view widening</b>. In a burst the gun shakes, pulls back with the hands, spreads and widens the view, sized per gun.<span class="k">Window: shot shake sliders</span></li>
+<li><b>Single-shot kick</b>. One shot kicks the gun back and widens the view, with a slow comeback for the heavy guns.<span class="k">Mod Configuration Menu: Shot shake</span></li>
+<li><b>Shotguns without camera climb</b>. Shotguns lose the camera&#x27;s climb and return and keep the mod&#x27;s shake.</li>
+<li><b>Operation manual tightens iron-sight spread</b>. With the manual, iron-sight spread halves standing and quarters crouched.</li>
+</ul></details>
+<details open><summary>Scopes and sights</summary>
+<ul>
+<li><b>Scope in the glass</b>. The gun stays in view and the magnified picture shows only inside the scope&#x27;s lens.<span class="k">Mod Configuration Menu: Scope in the glass</span></li>
+<li><b>Smooth scope raise and lowering</b>. The surroundings blur in over their own time and the picture fades across the cut.<span class="k">Window: blur time</span></li>
+<li><b>Scope inertia</b>. The held scope lags behind turns and steps on a spring, and the lens goes with it.<span class="k">Window: Scope inertia</span></li>
+<li><b>Real optics: crescent, ring, parallax</b>. An eye off the exit pupil shows a dark crescent, too far back a closing ring, and the reticle shifts off axis.<span class="k">Mod Configuration Menu: Scope shadow</span></li>
+<li><b>Reticle marks the shot</b>. A shot lands where the reticle was, and the reticle stays up after it.</li>
+<li><b>Opaque scope glass</b>. The front and rear lenses are dark coated glass instead of the game&#x27;s see-through glass.</li>
+<li><b>Lens glass</b>. Lines bow at the edge, colours fringe and the rim darkens, with a faint tint.</li>
+<li><b>Replaceable reticles</b>. Reticles are PNG files you can swap, and the holographic chevron is lit.</li>
+<li><b>Hold breath down scopes</b>. Sprint steadies the aim down the scopes, drawn in and let out by the heartbeat.<span class="k">Mod Configuration Menu: Hold breath; sprint key</span></li>
+<li><b>Focus down iron sights</b>. Sprint while aimed darkens the view&#x27;s edges and narrows it for a while, set by the heartbeat.<span class="k">Mod Configuration Menu: Focus; sprint key</span></li>
+<li><b>Iron sight zoom switch</b>. Off, the view keeps its field of view down the iron sights.<span class="k">Mod Configuration Menu: Iron sight zoom</span></li>
+<li><b>Scopes on the Carl Gustaf and crossbow</b>. The Carl Gustaf has an M4 reticle and the DLC crossbow a hunting duplex.</li>
+<li><b>Follows Weapon Customization&#x27;s sights and laser</b>. Red dot, holo, the AR-16&#x27;s scope and the laser are drawn with a lit, parallax-free reticle and dot.</li>
+<li><b>Gun blur on the front sight</b>. Down the iron sights the gun is blurred, in focus on the front sight.<span class="k">Mod Configuration Menu: Gun blur</span></li>
+</ul></details>
+<details open><summary>What you see</summary>
+<ul>
+<li><b>Dirt in the eye</b>. Rounds landing in dirt within 3 m throw black blurry blobs onto the view.<span class="k">Mod Configuration Menu: Dirt in the eye; window</span></li>
+<li><b>Being hit</b>. A hit punches the view and darkens its edges; a head hit adds a double image.<span class="k">Mod Configuration Menu: Being hit; window</span></li>
+<li><b>Health in the picture</b>. The picture loses colour, then goes black and white with grain and glow as health falls.<span class="k">Mod Configuration Menu: Health in the picture; window</span></li>
+<li><b>No red hit markers</b>. No red marks point to who hit you and no red flash rims the edges.</li>
+</ul></details>
+<details open><summary>Tracers and muzzle</summary>
+<ul>
+<li><b>Belt-fed tracers by cartridge colour</b>. Belt-fed machine guns fire tracers, 1 in 5 or 1 in 4; Soviet rounds are green and NATO orange-red.<span class="k">Mod Configuration Menu: Tracers</span></li>
+<li><b>Muzzle flash per gun</b>. Each gun&#x27;s flash is sized and brightened to its round, barrel and muzzle device.</li>
+<li><b>Muzzle light to 5 m</b>. A shot lights the surroundings out to 5 m, two and a half times the game&#x27;s.</li>
+</ul></details>
+<details open><summary>Setup</summary>
+<ul>
+<li><b>Aiming Overhaul window</b>. With DevTools, a window sets sway, dirt, hits, health and each gun&#x27;s values live; saved in aiming-overhaul.ini.<span class="k">DevTools overlay</span></li>
+<li><b>Sway and idle-inspection toggles</b>. Two checkboxes hold the gun still while it is set up: sway off, and the game&#x27;s idle gun inspection off.<span class="k">Window, top</span></li>
+<li><b>A switch per effect in the Mod Configuration Menu</b>. Every effect has its own Yes/No switch on the plugin&#x27;s menu page.<span class="k">Mod Configuration Menu</span></li>
+<li><b>Inspect pose for Weapon Customization&#x27;s selector</b>. While the selector is open the gun is turned across the view so its parts can be seen.<span class="k">With Weapon Customization</span></li>
+<li><b>Works under dgVoodoo and DLSS</b>. Everything is drawn through the engine with no Direct3D hooks, so injectors keep working.</li>
+</ul></details>
+<h2>Weapon Customization</h2>
+<details open><summary>Controls</summary>
+<ul>
+<li><b>Accessory view on reload held 0.4 s</b>. Hold reload on a gun that takes something to open a selector and look at the gun.<span class="k">Hold the reload key, then 1, 2, 3</span></li>
+<li><b>Fire mode on its own key</b>. Switches full auto, burst and single shot per gun type, remembered in the save.<span class="k">Middle mouse (rebindable)</span></li>
+<li><b>Fire mode shown in the HUD</b>. The ammo icon shows the mode, and the HUD comes up when you switch.</li>
+</ul></details>
+<details open><summary>Accessories</summary>
+<ul>
+<li><b>Suppressor</b>. Fits seven guns with a quiet shot and no muzzle flash or light.<span class="k">Selector key 1</span></li>
+<li><b>Laser</b>. A red or green dot and beam from the barrel, lighting what it hits.<span class="k">Selector key 2</span></li>
+<li><b>Sights: irons, holo, the AR-16&#x27;s scope</b>. Steps a gun through its irons, a holo sight and, on some guns, a scope.<span class="k">Selector key 3</span></li>
+<li><b>Holo on the gun&#x27;s own rail</b>. The holo clamps straight onto the AR-16&#x27;s and M249&#x27;s own rail with no added mount.</li>
+<li><b>Accessories sold by the arms dealer</b>. Suppressor, holo sight, laser and a scope mount are bought in diamonds at the end of the Equipment tab.<span class="k">Arms dealer</span></li>
+</ul></details>
+<details open><summary>Guns</summary>
+<ul>
+<li><b>M1903 as the original Springfield</b>. Original iron sights by default, its scope an attachment, and a slim can.</li>
+<li><b>Faster irons raise on scoped guns</b>. The irons come up quicker than the scope on guns that carry both.</li>
+<li><b>AR-16&#x27;s M16A2 rear sight</b>. A two-aperture peep sight sits where its scope was, shown with the irons.</li>
+<li><b>SPAS-12&#x27;s stock unfolded</b>. The stock is open on your gun and folded on every other, in every detail level.</li>
+<li><b>Your Dragunov and AK-47 sight edits</b>. The Dragunov&#x27;s rear leaf and the AK-47&#x27;s lowered sight tops follow your own models.</li>
+<li><b>Rebuilt guns replace the stock models</b>. The five rebuilt guns stand in place of the stock ones, with the parts as separate models.</li>
+</ul></details>
+<details open><summary>Setup</summary>
+<ul>
+<li><b>Sights window</b>. A developer window to move the eye and tilt of a gun&#x27;s irons or holo live.<span class="k">DevTools overlay</span></li>
+</ul></details>
 </body>
 </html>
