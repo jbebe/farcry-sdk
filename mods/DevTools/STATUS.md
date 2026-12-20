@@ -17,7 +17,7 @@ Stage: active
 - [done] Pause on P: the game clock stopped and the free camera through the frozen world
 - [done] FPS counter
 - [done] AI view: what each soldier sees of the player, drawn in the world - toggle works in game (2026-10-26)
-- [new] Bullet impacts: an unlit red dot where each bullet hits, like CS2's impact markers
+- [new] Bullet impacts: an unlit dot where each bullet hits, like CS2's impact markers - the player's red, soldiers' another colour, hidden behind walls, 4 seconds, a few pixels at any distance; a toggle in the overlay and the settings page, off by default (user 2026-12-20: "1 b, 2 a, 3 a, 4 a")
 - [done] Skip system detection
 - [done] Fast loading, on by default
 - [done] Session log (-perftest): a per-frame CSV with CPU, memory and VRAM samples, for /perftest - fc2drive-run 2026-11-10: no CSV without the switch, one with it
