@@ -1,1 +1,1 @@
-Aim sway, leaning, PiP scopes, tracers, holster, hit effects, gun blur
+Aim sway, heartbeat, leaning, PiP scopes, iron sight focus, recoil, weapon inertia, holster, tracers, hit effects, gun blur
