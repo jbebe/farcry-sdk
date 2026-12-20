@@ -17,7 +17,7 @@ Stage: active
 - [done] Pause on P: the game clock stopped and the free camera through the frozen world
 - [done] FPS counter
 - [done] AI view: what each soldier sees of the player, drawn in the world - toggle works in game (2026-10-26)
-- [new] Bullet impacts: an unlit dot where each bullet hits, like CS2's impact markers - the player's red, soldiers' another colour, hidden behind walls, 4 seconds, a few pixels at any distance; a toggle in the overlay and the settings page, off by default (user 2026-12-20: "1 b, 2 a, 3 a, 4 a")
+- [done] Bullet impacts: an unlit dot where each bullet hits, like CS2's impact markers - the player's red, soldiers' another colour, hidden behind walls, 4 seconds, a few pixels at any distance; a toggle in the overlay and the settings page, off by default (user 2026-12-20: "1 b, 2 a, 3 a, 4 a") - built, not run
 - [done] Skip system detection
 - [done] Fast loading, on by default
 - [done] Session log (-perftest): a per-frame CSV with CPU, memory and VRAM samples, for /perftest - fc2drive-run 2026-11-10: no CSV without the switch, one with it
@@ -50,6 +50,11 @@ Stage: active
 - [done] Combat log (-combatlog): hits on the player, his hits on soldiers and deaths, and every mod's lines from FCSE's combat channel, in one session file; fight_report.py moved here - fc2drive damage run, GOG 2026-11-11
 
 ## To validate
+- Test range, the overlay's Armory tab, Bullet impacts on: shoot a wall and the ground: red dots that last 4 s; a spawned squad's fire: blue; a wall between you and the dots hides them; P pause keeps them; AI view on too: both draw; how red and blue read after the game's grade
+- Test range with Aiming Overhaul, Bullet impacts on: fire into sand close up: the dirt still flies and the dots show; scoped: the dots show in the scope's picture where the hits are
+- Test range, a spawned vehicle with a mounted gun, Bullet impacts on: your shots from its gun leave red dots
+- Bullet impacts on, dots showing, load a save: no dot from before the load appears
+
 - Test range with Weapon Customization: the overlay's Armory tab, "Buy all accessories": then use on the AK-47 names keys 1, 2 and 3; a second click changes nothing; without Weapon Customization a line under the button says the item is not in the shop - the remote command's path seen (fc2drive), the click not tried
 
 - On the shared Dunia bindings everything works as before: console, free camera, god mode, weather and time, spawning, the Range tab, the AI sight and hit logs - fc2drive on GOG: state, give, entity, spawn, sight, invincibility, time of day and Lua held; console, free camera, Range tab and hit log not driven
@@ -64,6 +69,8 @@ Stage: active
 ## Approvals
 
 ## Checks
+
+- reach: 6f129575 2026-12-20 - since b29f92a1
 
 ## Release order
 
@@ -81,3 +88,4 @@ Stage: active
 - 0x0011B480: stacks - the environment manager's rain update, which DevTools and Sky Overhaul hook; DevTools loads first in name order, so its forcing runs beneath Sky's weather and wins
 - 0x00422630: stacks - the engine device's Reset, which Aiming, Vehicle and Inventory Overhaul and DevTools hook; FCSE chains them
 - 0x00345C70: stacks - DevTools' precache and UFCP's frame-limiter mid-hooks sit 0x4A1 bytes apart on both builds, neither inside the other's pattern
+- 0x000FAAB0: stacks - CWeaponFireBulletProperties::SpawnBulletPuff, which Aiming Overhaul and DevTools hook at entry; FCSE stacks same-address hooks

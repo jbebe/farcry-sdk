@@ -206,6 +206,17 @@ entity, only the first sends stims.
 A rifleman behind a bush therefore takes the AK-47's 13 less one, and a second soldier behind the first
 takes it less six.
 
+**Not every hit spawns a puff.** For the hits it walks, `ApplyDelayBullet` calls
+`CWeaponFireBulletStrategy::SpawnBulletPuff` (Steam `0x1010F3B0`, server `0x08F522A0`), its only
+caller, which wraps the shooter's entity proxy in a handle and calls
+`CWeaponFireBulletProperties::SpawnBulletPuff` (Steam `0x100FAAB0`, server `0x08F9D850`).
+`CRandomShooterComponent::SpawnBulletPuff` (server `0x0934C9E0`) calls the latter too, for the ambient
+random shooters. No puff comes from a hit on the shooter himself, from a hit on a pawn once the bullet
+counts as friendly fire (that hit and every later one), from a second hit in a row on the same pawn's
+body, or from a hit whose physics entity is unknown. A tree hit still puffs, then ends the bullet.
+Nothing culls puffs by distance from the camera or caps their number. This is **traced in the server
+build** only.
+
 **`fRange` is how far the shot reaches.** `ShootBullet` casts its ray `fRange` metres along the shot;
 nothing past it is hit. `CTaskShoot::CanShoot`, `CPawnEnemyMonitor::FindEnemy` and
 `CTaskCheckQueryRange::DoRun` read it as well.

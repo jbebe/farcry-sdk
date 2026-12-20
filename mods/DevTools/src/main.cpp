@@ -17,6 +17,7 @@
 #include "fcse_api.h"
 
 #include "engine/ai_sight.h"
+#include "engine/bullet_impacts.h"
 #include "engine/camera.h"
 #include "engine/console.h"
 #include "engine/debug_camera.h"
@@ -160,8 +161,9 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
 
     DevTools::PawnTick::Install();
 
-    // What the AI view draws, and where it draws it.
+    // What the AI view and the bullet impacts draw, and where they draw it.
     DevTools::AiSight::Install();
+    DevTools::BulletImpacts::Install();
     DevTools::WorldDraw::Install();
 
     InstallSkipSystemDetectionHook();

@@ -147,6 +147,6 @@ void SetAiView(int value) {
         return;
     }
     g_enabled = enabled;
-    DevTools::WorldDraw::SetFill(enabled ? &Fill : nullptr);
+    DevTools::WorldDraw::SetFill(&Fill, enabled);
     FCSE::ApiPointer()->Log(enabled ? "ai view: on" : "ai view: off");
 }

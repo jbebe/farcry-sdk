@@ -220,6 +220,10 @@ reason is known, the linked page has it.
   on while 1 is left, so a higher level carries a shot through a body, a bush or thin cover into what
   stands behind, with its weapon's hit severities. See
   [Stims and damage](../engine-internals/stims-and-damage.md#range-and-penetration).
+- **Not every hit spawns a puff.** A change hung on the bullet puff misses a soldier's bullet that hits
+  a comrade and every later hit of it, a second hit in a row on one body and a hit on the shooter
+  himself, and it reaches the ambient random shooters' hits too. See
+  [Stims and damage](../engine-internals/stims-and-damage.md#range-and-penetration).
 - **Muzzle flash and light** belong to the gun, so they reach every shooter, soldiers included. See
   [Muzzle flash](../engine-internals/muzzle-flash.md).
 - **Two guns of one class.** The stock game selects guns by class.

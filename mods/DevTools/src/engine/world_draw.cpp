@@ -3,11 +3,15 @@
 #include "dunia/render.h"
 #include "fcse_api.h"
 
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <d3d9.h>
 
 namespace {
+    using DevTools::WorldDraw::Dot;
+    using DevTools::WorldDraw::FillFn;
     using DevTools::WorldDraw::Frame;
     using DevTools::WorldDraw::Vertex;
 
@@ -27,9 +31,15 @@ namespace {
     // How wide a line is on screen.
     constexpr float kLinePixels = 3.0f;
 
-    std::atomic<DevTools::WorldDraw::FillFn> g_fill{nullptr};
+    constexpr size_t kFillSlots = 4;
+    // How many segments a dot's disc is made of.
+    constexpr int kDotSegments = 12;
+    constexpr float kTwoPi = 6.2831853f;
+
+    std::array<std::atomic<FillFn>, kFillSlots> g_fills{};
     Frame g_frame;
     std::vector<Vertex> g_ribbons;
+    std::vector<Vertex> g_discs;
 
     struct Surface {
         IDirect3DSurface9* surface = nullptr;
@@ -90,6 +100,57 @@ namespace {
         }
     }
 
+    // Each dot as a disc of kDotSegments triangles facing the camera, as wide on screen as its pixels.
+    // The centre is pulled toward the camera by one radius, so the half that would sink into the
+    // surface the dot sits on stays in front of it.
+    void Discs(const std::vector<Dot>& dots, const float camera[3], float metresPerPixel) {
+        g_discs.clear();
+        for (const Dot& dot : dots) {
+            float toCamera[3] = {camera[0] - dot.x, camera[1] - dot.y, camera[2] - dot.z};
+            const float distance = std::sqrt(toCamera[0] * toCamera[0] + toCamera[1] * toCamera[1] +
+                                             toCamera[2] * toCamera[2]);
+            if (distance <= 0.0f) {
+                continue;
+            }
+            for (float& axis : toCamera) {
+                axis /= distance;
+            }
+            // Two axes across the view: a level one, or x when the view is straight up or down, and
+            // the one square to both.
+            float right[3] = {toCamera[1], -toCamera[0], 0.0f};
+            float rightLength = std::sqrt(right[0] * right[0] + right[1] * right[1]);
+            if (rightLength <= 0.0f) {
+                right[0] = 1.0f;
+                right[1] = 0.0f;
+                rightLength = 1.0f;
+            }
+            for (float& axis : right) {
+                axis /= rightLength;
+            }
+            const float up[3] = {toCamera[1] * right[2] - toCamera[2] * right[1],
+                                 toCamera[2] * right[0] - toCamera[0] * right[2],
+                                 toCamera[0] * right[1] - toCamera[1] * right[0]};
+
+            const float radius = dot.pixels * 0.5f * metresPerPixel * distance;
+            const Vertex centre = {dot.x + toCamera[0] * radius, dot.y + toCamera[1] * radius,
+                                   dot.z + toCamera[2] * radius, dot.colour};
+            auto rim = [&](int segment) {
+                const float angle = kTwoPi * static_cast<float>(segment) / kDotSegments;
+                const float across = std::cos(angle) * radius;
+                const float along = std::sin(angle) * radius;
+                return Vertex{centre.x + right[0] * across + up[0] * along,
+                              centre.y + right[1] * across + up[1] * along,
+                              centre.z + right[2] * across + up[2] * along, dot.colour};
+            };
+            Vertex previous = rim(0);
+            for (int segment = 1; segment <= kDotSegments; ++segment) {
+                const Vertex next = rim(segment);
+                g_discs.insert(g_discs.end(), {centre, previous, next});
+                previous = next;
+            }
+        }
+    }
+
     void Triangles(IDirect3DDevice9* device, const std::vector<Vertex>& vertices) {
         if (vertices.size() >= 3) {
             device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, static_cast<UINT>(vertices.size() / 3),
@@ -97,12 +158,16 @@ namespace {
         }
     }
 
-    void Draw(IDirect3DDevice9* device, const D3DVIEWPORT9& viewport,
-              DevTools::WorldDraw::FillFn fill) {
+    void Draw(IDirect3DDevice9* device, const D3DVIEWPORT9& viewport) {
         g_frame.lines.clear();
         g_frame.triangles.clear();
-        fill(g_frame);
-        if (g_frame.lines.empty() && g_frame.triangles.empty()) {
+        g_frame.dots.clear();
+        for (const auto& slot : g_fills) {
+            if (const auto fill = slot.load(std::memory_order_relaxed)) {
+                fill(g_frame);
+            }
+        }
+        if (g_frame.lines.empty() && g_frame.triangles.empty() && g_frame.dots.empty()) {
             return;
         }
         float rows[kTransformRows * 4];
@@ -115,7 +180,9 @@ namespace {
             return;
         }
         // The height of the view at one metre's distance, over its height in pixels.
-        Ribbons(g_frame.lines, camera, 2.0f / (rows[kVerticalScale] * viewport.Height));
+        const float metresPerPixel = 2.0f / (rows[kVerticalScale] * viewport.Height);
+        Ribbons(g_frame.lines, camera, metresPerPixel);
+        Discs(g_frame.dots, camera, metresPerPixel);
 
         // Fixed function multiplies row vectors, so the engine's rows go in as columns.
         D3DMATRIX projection = {};
@@ -163,19 +230,22 @@ namespace {
 
         Triangles(device, g_frame.triangles);
         Triangles(device, g_ribbons);
+        Triangles(device, g_discs);
 
         saved->Apply();
         saved->Release();
     }
 
     int32_t __fastcall EndSceneDetour(void* self, void* unused) {
-        const DevTools::WorldDraw::FillFn fill = g_fill.load(std::memory_order_relaxed);
+        const bool anyFill = std::any_of(g_fills.begin(), g_fills.end(), [](const auto& slot) {
+            return slot.load(std::memory_order_relaxed) != nullptr;
+        });
         auto* device = static_cast<IDirect3DDevice9*>(Dunia::CRenderDeviceD3D9::Direct3DDevice(self));
         D3DVIEWPORT9 viewport = {};
-        if (fill != nullptr && SUCCEEDED(device->GetViewport(&viewport)) &&
+        if (anyFill && SUCCEEDED(device->GetViewport(&viewport)) &&
             viewport.MinZ >= kSkyPassMinZ && IsWorld(device) &&
             device->TestCooperativeLevel() == D3D_OK) {
-            Draw(device, viewport, fill);
+            Draw(device, viewport);
         }
         return g_originalEndScene(self, unused);
     }
@@ -196,8 +266,21 @@ void Install() {
               reinterpret_cast<void**>(&g_originalEndScene));
 }
 
-void SetFill(FillFn fill) {
-    g_fill.store(fill, std::memory_order_relaxed);
+void SetFill(FillFn fill, bool on) {
+    for (auto& slot : g_fills) {
+        FillFn held = fill;
+        slot.compare_exchange_strong(held, nullptr);
+    }
+    if (!on) {
+        return;
+    }
+    for (auto& slot : g_fills) {
+        FillFn empty = nullptr;
+        if (slot.compare_exchange_strong(empty, fill)) {
+            return;
+        }
+    }
+    FCSE::ApiPointer()->Log("world draw: all four fill slots are taken");
 }
 
 }

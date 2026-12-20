@@ -61,3 +61,12 @@ inline void* Instance() {
 }
 
 }
+
+namespace Dunia::SPhysRayHit {
+
+// Where a ray met a surface, a Vec3, and the logic material there, its `disId` in
+// databases\materials\logicmaterials.xml.
+inline constexpr ptrdiff_t kPoint = 0x00;
+inline constexpr ptrdiff_t kMaterial = 0x21;
+
+}

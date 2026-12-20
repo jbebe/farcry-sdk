@@ -5,12 +5,15 @@
 #include "engine/bazaar.h"
 #include "engine/game_thread.h"
 #include "engine/inventory.h"
+#include "fcse_api.h"
 
 #include "imgui.h"
 
 #include <algorithm>
 #include <mutex>
 #include <string>
+
+int GetBulletImpacts();
 
 namespace DevTools::Armory {
 
@@ -58,6 +61,17 @@ namespace {
 void Draw() {
     ImGui::TextWrapped("A click puts the gun in your hands, full and new, and the gun of its class you carry "
                        "drops at your feet. Ammo and health below set whichever gun is in your hands.");
+
+    // Sets the option for this session, as the settings page would; fcse.ini keeps its value.
+    bool impacts = GetBulletImpacts() != 0;
+    if (ImGui::Checkbox("Bullet impacts", &impacts)) {
+        GameThread::Post([impacts] {
+            FCSE::ApiPointer()->SetSetting("DevTools", "Bullet impacts", impacts ? "true" : "false");
+        });
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("A dot at every bullet hit for four seconds: red for yours, blue for anyone else's.");
+    }
 
     const std::string result = Inventory::LastResult();
     if (!result.empty()) {

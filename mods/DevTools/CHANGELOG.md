@@ -6,6 +6,9 @@ Notable changes to DevTools, loosely following
 ## [Unreleased]
 
 ### Added
+- **Bullet impacts**: an option, off by default, and a checkbox on the Armory tab, that draw a dot
+  in the world at every bullet hit for four seconds, red for the player's and blue for anyone
+  else's, hidden behind walls; the remote command `impacts` lists them.
 - **Buy all accessories**: a button on the Armory tab, and the remote command `buyaccessories`, that
   mark Weapon Customization's eight arms-dealer accessories bought in the current save without
   diamonds, so every gun offers all it takes. They stay bought in that save.

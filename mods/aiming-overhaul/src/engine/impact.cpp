@@ -3,30 +3,25 @@
 // See docs/docs/engine-internals/audio-runtime.md#fly-bys.
 #include "engine/impact.h"
 
+#include "dunia/inventory.h"
+#include "dunia/memory.h"
+#include "dunia/ray.h"
 #include "engine/memory.h"
 #include "fcse_api.h"
 
-#include <cstddef>
-
 namespace {
-    using AimingOverhaul::Field;
+    using Dunia::Field;
+    namespace SPhysRayHit = Dunia::SPhysRayHit;
 
-    // CWeaponFireBulletProperties::SpawnBulletPuff, __thiscall(the shooter's entity proxy, the
-    // impact, a flag).
-    using SpawnPuffFn = void(__fastcall*)(uint8_t* properties, void* unused, uint8_t* shooter,
-                                          float* impact, char flag);
-    FCSE::Relocation<SpawnPuffFn> g_spawnPuff{FCSE::Uplay(0x000FAAB0)};
-    SpawnPuffFn g_original = nullptr;
-
-    // In the impact, its point first and its logic material.
-    constexpr ptrdiff_t kImpactMaterial = 0x21;
+    Dunia::CWeaponFireBulletProperties::SpawnBulletPuffFn g_original = nullptr;
 
     AimingOverhaul::Impact::ImpactFn g_onImpact = nullptr;
 
-    void __fastcall SpawnPuffDetour(uint8_t* properties, void* unused, uint8_t* shooter,
-                                    float* impact, char flag) {
+    void __fastcall SpawnPuffDetour(uint8_t* properties, void* unused, void* const* shooter,
+                                    const uint8_t* impact, char flag) {
         if (impact != nullptr) {
-            g_onImpact(impact, Field<uint8_t>(reinterpret_cast<uint8_t*>(impact), kImpactMaterial));
+            g_onImpact(&Field<const float>(impact, SPhysRayHit::kPoint),
+                       Field<const uint8_t>(impact, SPhysRayHit::kMaterial));
         }
         g_original(properties, unused, shooter, impact, flag);
     }
@@ -34,7 +29,7 @@ namespace {
 
 bool AimingOverhaul::Impact::Install(ImpactFn onImpact) {
     g_onImpact = onImpact;
-    if (!Hook(g_spawnPuff.address(), &SpawnPuffDetour, &g_original)) {
+    if (!Hook(Dunia::CWeaponFireBulletProperties::SpawnBulletPuff.address(), &SpawnPuffDetour, &g_original)) {
         FCSE::ApiPointer()->Log("impact: the bullets' impacts cannot be hooked, so no dirt flies "
                                 "in the eye");
         return false;

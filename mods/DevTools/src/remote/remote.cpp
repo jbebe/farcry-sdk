@@ -4,10 +4,12 @@
 
 #include "commands/guns.h"
 #include "dunia/entity.h"
+#include "dunia/game.h"
 #include "engine/actions.h"
 #include "engine/ai_sight.h"
 #include "engine/bazaar.h"
 #include "engine/bin_folder.h"
+#include "engine/bullet_impacts.h"
 #include "engine/camera.h"
 #include "engine/clock.h"
 #include "engine/console.h"
@@ -320,6 +322,21 @@ namespace {
         return Ok("\"soldiers\":[" + list + "]");
     }
 
+    // Each bullet hit still held, newest first, while Bullet impacts is on.
+    std::string Impacts() {
+        std::vector<BulletImpacts::Impact> impacts;
+        BulletImpacts::Snapshot(impacts);
+        const double now = Dunia::CTimer::Seconds();
+        std::string list;
+        for (const BulletImpacts::Impact& impact : impacts) {
+            char fields[96];
+            std::snprintf(fields, sizeof(fields), ",\"by\":\"%s\",\"age\":%.2f}",
+                          impact.byPlayer ? "player" : "other", now - impact.at);
+            list += (list.empty() ? "{\"pos\":" : ",{\"pos\":") + Vec(impact.point.data()) + fields;
+        }
+        return Ok("\"impacts\":[" + list + "]");
+    }
+
     std::string Trim(const std::string& text) {
         const size_t first = text.find_first_not_of(' ');
         return first == std::string::npos ? "" : text.substr(first, text.find_last_not_of(' ') - first + 1);
@@ -450,6 +467,9 @@ namespace {
         }
         if (verb == "sight") {
             return Sights();
+        }
+        if (verb == "impacts") {
+            return Impacts();
         }
         if (verb == "setting") {
             return ModSetting(rest);

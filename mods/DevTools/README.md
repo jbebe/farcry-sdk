@@ -99,6 +99,15 @@ are strips three pixels wide that turn to face the camera. For each soldier:
 The data is copied out of each soldier's vision update (`CSensorySystem::AddTargetDataToKB`), so a
 soldier appears once he first considers you and disappears a second after his updates stop.
 
+**Bullet impacts**, off by default, draws a dot in the world at every bullet hit, for four seconds of
+game time, so the dots stay while P holds the clock. Yours are red; everyone else's are blue: soldiers',
+mounted guns' that soldiers operate, and the ambient random shooters'. Each dot is seven pixels across
+at any distance, and is drawn against the world's depth like the AI view's lines, so a wall between you
+and a dot hides it. The Armory tab's checkbox sets it for the session; `fcse.ini` keeps its value. The dots
+come from the engine's own bullet puffs (`CWeaponFireBulletProperties::SpawnBulletPuff`), so none
+appears where the engine spawns no puff: a soldier's bullet that hits a comrade (friendly fire) and
+every later hit of that bullet, and a second hit in a row on the same body.
+
 **Skip system detection**, off by default, cuts the hardware probe out of startup. `systemdetection.dll`
 spins up WMI to enumerate the hardware and DxDiag to enumerate the display before the menu appears,
 and both are worth seconds on every launch. WMI is refused outright and DxDiag is proxied and cached,
@@ -438,6 +447,9 @@ accessories bought in the current save without spending diamonds, skipping any a
 bought in that save. Without Weapon Customization the shop lists none, and the first refusal shows under
 the button.
 
+**Bullet impacts**, at the top of the tab, turns the option of that name on or off for the session: a
+dot at every bullet hit, red for yours and blue for anyone else's.
+
 Above the buttons are two controls for whichever gun is in your hands, however it got there. Both
 follow the gun, so the slider falls as you fire:
 
@@ -499,6 +511,7 @@ world there has loaded.
 | `clear` | Removes everything `spawn` and the Range tab spawned |
 | `entity <id>\|player [class]` | An entity's archetype `name`, `pos`, `yaw`, and `health` and `max_health` where it has them; with a component class such as `CPawn`, whether it `has` one of that class or a class derived from it |
 | `sight` | Each soldier whose sight of the player updated in the last second: where he stands, `distance` to the player, whether he `known`s of him, the `visibility` and whether he is `plainly_seen`, as the AI view draws them. The first ask starts the copying, so it can come back empty |
+| `impacts` | Each bullet hit still held while Bullet impacts is on, newest first: `pos`, `by` (`player` or `other`) and its `age` in game seconds; the list is empty with the option off |
 | `setting [plugin] name = value` | Any mod's setting for this launch, spelled as in `fcse.ini`: `setting [DevTools] Infinite ammo = true`. Nothing is saved |
 | `pause on`, `pause off` | Stops the game clock, so the world stands still while frames keep coming, or starts it again |
 | `weather clear`, `weather engine` | No storm, rain or wind, or the engine's own |

@@ -154,3 +154,4 @@ Stage: active
 - dialog-system: merged by JackAll, no shared field - both edit hud.mgb's area #F2CDBA4C; Dialog System adds its own element there, Aiming Overhaul only hides the red flash's placing, and JackAll pairs elements by name
 - weapon-customization: merged by JackAll, no shared field - both edit the guns' entity-library archetypes; Weapon Customization only adds model parts to their graphic component and baked descriptor
 - weapon-customization: drives the AimingOverhaul.* keys on the gun in hand at runtime (Holo, HoloWindow.*, SightPitch, the Scope* keys, ScopeReticleLit, HoldBreath) and sends AimingOverhaul.GunChanged, which Aiming Overhaul listens to; the keys are entity data on the instance, so they override the archetype's and removing them reverts; no clash
+- 0x000FAAB0: stacks - CWeaponFireBulletProperties::SpawnBulletPuff, which Aiming Overhaul and DevTools hook at entry; FCSE stacks same-address hooks
