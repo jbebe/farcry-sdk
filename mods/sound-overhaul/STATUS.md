@@ -40,7 +40,7 @@ Stage: maintenance
 ## Checks
 
 - simplify: 2cb21bcb 2026-12-01 - since sound-overhaul-1.1.0; nothing it ships changed since the tag
-- reach: 647e6d1c 2026-12-20 - since 9af0b6e3
+- reach: 7b5f56a5 2026-12-20 - since 9af0b6e3
 
 ## Release order
 
