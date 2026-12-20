@@ -93,15 +93,10 @@ Stage: active
 - [done] The two messages Weapon Customization sends renamed to this mod's own, AimingOverhaul.Inspect (the gun raised to be looked at) and AimingOverhaul.GunChanged (the gun in hand's data changed), so this mod's code names no other mod; the pose and how each gun is held stay here, as how the body holds a gun is this mod's (user 2026-12-18: "a") - works 2026-12-20
 
 ## To validate
-- Scope left mid-picture: test range, Dragunov: with its scope up, holster it, switch to another gun, drop it, and die scoped (DevTools): each time the next gun shows its own sights and no lens or picture stays on screen - not played
-- Laser and scope across a load: test range, AK-47 with the laser on: get into a vehicle, take a mounted gun, then quick-load with the laser on and again with the Dragunov scoped: no laser light or dot stays anywhere, and after the load the Dragunov's scope and irons look as before - not played
-- Launchers scoped: test range, MGL and Carl Gustaf: down their scopes, shots land on the reticle with no spread - not played
-- With Sky Overhaul: deploy it too; scoped at night and in rain the lens and its picture look right, and nothing of the lens shows over the map or a menu - not played
-- With Third Person: deploy it too; a scope and the selector's inspect pose look right with its legs and body - not played
 
 ## Approvals
 
-- played: 695451f0 2026-12-20 - "everything is validated and works now both in WC and AO": the feature checklist and the fixes it asked for; given at 1ccce20f, carried past the simplify pass (no change in behaviour)
+- played: 2b4fae8b 2026-12-20 - "All is verified and good": the release reach's five-line card, with Sky Overhaul and Third Person in copy 1; the feature checklist before it at 695451f0
 - page text: e013d33a 2026-12-04 - "page text is accepted"
 
 ## Checks
