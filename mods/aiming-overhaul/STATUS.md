@@ -119,7 +119,7 @@ Stage: active
 ## Checks
 
 - simplify: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: dead code, shared helpers (view basis, the exit pupil, the widescreen stretch in FCSE's render.h, a per-frame share), per-frame work cut; left: the gun's shift worked out for depth and colour in one place, the shot's origin and direction in one function, focus as its own module, the scope's centring as a direct angle, the crossfade's design, each a restructure of behaviour the user had just confirmed in play
-- reach: e315915e 2026-12-20 - since 879a9aa7, the gun blur's composite: 6 unaffected, the irons with Weapon Customization's parts seen in play, the scope's gun blur on the card
+- reach: 61e612c7 2026-12-20 - since 879a9aa7, the gun blur's composite: 6 unaffected, the irons with Weapon Customization's parts seen in play, the scope's gun blur on the card
 
 ## Release order
 
