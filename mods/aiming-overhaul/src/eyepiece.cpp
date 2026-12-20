@@ -123,6 +123,12 @@ namespace {
                    : nullptr;
     }
 
+    // Whether the lens in hand is a scope the arms hold to the eye, rather than one the gun moves freely.
+    bool HeldInHand() {
+        const Scope* scope = LensInHand();
+        return scope != nullptr && !scope->free && AimingOverhaul::Laser::Carried();
+    }
+
     // How far behind the lens the eye sees it fill kLensShare of the screen's height, in metres.
     float EyeRelief(const Scope& scope) {
         return scope.ocularRadius * AimingOverhaul::Aim::AimScaleY() / kLensShare;
@@ -605,8 +611,11 @@ bool AimingOverhaul::Eyepiece::Opened() {
 }
 
 float AimingOverhaul::Eyepiece::Held() {
-    const Scope* scope = LensInHand();
-    return scope != nullptr && !scope->free && Laser::Carried() ? Aim::Scoped() : 0.0f;
+    return HeldInHand() ? Aim::Scoped() : 0.0f;
+}
+
+float AimingOverhaul::Eyepiece::Holding() {
+    return HeldInHand() ? (std::max)(Aim::Raised(), Aim::Scoped()) : 0.0f;
 }
 
 bool AimingOverhaul::Eyepiece::SightPoint(const float root[16], float origin[3]) {

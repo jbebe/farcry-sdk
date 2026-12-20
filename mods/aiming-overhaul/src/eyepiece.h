@@ -50,6 +50,8 @@ bool KeepsSwap(const uint8_t* weapon);
 // Game thread: how far a scope held to the eye is up, nought to one, which holds the gun still in the
 // arms but for its own sway; nought for a scope the gun moves freely.
 float Held();
+// The same, from the game's raise of it on: how far the arms have taken it to where it is held.
+float Holding();
 
 // Game thread: where a shot fired down the lens scope in hand starts, the eye's point on the scope's axis,
 // from the gun root's world matrix `root`; the shot goes along the root's +y, the axis the picture is

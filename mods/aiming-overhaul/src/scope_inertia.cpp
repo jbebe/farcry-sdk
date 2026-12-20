@@ -25,7 +25,8 @@ namespace {
     // metre a second, and at most kMostSlide.
     constexpr float kBodyShare = 0.2f;
     constexpr float kMostSlide = 0.006f;
-    // How many exit pupil radii below the eye the scope starts as its picture comes up.
+    // How many exit pupil radii below the eye the scope is brought up to, rising from there once its
+    // picture is up.
     constexpr float kStartBelow = 1.5f;
 
     // The most the body's speed changes in a frame, in metres a second.
@@ -44,9 +45,14 @@ namespace {
     float g_alignYaw = 0.0f;
     constexpr float kAlignShare = 0.2f;
     const uint8_t* g_alignedFor = nullptr;
+    bool g_alignTaken = false;
+    // How far short of the whole turn a turn just taken is, from -1, eased in as the scope rises.
+    AimingOverhaul::Spring g_alignIn;
 
-    // How far the scope was held last frame, which tells the frame its picture came up.
+    // How far the scope was held last frame, which tells the frame its picture came up, and how far the
+    // arms had taken it to where it is held, which tells the frame its raise began.
     float g_held = 0.0f;
+    float g_holding = 0.0f;
 }
 
 void AimingOverhaul::ScopeInertia::Update(float seconds) {
@@ -54,10 +60,18 @@ void AimingOverhaul::ScopeInertia::Update(float seconds) {
         return;
     }
     const float held = Eyepiece::Held();
+    const float holding = Eyepiece::Holding();
     const Scopes::Scope* scope = Scopes::InHand();
     if (Scopes::Weapon() != g_alignedFor) {
         g_alignedFor = Scopes::Weapon();
         g_alignPitch = g_alignYaw = 0.0f;
+        g_alignTaken = false;
+    }
+    // The game's raise brings the scope up below the eye, and it rises from there once its picture is
+    // up, so the picture opens from one side.
+    if (holding > 0.0f && g_holding == 0.0f && scope != nullptr) {
+        g_rise.x = -kStartBelow * scope->ExitPupilRadius();
+        g_rise.v = 0.0f;
     }
     if (held > 0.0f) {
         const float inertia = Tuning::Sights().scopeInertia * held;
@@ -78,28 +92,34 @@ void AimingOverhaul::ScopeInertia::Update(float seconds) {
             g_slideRight.v -= (step[0] * forward[1] - step[1] * forward[0]) / level * inertia;
         }
 
-        // As the picture comes up the scope is below the eye, and rises.
-        if (g_held == 0.0f && scope != nullptr) {
-            g_rise.x = -kStartBelow * scope->ExitPupilRadius();
-            g_rise.v = 0.0f;
-        }
-
         // The scope's axis is brought onto the view, so the lens sits at the screen's middle with the
         // reticle: what is left of the gun's own pitch and yaw is what the turn so far did not take out.
-        // Only once the scope is fully up, as the game's raise would otherwise be chased and overshot.
-        if (held >= 1.0f) {
-            float axisPitch, axisYaw, lagPitch, lagYaw;
-            Eyepiece::AxisOffView(axisPitch, axisYaw);
-            Angles(lagPitch, lagYaw);
+        // A gun's first raise takes it whole from the frame after the picture comes up, with nothing
+        // turned yet; after that it is kept up only once the scope is fully up, as the game's raise
+        // would otherwise be chased and overshot.
+        float axisPitch, axisYaw, lagPitch, lagYaw;
+        Eyepiece::AxisOffView(axisPitch, axisYaw);
+        Angles(lagPitch, lagYaw);
+        if (!g_alignTaken && g_held > 0.0f) {
+            g_alignPitch = lagPitch - axisPitch;
+            g_alignYaw = lagYaw - axisYaw;
+            g_alignTaken = true;
+            g_alignIn.x = -1.0f;
+            g_alignIn.v = 0.0f;
+        } else if (held >= 1.0f) {
             const float share = PerFrameShare(kAlignShare, seconds);
             g_alignPitch += share * (lagPitch - axisPitch);
             g_alignYaw += share * (lagYaw - axisYaw);
         }
     }
     g_held = held;
+    g_holding = holding;
 
-    for (Spring* spring : {&g_turnRight, &g_turnUp, &g_slideRight, &g_slideAhead, &g_rise}) {
+    for (Spring* spring : {&g_turnRight, &g_turnUp, &g_slideRight, &g_slideAhead, &g_alignIn}) {
         spring->Settle(kOmega, seconds);
+    }
+    if (held > 0.0f || holding == 0.0f) {
+        g_rise.Settle(kOmega, seconds);
     }
 }
 
@@ -126,7 +146,9 @@ void AimingOverhaul::ScopeInertia::Turn(float direction[3]) {
 AimingOverhaul::Body::Offset AimingOverhaul::ScopeInertia::Posed() {
     float pitch, yaw;
     Angles(pitch, yaw);
-    const Body::Offset turned = Body::AboutEye(pitch + g_held * g_alignPitch, yaw + g_held * g_alignYaw);
+    // The axis turn and the rise come in with the game's raise, so the scope arrives where it is held.
+    const float aligned = g_holding * (1.0f + g_alignIn.x);
+    const Body::Offset turned = Body::AboutEye(pitch + aligned * g_alignPitch, yaw + aligned * g_alignYaw);
     return turned + Body::Offset{0.0f, 0.0f, 0.0f, SoftLimit(g_slideRight.x * kBodyShare, kMostSlide),
-                                 SoftLimit(g_slideAhead.x * kBodyShare, kMostSlide), g_rise.x};
+                                 SoftLimit(g_slideAhead.x * kBodyShare, kMostSlide), g_rise.x * g_holding};
 }

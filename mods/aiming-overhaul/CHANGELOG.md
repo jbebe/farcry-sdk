@@ -44,7 +44,7 @@ Notable changes to Aiming Overhaul, loosely following
 - **Scopes in the glass.** Down a scope the gun stays in view at your eye, and the magnified view
   shows only in the scope's lens, with its reticle exactly where the shot goes, the lens 35% of the
   screen's height on every scope; around it the view is unmagnified and softly out of focus. Raising
-  it, the gun comes to your eye in one motion, the view blurs over its own time (Scope blur), the
+  it, the gun comes to your eye in one motion, from just below its place and never past it, the view blurs over its own time (Scope blur), the
   full view fades into the soft one as the zoom comes in, and the picture opens from the side as
   your eye comes onto the scope; lowering it is the mirror. Your eye off to a side darkens the
   picture with a crescent and too far back narrows it to a ring, as a real scope does. A scope held

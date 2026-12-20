@@ -525,7 +525,7 @@ void AimingOverhaul::Body::Follow(uint8_t* pawn) {
     const Pose pose = {Lean::Posed(),
                        (Place::Posed() + Ready::Posed() + Wall::Posed() + Inspect::Posed() + Inertia::Posed() +
                         Recoil::Posed() + ShotShake::Posed() + SightTurn::Posed()) *
-                           (1.0f - Eyepiece::Held()) +
+                           (1.0f - Eyepiece::Holding()) +
                        ScopeInertia::Posed() + StanceDip::Posed(),
                        Inspect::Blocked()};
     uint8_t* skeleton = Skeleton::Of(pawn, !(pose == g_poses[g_current]));

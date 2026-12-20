@@ -1,6 +1,7 @@
 // A scope held to the eye as the gun's arms hold it still, but for its own sway: it lags the look's
-// turn and the body's acceleration on a critically damped spring, and as its picture comes up it
-// starts a little below the eye and rises, so the picture opens from one side.
+// turn and the body's acceleration on a critically damped spring. The game's raise brings it to a
+// little below the eye, already turned onto the view, and it rises once its picture is up, so the
+// picture opens from one side.
 #pragma once
 
 #include "body.h"
