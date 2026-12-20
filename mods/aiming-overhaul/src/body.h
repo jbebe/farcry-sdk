@@ -39,13 +39,21 @@ Offset AboutGun(float yaw, float pitch);
 // hand, which stays where the animation holds it.
 Offset AboutGrip(float yaw, float pitch, float roll);
 
-// The arms and gun turned `pitch` up about the eye, which stays where it is.
-Offset AboutEye(float pitch);
+// The arms and gun turned `pitch` up and `yaw` left about the eye, which stays where it is.
+Offset AboutEye(float pitch, float yaw);
+
+// Where `offset` takes a point of the arms or gun in the world, the view at `eye` with the unit axes
+// `right`, `forward` and `up`.
+void Displaced(const Offset& offset, const float eye[3], const float right[3], const float forward[3],
+               const float up[3], float point[3]);
 
 // Once a frame on the game thread, after the lean and the arms are worked out: follows the pawn's
 // skeleton, having its bones posed again when the pose changed, and hands the pose to the posing
 // threads.
 void Follow(uint8_t* pawn);
+
+// Game thread, as the world unloads: the skeleton followed is let go, its address being freed.
+void Forget();
 
 // Whether the last skeleton followed can be posed.
 bool Found();

@@ -42,7 +42,7 @@
                   <object index="9" meshName="HOLO" boneName="FRAME" bboxMin="-0.0121284,0.262825,0.158836" bboxMax="0.0208621,0.343729,0.204431" />
                   <object index="10" meshName="REAR_SIGHT" boneName="FRAME" bboxMin="-0.00461791,-0.0804084,0.141936" bboxMax="0.0187821,0.441092,0.169436" />
                   <object index="11" meshName="LASER" boneName="ACCESSORY" bboxMin="0.0178671,-0.156438,-0.0193787" bboxMax="0.0448672,-0.0802378,0.0066213" />
-                  <resource fileName="graphics\weapons\weaponcustomization\m16.xbg" bboxMin="-0.0405,-0.281208,-0.0883055" bboxMax="0.0507276,0.911581,0.19187" />
+                  <resource fileName="graphics\Weapons\Primary\M16\M16.xbg" bboxMin="-0.0405,-0.281208,-0.0883055" bboxMax="0.0507276,0.911581,0.19187" />
                   <skeleton name="M16" pos="0,0,0" rot="1,-0,-0,-0">
                     <bone name="CLIP" pos="6.6e-005,0.133352,0.0101" rot="1,0,0,0" />
                     <bone name="FRAME" pos="0,-0.174092,-0.013436" rot="1,0,0,0" />
@@ -86,8 +86,8 @@
             <value name="hidHasAmbientValues" type="Bool">False</value>
             <object type="object">
               <value name="hidIndex" type="UInt32">0</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">CLIP</value>
               <value name="text_hidNodeName" type="String">CLIP</value>
               <value name="hidNodeName" type="Hash">9BB5F9D3</value>
@@ -97,8 +97,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">1</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">FRAME</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -108,8 +108,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">2</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">SLIDE</value>
               <value name="text_hidNodeName" type="String">SLIDE</value>
               <value name="hidNodeName" type="Hash">85BB2CD2</value>
@@ -119,8 +119,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">3</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">STOCK</value>
               <value name="text_hidNodeName" type="String">STOCK</value>
               <value name="hidNodeName" type="Hash">BC6294D0</value>
@@ -130,8 +130,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">4</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">BULLET</value>
               <value name="text_hidNodeName" type="String">BULLET</value>
               <value name="hidNodeName" type="Hash">4AEBF7F3</value>
@@ -141,8 +141,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">5</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">ACCESSORY</value>
               <value name="text_hidNodeName" type="String">ACCESSORY</value>
               <value name="hidNodeName" type="Hash">E5733BF3</value>
@@ -152,8 +152,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">6</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">SCOPE_HI</value>
               <value name="text_hidNodeName" type="String">SCOPE_HI</value>
               <value name="hidNodeName" type="Hash">F1FFCE61</value>
@@ -163,8 +163,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">7</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">SCOPE_BODY</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -174,8 +174,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">8</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">SUPPRESSOR</value>
               <value name="text_hidNodeName" type="String">ACCESSORY</value>
               <value name="hidNodeName" type="Hash">E5733BF3</value>
@@ -185,8 +185,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">9</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">HOLO</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -196,8 +196,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">10</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">REAR_SIGHT</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -207,8 +207,8 @@
             </object>
             <object type="object">
               <value name="hidIndex" type="UInt32">11</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\m16.xbg</value>
-              <value name="objModel" type="Hash">D5378BA5</value>
+              <value name="text_objModel" type="String">graphics\weapons\primary\m16\m16.xbg</value>
+              <value name="objModel" type="Hash">6FE9169D</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">ACCESSORY</value>
               <value name="hidNodeName" type="Hash">E5733BF3</value>
@@ -287,13 +287,13 @@
           </object>
           <object type="CFCSEDataComponent">
             <object type="WeaponCustomization.IronsUp">
-              <value name="Float" type="Float">-0.0218</value>
+              <value name="Float" type="Float">-0.02183</value>
             </object>
             <object type="WeaponCustomization.IronsPitch">
               <value name="Float" type="Float">0.225</value>
             </object>
             <object type="WeaponCustomization.HoloUp">
-              <value name="Float" type="Float">0.032</value>
+              <value name="Float" type="Float">0.0321</value>
             </object>
             <object type="WeaponCustomization.HoloWindow.X">
               <value name="Float" type="Float">0.0044</value>

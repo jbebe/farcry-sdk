@@ -13,6 +13,10 @@ void Update(uint8_t* pawn, float seconds);
 float Crouched();
 float Moving();
 
+// How much this frame changed the player's speed along the ground, east and north, metres a second;
+// false where the frame gave no speed to measure, a new pawn or a long frame such as a load.
+bool GroundStep(float out[2]);
+
 // The sway the stance leaves, given the shares left standing and crouched: `standing` standing
 // still, half of `crouched` crouched still, `standing` crouched moving, and twice `standing`
 // standing moving.

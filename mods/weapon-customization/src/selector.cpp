@@ -19,20 +19,19 @@ namespace {
     };
 
     // What the player does that closes it and goes no further: another gun asked for, aiming, firing,
-    // sprinting, reloading.
+    // sprinting.
     constexpr uint32_t kClosers[] = {
         FCSE::Crc32("select_previous_weapon"), FCSE::Crc32("select_next_weapon"),
         FCSE::Crc32("startironsight"),         FCSE::Crc32("startshooting"),
         FCSE::Crc32("lock_sprint"),            FCSE::Crc32("sprint"),
-        FCSE::Crc32("reload"),
     };
 
-    // What closes it and still does its own work: healing, a grenade, a gadget, the map or monocular,
-    // dropping the gun, the pause menu, Inventory Overhaul's notebook.
+    // What closes it and still does its own work: reloading, healing, a grenade, a gadget, the map or
+    // monocular, dropping the gun, the pause menu, Inventory Overhaul's notebook.
     constexpr uint32_t kLeavers[] = {
-        FCSE::Crc32("heal"),      FCSE::Crc32("throw_grenade"),  FCSE::Crc32("usegadget"),
-        FCSE::Crc32("map"),       FCSE::Crc32("draw_monocular"), FCSE::Crc32("drop_item"),
-        FCSE::Crc32("show_pausemenu"), FCSE::Crc32("toggle_notebook"),
+        FCSE::Crc32("reload"),    FCSE::Crc32("heal"),           FCSE::Crc32("throw_grenade"),
+        FCSE::Crc32("usegadget"), FCSE::Crc32("map"),            FCSE::Crc32("draw_monocular"),
+        FCSE::Crc32("drop_item"), FCSE::Crc32("show_pausemenu"), FCSE::Crc32("toggle_notebook"),
     };
 
     // The keyboard's number keys the selector reads, 1 to 3.

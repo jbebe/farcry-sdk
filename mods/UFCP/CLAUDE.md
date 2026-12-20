@@ -33,8 +33,7 @@ by `build.ps1`. `README.md` documents each fix.
   did to `bin\fcse.log`.
 - **`src/engine/` is for seams shared by more than one feature**, and never carries a setting of its
   own. `command_line` owns the single `RunGame` detour, `memory_probe` answers whether an engine
-  pointer is still readable and whether it is Dunia's, and `render_profile` finds the block the
-  engine's graphics settings live in. The directory exists so features share one answer to each
+  pointer is still readable and whether it is Dunia's. The directory exists so features share one answer to each
   question, and because FCSE matches patterns against live code: a second feature pattern-matching
   an entry another has hooked would find the first one's hook jump there instead.
   These are the only files in the tree with headers.

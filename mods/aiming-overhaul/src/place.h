@@ -1,6 +1,6 @@
-// Every gun held as near the eye as suits it: at the hip and down the iron sights the gun and arms
-// moved back along the view as far as the weapon's tuning brings the eye forward, eased from one to
-// the other as the sights come up, while the eye stays where the game puts it.
+// Every gun held where its tuning puts it: at the hip and down the irons or a holo the gun and arms
+// moved toward the eye and up from the game's own hold, eased from one to the other as the sights
+// come up, while the eye stays where the game puts it.
 #pragma once
 
 #include "body.h"

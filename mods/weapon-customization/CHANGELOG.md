@@ -6,24 +6,29 @@ Notable changes to Weapon Customization, loosely following
 ## [Unreleased]
 
 ### Added
-- **Accessories from the arms dealer**: eight new items at the end of the shop's Equipment tab, each
+- **Irons come up as fast as a rifle's**: on the Dragunov, the M1903 and the AR-16 the iron sights raise in the
+  time of an iron-sight rifle (0.2 s instead of 0.4, 0.35 and 0.3), so they pay off at close range; the
+  scope keeps its slower raise.
+- **The AK-47's iron sights remodelled**: the rear sight's and the front post's tops are about 1.5 mm lower on
+  the AK-47, soldiers' and dropped ones included (the gold AK-47 keeps its stock sights).
+- **Accessories from the arms dealer**: seven new items at the end of the shop's Equipment tab, each
   accessory once for the Soviet guns (AK-47, PKM) and once for the NATO ones: a suppressor for 12
-  diamonds, a holo sight for 10, a laser for 7 and a scope mount for 15. All are on sale from act 1 but
-  the NATO scope mount, which comes with the AR-16 in act 2. What you have bought fits every gun of its
+  diamonds, a holo sight for 10, a laser for 7, and for the NATO guns a scope mount for 15, which
+  comes with the AR-16 in act 2. The rest are on sale from act 1. What you have bought fits every gun of its
   kind you carry, a picked-up one too, and goes into your save; soldiers' guns carry none. Fire modes,
   iron sights, a gun's own scope and the SPAS-12's stock cost nothing.
-- **Fire modes on the reload key**: hold reload for a second to change the fire mode of the gun in hand,
-  with its click: auto or semi for the AK-47, FN FAL, G3KA4, MP5, USAS-12, Uzi and MAC-10, burst or semi
-  for the M16. On those guns a tap reloads as you let go; every other gun reloads as before. The mode is
-  saved with the game. The switch brings the HUD up as reload does, so you see it.
+- **Fire modes on their own control**: a new rebindable control, Fire mode, middle mouse by default, changes
+  the fire mode of the gun in hand, with its click: auto or semi for the AK-47, FN FAL, G3KA4, MP5, USAS-12,
+  Uzi and MAC-10, burst or semi for the M16. The mode is saved with the game. The switch brings the HUD up
+  as reload does, so you see it.
 - **The fire mode in the HUD**: the bullet icon beside the ammo count shows how the weapon in hand
   fires, four bullets for full auto, three for a burst and one for a round a pull, on every weapon.
-- **An accessory selector**, opened by pressing use with nothing in reach to use, on a gun with
-  something bought or free to change. The game's own hint at the top of the screen names those keys,
-  such as "Key 2: laser   Key 3: optics", unless one of the tutorial's hints is up. With Aiming Overhaul the gun comes up held across the view, its left
-  side and top toward you, while it is open. Use again, aiming, firing, sprinting, reloading or a gun
-  switch closes it; healing, a grenade, the map, the pause menu or Inventory Overhaul's notebook closes
-  it too and still goes ahead.
+- **An accessory selector**, opened by holding the reload control for 0.4 s, on a gun with something bought
+  or free to change; a tap of reload still reloads, as the control is let go. The game's own hint at the top of
+  the screen names the keys, such as "Key 2: laser   Key 3: optics", unless one of the tutorial's hints is up.
+  With Aiming Overhaul the gun comes up held across the view, its left side and top toward you, while it is
+  open. Aiming, firing, sprinting or a gun switch closes it; reloading again, healing, a grenade, the map,
+  the pause menu or Inventory Overhaul's notebook closes it too and still goes ahead.
 - **A suppressor**, fitted or taken off with key 1 in the accessory selector, on the AK-47, FN FAL,
   G3KA4, M16, Uzi, MAC-10 and M1903. Only the player's guns wear it; shots sound like the MP5 SD's (the
   M1903's like the suppressed pistol's), with no muzzle flash and no flash of light. The rifles wear a
@@ -38,8 +43,7 @@ Notable changes to Weapon Customization, loosely following
 - **Sights**, stepped with key 3 in the accessory selector and saved with the game for each gun type,
   each what a mercenary could have had fitted in 2008: the Dragunov's irons, its rear leaf raised to a
   notch the post sits level with, or its PSO; the AR-16's
-  irons, a holo sight or its own scope; the AK-47's irons, a holo sight or the Dragunov's PSO-1
-  on its side rail; irons, a holo sight or the AR-16's scope on the FN FAL, G3KA4 and M249; irons
+  irons, a holo sight or its own scope; the AK-47's irons or a holo sight; irons, a holo sight or the AR-16's scope on the FN FAL, G3KA4 and M249; irons
   or a holo sight on the MP5, SPAS-12 and Ithaca 37, and on a rail on the PKM's feed
   cover, which lifts it with the cover on a reload. The holo sight is an open window with a lit dot,
   green on the AK-47 and PKM and red on the others, Aiming Overhaul drawing the dot, the dot in the middle
@@ -52,10 +56,12 @@ Notable changes to Weapon Customization, loosely following
   player's AR-16 wears it with the irons and the holo sight and not under its scope; soldiers' and
   dropped ones keep the scope. The AR-16's scope on another gun keeps that gun's own movement.
 - **The SPAS-12's stock unfolded** whenever the player holds one, turned back about its hinge with the
-  shoulder rest swung down square; soldiers' and dropped ones keep it folded.
+  shoulder rest swung down square, at every distance (the stock is cut out of each level of detail);
+  soldiers' and dropped ones keep it folded.
 - **The M1903 as the original Springfield**: the player's M1903 comes up on iron sights, a flip leaf
   with a peep and a blade at the muzzle, and key 3 puts its own scope on, free;
   soldiers' and dropped ones keep the scope.
 - **A small download**: the accessories are small parts files drawn on the game's own gun models, and
-  only the four guns whose own mesh changes (SPAS-12, AR-16, Dragunov, M1903) come as whole models,
-  drawn by the player's guns alone, so every gun in other hands or on the ground is the stock one.
+  only the five guns whose own mesh changes (SPAS-12, AR-16, Dragunov, M1903, AK-47) come as whole models,
+  written over the game's own model so only one is ever loaded. Soldiers', dropped and shop guns show the
+  stock gun apart from those mesh edits (the AK-47's lower sight tops, the Dragunov's raised sight leaf).

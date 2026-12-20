@@ -124,6 +124,9 @@ inline constexpr ptrdiff_t kEffectiveData = 0x2D0;
 // In the data, the iron-sight transition's field of view in radians.
 inline constexpr ptrdiff_t kIronsightFieldOfView = 0xF4;
 
+// In the data, the iron-sight transition's time in seconds, which every frame's easing reads.
+inline constexpr ptrdiff_t kIronsightTransitionTime = 0xE8;
+
 // In the data, the embedded inventory view.
 inline constexpr ptrdiff_t kInventoryView = 0x4F0;
 

@@ -6,6 +6,7 @@
 #include "engine/sound.h"
 #include "fcse_api.h"
 #include "heart.h"
+#include "tuning.h"
 
 #include <algorithm>
 #include <atomic>
@@ -44,7 +45,19 @@ namespace {
     constexpr float kTired = 0.5f;
     constexpr int32_t kOnoPlayer = 6;
 
+    // Seconds the focus takes to ease out, and seconds without an update after which it is gone: the
+    // camera that updates it can be taken away, by a cutscene or a death.
+    constexpr float kFocusOut = 0.5f;
+    constexpr double kFocusLasts = 0.2;
+    std::atomic<double> g_updatedAt{-1.0e9};
+
     std::atomic<bool> g_enabled{true};
+    std::atomic<bool> g_focusEnabled{true};
+    // Whether the player is aimed down iron sights alone, and how far focused.
+    std::atomic<bool> g_irons{false};
+    float g_focus = 0.0f;
+    // Whether a shot ended the focus, until the sprint action is let go.
+    bool g_shotEnded = false;
     // Whether the weapon in hand's breath can be held.
     std::atomic<bool> g_needed{false};
     float g_sinceSprint = kLetGo;
@@ -67,6 +80,16 @@ namespace {
     constexpr int kFaintSteps = static_cast<int>(std::size(kFaintHeartbeats));
     constexpr float kLoudRacing = 0.6f;
     constexpr float kSilentRacing = 0.1f;
+
+    // Whether the sprint action focuses the view: down iron sights alone, with the focus on.
+    bool Focusable() {
+        return g_focusEnabled && g_irons;
+    }
+
+    // Whether the sprint action holds a breath: for a gun that needs it, with the hold on, or to focus.
+    bool Holdable() {
+        return (g_enabled && g_needed) || Focusable();
+    }
 
     void Breathe(bool in, float stamina) {
         const bool tired = stamina < kTired;
@@ -100,7 +123,18 @@ void AimingOverhaul::Breath::Update(float seconds, bool aiming, float stamina) {
         Sound::Hold(bank);
     }
     g_sinceSprint += seconds;
-    const bool holding = g_enabled && g_needed && aiming && g_sinceSprint < kLetGo;
+    // Back from a camera that was taken away: the focus it left is not picked up again.
+    if (Now() - g_updatedAt > kFocusLasts) {
+        g_focus = 0.0f;
+        g_shotEnded = false;
+    }
+    g_updatedAt = Now();
+    const bool focusable = Focusable();
+    if (g_sinceSprint >= kLetGo) {
+        g_shotEnded = false;
+    }
+    const bool holding =
+        Holdable() && aiming && g_sinceSprint < kLetGo && !(focusable && g_shotEnded);
     // The breath is drawn as a hold begins, with at least kReady of it back, and let out when the
     // hold ends or the breath runs out, whichever comes first; held on past that, the hands strain.
     if (holding && !g_holding && g_breath >= kReady) {
@@ -136,6 +170,40 @@ void AimingOverhaul::Breath::Update(float seconds, bool aiming, float stamina) {
         target = 1.0f + (kWinded - 1.0f) * (1.0f - g_breath);
     }
     g_steadiness = Follow(g_steadiness, target, seconds, kFollow);
+    // The view narrows and darkens over the focus time while the breath is held down the irons, and
+    // lets go as it ends.
+    const float goal = g_drawn && focusable ? 1.0f : 0.0f;
+    const float time = goal > g_focus ? Tuning::Sights().focusTime : kFocusOut;
+    g_focus = Approach(g_focus, goal, seconds / time);
+}
+
+void AimingOverhaul::Breath::OnShot() {
+    if (Focusable() && g_sinceSprint < kLetGo) {
+        g_shotEnded = true;
+    }
+}
+
+void AimingOverhaul::Breath::SetIrons(bool aimed) {
+    g_irons = aimed;
+}
+
+float AimingOverhaul::Breath::Focus() {
+    return Now() - g_updatedAt > kFocusLasts ? 0.0f : Ease(g_focus);
+}
+
+void AimingOverhaul::Breath::Reset() {
+    g_irons = false;
+    g_focus = 0.0f;
+    g_shotEnded = false;
+}
+
+float AimingOverhaul::Breath::FocusMagnification() {
+    const Tuning::SightsLook& sights = Tuning::Sights();
+    return 1.0f + ((std::max)(sights.focusZoom / sights.zoom, 1.0f) - 1.0f) * Focus();
+}
+
+void AimingOverhaul::Breath::SetFocusEnabled(bool enabled) {
+    g_focusEnabled = enabled;
 }
 
 float AimingOverhaul::Breath::Steadiness() {
@@ -147,7 +215,7 @@ bool AimingOverhaul::Breath::Held() {
 }
 
 bool AimingOverhaul::Breath::HoldsSprint() {
-    return g_enabled && g_needed;
+    return Holdable();
 }
 
 void AimingOverhaul::Breath::SetEnabled(bool enabled) {

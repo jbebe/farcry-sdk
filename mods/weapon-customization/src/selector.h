@@ -1,5 +1,5 @@
-// The accessory selector: opened by a press of use with nothing in reach, it takes the keyboard's
-// number keys 1 to 3 for itself until something else the player does closes it.
+// The accessory selector: opened by the reload control held, it takes the keyboard's number keys 1 to 3
+// for itself until something else the player does closes it.
 #pragma once
 
 #include "fcse_api.h"
@@ -26,7 +26,8 @@ int TakeChoice();
 
 // Passes a game signal through the selector: while it is open, every weapon slot's signal becomes one
 // no listener knows, so no number key switches the gun, and a signal that closes it closes it and is
-// swallowed the same way. Returns the signal id the game should handle.
+// swallowed the same way, except those that do their own work as well (reloading, healing, a grenade).
+// Returns the signal id the game should handle.
 uint32_t Filter(uint32_t signal);
 
 }

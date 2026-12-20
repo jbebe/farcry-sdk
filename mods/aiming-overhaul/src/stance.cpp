@@ -25,22 +25,43 @@ namespace {
     float g_place[3] = {};
     float g_crouched = 0.0f;
     float g_moving = 0.0f;
+    float g_velocity[2] = {};
+    bool g_measured = false;
+    float g_step[2] = {};
+    bool g_stepped = false;
 }
 
 void AimingOverhaul::Stance::Update(uint8_t* pawn, float seconds) {
     g_crouched = Follow(g_crouched, Pawn::Crouched(pawn) ? 1.0f : 0.0f, seconds, kFollow);
     float place[3];
+    g_stepped = false;
     if (!Pawn::Position(pawn, place)) {
+        std::fill_n(g_velocity, 2, 0.0f);
+        g_measured = false;
         return;
     }
     // A new pawn, or a long frame such as a load, gives no speed to measure.
+    float velocity[2] = {};
     if (pawn == g_pawn && seconds > 0.0f && seconds < kLongestStep) {
-        const float speed = std::hypot(place[0] - g_place[0], place[1] - g_place[1]) / seconds;
+        velocity[0] = (place[0] - g_place[0]) / seconds;
+        velocity[1] = (place[1] - g_place[1]) / seconds;
+        const float speed = std::hypot(velocity[0], velocity[1]);
         const float moving = std::clamp((speed - kStill) / (kMoving - kStill), 0.0f, 1.0f);
         g_moving = Follow(g_moving, moving, seconds, kFollow);
+        // The step is from the last frame's speed, which only a frame that measured one gives.
+        g_stepped = g_measured;
+        g_step[0] = velocity[0] - g_velocity[0];
+        g_step[1] = velocity[1] - g_velocity[1];
     }
+    std::copy_n(velocity, 2, g_velocity);
+    g_measured = true;
     g_pawn = pawn;
     std::copy_n(place, 3, g_place);
+}
+
+bool AimingOverhaul::Stance::GroundStep(float out[2]) {
+    std::copy_n(g_step, 2, out);
+    return g_stepped;
 }
 
 float AimingOverhaul::Stance::Crouched() {

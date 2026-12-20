@@ -37,7 +37,9 @@ both field by field with other mods' edits, reporting any clash.
   matrix its `HOLO` part is drawn with. `AimingOverhaul.SightPitch`, in degrees, positive turning
   the muzzle down, is how far a gun's iron sight line rises from the rear sight to the front one:
   down the iron sights the arms and gun are turned about the eye by that angle, by how far the sights
-  are up, so the line lies along the view. Without Weapon Customization nothing changes.
+  are up, so the line lies along the view. `AimingOverhaul.SightYaw`, in degrees, positive to the
+  right of the view, is the same sideways: the arms and gun are turned left by it. Without Weapon
+  Customization nothing changes.
 - **Heart rate.** The heart beats at 70 a minute at rest and up to 170. It climbs over a few
   seconds as stamina runs down, higher while sprinting, and comes back down as the stamina does,
   at rest soon after it is full. It jumps with a wound by as much as the health lost and while a
@@ -94,16 +96,24 @@ both field by field with other mods' edits, reporting any clash.
   after a hard twitch, which is forgotten over a second. Down the iron sights the gun turns about its own middle instead,
   its muzzle leading the turn and its stock trailing, 1.5° at 126° a second and 4° at the most, by
   the same easing.
-- **Guns held alike.** The eye stays where the game puts it, and each gun is moved back or forward
-  along the view by a distance of its own, one at the hip and one down the iron sights: Eye forward
-  at the hip and Eye forward down the sights in the window below. Moved along the view, the sights
-  stay in line. The gun eases from one to the other as the sights come up, and to a new gun's as it
-  is drawn. At the hip every gun starts as the game holds it. Down the sights they start with the
-  cheek on the stock: the eye 20.2 cm ahead of the butt on every stocked gun, the real M16A2's eye
-  8 cm behind its rear sight, and a one-handed gun's slide 33.6 cm ahead of the eye, as measured on
-  the test range; the MP5's and the M249's stocks are too short for where their rear sights sit, so
-  the eye comes no further forward than it stays behind them. A scope's eye settles behind its lens,
-  and the RPG-7 and the guns with no stock in their model start as the game holds them.
+- **Guns held alike.** The eye stays where the game puts it, and each gun's arms and gun are moved
+  from the game's own hold toward the eye and up, by values of the gun's own in the window below: at
+  the hip, down the irons, down a holographic sight on top of the irons' values, and the eye's place
+  behind a scope's lens, nearer or farther. The gun goes from the hip's place to the sight's in one motion with the
+  game's own raise, arriving with it, and the places themselves ease to a new gun's as it is drawn. Every gun starts as the game holds it.
+  Down a scope the arms are held to the scope, so only the eye's place moves.
+- **Stance dip.** Walking is the game's own animation. A crouch dips the gun 1.5 cm and
+  tips it down, over about 0.4 s, and a stand lifts it 6 mm and settles. It does this at the hip,
+  down the iron sights and down a scope, where the eye leaves the scope's exit pupil with the
+  gun and the picture flickers at its edge. Stance sway in the window scales it.
+- **Focus.** Down the iron sights alone, no scope and no holographic sight, the sprint action focuses:
+  everything Hold breath does, the breath drawn and heard, the steadier aim, the heartbeat that
+  shortens it and the sprint refused, and as it is held the view narrows to twice the hip view's
+  magnification over 2 s and the edges of the screen darken, a third of the screen in, like a tunnel
+  onto the sights, both easing back in half a second when it is let go or the breath runs out. A shot
+  ends it, and it does not begin again until the sprint action is let go and pressed anew, so full auto
+  never focuses; it is for the single aimed shot. Hold breath down a scope is as it was. The mouse turns slower as the view narrows. The Focus setting
+  turns it off.
 - **Gun low after a sprint.** A sprint carries the gun lower than the game does, and it stays low
   after the sprint until fire or aim is pressed; pressed during the sprint, they bring it up once
   the sprint ends. It takes 0.25 s and 0.03 s more for each kilogram it weighs to come up: 0.38 s
@@ -208,22 +218,38 @@ both field by field with other mods' edits, reporting any clash.
 - **Gun blur.** Down the iron sights the eye focuses on the front sight, and the rest of the gun
   goes out of focus by how far it is from it, as through an 8 mm pupil: the rear sight most, and the
   blur spills a little past the gun's edge. The focus holds on the front sight while a fast turn
-  swings the gun. It fades in as the eye settles into the sights. A gun held far from the eye, like
+  swings the gun. It comes in with the game's own raise to the sights. A gun held far from the eye, like
   a pistol, has its sights too close together in dioptres for a blur you could see, and gets none,
   as a real eye nearly does.
-- **Scope shadow.** As the look turns, a soft dark crescent comes in from the lens's rim on the
-  side turned toward: some on a slow move of a few degrees a second, a deep one on a fast flick,
-  easing off over a third of a second once the look is still, and gone when the scope comes down.
-  The clear part slides off the lens's centre as the eye strays off the scope's exit pupil, 4 mm.
-  While the scope is being raised its ocular shows only the dark tube; once the sights are up the
-  picture opens from the lens's middle over 0.4 s as the eye settles. The Scope shadow setting
-  turns all of that darkening off.
+- **Scope shadow.** The scope is seen as optics show it: the light reaches the eye through the scope's
+  exit pupil, the bright disc its eyepiece throws a little behind itself, 6 mm across unless the
+  gun's data says otherwise (`AimingOverhaul.ScopeExitPupil`, in millimetres), and the eye's pupil,
+  4 mm, takes of it what it shares with it. A point of the picture at an angle off the axis arrives
+  as a disc of the exit pupil's size that far to the other side of the axis, `d` times the angle's
+  tangent, with `d` the eye's distance behind the exit pupil, 6 mm at rest and more the further
+  back the eye is. The eye shifted to one side so meets the pupil fully on one edge of the lens and
+  not at all on the other: a dark crescent comes in from the side the eye moved toward, the picture
+  inside it as sharp as ever, and the further back the eye the faster the crescent grows to a ring
+  closing in on a smaller picture. At the eye's place the picture is clear. While the scope is
+  being raised its ocular, growing as the gun comes to the eye, shows only the dark tube; as its
+  picture comes up the scope starts a few millimetres below the eye and rises, so the picture opens
+  from one side. The reticle moves against the picture with the eye's offset, as a second focal
+  plane scope set for 100 m shows. The Scope shadow setting turns all of that darkening off.
+- **Scope inertia.** A scope held to the eye still lags: a spring settling in about 0.3 s holds it
+  behind the look's turn, half a degree at 2 radians a second and 1.5 degrees at most, and behind the
+  body's acceleration, 4 mm for a step of a metre a second, 6 mm at most, with none of the arms'
+  animation, shake or drift. The picture shows where the scope points and its shots leave the
+  eye's point on the scope's axis along it, through the reticle's centre, so they land on the reticle
+  at any range, as a scope the gun moves freely does. Scope inertia in the window scales the lag.
 - **Scope in the glass.** The engine draws a scope as a tube seen down its length, with the
-  reticle and the zoomed view far at its end. Here the gun and the arms stay drawn down a
-  magnifying scope, at the aim's field of view, 74 degrees across a 16:9 screen, and the scope's
+  reticle and the zoomed view far at its end. Here the whole gun stays in full view, sharp or by Gun
+  blur, as with the DLC crossbow's scope, and no dark shape is drawn around it: the gun and the arms stay drawn down a
+  magnifying scope, at the aim's field of view, the hip view narrowed by the Aim zoom, and the scope's
   zoomed view shows only inside the scope's ocular, its rear lens, 35% of the screen's height on
   every scope, an apparent field of about 17 degrees. The eye sits on the scope's axis behind the
-  lens, at the distance at which the lens fills that much. Across the view the eye settles onto that place over a moment, the
+  lens, at the distance at which the lens fills that much; the gun comes along the view toward that
+  place with the raise, the camera staying where the game has it, so the lens grows as the gun comes
+  up and is already its size when the picture opens. Across the view the eye settles onto that place over a moment, the
   first time for each gun quickly and after that slowly, so a quick turn or a kick takes the lens off
   the eye for a moment. Along the view the gun is held at that distance every frame, so when a shot's
   animation throws the gun back, the head rides back with it. The gun's knock of a single shot is not
@@ -233,11 +259,11 @@ both field by field with other mods' edits, reporting any clash.
   with the engine's fractions of a world position, so it holds still on the scope's glass far out in
   a world, where world places round to fractions of a millimetre. A sniper's scope, and every scope
   but the AR-16's, is held still to the eye: the arms add nothing of their own down it, no lead behind
-  a turn, no shake of a burst, no swing at a wall, so the gun moves only with the scope's sway and
-  the lens shows the middle of the zoomed view, where a shot goes. The AR-16's scope
+  a turn, no shake of a burst, no swing at a wall, so the gun moves only with the scope's own lag, below,
+  and the lens shows the zoomed view where the scope points, where a shot goes. The AR-16's scope
   (`AimingOverhaul.ScopeFree` 1, which Weapon Customization also sets for it on another gun) keeps
   the gun's own movement: in full auto the gun shakes, the lens slides off the eye and darkens, the
-  picture in it shows where the scope points, and the shots leave along the barrel, as with a laser,
+  picture in it shows where the scope points, and the shots leave along the scope's axis from the eye, through the reticle's centre,
   so the reticle stays on where they go.
   The reticle is an image with its centre on the lens's centre and its edge on the lens's rim:
   a hunting duplex on the Dart Rifle, the M1903 and the crossbow, the M4 sight's range and lead
@@ -260,9 +286,11 @@ both field by field with other mods' edits, reporting any clash.
   magnification comes in at once inside the lens when the sights are wholly raised, and the world
   around it, the gun and the second view are all drawn at that one field of view, so nothing jumps.
   The surroundings are evenly out of focus, as the other eye sees past a scope: the view goes out of
-  focus over 1.5 s from the start of the raise, at least 0.7 of the way by the time the scope is
-  raised, so the switch to the half-size second view as the lens opens is not seen, carried on by the
-  surroundings once the lens opens, and comes back into focus over 0.3 s as the scope goes down. The game's own radial blur toward the screen's edges is left out. The lens, the
+  focus over Scope blur seconds from the aim press, 1.2 s, carried on by the surroundings once the
+  lens opens, and comes back into focus over 0.3 s as the scope goes down. As the lens opens the
+  last frame of the raise, held as a picture, fades into the half-size surroundings over 0.3 s, so
+  the change in detail is not seen, and the world is not drawn a third time. The world outside the
+  lens is hidden from the first zoomed frame on, the lens placed from the game thread's own find. The game's own radial blur toward the screen's edges is left out. The lens, the
   surroundings and the hidden depth are drawn for each frame by whether that frame draws the world
   zoomed (the gun's own projection, and the second view's field of view), not by the game's state,
   which runs a frame or two ahead of what is drawn. The surroundings are a second, cheaper view
@@ -307,8 +335,8 @@ both field by field with other mods' edits, reporting any clash.
   only smoke. Every flash lasts as long as the game's.
 
 The eye is moved through the camera's positional offset, the one the recoil kicks, and every gun's
-sights eased to the aim's one field of view, a scope's zoom held back until its sight picture is up,
-in `src/engine/aim.cpp`; where each gun is held is `src/place.cpp`, moving the eye the same way. The aim's wander is added
+sights eased to the hip view narrowed by the Aim zoom, a scope's zoom held back until its sight picture is up,
+in `src/engine/aim.cpp`; where each gun is held is `src/place.cpp`, moving the arms and gun. The aim's wander is added
 to the look the input builds each frame, in `src/engine/look.cpp`; the breath is `src/breath.cpp`,
 and the sprint it holds is refused in the input listener, in `src/engine/sprint.cpp`. A lean is
 `src/lean.cpp`, bending the body's bones each time the engine poses them, in `src/body.cpp` through
@@ -428,6 +456,7 @@ On the plugin's page in the Mod Configuration Menu, stored under `[AimingOverhau
 |---|---|---|
 | Sway | Yes / No | Yes |
 | Hold breath | Yes / No | Yes |
+| Focus | Yes / No | Yes |
 | Gun near walls | Yes / No | Yes |
 | Inertia | Yes / No | Yes |
 | Guns held alike | Yes / No | Yes |
@@ -459,15 +488,27 @@ scopes' lost iron-sight effect, whatever the scope settings. A scope's effect an
 in code, with the scope, not in data.
 
 With DevTools installed, its overlay has an Aiming Overhaul window, which sets the sway down the
-sights, dirt in the eye, being hit, the health's look, and where each weapon sits at the hip and its
-shot shake, while the
+sights, dirt in the eye, being hit, the health's look, and where each weapon sits at the hip and down
+each sight and its shot shake, while the
 game runs and keeps them in
-`bin\aiming-overhaul.ini`, read at launch; delete the file for the defaults.
+`bin\aiming-overhaul.ini`, read at launch; delete the file for the defaults. Two checkboxes at its
+top hold the gun still while it is set up, for the session only: Sway, the menu's own switch, and
+Idle inspection, off holding back the game's look over the gun when the player stands still.
 
 | Down the sights, every weapon | Unit | Default |
 |---|---|---|
 | Sway standing | share of the sway left down the sights standing | 0.5 |
 | Sway crouched | share of it left crouched, on top of the stance's own half | 0.5 |
+| Aim zoom | how many times narrower the view is down every sight than at the hip | 1.10 |
+| Scope blur | seconds the world around a scope's lens takes to blur from the aim press | 1.2 |
+| Scope inertia | how much a scope held to the eye lags the look and the body, 0 for none | 1 |
+| Focus zoom | how many times the hip view's magnification focusing narrows the view to | 2.0 |
+| Focus time | seconds focusing takes to narrow the view and darken the edges | 2.0 |
+| Focus darkness | how dark the edges get focused, nought to one | 0.9 |
+
+| Moving, every weapon | Unit | Default |
+|---|---|---|
+| Stance sway | how much a crouch or a stand dips it, 0 for none | 1 |
 
 | Dirt in the eye, every weapon | Unit | Default |
 |---|---|---|
@@ -514,8 +555,10 @@ round and its push, and what its last shot shook.
 
 | Slider | Unit | Rifles, SMGs, MGs, snipers | Shotguns | Pistols, launchers, the rest |
 |---|---|---|---|---|
-| Eye forward at the hip | metres the gun and arms move back at the hip, the eye where the game puts it | 0 | 0 | 0 |
-| Eye forward down the sights | the same down the iron sights; none behind a scope's lens | each gun's own, under Guns held alike | the same | the same |
+| At the hip: Closer, Up | metres the arms and gun move toward the eye and up from the game's hold, the eye where the game puts it | each gun's own | the same | the same |
+| Down the irons: Closer, Up | the same down the iron sights, Up in fine steps | each gun's own | the same | the same |
+| Down the holo: Closer, Up | added to the irons' values down a holographic sight | each gun's own | the same | the same |
+| Down the scope: Closer | metres the eye sits nearer the lens than its eye relief | each gun's own | the same | the same |
 | Single shot kick | degrees per newton-second | 0.07 | 0.201 | 0.149 |
 | Single shot time | seconds until the view is back | 0.1 | 0.15 | 0.4 |
 | Single shot delay | seconds from the shot until the kick starts | 0.102 | 0.1 | 0.1 |

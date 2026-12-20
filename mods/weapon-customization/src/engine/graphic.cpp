@@ -1,4 +1,4 @@
-﻿// A gun's CGraphicComponent: the models it draws, and the three places the engine sets whether each
+// A gun's CGraphicComponent: the models it draws, and the three places the engine sets whether each
 // one is drawn.
 #include "engine/graphic.h"
 

@@ -7,17 +7,8 @@
 #include "dunia/sound.h"
 #include "fcse_api.h"
 
-#include <utility>
-
 namespace {
     using namespace Dunia;
-
-    // The CPawnInteractionMonitor's class id, and its current target's entity handle in two halves,
-    // both kNoTarget when nothing is in reach.
-    constexpr uint32_t kInteractionMonitor = FCSE::Crc32("CPawnInteractionMonitor");
-    constexpr ptrdiff_t kTargetLow = 0x18;
-    constexpr ptrdiff_t kTargetHigh = 0x1C;
-    constexpr uint32_t kNoTarget = 0xFFFFFFFF;
 
     uint8_t* Pawn() {
         void* player = WeaponCustomization::Player::Entity();
@@ -64,19 +55,6 @@ uint8_t* GunInHand() {
     return pawn != nullptr ? Dunia::CInventoryViewPawn::GetEquippedWeapon(Dunia::CPawn::GetInventoryView(pawn),
                                                                          nullptr)
                            : nullptr;
-}
-
-bool SomethingInReach() {
-    static bool logged = false;
-    const uint8_t* monitor = Dunia::CEntity::Component(Entity(), kInteractionMonitor);
-    if (monitor == nullptr) {
-        if (!std::exchange(logged, true)) {
-            FCSE::Logf("player: the player has no CPawnInteractionMonitor; the selector will not open");
-        }
-        return true;
-    }
-    return Dunia::Field<uint32_t>(monitor, kTargetLow) != kNoTarget ||
-           Dunia::Field<uint32_t>(monitor, kTargetHigh) != kNoTarget;
 }
 
 bool Jammed(const void* weapon) {

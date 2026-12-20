@@ -17,7 +17,7 @@
 #include "fcse_api.h"
 
 #include "engine/command_line.h"
-#include "engine/render_profile.h"
+#include "dunia/render.h"
 
 #include <windows.h>
 
@@ -85,7 +85,7 @@ namespace {
     }
 
     void ApplyLive() {
-        uint8_t* profile = UFCP::RenderProfile();
+        uint8_t* profile = Dunia::RenderProfile::Get();
         if (profile == nullptr) {
             return;
         }

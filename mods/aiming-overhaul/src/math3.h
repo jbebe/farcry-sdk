@@ -35,4 +35,15 @@ inline bool Normalise(float v[3]) {
     return true;
 }
 
+// The view's right and up for the unit `forward` and the world's up; false looking straight up or down.
+inline bool ViewBasis(const float forward[3], float right[3], float up[3]) {
+    constexpr float kWorldUp[3] = {0.0f, 0.0f, 1.0f};
+    Cross(forward, kWorldUp, right);
+    if (!Normalise(right)) {
+        return false;
+    }
+    Cross(right, forward, up);
+    return true;
+}
+
 }

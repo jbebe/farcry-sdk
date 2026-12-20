@@ -37,6 +37,7 @@ namespace {
         int32_t free = 0;
         data->GetInt(entity, "AimingOverhaul.ScopeFree", &free);
         scope.free = free != 0;
+        data->GetFloat(entity, "AimingOverhaul.ScopeExitPupil", &scope.exitPupil);
         int32_t holo = 0;
         data->GetInt(entity, "AimingOverhaul.Holo", &holo);
         scope.holo = holo != 0;
@@ -66,4 +67,9 @@ const Scope* AimingOverhaul::Scopes::InHand() {
 
 uint8_t* AimingOverhaul::Scopes::Weapon() {
     return g_weapon;
+}
+
+void AimingOverhaul::Scopes::Forget() {
+    g_weapon = nullptr;
+    g_inHand = nullptr;
 }

@@ -108,7 +108,9 @@ reason is known, the linked page has it.
   and taking a malaria pill or a mission's documents brings that place into view, so a held model
   bigger than the game's map shows there: Map Overhaul's sheet, Inventory Overhaul's notebook.
 - **The camera taken away**: a cutscene, a load, a vehicle, a mounted gun. An offset a mod keeps (a
-  lean, a lowered gun) must end there and not come back on its own.
+  lean, a lowered gun) must end there and not come back on its own. A state written only in the
+  player camera's update, such as a view narrowed or a mouse slowed, outlives it there, by a
+  cutscene camera, a death or a load, unless the places that read it let it lapse.
 - **A camera away from the eye**, such as DevTools' free camera, sees the player from outside while
   every player state runs on, so a change that swaps the player's models for one state reaches it.
 - **Third person.** Pickups, doors, the briefcase and the medicine box wait for animations only the
@@ -147,9 +149,16 @@ reason is known, the linked page has it.
   in them; swimming keeps the on-foot map, so it still fires in water (seen in data).
 - **Fixed keys.** E and Q for the machete finish and the watch cannot be rebound. Moving the use key
   moves leaving vehicles and mounted guns and healing a downed buddy with it.
+- **A key taken over in one state.** A mod that gives a key a new use in one state, such as sprint
+  while aimed for a held breath or a focus, takes the stock use there too: the press that left the
+  sights by sprinting is refused for every gun with that state, not only the one the feature is for.
 - **A mode held open until a close.** A mode one plugin opens and another follows, such as a selector
   that raises the gun and blocks the trigger, outlasts what should end it unless the opener closes it
   on every way out: a gun change, death or a load, a car, a heal, a grenade, a gadget.
+- **A key tap held back to its release.** A reload moved to key-up, so that holding the key can open
+  an accessory view on a gun that takes accessories, waits for a release a map change, a vehicle, a
+  menu or death may swallow; the held tap is cleared on each of those, or the reload fires late or
+  never.
 - **A gadget's action map under another.** The watch's unequip pops the dial's map only while it is
   the top map, so a map pushed above it before the watch leaves the hand, a plugin's own lock or
   another system's, leaves the dial's map on the stack: no walking and no looking (RE-verified).
@@ -180,6 +189,13 @@ reason is known, the linked page has it.
 - **A gun variant the fragments do not cover.** A mod that edits the archetypes of a gun reaches only
   the variants its fragments name: a DLC's or another mod's variant of the same gun draws the stock
   model, while a plugin that knows the gun by its archetype's name treats it as the modded one.
+- **A model written over a stock path.** A model replaced under its stock path is drawn by every
+  archetype of every library that names it: soldiers', dropped guns', the shop's, pickups' and other
+  worlds'. Each must list the parts the model now splits out, and a library the layer does not edit
+  draws the model without them.
+- **A value written into the pawn for the gun in hand.** A field a mod sets every frame for the
+  current gun, such as the iron-sight field of view or the raise time, outlives that gun across a
+  swap or a world unload unless the mod puts the gun's own value back.
 - **A part on a moving piece of the gun.** A part that rides a bone the reload swings, such as the PKM's
   feed cover, turns with it and can end up behind it from the eye while it stands open.
 - **A small part close to the eye, through a shot.** A part added to a gun and fitted to its own few
@@ -188,6 +204,10 @@ reason is known, the linked page has it.
   ([part bounds](../file-formats/xbm-xbg.md)).
 - **A shot moved to the barrel.** A hook that moves where the player's shots start and point reaches
   every shot of the gun in hand: a shotgun's pellets, the spread at the hip, a second fire mode.
+- **A shot's origin taken from the drawn camera.** The drawn camera is not always at the body: under
+  Third Person it is behind the shoulder and under DevTools' free camera it is where the player
+  flew, so shots started there start behind the shoulder or far from the player. The engine's own
+  origin, the view's bone, stays with the body, and a mod moves that.
 - **Attachments as model parts a plugin hides.** Parts added to a gun's archetype are drawn on every
   gun of it, soldiers', pickups' and the shop's, wherever the plugin that hides them is not running:
   the layer installed without its plugin, or a hook the plugin could not place, shows them all.

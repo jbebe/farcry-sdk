@@ -6,10 +6,9 @@ Notable changes to Aiming Overhaul, loosely following
 ## [Unreleased]
 
 ### Added
-- **Guns held alike.** Down the iron sights your cheek rests on the stock at the same distance
-  from the butt on every rifle, with pistols at the same arm's length, and scopes keep your eye
-  behind the lens. At the hip each gun sits as near as suits it. The guns move, never your eye, so
-  you stand as tall as the game made you. Its own setting, Guns held alike.
+- **Guns held alike.** Each gun sits where it suits it, at the hip, down its iron sights, down a
+  holographic sight, and with your eye nearer or farther behind a scope's lens. The guns move, never
+  your eye, so you stand as tall as the game made you. Its own setting, Guns held alike.
 - **An inspect pose for Weapon Customization's selector.** While the accessory selector is open the gun
   comes up held across the view, muzzle left, its left side and top toward you, your arms bending at
   the elbows to hold it with the shoulders kept, the game's own idle animation held off, and fire and
@@ -40,23 +39,26 @@ Notable changes to Aiming Overhaul, loosely following
 - **The selector's messages are this mod's own**: it listens for `AimingOverhaul.Inspect` and
   `AimingOverhaul.GunChanged`, which Weapon Customization sends from this version on.
 - **Scopes in the glass.** Down a scope the gun stays in view at your eye, and the magnified view
-  shows only in the scope's lens, with its reticle, the lens 35% of the screen's height on every
-  scope; around it the view is unmagnified, and the world and the gun are softly out of focus, the
-  eye focused on the distance. While the scope comes up you see only its dark tube and the view
-  goes slowly out of focus, already soft enough as the lens opens that you don't see the view behind
-  it change, and the picture opens from its middle as your eye settles behind the lens; lowering it,
-  the view comes back into focus, with no frame of the magnified world over the whole screen. The
-  picture holds still on the scope's glass anywhere in the world. A sniper's scope is held still to
-  your eye and moves only with your breath and sway; the AR-16's short scope moves with the gun, so
-  in full auto it shakes off your eye and darkens, its picture follows where it points, and the
-  shots go there. A shot throws the gun back and your head rides with it. A fitted laser's dot
-  shows in the lens. This replaces the black eyepiece drawn over a zoomed view, on every magnifying
-  scope; the holographic sight is unchanged. The zoomed world is drawn only where the lens shows it,
-  so it costs no more than it must. One setting, Scope in the glass, takes the place of Scope
-  eyepiece and Scope surroundings.
-- **One field of view for aiming.** Every gun aims at the same field of view, 74 degrees across a
-  16:9 screen, down its iron sights, a holographic sight and around a scope's lens, instead of each
-  gun's own. Iron sight zoom off still keeps your own field of view down iron sights.
+  shows only in the scope's lens, with its reticle exactly where the shot goes, the lens 35% of the
+  screen's height on every scope; around it the view is unmagnified and softly out of focus. Raising
+  it, the gun comes to your eye in one motion, the view blurs over its own time (Scope blur), the
+  full view fades into the soft one as the zoom comes in, and the picture opens from the side as
+  your eye comes onto the scope; lowering it is the mirror. Your eye off to a side darkens the
+  picture with a crescent and too far back narrows it to a ring, as a real scope does. A scope held
+  to your eye lags a little behind your turns and moves, and its picture and shots follow it; the
+  AR-16's short scope moves with the gun. This replaces the black eyepiece drawn over a zoomed
+  view, on every magnifying scope; the holographic sight is unchanged. One setting, Scope in the
+  glass, takes the place of Scope eyepiece and Scope surroundings.
+- **Focus down the iron sights.** Aimed down iron sights, hold sprint: you hold your breath, the
+  view narrows to twice the magnification over two seconds and the edges darken, for as long as
+  your heartbeat lets you. A shot ends it, and so does running out of breath; sprint again to
+  focus again. Its own setting, Focus; hold breath down a scope is unchanged.
+- **Crouching and standing dip the gun.** A crouch or a stand dips the gun a little and lets it
+  settle, at the hip, down the sights and down a scope. Stance sway in the window sets how much.
+- **A slight zoom for aiming.** Down every gun's iron sights, a holographic sight and around a
+  scope's lens the view narrows by the same small step from your own field of view, 1.1 times,
+  instead of each gun's own zoom. Iron sight zoom off still keeps your own field of view down iron
+  sights.
 - **Scopes have solid glass.** A scope's lenses are dark coated glass with a faint reflection
   instead of see-through, so a scope at the hip no longer looks hollow.
 - **A scope's lost iron-sight effect and spread are decided in the plugin.** The scoped guns lose

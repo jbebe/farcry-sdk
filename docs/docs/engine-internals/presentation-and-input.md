@@ -325,6 +325,17 @@ A fake camera component carries copies of that camera at `+0x20` and `+0x3F0`. T
   `+0x59C` and `+0x5A4` for the call and putting them back drew it at half the screen without
   multisampling.
 
+The reflection draws the first-person gun and arms (decompiled; the shape it left behind the lens was
+seen in game). `RenderWaterReflection` hands its objects collector (`0x103C18A0`) the near list, the
+value at `+0x70` of the object at the renderer's `+0x14`. The collector sends a model flagged near (bit 1
+of its `+0x4C`) into the world's pass `0x22` when that value is not nought, and passes over it when it
+is (`cmp [esp+0x60], 0` at `0x103C1AF4`, `jz` to the loop's end). The same value is the `this` of the sort
+`0x103B5170` at the end of the call, which reads it unconditionally, so setting it to nought crashes
+the game there (GOG `0x103A6DE8`, seen in game). Aiming Overhaul instead hooks the compare, found by
+`F6 47 4C 02 74 ?? 83 7C 24 60 00 0F 84 ?? ?? ?? ?? 80 7C 24 12 00`, and while its second view is drawn
+continues at the jump's target, which the collector takes for a nought list, leaving the list itself
+untouched (decompiled; not seen in game until confirmed).
+
 The second view is no stand-in for the main view at a narrow field of view. Drawn at a scope's zoom beside
 the main view at the same zoom, it matched it in terrain, trees and buildings, but where the main view drew
 dense grass the second view drew a few large blades over bare ground (seen in game, GOG v1.03, the AS50 at

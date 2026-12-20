@@ -21,6 +21,7 @@ namespace {
         float right = 0.0f;
         float up = 0.0f;
         float tilt = 0.0f;
+        float yaw = 0.0f;
     };
 
     // The gun in hand's sight as the game thread built it and as the window has changed it, in metres
@@ -32,7 +33,7 @@ namespace {
         float ironsUp = 0.0f;
         Offsets built;
         Offsets live;
-        bool tiltChanged = false;
+        bool angleChanged = false;
     };
     std::mutex g_mutex;
     Gun g_gun;
@@ -42,11 +43,11 @@ namespace {
     // The values as the data keys hold them: the irons' three, or the holo's rise above the irons.
     void ValuesLine(char* line, size_t size, const Gun& gun) {
         if (gun.sight == Sight::Holo) {
-            snprintf(line, size, "HoloUp %.5f   (right %.5f, tilt %.4f)", gun.live.up - gun.ironsUp,
-                     gun.live.right, gun.live.tilt);
+            snprintf(line, size, "HoloUp %.5f   (right %.5f, tilt %.4f, turn %.4f)", gun.live.up - gun.ironsUp,
+                     gun.live.right, gun.live.tilt, gun.live.yaw);
         } else {
-            snprintf(line, size, "IronsRight %.5f   IronsUp %.5f   IronsPitch %.4f", gun.live.right,
-                     gun.live.up, gun.live.tilt);
+            snprintf(line, size, "IronsRight %.5f   IronsUp %.5f   IronsPitch %.4f   IronsYaw %.4f",
+                     gun.live.right, gun.live.up, gun.live.tilt, gun.live.yaw);
         }
     }
 }
@@ -69,12 +70,14 @@ void Draw(void*) {
     float right = gun.live.right / kMetresPerMillimetre;
     float up = gun.live.up / kMetresPerMillimetre;
     float tilt = gun.live.tilt;
+    float yaw = gun.live.yaw;
     const bool eyeMoved = ImGui::SliderFloat("Eye right (mm)", &right, -10.0f, 10.0f, "%.2f") |
                           ImGui::SliderFloat("Eye up (mm)", &up, -40.0f, 40.0f, "%.2f");
-    const bool tiltMoved = ImGui::SliderFloat("Tilt (degrees)", &tilt, -3.0f, 3.0f, "%.3f");
+    const bool angleMoved = ImGui::SliderFloat("Tilt (degrees)", &tilt, -3.0f, 3.0f, "%.3f") |
+                           ImGui::SliderFloat("Turn (degrees)", &yaw, -3.0f, 3.0f, "%.3f");
     const bool reset = ImGui::Button("Reset");
 
-    if (eyeMoved || tiltMoved || reset) {
+    if (eyeMoved || angleMoved || reset) {
         std::lock_guard lock(g_mutex);
         if (g_gun.generation == gun.generation) {
             if (reset) {
@@ -83,8 +86,9 @@ void Draw(void*) {
                 g_gun.live.right = Snap(right, kEyeStep) * kMetresPerMillimetre;
                 g_gun.live.up = Snap(up, kEyeStep) * kMetresPerMillimetre;
                 g_gun.live.tilt = Snap(tilt, kTiltStep);
+                g_gun.live.yaw = Snap(yaw, kTiltStep);
             }
-            g_gun.tiltChanged |= tiltMoved || reset;
+            g_gun.angleChanged |= angleMoved || reset;
             gun = g_gun;
         }
     }
@@ -101,19 +105,19 @@ void Clear() {
 }
 
 void Publish(const GunTypes::GunType& type, Sight sight, float right, float up, float ironsUp,
-             float tilt) {
+             float tilt, float yaw) {
     std::lock_guard lock(g_mutex);
     g_gun.type = &type;
     g_gun.sight = sight;
     g_gun.ironsUp = ironsUp;
-    g_gun.built = {right, up, tilt};
+    g_gun.built = {right, up, tilt, yaw};
     g_gun.live = g_gun.built;
-    g_gun.tiltChanged = false;
+    g_gun.angleChanged = false;
     ++g_gun.generation;
 }
 
 void Follow(void* entity, float& right, float& up) {
-    float tilt;
+    float tilt, yaw;
     {
         std::lock_guard lock(g_mutex);
         if (g_gun.type == nullptr) {
@@ -122,12 +126,14 @@ void Follow(void* entity, float& right, float& up) {
         right = g_gun.live.right;
         up = g_gun.live.up;
         tilt = g_gun.live.tilt;
-        if (!std::exchange(g_gun.tiltChanged, false)) {
+        yaw = g_gun.live.yaw;
+        if (!std::exchange(g_gun.angleChanged, false)) {
             return;
         }
     }
     const FCSE_PluginAPI* api = FCSE::ApiPointer();
     api->EntityData->SetFloat(entity, "AimingOverhaul.SightPitch", tilt);
+    api->EntityData->SetFloat(entity, "AimingOverhaul.SightYaw", yaw);
     api->Send("AimingOverhaul.GunChanged", nullptr, 0);
 }
 

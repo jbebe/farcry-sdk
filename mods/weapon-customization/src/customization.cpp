@@ -1,4 +1,4 @@
-// The reload hold, the use press and the frame that applies the setup. See customization.h.
+// The reload hold, the fire mode press and the frame that applies the setup. See customization.h.
 #include "customization.h"
 
 #include "engine/frame.h"
@@ -25,24 +25,27 @@ namespace {
     constexpr uint32_t kReload = FCSE::Crc32("reload");
     // Bound to the release of the reload control, so that a hold can be told from a tap.
     constexpr uint32_t kReloadRelease = FCSE::Crc32("stop_reload_weapon_customization");
-    constexpr uint32_t kUse = FCSE::Crc32("use");
+    // The fire mode control's signal, bound in common_weapons.
+    constexpr uint32_t kFireMode = FCSE::Crc32("cycle_fire_mode");
 
-    // Reload held this many milliseconds cycles the fire mode; let go sooner it reloads.
-    constexpr ULONGLONG kHoldMilliseconds = 1000;
+    // Reload held this many milliseconds opens the selector; let go sooner it reloads. A hold found this much
+    // older was not watched (the frames stopped, or its release was lost to a map change) and ends unanswered.
+    constexpr ULONGLONG kHoldMilliseconds = 400;
+    constexpr ULONGLONG kLostMilliseconds = 1500;
     // A press arrives once from each action map that binds it: presses this close are one.
     constexpr ULONGLONG kSamePressMilliseconds = 100;
 
-    // A reload press the mod took for a possible hold: when it went down, whether the hold has cycled
-    // the mode, and what the press answered, which its copies from other action maps repeat. A release
-    // lost to a map change leaves it held until the next press.
+    // A reload press the mod took for a possible hold: when it went down, and what the press answered,
+    // which its copies from other action maps repeat. It is held until its release, or at most
+    // kHoldMilliseconds: the frame then opens the selector or drops it, so a release lost to a map change,
+    // the gun leaving the hands or a menu cannot leave it waiting.
     std::atomic<bool> g_reloadHeld{false};
     std::atomic<ULONGLONG> g_reloadAt{0};
-    std::atomic<bool> g_reloadSpent{false};
     std::atomic<uint32_t> g_reloadAnswer{0};
 
-    // When use was last pressed, and a press of it that asks the next frame to open the selector.
-    std::atomic<ULONGLONG> g_useAt{0};
-    std::atomic<bool> g_openRequested{false};
+    // When the fire mode control was last pressed, and a press of it that asks the next frame for the next mode.
+    std::atomic<ULONGLONG> g_fireModeAt{0};
+    std::atomic<bool> g_fireModeRequested{false};
 
     // What number keys 1 to 3 of the selector do: change the setup, then redo what it affects.
     struct Choice {
@@ -65,57 +68,33 @@ namespace {
         return false;
     }
 
-    // Ends a reload hold under way and a selector opening asked for.
-    void ForgetPresses() {
-        g_reloadHeld = false;
-        g_openRequested = false;
-    }
-
-    // A press of reload: swallowed to wait for its release or hold when the gun in hand has fire modes
-    // and is not jammed; otherwise the selector's say, which closes an open selector and keeps the reload.
+    // A press of reload: swallowed to wait for its release or hold when the gun in hand has something to
+    // change, its sights are down and it is not jammed; otherwise the selector's say, which closes an open
+    // selector and keeps the reload.
     uint32_t OnReloadPress() {
         using namespace WeaponCustomization;
         if (SamePress(g_reloadAt)) {
             return g_reloadAnswer;
         }
-        g_reloadSpent = false;
         const GunTypes::GunType* type = Setup::Type();
-        const bool waits = !Selector::IsOpen() && type != nullptr && type->modes >= 2 &&
-                           !Player::Jammed(Setup::Weapon());
+        const bool waits = !Selector::IsOpen() && type != nullptr && Setup::Keys(*type) != 0 &&
+                           !Player::SightsUp() && !Player::Jammed(Setup::Weapon());
         g_reloadHeld = waits;
         g_reloadAnswer = waits ? Selector::kTaken : Selector::Filter(kReload);
         return g_reloadAnswer;
     }
 
-    // A press of use: closes an open selector, or asks for it to open when the gun in hand is of a known
-    // type, its sights are down and nothing is in reach. The press itself goes on.
-    void OnUsePress() {
-        using namespace WeaponCustomization;
-        if (SamePress(g_useAt)) {
-            return;
-        }
-        if (Selector::IsOpen()) {
-            Selector::Close();
-        } else if (Setup::Type() != nullptr && !Player::SightsUp() && !Player::SomethingInReach()) {
-            g_openRequested = true;
-        }
-    }
-
     uint32_t OnSignal(uint32_t signal) {
-        using namespace WeaponCustomization;
         if (signal == kReload) {
             return OnReloadPress();
         }
         if (signal == kReloadRelease) {
-            if (!g_reloadHeld.exchange(false)) {
-                return signal;
-            }
-            return g_reloadSpent ? Selector::kTaken : kReload;
+            return g_reloadHeld.exchange(false) ? kReload : signal;
         }
-        if (signal == kUse) {
-            OnUsePress();
+        if (signal == kFireMode && !SamePress(g_fireModeAt)) {
+            g_fireModeRequested = true;
         }
-        return Selector::Filter(signal);
+        return WeaponCustomization::Selector::Filter(signal);
     }
 
     // Points the strategy of the gun in hand at the properties its setup asks for, every frame: the
@@ -136,7 +115,9 @@ namespace {
 
     void OnUnload() {
         g_unloaded = true;
-        ForgetPresses();
+        g_reloadHeld = false;
+        g_fireModeRequested = false;
+        WeaponCustomization::Sights::Forget();
         WeaponCustomization::Hud::Forget();
     }
 
@@ -148,7 +129,7 @@ namespace {
         Parts::Refresh();
         void* weapon = Player::GunInHand();
         if (weapon != Setup::Weapon() || resumed) {
-            ForgetPresses();
+            g_reloadHeld = false;
             Selector::Close();
             Setup::Equip(weapon);
             if (weapon != nullptr) {
@@ -163,24 +144,26 @@ namespace {
         Hint::Follow(Selector::IsOpen());
         Hud::Follow(weapon);
         if (weapon == nullptr) {
-            ForgetPresses();
+            g_reloadHeld = false;
             return;
         }
         Fit(weapon);
         Sights::Follow(weapon);
 
-        // Only a gun of a known type with something to change opens the selector.
         const bool known = Setup::Type() != nullptr;
-        if (known && g_openRequested.exchange(false) && Setup::Keys(*Setup::Type()) != 0) {
-            Selector::Open();
-        }
-        if (g_reloadHeld && !g_reloadSpent && GetTickCount64() - g_reloadAt >= kHoldMilliseconds) {
-            g_reloadSpent = true;
-            if (Setup::CycleMode(weapon)) {
-                MainHud::ShowAsReload();
-                const Player::Click click = Player::ClickOf(weapon);
-                Sound::Play(click.id, click.type);
+        if (g_reloadHeld) {
+            const ULONGLONG held = GetTickCount64() - g_reloadAt;
+            if (held >= kHoldMilliseconds) {
+                g_reloadHeld = false;
+                if (held < kLostMilliseconds && known && Setup::Keys(*Setup::Type()) != 0) {
+                    Selector::Open();
+                }
             }
+        }
+        if (g_fireModeRequested.exchange(false) && Setup::CycleMode(weapon)) {
+            MainHud::ShowAsReload();
+            const Player::Click click = Player::ClickOf(weapon);
+            Sound::Play(click.id, click.type);
         }
         const int choice = Selector::TakeChoice();
         if (known && choice >= 1 && kChoices[choice - 1].change(weapon)) {

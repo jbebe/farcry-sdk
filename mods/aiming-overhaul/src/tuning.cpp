@@ -8,6 +8,7 @@
 #include "health.h"
 #include "hit.h"
 #include "shot_shake.h"
+#include "sway.h"
 
 #include "imgui.h"
 
@@ -28,7 +29,8 @@ namespace {
     using AimingOverhaul::Tuning::DirtLook;
     using AimingOverhaul::Tuning::HitLook;
     using AimingOverhaul::Tuning::HealthLook;
-    using AimingOverhaul::Tuning::SightSway;
+    using AimingOverhaul::Tuning::MovingLook;
+    using AimingOverhaul::Tuning::SightsLook;
     using AimingOverhaul::Tuning::Values;
 
     template <class T>
@@ -41,15 +43,23 @@ namespace {
         float max;
         // The printf format, which carries its unit.
         const char* format;
+        // A heading drawn above this slider, where a group starts.
+        const char* heading = nullptr;
     };
 
     // The sights' section in the file, and its values.
     constexpr const char* kSights = "Down the sights";
-    constexpr Parameter<SightSway> kSightParameters[] = {
-        {"SwayStanding", "Sway standing", &SightSway::standing, 0.0f, 1.5f, "%.2fx"},
-        {"SwayCrouched", "Sway crouched", &SightSway::crouched, 0.0f, 1.5f, "%.2fx"},
+    constexpr Parameter<SightsLook> kSightParameters[] = {
+        {"SwayStanding", "Sway standing", &SightsLook::standing, 0.0f, 1.5f, "%.2fx"},
+        {"SwayCrouched", "Sway crouched", &SightsLook::crouched, 0.0f, 1.5f, "%.2fx"},
+        {"AimZoom", "Aim zoom", &SightsLook::zoom, 1.0f, 1.3f, "%.2fx"},
+        {"ScopeBlur", "Scope blur", &SightsLook::scopeBlur, 0.3f, 3.0f, "%.1f s"},
+        {"ScopeInertia", "Scope inertia", &SightsLook::scopeInertia, 0.0f, 2.0f, "%.2fx"},
+        {"FocusZoom", "Focus zoom", &SightsLook::focusZoom, 1.0f, 3.0f, "%.2fx"},
+        {"FocusTime", "Focus time", &SightsLook::focusTime, 0.5f, 4.0f, "%.1f s"},
+        {"FocusDarkness", "Focus darkness", &SightsLook::focusDarkness, 0.0f, 1.0f, "%.2f"},
     };
-    SightSway g_sights;
+    SightsLook g_sights;
 
     // Dirt in the eye's section in the file, and its values.
     constexpr const char* kDirt = "Dirt in the eye";
@@ -78,6 +88,13 @@ namespace {
     };
     HitLook g_hit;
 
+    // Moving's section in the file, and its values.
+    constexpr const char* kMoving = "Moving";
+    constexpr Parameter<MovingLook> kMovingParameters[] = {
+        {"StanceSway", "Stance sway", &MovingLook::stanceSway, 0.0f, 2.0f, "%.2fx"},
+    };
+    MovingLook g_moving;
+
     // Health in the picture's section in the file, and its values.
     constexpr const char* kHealth = "Health in the picture";
     constexpr Parameter<HealthLook> kHealthParameters[] = {
@@ -93,10 +110,17 @@ namespace {
     HealthLook g_health;
 
     constexpr Parameter<Values> kParameters[] = {
-        {"HipEyeAhead", "Eye forward at the hip", &Values::hipEyeAhead, -0.2f, 0.2f, "%.3f m"},
-        {"AimEyeAhead", "Eye forward down the sights", &Values::aimEyeAhead, -0.3f, 0.3f, "%.3f m"},
+        {"HipCloser", "Closer##hip", &Values::hipCloser, -0.2f, 0.2f, "%.3f m", "At the hip"},
+        {"HipUp", "Up##hip", &Values::hipUp, -0.1f, 0.1f, "%.3f m"},
+        {"IronsCloser", "Closer##irons", &Values::ironsCloser, -0.3f, 0.3f, "%.3f m", "Down the irons"},
+        {"IronsUp", "Up##irons", &Values::ironsUp, -0.01f, 0.01f, "%.4f m"},
+        {"HoloCloser", "Closer##holo", &Values::holoCloser, -0.1f, 0.1f, "%.3f m",
+         "Down the holo, on the irons'"},
+        {"HoloUp", "Up##holo", &Values::holoUp, -0.01f, 0.01f, "%.4f m"},
+        {"ScopeCloser", "Closer##scope", &Values::scopeCloser, -0.1f, 0.1f, "%.3f m",
+         "Down the scope, from its eye relief"},
         {"KickPerImpulse", "Single shot kick", &Values::kickPerImpulse, 0.0f, 0.6f,
-         "%.3f deg per N s"},
+         "%.3f deg per N s", "Shot and recoil"},
         {"KickTime", "Single shot time", &Values::kickTime, 0.05f, 1.0f, "%.2f s"},
         {"KickDelay", "Single shot delay", &Values::kickDelay, 0.0f, 0.3f, "%.3f s"},
         {"KickBack", "Single shot kickback", &Values::kickBack, 0.0f, 0.1f, "%.3f m"},
@@ -127,6 +151,30 @@ namespace {
         return base;
     }
 
+    // A gun's place, in metres from the game's hold: closer and up at the hip and down the irons,
+    // closer and up down a holo on top of the irons', and closer behind a scope.
+    struct Place {
+        float hipCloser = 0.0f;
+        float hipUp = 0.0f;
+        float ironsCloser = 0.0f;
+        float ironsUp = 0.0f;
+        float holoCloser = 0.0f;
+        float holoUp = 0.0f;
+        float scopeCloser = 0.0f;
+    };
+
+    // A gun's values: `base` with its place.
+    constexpr Values Placed(Values base, const Place& place) {
+        base.hipCloser = place.hipCloser;
+        base.hipUp = place.hipUp;
+        base.ironsCloser = place.ironsCloser;
+        base.ironsUp = place.ironsUp;
+        base.holoCloser = place.holoCloser;
+        base.holoUp = place.holoUp;
+        base.scopeCloser = place.scopeCloser;
+        return base;
+    }
+
     // A single-shot gun's values: `base` with how far a shot knocks it back, widens the view and
     // takes to come back, as a spring struck by the round's push: back as the push over the root of
     // the gun's weight, the view as the push alone, both against the AK-47's, and slower back the
@@ -135,12 +183,6 @@ namespace {
         base.kickBack = kickBack;
         base.kickWiden = kickWiden;
         base.kickReturn = kickReturn;
-        return base;
-    }
-
-    // `base` with the eye `ahead` metres forward of the game's hold down the iron sights.
-    constexpr Values Sights(Values base, float ahead) {
-        base.aimEyeAhead = ahead;
         return base;
     }
 
@@ -156,37 +198,47 @@ namespace {
     };
 
     constexpr Weapon kWeapons[] = {
-        {"Makarov", "Secondary.Makarov", Sights(SingleShot(Values{}, 0.016f, 0.5f, 0.27f), 0.0629f), false, true},
-        {"6P9", "Secondary.SilencedMakarov_6P9", Sights(SingleShot(Values{}, 0.012f, 0.5f, 0.26f), 0.0633f), false,
+        {"Makarov", "Secondary.Makarov", SingleShot(Values{}, 0.016f, 0.5f, 0.27f), false, true},
+        {"6P9", "Secondary.SilencedMakarov_6P9", SingleShot(Values{}, 0.012f, 0.5f, 0.26f), false,
          true},
-        {"Star .45", "Secondary.Star45", Sights(SingleShot(Values{}, 0.027f, 1.0f, 0.33f), 0.0389f), false, true},
-        {"Eagle .50", "Secondary.DesertEagle", Sights(SingleShot(Values{}, 0.042f, 2.4f, 0.52f), -0.0004f), false,
+        {"Star .45", "Secondary.Star45", SingleShot(Values{}, 0.027f, 1.0f, 0.33f), false, true},
+        {"Eagle .50", "Secondary.DesertEagle", SingleShot(Values{}, 0.042f, 2.4f, 0.52f), false,
          true},
-        {"MAC-10", "Secondary.MAC10", Sights(FullAuto(kLongGun, 8.8f, 0.064f, 2.1f), -0.0898f), true, true},
-        {"Uzi", "Secondary.Uzi", Sights(FullAuto(kLongGun, 3.5f, 0.04f, 1.6f), -0.089f), true, true},
-        {"MP5", "Primary.MP5", FullAuto(kLongGun, 2.4f, 0.021f, 0.8f)},
-        {"AK-47", "Primary.AK47", Sights(FullAuto(kLongGun, 1.5f, 0.03f, 1.5f), 0.0283f)},
-        {"FAL", "Primary.FNFAL", Sights(FullAuto(kLongGun, 1.7f, 0.037f, 2.0f), -0.0168f)},
-        {"G3", "Primary.G3KA4", Sights(FullAuto(kLongGun, 2.4f, 0.033f, 1.7f), 0.0993f)},
-        {"AR-16", "Primary.M16", FullAuto(kLongGun, 2.0f, 0.022f, 1.0f)},
-        {"Homeland 37", "Primary.Ithaca", Sights(SingleShot(kShotgun, 0.044f, 2.9f, 0.64f), -0.1246f)},
-        {"SPAS-12", "Primary.SPAS12", SingleShot(kShotgun, 0.04f, 2.9f, 0.64f)},
-        {"USAS-12", "Primary.USAS12", Sights(FullAuto(kShotgun, 0.8f, 0.041f, 2.9f), 0.1017f)},
+        {"MAC-10", "Secondary.MAC10", Placed(FullAuto(kLongGun, 8.8f, 0.064f, 2.1f), {.ironsCloser = 0.008f, .ironsUp = 0.0007f}), true, true},
+        {"Uzi", "Secondary.Uzi", Placed(FullAuto(kLongGun, 3.5f, 0.04f, 1.6f), {.ironsCloser = -0.056f}), true, true},
+        {"MP5", "Primary.MP5",
+         Placed(FullAuto(kLongGun, 2.4f, 0.021f, 0.8f), {.hipCloser = -0.004f, .hipUp = -0.01f, .ironsCloser = 0.058f, .ironsUp = 0.0008f, .holoCloser = 0.1f})},
+        {"AK-47", "Primary.AK47",
+         Placed(FullAuto(kLongGun, 1.5f, 0.03f, 1.5f), {.hipCloser = 0.012f, .ironsCloser = 0.066f, .holoCloser = -0.02f})},
+        {"FAL", "Primary.FNFAL",
+         Placed(FullAuto(kLongGun, 1.7f, 0.037f, 2.0f), {.hipCloser = 0.014f, .ironsCloser = -0.035f, .ironsUp = 0.0003f})},
+        {"G3", "Primary.G3KA4",
+         Placed(FullAuto(kLongGun, 2.4f, 0.033f, 1.7f), {.hipCloser = -0.057f, .hipUp = -0.025f, .holoCloser = 0.1f})},
+        {"AR-16", "Primary.M16",
+         Placed(FullAuto(kLongGun, 2.0f, 0.022f, 1.0f), {.ironsCloser = -0.031f, .ironsUp = 0.0004f, .holoCloser = 0.083f})},
+        {"Homeland 37", "Primary.Ithaca",
+         Placed(SingleShot(kShotgun, 0.044f, 2.9f, 0.64f), {.ironsCloser = -0.063f})},
+        {"SPAS-12", "Primary.SPAS12",
+         Placed(SingleShot(kShotgun, 0.04f, 2.9f, 0.64f), {.hipCloser = 0.033f, .hipUp = 0.027f, .ironsCloser = 0.194f})},
+        {"USAS-12", "Primary.USAS12",
+         Placed(FullAuto(kShotgun, 0.8f, 0.041f, 2.9f), {.hipCloser = -0.031f, .ironsCloser = 0.044f})},
         {"Sawed-off shotgun", "DLC1.SawedOffShotgun", SingleShot(kShotgun, 0.039f, 2.6f, 0.59f)},
         {"Silenced shotgun", "DLC1.SilencedShotgun", SingleShot(kShotgun, 0.038f, 2.5f, 0.56f)},
         {"Dart Rifle", "Special.Dart_Rifle", kLongGun},
-        {"M1903", "Special.M1903", SingleShot(kLongGun, 0.028f, 2.1f, 0.49f)},
-        {"Dragunov", "Primary.Dragunov", SingleShot(kLongGun, 0.026f, 2.0f, 0.48f)},
+        {"M1903", "Special.M1903",
+         Placed(SingleShot(kLongGun, 0.028f, 2.1f, 0.49f), {.hipCloser = -0.023f, .hipUp = 0.013f, .ironsCloser = 0.14f})},
+        {"Dragunov", "Primary.Dragunov",
+         Placed(SingleShot(kLongGun, 0.026f, 2.0f, 0.48f), {.hipCloser = 0.06f, .ironsCloser = 0.3f})},
         {"AS50", "Primary.AS50", SingleShot(kLongGun, 0.056f, 4.8f, 1.0f)},
-        {"M249", "Special.M249_Saw", Sights(FullAuto(kLongGun, 0.3f, 0.008f, 1.0f), 0.05f)},
-        {"PKM", "Special.PKM", Sights(FullAuto(kLongGun, 0.6f, 0.02f, 2.0f), 0.1038f)},
-        {"M79", "Secondary.M79", Sights(Values{}, -0.0696f)},
+        {"M249", "Special.M249_Saw", FullAuto(kLongGun, 0.3f, 0.008f, 1.0f)},
+        {"PKM", "Special.PKM", FullAuto(kLongGun, 0.6f, 0.02f, 2.0f)},
+        {"M79", "Secondary.M79"},
         {"MGL-140", "Primary.MGL140"},
         {"RPG-7", "Special.RPG7"},
         {"Carl Gustaf", "Special.Carl_Gustaf"},
         {"Crossbow", "DLC1.Crossbow"},
         {"LPO-50", "Special.LPO50"},
-        {"Flare gun", "Special.Flare_Gun", Sights(Values{}, -0.0437f)},
+        {"Flare gun", "Special.Flare_Gun"},
         {"Mortar", "Special.Mortar"},
         {"Machete", "HandToHand"},
     };
@@ -200,6 +252,8 @@ namespace {
     size_t g_followed = kOther;
     // Whether a slider has moved since the file was last written.
     bool g_unsaved = false;
+    std::atomic<int> g_swayRequest{-1};
+    std::atomic<bool> g_idleInspection{true};
 
     const char* NameOf(size_t weapon) {
         return weapon < kOther ? kWeapons[weapon].name : "Other weapons";
@@ -266,6 +320,9 @@ namespace {
     bool DrawSliders(const Parameter<T> (&parameters)[N], T& values) {
         bool moved = false;
         for (const Parameter<T>& parameter : parameters) {
+            if (parameter.heading != nullptr) {
+                ImGui::SeparatorText(parameter.heading);
+            }
             moved |= ImGui::SliderFloat(parameter.label, &(values.*parameter.member), parameter.min,
                                         parameter.max, parameter.format,
                                         ImGuiSliderFlags_AlwaysClamp);
@@ -296,6 +353,7 @@ namespace {
         Shared<kDirtParameters, g_dirt>(kDirt),
         Shared<kHitParameters, g_hit>(kHit),
         Shared<kHealthParameters, g_health>(kHealth),
+        Shared<kMovingParameters, g_moving>(kMoving),
     };
 
     void Save() {
@@ -315,8 +373,12 @@ namespace {
     }
 }
 
-const SightSway& AimingOverhaul::Tuning::Sights() {
+const SightsLook& AimingOverhaul::Tuning::Sights() {
     return g_sights;
+}
+
+const MovingLook& AimingOverhaul::Tuning::Moving() {
+    return g_moving;
 }
 
 const DirtLook& AimingOverhaul::Tuning::DirtInTheEye() {
@@ -388,11 +450,37 @@ void AimingOverhaul::Tuning::Load() {
     Save();
 }
 
+int AimingOverhaul::Tuning::TakeSwayRequest() {
+    return g_swayRequest.exchange(-1);
+}
+
+bool AimingOverhaul::Tuning::IdleInspection() {
+    return g_idleInspection;
+}
+
 void AimingOverhaul::Tuning::DrawWindow(void*) {
+    ImGui::SeparatorText("While setting up, for this session");
+    bool sway = Sway::Enabled();
+    if (ImGui::Checkbox("Sway", &sway)) {
+        g_swayRequest = sway ? 1 : 0;
+    }
+    ImGui::SetItemTooltip("The Sway setting of the mod configuration menu, for this session.");
+    bool idle = g_idleInspection;
+    if (ImGui::Checkbox("Idle inspection", &idle)) {
+        g_idleInspection = idle;
+    }
+    ImGui::SetItemTooltip("Whether the player looks over the gun when left standing; off holds the "
+                          "gun still.");
+
     ImGui::SeparatorText("Down the sights, every weapon");
-    ImGui::SetItemTooltip("How much of the sway is left down the sights, standing and crouched; the "
-                          "stance's own steadiness comes on top.");
+    ImGui::SetItemTooltip("Sway left down the sights, standing and crouched, how much narrower the "
+                          "view is down every sight than at the hip, the seconds a scope's "
+                          "surroundings take to blur, how much a held scope lags the look, and focusing down the iron sights.");
     g_unsaved |= DrawSliders(kSightParameters, g_sights);
+
+    ImGui::SeparatorText("Moving, every weapon");
+    ImGui::SetItemTooltip("How much the gun dips with each step and with a crouch or a stand.");
+    g_unsaved |= DrawSliders(kMovingParameters, g_moving);
 
     ImGui::SeparatorText("Dirt in the eye, every weapon");
     g_unsaved |= DrawSliders(kDirtParameters, g_dirt);

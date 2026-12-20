@@ -1,5 +1,5 @@
-// The scope's shadow: its dark tube until the eye settles behind the lens, and the dark crescent that
-// comes in from the lens's rim as the look turns and the eye strays.
+// The scope's optics: where the eye's pupil meets the scope's exit pupil, and the dark where it does not.
+// Draws over the lens's ocular. See src/scope_shadow.cpp.
 #pragma once
 
 #include "engine/frame.h"

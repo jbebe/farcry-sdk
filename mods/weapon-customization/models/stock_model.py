@@ -89,8 +89,8 @@ def node_of(mesh, part):
     return Node(mesh["nodes"][part["placement_node"]])
 
 
-def lod0_geometry(mesh, part_i):
-    return [g for g in mesh["lods"][0]["geometry"] if g["part"] == part_i]
+def part_geometry(mesh, part_i, tier=0):
+    return [g for g in mesh["lods"][tier]["geometry"] if g["part"] == part_i]
 
 
 def weld_islands(points, indices, tolerance=2e-4):
@@ -113,13 +113,13 @@ def weld_islands(points, indices, tolerance=2e-4):
 
 
 class IslandSet:
-    """FRAME_LOD0's triangles labelled by island in model space, per cluster."""
+    """A part's triangles in an LOD tier (FRAME_LOD0 by default) labelled by island in model space, per cluster."""
 
-    def __init__(self, mesh, part_name="FRAME_LOD0"):
+    def __init__(self, mesh, part_name="FRAME_LOD0", tier=0):
         self.mesh = mesh
         self.part_i = part_index(mesh, part_name)
         self.node = node_of(mesh, mesh["parts"][self.part_i])
-        self.geoms = lod0_geometry(mesh, self.part_i)
+        self.geoms = part_geometry(mesh, self.part_i, tier)
         self.model = []
         self.tris = []
         self.labels = []
@@ -223,8 +223,8 @@ def reach_along_bore(mesh, name, reach):
     part["bounds"] = [float(v) for v in [*centre, np.linalg.norm(high - centre), *low, *high]]
 
 
-def add_part(mesh, name, node_index, geometries, donor_part):
-    """A new LOD0 part drawn by the given per-cluster geometries (list of (cluster, geometry))."""
+def add_part(mesh, name, node_index, geometries, donor_part, tier=0):
+    """A new part of LOD tier `tier` drawn by the given per-cluster geometries (list of (cluster, geometry))."""
     index = len(mesh["parts"])
     clusters = []
     for slot, (cluster, geometry) in enumerate(geometries):
@@ -232,7 +232,7 @@ def add_part(mesh, name, node_index, geometries, donor_part):
                          "palette": list(cluster["palette"])})
         geometry["part"] = index
         geometry["cluster"] = slot
-        mesh["lods"][0]["geometry"].append(geometry)
+        mesh["lods"][tier]["geometry"].append(geometry)
     points = np.concatenate([np.array(g["positions"]).reshape(-1, 3) for _, g in geometries])
     mesh["parts"].append({"name": name, "lod_metric": donor_part["lod_metric"], "bounds": bounds(points),
                           "placement_node": node_index, "clusters": clusters})
@@ -260,7 +260,7 @@ def parts_only(mesh, names):
     tiers = len(mesh["lods"])
     metrics = [mesh["parts"][part_index(mesh, "FRAME_LOD%d" % tier)]["lod_metric"] for tier in range(tiers)]
     full = {name: (mesh["parts"][part_index(mesh, name + "_LOD0")],
-                   lod0_geometry(mesh, part_index(mesh, name + "_LOD0"))) for name in names}
+                   part_geometry(mesh, part_index(mesh, name + "_LOD0"))) for name in names}
     used = sorted({c["material_index"] for part, _ in full.values() for c in part["clusters"]})
     remap = {m: i for i, m in enumerate(used)}
     parts = []
@@ -291,7 +291,7 @@ def add_pieces(mesh, name, carrier, pieces, host_part="FRAME_LOD0", flags=None):
     per material, with the buffer, LOD metric and palette size of `host_part` and its first cluster's flags unless
     `flags` is given; returns its triangle count."""
     host = mesh["parts"][part_index(mesh, host_part)]
-    host_geometry = lod0_geometry(mesh, part_index(mesh, host_part))[0]
+    host_geometry = part_geometry(mesh, part_index(mesh, host_part))[0]
     node = Node(mesh["nodes"][node_index(mesh, carrier)])
     o, s = mesh["uv_compress"]
     low_uv, high_uv = o - 32767 * s, o + 32767 * s
@@ -325,14 +325,15 @@ def add_pieces(mesh, name, carrier, pieces, host_part="FRAME_LOD0", flags=None):
     return tris
 
 
-def split_stock(mesh, pieces, variants):
+def split_stock(mesh, pieces, variants, further_tiers=False):
     """Lift the matching FRAME_LOD0 islands into new parts on copies of FRAME's node.
 
     Each of `pieces` is {"cut": ..., "turn": (pivot, axis, degrees)}: "cut" is a list of (tris, xmin, ymin,
     zmin) signatures or a dict of IslandSet.select's arguments, "turn" (optional) the turn about the line through
     `pivot` along `axis` (model space) that the piece takes in a turned variant. `variants` is a list of
     (part name, turned): each new part holds all the pieces, turned if `turned`, else as retail has them.
-    FRAME_LOD0 keeps everything else. Returns the triangle counts for a report.
+    FRAME_LOD0 keeps everything else. With `further_tiers` each further LOD tier's own stock is cut and turned the
+    same way (lift_tier). Returns the triangle counts for a report.
     """
     islands = IslandSet(mesh)
     cuts = [islands.cut(p["cut"]) for p in pieces]
@@ -357,12 +358,66 @@ def split_stock(mesh, pieces, variants):
 
     total = sum(len(m) for m in masks)
     lifted = int(sum(m.sum() for m in masks))
+    node = node_index(mesh, "FRAME")
     for name, turned in variants:
-        node = node_index(mesh, "FRAME")
         parts = [(cluster, turn(geometry, islands.node, turns if turned else [None] * len(turns), owner))
                  for cluster, geometry, owner in lifted_parts]
         add_part(mesh, name + "_LOD0", node, parts, frame)
-    return {"frame_tris_before": total, "lifted_tris": lifted, "frame_tris_after": total - lifted}
+    counts = {"frame_tris_before": total, "lifted_tris": lifted, "frame_tris_after": total - lifted}
+    # Each further tier's own stock: the islands of FRAME_LOD<n> lying on the LOD0 pieces, cut and posed alike.
+    samples, pieces_of = [], []
+    for slot, (model, tris) in enumerate(zip(islands.model, islands.tris)):
+        piece = np.full(len(tris), -1)
+        for k, cut in enumerate(cuts):
+            piece[cut[slot]] = k
+        corners = model[tris]
+        samples.append(np.concatenate([corners, corners.mean(1, keepdims=True)], axis=1).reshape(-1, 3))
+        pieces_of.append(np.repeat(piece, 4))
+    if further_tiers:
+        counts["tiers"] = [lift_tier(mesh, tier, np.concatenate(samples), np.concatenate(pieces_of), turns, variants,
+                                     node) for tier in range(1, len(mesh["lods"]))]
+    return counts
+
+
+# How many vertices are measured against the LOD0 samples at a time.
+NEAREST_CHUNK = 256
+
+
+def lift_tier(mesh, tier, points, pieces_of, turns, variants, node):
+    """FRAME_LOD<tier>'s islands whose vertices mostly lie nearest the stock's LOD0 triangles (`points` of LOD0's
+    triangles, each with its piece in `pieces_of`, -1 for the rest of the gun) move into a part per variant of
+    that tier, posed as LOD0's: an island takes the piece most of its vertices are nearest. Returns the triangle
+    counts {"frame_before", "lifted"}."""
+    islands = IslandSet(mesh, "FRAME_LOD%d" % tier, tier)
+    frame = mesh["parts"][islands.part_i]
+    frame_node = islands.node
+    before = sum(len(t) for t in islands.tris)
+    lifted_parts = []
+    for geometry, model, tris, labels in zip(islands.geoms, islands.model, islands.tris, islands.labels):
+        mask = np.zeros(len(tris), bool)
+        owner = np.full(geometry["vertex_count"], -1)
+        for label in np.unique(labels):
+            island = labels == label
+            corners = np.unique(tris[island])
+            nearest = np.concatenate([
+                np.linalg.norm(model[corners[i:i + NEAREST_CHUNK], None] - points[None], axis=2).argmin(1)
+                for i in range(0, len(corners), NEAREST_CHUNK)])
+            on = pieces_of[nearest]
+            if (on >= 0).mean() > 0.5:
+                mask |= island
+                owner[tris[island].ravel()] = np.bincount(on[on >= 0]).argmax()
+        lifted = subset(geometry, mask)
+        if lifted["vertex_count"]:
+            lifted_parts.append((frame["clusters"][geometry["cluster"]], lifted, owner[np.unique(tris[mask])]))
+        remaining = subset(geometry, ~mask)
+        geometry.clear()
+        geometry.update(remaining)
+    for name, turned in variants:
+        parts = [(cluster, turn(geometry, frame_node, turns if turned else [None] * len(turns), owner))
+                 for cluster, geometry, owner in lifted_parts]
+        add_part(mesh, "%s_LOD%d" % (name, tier), node, parts, frame, tier)
+    return {"frame_before": before, "lifted": sum(len(g["indices"]) // 3 for _, g, _ in lifted_parts)}
+
 
 def model_points(mesh, part_name, lod=0):
     """Model-space triangles (T,3,3) per cluster of a part at LOD0, with the cluster's material index."""

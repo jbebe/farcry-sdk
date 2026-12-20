@@ -29,11 +29,6 @@ LEAF_SEGMENTS = 32
 # The AR-16 scope's ocular lens in the M16's model space (centre, metres) and its radius.
 M16_OCULAR = (0.0047, -0.0123, 0.1705)
 OCULAR_RADIUS = 0.0121
-# The PSO-1 of the Dragunov, carried onto the AK as SCOPE_PSO: its ocular lens in the Dragunov's model space (centre,
-# metres, measured on the cut scope) and its radius.
-SCOPE_PSO = "SCOPE_PSO"
-PSO_OCULAR = (-0.0001, -0.0459, 0.1264)
-PSO_OCULAR_RADIUS = 0.0184
 # The reflex's glass: DRAGUNOV_LENS, alpha blended with no reflection cubemap, its texture (the scope lens's) sampled at
 # one point where the coating is a faint amber (alpha 0.065). The scoped guns' *_LENS_EXT materials add a white
 # reflection and a half-opaque grey, which read milky.
@@ -66,7 +61,7 @@ def pieces_of(mesh, part_name, masks=None):
     i = sm.part_index(mesh, part_name)
     node = sm.node_of(mesh, mesh["parts"][i])
     out = []
-    for slot, g in enumerate(sm.lod0_geometry(mesh, i)):
+    for slot, g in enumerate(sm.part_geometry(mesh, i)):
         if masks is not None:
             g = sm.subset(g, masks[slot])
         if not g["indices"]:
@@ -125,7 +120,7 @@ def dot(pieces, material, uv):
 def main_metal(mesh):
     """The host's FRAME material with the most triangles that is not a lens, and a texture point on it."""
     i = sm.part_index(mesh, "FRAME_LOD0")
-    best = max(sm.lod0_geometry(mesh, i), key=lambda g: len(g["indices"]))
+    best = max(sm.part_geometry(mesh, i), key=lambda g: len(g["indices"]))
     return sm.material_of(mesh, i, best),_vec(best["uvs"], 2, best["vertex_count"]).mean(0)
 
 
@@ -234,14 +229,40 @@ def rear_sight(metal, uv, cx, y, handle_top, aperture, foot):
     return pieces
 
 
-def user_irons(mesh, file):
+# The M1903 rear leaf's plate spans these y (metres); its hole's rim lies within PEEP_REACH of the hole's centre, and
+# the metal round a widened hole must stay at least PEEP_METAL thick.
+PLATE_Y = (0.10735, 0.10905)
+PEEP_REACH = 0.0014
+PEEP_METAL = 0.0005
+
+
+def widen_peep(pos, x, z, scale):
+    """Scales the rear leaf's peep about its centre, in the leaf's plane, by `scale`: the vertices within PEEP_REACH of
+    the nominal centre (`x`, `z`) on the plate's two faces, which are the hole's rim and bore wall (its normals
+    radial, so they stay right). Stops when the metal left round the bigger hole would be under PEEP_METAL."""
+    face = (pos[:, 1] > PLATE_Y[0]) & (pos[:, 1] < PLATE_Y[1])
+    radius = np.hypot(pos[:, 0] - x, pos[:, 2] - z)
+    rim = face & (radius < PEEP_REACH)
+    centre = (pos[rim][:, [0, 2]].min(0) + pos[rim][:, [0, 2]].max(0)) / 2
+    outer = np.hypot(pos[face & ~rim][:, 0] - centre[0], pos[face & ~rim][:, 2] - centre[1]).min()
+    reach = np.hypot(pos[rim][:, 0] - centre[0], pos[rim][:, 2] - centre[1]).max() * scale
+    if outer - reach < PEEP_METAL:
+        raise SystemExit("the peep at scale %g leaves %.2f mm of metal" % (scale, (outer - reach) * 1000))
+    pos[rim, 0] = centre[0] + (pos[rim, 0] - centre[0]) * scale
+    pos[rim, 2] = centre[1] + (pos[rim, 2] - centre[1]) * scale
+
+
+def user_irons(mesh, file, peep=None):
     """The user's M1903 iron sights from the JSON `file` made from their Blender scene (model space, metres; normals,
     two UV sets, indices in file winding): REAR_SIGHT the triangles behind y 0.5, FRONT_SIGHT those
-    ahead of it, as pieces in the material the mesh holds under the JSON's name. Returns {part: pieces}."""
+    ahead of it, as pieces in the material the mesh holds under the JSON's name. `peep` is {"x", "z", "scale"}: the
+    rear leaf's hole, near (x, z), made `scale` times as wide (widen_peep). Returns {part: pieces}."""
     with open(file) as handle:
         data = json.load(handle)
     material = next(m for m in mesh["materials"] if m.lower().endswith("\\" + data["material"].lower() + ".xbm"))
     pos, n = np.array(data["positions"]), np.array(data["normals"])
+    if peep:
+        widen_peep(pos, peep["x"], peep["z"], peep["scale"])
     uv, uv1, idx = np.array(data["uv"]), np.array(data["uv1"]), np.array(data["indices"])
     # Per-vertex tangent along +u and binormal along +v, from each triangle's edges, kept square to the normal.
     e1, e2 = pos[idx[:, 1]] - pos[idx[:, 0]], pos[idx[:, 2]] - pos[idx[:, 0]]
@@ -267,7 +288,7 @@ def user_edit(mesh, file):
     """The user's edit of a stock geometry entry (`file`: the JSON made from their Blender scene, in user_irons'
     form plus the entry's "part" and "submesh"), same triangles as retail: every vertex they moved, and the normal of
     each whose normal they changed, is written into the entry in its node's space, its tangent and binormal squared to the
-    new normal. Returns the number of vertices moved."""
+    new normal. Returns the number of vertices moved and the entry's part."""
     with open(file) as handle:
         data = json.load(handle)
     g = mesh["lods"][0]["geometry"][data["submesh"]]
@@ -292,8 +313,8 @@ def user_edit(mesh, file):
         g[key] = values.ravel().tolist()
     part = mesh["parts"][part_i]
     part["bounds"] = sm.bounds(np.concatenate([np.array(h["positions"]).reshape(-1, 3)
-                                               for h in sm.lod0_geometry(mesh, part_i)]))
-    return int(moved.sum())
+                                               for h in sm.part_geometry(mesh, part_i)]))
+    return int(moved.sum()), data["part"]
 
 
 def rail(bar, x, y0, z_bed, metal, uv, half_bed):
@@ -334,7 +355,7 @@ def reflex(donor, reflex_material, glass_uv=GLASS_UV):
     own material, the glass in the lens material; the lens-edge cluster is left out."""
     pieces = pieces_of(donor, "FRAME_LOD0")
     out = []
-    for p, cluster in zip(pieces, sm.lod0_geometry(donor, 0)):
+    for p, cluster in zip(pieces, sm.part_geometry(donor, 0)):
         c = cluster["cluster"]
         if c == 3:
             continue

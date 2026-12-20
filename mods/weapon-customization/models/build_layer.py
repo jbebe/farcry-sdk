@@ -4,10 +4,11 @@ For the SPAS-12 it lifts the stock's mesh islands out of FRAME's LOD0 into new p
 into the user's unfolded pose. For the seven suppressor guns it fits Far Cry 3's silencer onto the muzzle as a
 SUPPRESSOR part riding the bone that carries the barrel, and makes the can's material. The SPAS-12, the AR-16, the
 Dragunov and the M1903, whose own FRAME it cuts (the M1903's scope is cut out for the user's own iron sights,
-REAR_SIGHT and FRONT_SIGHT), are written as rebuilt models (weaponcustomization\\<gun>.xbg) and every other gun's parts
-as a parts file of their own (weaponcustomization\\<gun>_parts.xbg); only the archetypes the player holds draw either,
-so pickups, dropped, stored and soldiers' guns draw the stock model at its stock path, which the layer does not
-ship. It checks the .xbg it ships against its source and renders check sheets into work\\.
+REAR_SIGHT and FRONT_SIGHT), and the AK-47, whose frame it edits, are written as rebuilt models over the stock .xbg at
+its own path, and every other gun's parts as a parts file of their own (weaponcustomization\\<gun>_parts.xbg). Only
+the archetypes the player holds draw the added parts; the others draw the rebuilt model's stock parts alone, so
+they look as the game's own apart from the user's edits. It checks the .xbg it ships against its source and renders
+check sheets into work\\.
 
 It also makes the weapon HUD's bullet icons, as fragments of every retail hud.mgb (hud_layer.py).
 
@@ -64,13 +65,12 @@ LIBRARIES = (
     ("tmpla", ("worlds", "testrange", "generated", "entitylibrary.fcb")),
 )
 
-# The guns whose own FRAME mesh the build cuts (the SPAS-12's stock, the scope mounts of the AR-16, the Dragunov and the
-# M1903), so each is a rebuilt model at a path of its own, which only the held guns' archetypes draw; every other gun's
+# The guns whose own mesh the build cuts or edits (the SPAS-12's stock, the scope mounts of the AR-16, the Dragunov and the
+# M1903, the AK-47's frame), so each is a rebuilt model written over the stock .xbg at its own path; every other gun's
 # parts are a parts file of their own.
-REBUILT = ("spas12", "m16", "dragunov", "sniper_m1903")
-# The game path of a rebuilt gun's model and of a standalone gun's parts file, formatted with the gun (the gold AK-47's
-# parts differ from the AK-47's in their materials and mounts, so each model has its own).
-REBUILT_FILE = "graphics\\weapons\\weaponcustomization\\%s.xbg"
+REBUILT = ("spas12", "m16", "dragunov", "sniper_m1903", "ak47")
+# The game path of a standalone gun's parts file, formatted with the gun (the gold AK-47's parts differ from the
+# AK-47's in their materials and mounts, so each has its own).
 PARTS_FILE = "graphics\\weapons\\weaponcustomization\\%s_parts.xbg"
 
 AXIS = (1, 0, 0)
@@ -130,7 +130,9 @@ for _name, _model, _carrier, _rifle_can, _length, _diameter, _overlap in (
 # and the front sight post's top. The AS50 has no iron sights, so its scope stays on.
 SCOPE = "SCOPE_BODY"
 # The user's M1903 iron sights: a mesh in model space (sights.user_irons) from their Blender scene.
-M1903_IRONS = {"file": os.path.join(TMP, "derived", "weapon-parts", "m1903_irons.json")}
+# Its rear leaf's peep, near (x, z), is made 1.5 times as wide at build time (user 2026-12-19).
+M1903_IRONS = {"file": os.path.join(TMP, "derived", "weapon-parts", "m1903_irons.json"),
+               "peep": {"x": -0.00727, "z": 0.10925, "scale": 1.5}}
 # The AR-16's rear sight, REAR_SIGHT, on the handle's flat top behind the rails (metres, model space): the leaf's rear
 # face y, the handle's top z, the large aperture's centre z, and the z of the receiver's shoulders the guard ears stand on.
 M16_REAR_SIGHT = {"y": 0.0005, "handle_top": 0.1430, "aperture": 0.1490, "foot": 0.1285}
@@ -160,7 +162,7 @@ SCOPES = {
                                  "front": (0.0045, 0.5115, 0.151)}},
     # The Weaver scope on its two mounts. The cut is the user's split (their FRAME_LOD0.003.scope: the 29 metal islands
     # of FRAME's main material) and the scope's two lens islands and two turret islands, which their scene left in FRAME.
-    # Irons: the centre of the 2 mm aperture in the rear leaf (plate y 0.1074..0.1090) and the front blade's top,
+    # Irons: the centre of the aperture in the rear leaf (plate y 0.1074..0.1090) and the front blade's top,
     # seen from the eyepiece's y ("eye_y").
     "sniper_m1903": {"cut": [(336, -0.0247, 0.0354, 0.1150), (24, -0.0222, 0.3114, 0.1170),
                              (48, -0.0191, 0.2437, 0.1292), (48, 0.0015, 0.2437, 0.1292),
@@ -181,7 +183,7 @@ SCOPES = {
                              (34, 0.0017, 0.1617, 0.1249)],
                      "lens": 0, "irons": {"rear": (-0.00727, 0.1082, 0.10925),
                                           "front": (-0.00723, 0.8557, 0.1091)},
-                     "eye_y": 0.0, "irons_axis": {"x": -0.00977, "z": 0.1302, "up": 0.06}}
+                     "eye_y": 0.0, "irons_axis": {"x": -0.00937, "z": 0.13072, "up": 0.0585, "yaw": -0.465}}
 }
 # The cut islands that are the handle's iron sight, not part of the scope drawn on another gun.
 M16_IRONS = [(68, 0.0031, -0.0076, 0.1444), (52, 0.0008, -0.0069, 0.1421)]
@@ -195,6 +197,9 @@ GUNS["sniper_m1903"]["iron_sights"] = M1903_IRONS
 # The user's Dragunov sights: their ACCESSORY02_LOD0.001 (the tangent leaf raised, the front post's top lowered), written
 # over the stock vertices in place, so the sight rides ACCESSORY02 and is always drawn.
 GUNS["dragunov"]["user_edit"] = os.path.join(TMP, "derived", "weapon-parts", "dragunov_sights.json")
+# The user's AK-47 frame: their FRAME_LOD0.001 (the rear sight's and the front post's tops lowered), the same way. The
+# gold AK-47's frame has other vertices, so it keeps the stock one.
+GUNS["ak47"]["user_edit"] = os.path.join(TMP, "derived", "weapon-parts", "ak47_frame.json")
 
 for _name, _model in (("mp5_sd3", "secondary\\mp5_sd3\\mp5_sd3"), ("m249", "special\\m249saw\\m249"),
                       ("usas12", "primary\\usas12\\usas12"),
@@ -219,18 +224,10 @@ for _name, _root in (("m249", "M249"), ("pkm", "PKM")):
 # stock pose is an animation, not the iron line, so it is measured in game: the window centre's offset from the dot
 # down the holo, converted to metres by the opening's size, taken off the eye's rise.
 WINDOW_MIN = 0.15
-# SCOPE_PSO, the AK's side-mounted PSO-1: the Dragunov's scope (SCOPES["dragunov"]) with its side rail's islands
-# (tris, xmin, ymin, zmin: the rail bars, the rail's stand-offs and rivets, which the Dragunov keeps in FRAME), moved
-# by (x, y, z) so the rail's inner face meets the AK's left receiver wall (x 0.0159, the dust cover's lower edge) and
-# the scope clears the dust cover (top 0.1169) and the rear sight (top 0.1268). The AK has no rail of its own.
-PSO_RAIL = [(8, 0.0233, 0.1803, 0.0535), (8, 0.0233, 0.1803, 0.0632), (8, 0.0233, 0.1193, 0.0524),
-            (8, 0.0233, 0.1193, 0.0621), (22, 0.0187, 0.1447, 0.0642), (50, 0.0195, 0.1476, 0.0556),
-            (49, 0.0146, 0.1074, 0.0459)]
-PSO_SHIFT = (-0.0036, 0.0, 0.022)
 SIGHTS = {
-    "ak47": {"y0": 0.105, "z": 0.119, "mount": "bracket", "side": 0.0165, "scope": "pso", "axis_z": 0.1262,
+    "ak47": {"y0": 0.105, "z": 0.119, "mount": "bracket", "side": 0.0165, "scope": False, "axis_z": 0.1262,
              "irons": {"rear": (0.0001, 0.235, 0.1245), "front": (0.0001, 0.57, 0.128)}},
-    "ak47_gold": {"y0": 0.105, "z": 0.119, "mount": "bracket", "side": 0.0165, "scope": "pso", "axis_z": 0.1262,
+    "ak47_gold": {"y0": 0.105, "z": 0.119, "mount": "bracket", "side": 0.0165, "scope": False, "axis_z": 0.1262,
                   "irons": {"rear": (0.0001, 0.235, 0.1245), "front": (0.0001, 0.57, 0.128)}},
     "fn_fal": {"y0": 0.105, "z": 0.140, "mount": "claw", "scope": "ar16", "axis_z": 0.1485,
                "irons": {"rear": (0.0064, -0.0182, 0.1487), "front": (0.0064, 0.62, 0.147)}},
@@ -326,9 +323,9 @@ def build_model(name, cfg):
     # New part -> the bone that carries it.
     parts = {}
     if "variants" in cfg:
-        counts.update(sm.split_stock(mesh, cfg["pieces"], cfg["variants"]))
+        counts.update(sm.split_stock(mesh, cfg["pieces"], cfg["variants"], further_tiers=True))
         counts["new_tris"] = counts["lifted_tris"] * len(cfg["variants"])
-        counts["changed"] = {"FRAME_LOD0"}
+        counts["changed"] = {"FRAME_LOD%d" % tier for tier in range(len(counts["tiers"]) + 1)}
         parts.update((v[0], cfg["carrier"]) for v in cfg["variants"])
     if "scope" in cfg:
         cut = sm.split_stock(mesh, [{"cut": cfg["scope"]["cut"]}], [(SCOPE, False)])
@@ -343,8 +340,9 @@ def build_model(name, cfg):
         counts.update(can)
         parts[CAN] = cfg["carrier"]
     if "user_edit" in cfg:
-        counts["edited"] = sg.user_edit(mesh, cfg["user_edit"])
-        counts["changed"] = counts["changed"] | {"ACCESSORY02_LOD0"}
+        moved, edited_part = sg.user_edit(mesh, cfg["user_edit"])
+        counts["edited"] = (moved, edited_part)
+        counts["changed"] = counts["changed"] | {edited_part}
     if "iron_sights" in cfg:
         for part, pieces in sg.user_irons(mesh, **cfg["iron_sights"]).items():
             counts["new_tris"] += sm.add_pieces(mesh, part, "FRAME", pieces)
@@ -371,13 +369,13 @@ def build_model(name, cfg):
         new_parts[part] = {"bounds": mesh["parts"][i]["bounds"], "bone": bone}
     counts.update(parts=new_parts, box=mesh["box"], original=original, built=mesh, carrier=cfg["carrier"], sight=sight,
                   laser_carrier=cfg["laser"]["carrier"] if laser else None)
-    # No gun's stock .xbg is shipped: the layer holds the rebuilt model or the parts alone, at paths of its own.
-    stock = os.path.join(LAYER, *cfg["xbg"].split("\\"))
-    if os.path.exists(stock):
-        os.remove(stock)
+    # A rebuilt model is the gun's stock .xbg; any other gun's stock .xbg is not shipped, only its parts file.
     rebuilt = name in REBUILT
-    counts.update(rebuilt=rebuilt, file=(REBUILT_FILE if rebuilt else PARTS_FILE) % name)
+    counts["file"] = cfg["xbg"] if rebuilt else PARTS_FILE % name
     target = os.path.join(LAYER, *counts["file"].split("\\"))
+    stale = os.path.join(LAYER, *cfg["xbg"].split("\\"))
+    if not rebuilt and os.path.exists(stale):
+        os.remove(stale)
     if rebuilt:
         counts["xbg"] = write_xbg(pack, mesh, name, target)
         return counts
@@ -476,18 +474,7 @@ def add_sights(mesh, original, cfg):
            "window": (centre + origin, half_w, half_h)}
     if "rear_sight" in s:
         out["parts"][sg.REAR_SIGHT] = sg.rear_sight(metal, uv, bx, **s["rear_sight"])
-    if s["scope"] == "pso":
-        dragunov = sm.load_mesh(os.path.join(PACKS, "dragunov.fc2model"))
-        islands = sm.IslandSet(dragunov)
-        scope = sg.pieces_of(dragunov, "FRAME_LOD0", islands.cut(SCOPES["dragunov"]["cut"]))
-        scope += sg.pieces_of(dragunov, "FRAME_LOD0", islands.cut(PSO_RAIL))
-        shift = np.array(PSO_SHIFT)
-        out["parts"][sg.SCOPE_PSO] = sg.moved(scope, shift)
-        out["ocular"] = np.array(sg.PSO_OCULAR) + shift
-        out["ocular_radius"] = sg.PSO_OCULAR_RADIUS
-        out["shift"] = shift
-        out["scope_part"] = sg.SCOPE_PSO
-    elif s["scope"] == "ar16":
+    if s["scope"] == "ar16":
         m16 = sm.load_mesh(os.path.join(PACKS, "m16.fc2model"))
         cut = dict(SCOPES["m16"]["cut"])
         cut["extra"] = [e for e in cut["extra"] if e not in M16_IRONS]
@@ -552,15 +539,10 @@ def fitted(info, after):
     return lines, ok
 
 
-def stock_shipped(name):
-    """Whether the layer holds the gun's stock .xbg."""
-    return os.path.exists(os.path.join(LAYER, *GUNS[name]["xbg"].split("\\")))
-
-
 def validate_parts(name, info):
     """Re-export the layer's parts file and check it against the gun's stock model and the parts as built: a part
     in every LOD tier (in full at LOD0, a degenerate stub after), the part names and bounds, the nodes, LOD
-    distances and metrics of the stock, only the materials the parts use, and no stock gun .xbg shipped."""
+    distances and metrics of the stock, and only the materials the parts use."""
     after = reexport(name + "_parts", info["xbg"])
     stock, built = info["original"], tri_table(info["after"])
     tiers = len(stock["lods"])
@@ -595,8 +577,6 @@ def validate_parts(name, info):
     used = {after["materials"][c["material_index"]] for p in after["parts"] for c in p["clusters"]}
     if used != set(after["materials"]):
         problems.append("materials not used by a part: %s" % sorted(set(after["materials"]) - used))
-    if stock_shipped(name):
-        problems.append("the stock gun's .xbg is shipped")
     fit_lines, fit_ok = fitted(info, after)
     lines = ["%s: %s, %d parts in %d LOD tiers, %d bytes" % (name, info["file"], len(info["parts"]), tiers,
                                                           os.path.getsize(info["xbg"]))]
@@ -611,9 +591,6 @@ def validate(name, info):
     t0, t1 = tri_table(before), tri_table(after)
     lines = ["%s: %s, %d parts -> %d parts, %d bytes" % (name, info["file"], len(t0), len(t1),
                                                          os.path.getsize(info["xbg"]))]
-    shipped = stock_shipped(name)
-    if shipped:
-        lines.append("  the stock gun's .xbg is shipped")
     for part in sorted(set(t0) | set(t1)):
         if t0.get(part) != t1.get(part):
             lines.append("  %-22s %s -> %s tris" % (part, t0.get(part, "-"), t1.get(part, "-")))
@@ -636,7 +613,14 @@ def validate(name, info):
     held = sum(t1[p + "_LOD0"] for p in info["parts"])
     lost = t0["FRAME_LOD0"] - t1["FRAME_LOD0"]
     lines.append("  FRAME_LOD0 lost %d tris, new parts hold %d" % (lost, held))
-    ok = differ == 0 and lost == info["lifted_tris"] and held == info["new_tris"] and not shipped
+    ok = differ == 0 and lost == info["lifted_tris"] and held == info["new_tris"]
+    # Each further tier's stock: FRAME_LOD<n> lost what each variant holds.
+    for tier, cut in enumerate(info.get("tiers", ()), 1):
+        frame = "FRAME_LOD%d" % tier
+        variants = [t1["%s_LOD%d" % (v[0], tier)] for v in GUNS[name]["variants"]]
+        lines.append("  %s %d -> %d tris, %s" % (frame, t0[frame], t1[frame], ", ".join(
+            "%s_LOD%d %d" % (v[0], tier, n) for v, n in zip(GUNS[name]["variants"], variants))))
+        ok = ok and t0[frame] - t1[frame] == cut["lifted"] and set(variants) == {cut["lifted"]}
     fit_lines, fit_ok = fitted(info, after)
     lines += fit_lines
     ok = ok and fit_ok
@@ -786,7 +770,7 @@ def sheet(name, cfg, info):
         ax.set_title("%s LOD0 %s: FRAME grey, %s" % (name, title, ", ".join(
             "%s %s" % (n[:-5], {"#38c": "blue", "#d52": "orange"}[c]) for n, c in named.items() if c != "#aaa")))
 
-    skip = ("HOLO_LOD0", "SCOPE_AR16_LOD0", "SCOPE_PSO_LOD0", "LASER_LOD0")
+    skip = ("HOLO_LOD0", "SCOPE_AR16_LOD0", "LASER_LOD0")
     return render(name, "", info["built"], skip, lambda low, high: views, draw,
                   (len(views) // 2 + len(views) % 2, 2 if can else 1), (18, 11))
 
@@ -835,7 +819,7 @@ def laser_sheet(name, cfg, info):
         ax.legend(loc="upper right", fontsize=8)
         ax.set_title("%s LOD0 %s: FRAME grey, LASER red, SUPPRESSOR orange, HOLO blue" % (name, title))
 
-    hidden = ("SCOPE_HI_LOD0", "STOCK_FOLDED_LOD0", "SCOPE_AR16_LOD0", "SCOPE_PSO_LOD0", "SCOPE_BODY_LOD0")
+    hidden = ("SCOPE_HI_LOD0", "STOCK_FOLDED_LOD0", "SCOPE_AR16_LOD0", "SCOPE_BODY_LOD0")
     return render(name, "_laser", info["built"], hidden, views, draw)
 
 
@@ -883,7 +867,7 @@ def scope_sheet(name, mesh, data):
 
 # The iron line's rays stop this far short of the front post's top, so the post itself does not count as a block.
 POST_CLEAR = 0.012
-NOT_SEEN = ("SCOPE_HI_LOD0", "SCOPE_BODY_LOD0", "HOLO_LOD0", "SCOPE_AR16_LOD0", "SCOPE_PSO_LOD0",
+NOT_SEEN = ("SCOPE_HI_LOD0", "SCOPE_BODY_LOD0", "HOLO_LOD0", "SCOPE_AR16_LOD0",
             "STOCK_FOLDED_LOD0", "LASER_LOD0")
 
 
@@ -934,7 +918,7 @@ def sight_sheet(name, cfg, info):
     """work\\sheets\\<gun>_sights.png: the side, the side up close, the top and the front through the rail, LOD0 with
     FRAME grey, HOLO orange, SCOPE_AR16 blue, SCOPE_BODY green; the iron line red, the holo window's centre magenta
     with its opening, the scope axis cyan, the bore dashed."""
-    colour = {"FRAME_LOD0": "#999", "HOLO_LOD0": "#e72", "SCOPE_AR16_LOD0": "#36c", "SCOPE_PSO_LOD0": "#36c",
+    colour = {"FRAME_LOD0": "#999", "HOLO_LOD0": "#e72", "SCOPE_AR16_LOD0": "#36c",
               "SCOPE_BODY_LOD0": "#2a4", "REAR_SIGHT_LOD0": "#c4c"}
     sight = info["sight"]
     s = cfg["sights"] if "sights" in cfg else None
@@ -942,37 +926,29 @@ def sight_sheet(name, cfg, info):
     rear, front = np.array(irons["rear"], float), np.array(irons["front"], float)
     bore = sm.muzzle(info["original"])[0]
     y0 = s["y0"] if s else rear[1]
-    scopes = ("SCOPE_AR16_LOD0", "SCOPE_PSO_LOD0")
     near_rail = (y0 - 0.06, y0 + 0.16)
     top = max(rear[2], front[2], sight["window"][0][2] + 0.03 if sight else 0)
     zlim = (rear[2] - 0.075, top + 0.045)
-    # The PSO-1 is a long scope: its rows look at the whole receiver, up to the scope's height.
-    zlim_long = (zlim[0], max(top, sight["ocular"][2] + 0.03 if "ocular" in sight else 0) + 0.045)
-    near_long = (-0.11, 0.30)
     # The x limits take in the bore and a sight standing off it.
     mid, span = (bore[0] + sight["window"][0][0]) / 2, 0.05 + abs(bore[0] - sight["window"][0][0]) / 2
     # One row per sight: the other sight (and the gun's own scope) is left out of its row.
-    rows = [p + "_LOD0" for p in sight["parts"] if p in (sg.HOLO, sg.SCOPE_AR16, sg.SCOPE_PSO)]
-
-    def window_of(row):
-        return (near_long, zlim_long) if row == "SCOPE_PSO_LOD0" else (near_rail, zlim)
+    rows = [p + "_LOD0" for p in sight["parts"] if p in (sg.HOLO, sg.SCOPE_AR16)]
 
     def views(low, high):
         out = []
         for r in rows:
-            near, z = window_of(r)
             out += [((1, 2, "side", (low[1] - 0.02, high[1] + 0.02), (low[2] - 0.02, high[2] + 0.02), None), r),
-                    ((1, 2, "side, at the rail", near, z, None), r),
-                    ((1, 0, "top, at the rail", near, (mid - span, mid + span), None), r),
-                    ((0, 2, "front, through the rail", (mid - span, mid + span), z, (1, *near)), r),
-                    ((0, 2, "rear, from the shooter", (mid + span, mid - span), z, (1, *near)), r)]
+                    ((1, 2, "side, at the rail", near_rail, zlim, None), r),
+                    ((1, 0, "top, at the rail", near_rail, (mid - span, mid + span), None), r),
+                    ((0, 2, "front, through the rail", (mid - span, mid + span), zlim, (1, *near_rail)), r),
+                    ((0, 2, "rear, from the shooter", (mid + span, mid - span), zlim, (1, *near_rail)), r)]
         return out
 
     def draw(ax, view, mesh, parts, low, high):
         (ix, iy, title, xl, yl, slab), row = view
-        near = window_of(row)[0]
+        near = near_rail
         for part in sorted(parts, key=lambda n: n in colour and n != "FRAME_LOD0"):
-            if part in ("HOLO_LOD0", "SCOPE_BODY_LOD0") + scopes and part != row:
+            if part in ("HOLO_LOD0", "SCOPE_BODY_LOD0", "SCOPE_AR16_LOD0") and part != row:
                 continue
             for _, tris in sm.model_points(mesh, part):
                 shade(ax, tris, ix, iy, colour.get(part, "#ccc"), 0.55 if part in colour else 0.35, slab)
@@ -988,11 +964,11 @@ def sight_sheet(name, cfg, info):
                 ax.plot([win[ix]] * 2, [win[iy] - half_h, win[iy] + half_h] if iy == 2 else
                         [win[iy] - half_w, win[iy] + half_w], "m-", lw=2)
             ax.plot(win[ix], win[iy], "m+", ms=12, label="holo window centre")
-        if sight and row in scopes:
+        if sight and row == "SCOPE_AR16_LOD0":
             if "ocular" in sight:
                 ax_x, ax_y, ax_z = sight["ocular"]
-                # The axis from the ocular on, as far as the PSO-1 reaches; the AR-16's from the rail.
-                reach = (ax_y, ax_y + 0.33) if row == "SCOPE_PSO_LOD0" else (y0 - 0.02, y0 + 0.12)
+                # The axis from the rail.
+                reach = (y0 - 0.02, y0 + 0.12)
                 if ix == 0:
                     ax.plot(ax_x, ax_z, "c+", ms=12, label="scope axis")
                 elif iy == 2:
@@ -1071,7 +1047,7 @@ def rear_sight_sheet(name, cfg, info):
     front = np.array(cfg["sights"]["irons"]["front"], float)
     window = info["sight"]["window"][0]
     eye = rear - (front - rear) / np.linalg.norm(front - rear) * 0.07
-    hidden = ("SCOPE_HI_LOD0", "SCOPE_BODY_LOD0", "SCOPE_AR16_LOD0", "SCOPE_PSO_LOD0", "LASER_LOD0", CAN + "_LOD0")
+    hidden = ("SCOPE_HI_LOD0", "SCOPE_BODY_LOD0", "SCOPE_AR16_LOD0", "LASER_LOD0", CAN + "_LOD0")
     views = [("side", (1, 2, (-0.03, 0.07), (0.12, 0.17)), ("HOLO_LOD0",)),
              ("top", (1, 0, (-0.03, 0.07), (-0.03, 0.04)), ("HOLO_LOD0",)),
              ("down the irons", (eye, front), ("HOLO_LOD0",)),
@@ -1156,9 +1132,9 @@ def prove_entries(block, cfg, info):
         # A part binds to a bone of the skeleton, or stays unbound as the gun's own FRAME part does.
         if bones is not None and node.lower().encode() not in bones and node != frame_node:
             problems.append("%s rides %s, which is no bone of the skeleton and not where FRAME is drawn" % (part, node))
-    # The baked descriptor describes the model the entries draw: a rebuilt model's own path, else the stock gun's.
+    # The baked descriptor describes the gun's stock model.
     described = [key(m.group(1)) for line in block if (m := re.search(r'<resource fileName="([^"]*\.xbg)"', line))]
-    if described and described != [key(info["file"] if info["rebuilt"] else cfg["xbg"])]:
+    if described and described != [key(cfg["xbg"])]:
         problems.append("the descriptor's model resources are %s" % described)
     text = "\n".join(block)
     # The M249's descriptor names no part, so there is no object to look for.
@@ -1180,12 +1156,6 @@ def patch_archetype(block, cfg, info):
     entry_indent = block[entries[0]][:len(block[entries[0]]) - len(block[entries[0]].lstrip())]
     count = len(entries)
     drawn_from = info["file"]
-    # A rebuilt model's own path replaces the stock one in every entry that draws it, the stock parts' too.
-    if info["rebuilt"]:
-        for i in range(first, last):
-            if '"text_objModel"' in block[i] and key(block[i]).find(xbg) >= 0:
-                block[i] = re.sub(r">[^<]*<", lambda _: ">%s<" % drawn_from, block[i])
-                block[i + 1] = re.sub(r">[^<]*<", lambda _: ">%s<" % crc(drawn_from), block[i + 1])
     # A part rides the skeleton node its entry's node name finds, the carrier's; the mesh draws it by its
     # _LOD0 name, and the plugin knows it by that name too.
     added = []
@@ -1220,8 +1190,6 @@ def patch_archetype(block, cfg, info):
                 block[i] = re.sub(r'bboxMin="[^"]*" bboxMax="[^"]*"',
                                   'bboxMin="%s" bboxMax="%s"' % (fmt(info["box"][:3]), fmt(info["box"][3:])),
                                   line)
-                if info["rebuilt"]:
-                    block[i] = re.sub(r'fileName="[^"]*"', lambda _: 'fileName="%s"' % drawn_from, block[i])
 
 
 def held(name):
@@ -1252,23 +1220,32 @@ def library_index():
     return libraries
 
 
+def stock_parts(cfg):
+    """The parts a rebuilt model took out of FRAME that every gun drawing it still shows: the folded stock, the
+    scope."""
+    return [v[0] for v in cfg.get("variants", ()) if not v[1]] + ([SCOPE] if "scope" in cfg else [])
+
+
 def fragments(cfg, info, libraries):
-    """One fragment per single-player archetype, in any library, that draws the gun's .xbg and is held by the player:
-    it takes the parts and, for a rebuilt model, draws that model in place of the stock one. The others (pickups,
-    dropped and storage guns, soldiers' own) lose the fragment an earlier build wrote and draw the stock model.
-    Returns the archetypes written and the problems found."""
+    """One fragment per single-player archetype, in any library, that draws the gun's .xbg. One held by the player
+    takes all the parts. The others (pickups, dropped and storage guns, soldiers' own) take only the stock parts
+    the rebuilt model cut out of FRAME, and lose the fragment an earlier build wrote when it has none. Returns the
+    archetypes written and the problems found."""
     written, problems = [], []
     for lib, layer_library, lines, by_xbg in libraries:
         for name, start, end in by_xbg.get(key(cfg["xbg"]), ()):
             out = fragment_path(LAYER, layer_library, name)
-            if not held(name):
+            mine = held(name)
+            shown = info if mine else {**info, "parts": {p: s for p, s in info["parts"].items()
+                                                         if p in stock_parts(cfg)}}
+            if not shown["parts"]:
                 if os.path.exists(out):
                     os.remove(out)
                 continue
             block = lines[start:end]
-            patch_archetype(block, cfg, info)
-            problems += ["%s: %s: %s" % (lib, name, p) for p in prove_entries(block, cfg, info)]
-            if info.get("data"):
+            patch_archetype(block, cfg, shown)
+            problems += ["%s: %s: %s" % (lib, name, p) for p in prove_entries(block, cfg, shown)]
+            if mine and info.get("data"):
                 add_entity_data(block, info["data"])
             write(out, block)
             written.append("%s: %s" % (lib, name))
@@ -1276,8 +1253,8 @@ def fragments(cfg, info, libraries):
 
 
 def scope_data(name, cfg, info):
-    """The scope's measurements and sheet, and the iron line's data keys (IronsUp, IronsPitch) set on info; returns
-    the report lines."""
+    """The scope's measurements and sheet, and the iron line's data keys (IronsUp, IronsPitch, IronsRight, IronsYaw)
+    set on info; returns the report lines."""
     lines, data = sights(cfg, info)
     lines.append("  scope sheet: " + scope_sheet(name, info["built"], data))
     if data["irons"]:
@@ -1293,15 +1270,18 @@ def scope_data(name, cfg, info):
         axis_z = eye[2] + (objective[2] - eye[2]) * (eye_y - eye[1]) / (objective[1] - eye[1])
         pitch = float(np.degrees(np.arctan(slope)))
         # "irons_axis", where measured in game with no eye offset and no pitch, is the stock view axis in model space
-        # (x, z of its crossing at the sights' depth; "up", degrees it points above the bore); it replaces the scope's.
+        # (x, z of its crossing at the sights' depth; "up", degrees it points above the bore; "yaw", degrees the
+        # iron line points right of the view axis, optional); it replaces the scope's.
         measured = cfg["scope"].get("irons_axis")
         if measured:
             axis_z = measured["z"]
             pitch -= measured["up"]
         up = float(iron_z - axis_z)
-        irons_data = {DATA + "IronsUp": round(up, 4), DATA + "IronsPitch": round(pitch, 3)}
+        irons_data = {DATA + "IronsUp": round(up, 5), DATA + "IronsPitch": round(pitch, 3)}
         if measured:
-            irons_data[DATA + "IronsRight"] = round(float(rear[0] - measured["x"]), 4)
+            irons_data[DATA + "IronsRight"] = round(float(rear[0] - measured["x"]), 5)
+            if measured.get("yaw"):
+                irons_data[DATA + "IronsYaw"] = round(measured["yaw"], 3)
         info.setdefault("data", {}).update(irons_data)
         lines.append("  IronsUp (iron line below the scope axis at the eye, %.2f m behind the rear sight) %.4f, "
                      "IronsPitch %.3f deg" % (eye_behind, up, pitch))
@@ -1329,7 +1309,7 @@ def report_gun(name, cfg, info):
         lines.append("  sight parts: " + ", ".join("%s %d tris" % (p, tri_table(info["after"]).get(p + "_LOD0", 0))
                                                   for p in info["sight"]["parts"]))
     if "edited" in info:
-        lines.append("  the user's ACCESSORY02 edit: %d vertices moved" % info["edited"])
+        lines.append("  the user's %s edit: %d vertices moved" % (info["edited"][1][:-5], info["edited"][0]))
     if "iron_sights" in cfg:
         table = tri_table(info["after"])
         for part in (sg.REAR_SIGHT, sg.FRONT_SIGHT):

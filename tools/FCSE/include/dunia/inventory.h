@@ -196,6 +196,9 @@ namespace Dunia::CWeaponPropertiesCommon {
 // The iron-sight field of view in radians, fIronsightFOV.
 inline constexpr ptrdiff_t kIronsightFOV = 0xE4;
 
+// The seconds the sights take to come up, fIronsightTransitionTime.
+inline constexpr ptrdiff_t kIronsightTransitionTime = 0xEC;
+
 }
 
 namespace Dunia::CWeaponsPropertiesRepository {

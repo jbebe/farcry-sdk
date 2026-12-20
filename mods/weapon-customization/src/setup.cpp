@@ -51,12 +51,12 @@ namespace {
                                                                           : type.stockSight;
     }
 
-    // The arms dealer's accessories, each kind for Nato then for Soviet guns: the item at bit n of the
-    // owned set is kItems[n].
+    // The arms dealer's accessories, each kind for Nato then for Soviet guns, but for the scope mount,
+    // which is Nato's alone: the item at bit n of the owned set is kItems[n].
     enum Kind { kSuppressor, kHolo, kLaser, kMount };
     constexpr const char* kItems[] = {
-        "nato suppressor",  "soviet suppressor",  "nato holo sight",  "soviet holo sight",
-        "nato laser",       "soviet laser",       "nato scope mount", "soviet scope mount",
+        "nato suppressor", "soviet suppressor", "nato holo sight", "soviet holo sight",
+        "nato laser",      "soviet laser",      "nato scope mount",
     };
     // The items the player has bought, as bits.
     std::atomic<uint32_t> g_owned{0};
@@ -72,8 +72,6 @@ namespace {
             return Owned(kHolo, bloc);
         case GunTypes::Sight::Ar16Scope:
             return Owned(kMount, GunTypes::Bloc::Nato);
-        case GunTypes::Sight::PsoScope:
-            return Owned(kMount, GunTypes::Bloc::Soviet);
         default:
             return true;
         }

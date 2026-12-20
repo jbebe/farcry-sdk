@@ -20,7 +20,7 @@
 #include <iterator>
 
 #include "engine/command_line.h"
-#include "engine/render_profile.h"
+#include "dunia/render.h"
 
 // Fixes. Each finds its own site and applies itself, or logs why it could not.
 void ApplyJackalTapesFix();
@@ -113,7 +113,9 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     ApplyMonocularMouseFix();
     ApplyMacheteSwingFix();
 
-    UFCP::FindRenderProfile();
+    if (!Dunia::RenderProfile::WidescreenTest) {
+        api->Log("render profile: its global was not found in this build");
+    }
     InstallFovHook();
     InstallMaxFrameRateHook();
     UFCP::InstallRunGameHook();

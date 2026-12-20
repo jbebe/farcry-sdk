@@ -112,3 +112,34 @@ inline Vec3& Position(const void* camera) {
 }
 
 }
+
+namespace Dunia::RenderProfile {
+
+// The camera's widescreen test, which loads the profile's global first.
+inline FCSE::Relocation<uint8_t*> WidescreenTest{FCSE::Pattern(
+    "8B 0D ?? ?? ?? ?? 83 79 40 00 0F 84 C4 00 00 00 E8 ?? ?? ?? ?? F3 0F 10 40 10")};
+
+// WidescreenFOV, a dword flag: clear, the field of view is the screen's horizontal angle; set, a
+// 4:3 screen's.
+inline constexpr ptrdiff_t kWidescreenFov = 0x40;
+
+// The engine's stretch of a 4:3 angle on a wide screen: y = tan(angle / 2) * 0.75.
+inline constexpr float kWidescreenStretch = 0.75f;
+
+// The live render profile, the block the engine's graphics settings live in, or null before the
+// engine has made one or where WidescreenTest was not found.
+inline uint8_t* Get() {
+    // Into the match, the disp32 of `mov ecx,[render profile]`.
+    static uint8_t** const global =
+        WidescreenTest ? *reinterpret_cast<uint8_t***>(WidescreenTest.address() + 2) : nullptr;
+    return global != nullptr ? *global : nullptr;
+}
+
+// Whether the engine stretches a 4:3 angle (WidescreenFOV set); true where the profile cannot be
+// read, that being the setting's default.
+inline bool Stretched() {
+    const uint8_t* profile = Get();
+    return profile == nullptr || Field<uint32_t>(profile, kWidescreenFov) != 0;
+}
+
+}

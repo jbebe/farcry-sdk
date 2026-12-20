@@ -36,8 +36,24 @@ public:
     // its camera is from the frame's and how far the next nearest one's is, infinite for none; false
     // for none.
     bool Nearest(const Frame::Camera& camera, T& out, float* apart = nullptr, float* runnerUp = nullptr) const {
+        return camera.frame == Frame::Number() && Closest(camera, out, apart, runnerUp);
+    }
+
+    // Render thread: the entry found last, which can be frames ahead of the frame drawn; false for none.
+    bool Newest(T& out) const {
         Ring ring;
-        if (camera.frame != Frame::Number() || !m_published.Latest(ring) || ring.count == 0) {
+        if (!m_published.Latest(ring) || ring.count == 0) {
+            return false;
+        }
+        out = ring.items[0];
+        return true;
+    }
+
+    // Render thread: the same for any camera, as the one before this frame's when this frame's is not
+    // yet known.
+    bool Closest(const Frame::Camera& camera, T& out, float* apart = nullptr, float* runnerUp = nullptr) const {
+        Ring ring;
+        if (!m_published.Latest(ring) || ring.count == 0) {
             return false;
         }
         float nearest = Apart(ring.items[0], camera);

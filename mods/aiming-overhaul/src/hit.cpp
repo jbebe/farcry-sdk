@@ -1,6 +1,7 @@
 // A hit on the player. See hit.h.
 #include "hit.h"
 
+#include "breath.h"
 #include "ease.h"
 #include "engine/aim.h"
 #include "engine/frame.h"
@@ -65,7 +66,10 @@ namespace {
     float g_struckPeak = 0.0f;
 
     // HitPS's constants: the double image, then the darkening.
-    constexpr UINT kConstants = 2;
+    constexpr UINT kConstants = 3;
+    // How far out from the middle focusing darkens from, as a share of the way to a corner: about a
+    // third of the screen in from its edges, with a soft inner edge.
+    constexpr float kFocusStart = 0.45f;
     AimingOverhaul::PixelShader g_shader{"hit", g_hitPixelShader};
 
     Seen Latest() {
@@ -143,17 +147,25 @@ AimingOverhaul::Hit::Punch AimingOverhaul::Hit::Update(float seconds) {
 }
 
 void AimingOverhaul::Hit::OnComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame) {
-    if (!g_enabled) {
+    // The edges also darken as the eyes focus down the iron sights, hit or not.
+    const float focused = Breath::Focus() * Tuning::Sights().focusDarkness;
+    if (!g_enabled && focused <= 0.0f) {
         return;
     }
-    const Seen seen = Latest();
+    Seen seen = {};
     const Tuning::HitLook& look = Tuning::BeingHit();
     const double now = Now();
-    const float vignette = look.vignette * Darkness(seen, now, kDarkHold, look.vignetteGone);
-    const float dim = look.dim * Darkness(seen, now, kDimHold, look.dimGone);
-    const float seenDouble = kDouble * (1.0f - Through(now - seen.latest.headAt, look.doubleGone));
+    float vignette = 0.0f;
+    float dim = 0.0f;
+    float seenDouble = 0.0f;
+    if (g_enabled) {
+        seen = Latest();
+        vignette = look.vignette * Darkness(seen, now, kDarkHold, look.vignetteGone);
+        dim = look.dim * Darkness(seen, now, kDimHold, look.dimGone);
+        seenDouble = kDouble * (1.0f - Through(now - seen.latest.headAt, look.doubleGone));
+    }
     IDirect3DPixelShader9* shader =
-        vignette > 0.0f || dim > 0.0f || seenDouble > 0.0f ? g_shader.Get(device) : nullptr;
+        vignette > 0.0f || dim > 0.0f || seenDouble > 0.0f || focused > 0.0f ? g_shader.Get(device) : nullptr;
     if (shader == nullptr) {
         return;
     }
@@ -164,6 +176,7 @@ void AimingOverhaul::Hit::OnComposite(IDirect3DDevice9* device, IDirect3DSurface
     const float constants[kConstants * 4] = {
         apart / width, kDoubleDown * apart / height, copy != nullptr ? seenDouble : 0.0f, 0.0f,
         vignette,      1.0f - look.reach,            dim,                                 0.0f,
+        focused,       kFocusStart,                  0.0f,                                0.0f,
     };
 
     // The second image by its share, and the dark over both.

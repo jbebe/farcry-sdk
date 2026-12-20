@@ -1,0 +1,10 @@
+<Category name="CATEGORY_WEAPONS">
+	<Control name="nextweapon" key1="kb:=" actionmap="common_weapons_remap" group="1" conflictmask="12" />
+	<Control name="previousweapon" key1="kb:-" actionmap="common_weapons_remap" group="1" conflictmask="12" />
+	<Control name="machete" key1="kb:1" actionmap="common_weapons_remap" group="1" conflictmask="12" />
+	<Control name="secondaryweapon" key1="kb:2" actionmap="common_weapons_remap" group="1" conflictmask="12" />
+	<Control name="primaryweapon" key1="kb:3" actionmap="common_weapons_remap" group="1" conflictmask="12" />
+	<Control name="specialweapon" key1="kb:4" actionmap="common_weapons_remap" group="1" conflictmask="12" />
+	<Control name="nextgadget" key1="kb:5" actionmap="common_gadget_remap" group="1" conflictmask="12" />
+	<Control name="fire_mode" key1="mouse:mb" actionmap="common_fire_mode_remap" group="-1" conflictmask="-1" />
+</Category>

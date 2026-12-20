@@ -23,12 +23,6 @@ struct Turning {
     float up;
 };
 
-// A share of the scope's lens radius, x right and y down.
-struct Swing {
-    float x;
-    float y;
-};
-
 // What the plugin adds to the camera this frame.
 struct Adjust {
     // The hand's drift, which the eye follows down the iron sights.
@@ -85,9 +79,6 @@ bool Aiming();
 // comes at their addresses.
 void Forget();
 
-// How far the scope's shadow has swung off the lens's centre, against the look's turn.
-Swing ScopeSwing();
-
 // How fast the look turned over the last frame, unsmoothed; nought across a cut. On the game thread.
 Turning Turned();
 
@@ -108,15 +99,16 @@ uint8_t* CameraBinding();
 // The view's direction, as a unit vector in the world: the body's look this frame.
 void Forward(float out[3]);
 
+// The unit direction the camera was last placed looking, in the world: the view as the engine shoots
+// along it, the look's sway and shake included.
+void CameraForward(float out[3]);
+
 // Whether a scope's magnification comes in at once with its sight picture rather than easing in
 // over the raise, so the view outside the lens keeps the field of view it eased to.
 void SetZoomAtOnce(bool atOnce);
 
-// From the render thread while not aiming: the camera's vertical scale unaimed.
-void SetUnaimedScale(float scaleY);
-
-// The vertical scale every gun is aimed at, down its sights and around a scope's lens: one over
-// the tangent of half the angle up, never wider than the view unaimed.
+// The vertical scale every gun is aimed at, down its sights and around a scope's lens: the hip view's
+// scale, from the screen's constant and the camera's unaimed angle, times the aim zoom.
 float AimScaleY();
 
 // How far the sights are raised, nought to one, as far as the view has eased to the aim's field of

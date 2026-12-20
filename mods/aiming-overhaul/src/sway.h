@@ -14,5 +14,6 @@ Aim::Offset Drift(float seconds);
 // Where the drift has taken the aim, for Look::Install; nothing while switched off.
 Look::Angles Wander();
 void SetEnabled(bool enabled);
+bool Enabled();
 
 }

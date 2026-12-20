@@ -19,6 +19,8 @@ struct Scope {
     // Whether the gun moves on its own down the scope, as a short carbine scope is held, rather than
     // being held still to the eye, as a sniper's is.
     bool free = false;
+    // The scope's exit pupil's diameter in millimetres: its objective's over its magnification.
+    float exitPupil = 6.0f;
     // Whether the sight is seen through: a holographic sight fitted to the gun, drawn as a reticle
     // in `window` while the gun stays drawn.
     bool holo = false;
@@ -30,6 +32,8 @@ struct Scope {
     } window = {};
 
     bool Lens() const { return !holo && ocularRadius > 0.0f; }
+    // The exit pupil's radius in metres.
+    float ExitPupilRadius() const { return 0.0005f * exitPupil; }
 };
 
 // Follows the weapon in hand, or null, once a frame on the game thread, reading its sight each time
@@ -41,5 +45,8 @@ const Scope* InHand();
 
 // The weapon in hand as last followed.
 uint8_t* Weapon();
+
+// Game thread, as the world unloads: the weapon and its sight are let go, being freed.
+void Forget();
 
 }

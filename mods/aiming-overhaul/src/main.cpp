@@ -27,6 +27,7 @@
 #include "engine/weapon_draws.h"
 #include "engine/world_unload.h"
 #include "eyepiece.h"
+#include "dunia/render.h"
 #include "fcse_api.h"
 #include "gun_pose.h"
 #include "health.h"
@@ -41,12 +42,14 @@
 #include "place.h"
 #include "ready.h"
 #include "recoil.h"
+#include "scope_inertia.h"
 #include "scope_shadow.h"
 #include "scopes.h"
 #include "shot_shake.h"
 #include "sight_effects.h"
-#include "sight_pitch.h"
+#include "sight_turn.h"
 #include "stance.h"
+#include "stance_dip.h"
 #include "streak.h"
 #include "surroundings.h"
 #include "sway.h"
@@ -88,6 +91,11 @@ namespace {
     void AfterGun(const AimingOverhaul::Frame::Pass& pass) {
         AimingOverhaul::Eyepiece::OnGunPass(pass);
         AimingOverhaul::ScopeShadow::OnGunPass(pass);
+    }
+
+    // The gun's place for the frame is worked out before its first draw.
+    void BeforeGunDepth(IDirect3DDevice9*) {
+        AimingOverhaul::Eyepiece::BeforeDepth();
     }
 
     // The zoomed world the lens shows is copied before the surroundings are laid over it.
@@ -191,7 +199,7 @@ namespace {
             AimingOverhaul::Breath::FollowWeapon(weapon);
             AimingOverhaul::Weight::Follow(weapon);
             AimingOverhaul::Cartridge::Follow(weapon);
-            AimingOverhaul::SightPitch::Follow(weapon);
+            AimingOverhaul::SightTurn::Follow(weapon);
             AimingOverhaul::Tuning::Follow();
             AimingOverhaul::Laser::Follow(weapon);
             AimingOverhaul::Recoil::FollowWeapon(weapon);
@@ -215,6 +223,11 @@ namespace {
         AimingOverhaul::SightEffects::Forget();
         AimingOverhaul::Laser::Forget();
         AimingOverhaul::Aim::Forget();
+        AimingOverhaul::Body::Forget();
+        AimingOverhaul::Scopes::Forget();
+        AimingOverhaul::Eyepiece::Refollow();
+        AimingOverhaul::Breath::Reset();
+        AimingOverhaul::Look::SetMouseScale(1.0f);
     }
 
     // The player's pawn as the camera last saw it, and when. The camera stops seeing it out of a
@@ -263,13 +276,25 @@ namespace {
         }
     }
 
+    // Whether the game's idle weapon inspection is held off: while the pose is up, or by the window.
+    bool HoldIdle() {
+        return AimingOverhaul::Inspect::Blocked() || !AimingOverhaul::Tuning::IdleInspection();
+    }
+
     // The lean, the gun near walls and after a sprint, the stance, the arms' slide behind
     // the look's turn, the recoil and the shots' shake, a hit's punch, the heart, the breath and the
     // eye's drift.
     AimingOverhaul::Aim::Adjust OnAimFrame(uint8_t* pawn, float seconds) {
         using namespace AimingOverhaul;
+        // The window's Sway checkbox goes through the setting, so the menu shows it.
+        const int sway = Tuning::TakeSwayRequest();
+        if (sway >= 0) {
+            FCSE::ApiPointer()->SetSetting("AimingOverhaul", "Sway", sway ? "true" : "false");
+        }
         // Back on foot from a load, a vehicle or a mounted gun, the player stands upright, the gun up.
         if (!OnFoot(pawn)) {
+            Breath::Reset();
+            Look::SetMouseScale(1.0f);
             Lean::Stop();
             Ready::Drop();
             ShotShake::Drop();
@@ -314,8 +339,17 @@ namespace {
         const ShotShake::Turn shake = ShotShake::Update(seconds);
         const Hit::Punch punch = Hit::Update(seconds);
         Place::Update(seconds, gunCarried);
+        StanceDip::Update(pawn, seconds, gunCarried);
+        ScopeInertia::Update(seconds);
         Body::Follow(pawn);
         Heart::Update(seconds, sprinting, stamina, health, Pawn::Shake(pawn));
+        // Down the irons: whatever the gun's own sight is, the one in use has no lens and no holo. A
+        // scoped gun set to its irons still carries its scope's data, but its scope picture is off.
+        const Scopes::Scope* sight = Scopes::InHand();
+        const bool irons = gunCarried && Aim::Raised() >= 0.99f && !Eyepiece::LensCarried() &&
+                           !(sight != nullptr && sight->holo) && !Aim::ScopeUp();
+        Breath::SetIrons(irons);
+        Look::SetMouseScale(1.0f / Breath::FocusMagnification());
         Breath::Update(seconds, Aim::Aiming(), stamina);
         return {Sway::Drift(seconds), roll + shake.roll, shake.pitch + punch.pitch,
                 {0.0f, 0.0f, -punch.back}, shake.wider};
@@ -325,16 +359,24 @@ namespace {
         return GunDown() && OnFoot(pawn);
     }
 
-    // A laser's shot, and one down a scope the gun moves freely, leaves along the barrel, which the
-    // arms' recoil and the wall already turn. Down a scope held to the eye the arms hold the gun still.
+    // A laser's shot, and one down a scope the gun moves freely, leaves along the barrel, which the arms'
+    // recoil, the wall and the scope's own lag already turn; one down a scope held to the eye goes the
+    // engine's way, turned by the scope's own lag. Every other shot leaves from the engine's origin, the
+    // view's bone, moved to where the lean has taken it.
     void MoveShot(uint8_t* pawn, uint8_t* strategy, float origin[3], float direction[3]) {
         float look[3];
-        AimingOverhaul::Aim::Forward(look);
-        if (OnFoot(pawn) && !AimingOverhaul::Laser::MoveShot(strategy, look, origin, direction)) {
-            AimingOverhaul::Body::MoveShot(pawn, origin);
-            if (AimingOverhaul::Eyepiece::Held() < 0.5f) {
-                AimingOverhaul::Recoil::Bend(direction);
-                AimingOverhaul::Wall::Bend(direction);
+        AimingOverhaul::Aim::CameraForward(look);
+        AimingOverhaul::Breath::OnShot();
+        if (OnFoot(pawn)) {
+            if (AimingOverhaul::Eyepiece::BarrelUp() && !AimingOverhaul::Eyepiece::FreeScope()) {
+                AimingOverhaul::Body::MoveShot(pawn, origin);
+                AimingOverhaul::ScopeInertia::Turn(direction);
+            } else if (!AimingOverhaul::Laser::MoveShot(strategy, look, origin, direction)) {
+                AimingOverhaul::Body::MoveShot(pawn, origin);
+                if (AimingOverhaul::Eyepiece::Held() < 0.5f) {
+                    AimingOverhaul::Recoil::Bend(direction);
+                    AimingOverhaul::Wall::Bend(direction);
+                }
             }
         }
     }
@@ -367,6 +409,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
 
     // Past the first hook a refusal would unload the plugin with that hook live, so this only logs.
     const AimingOverhaul::WeaponDraws::Listener listener = {
+        &BeforeGunDepth,
         &BeforeGunColour,
         &OnGunPass,
         &AfterGun,
@@ -378,6 +421,9 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
         !AimingOverhaul::WeaponDraws::Install(listener)) {
         api->Log("nothing is drawn on the gun: the engine's renderer could not be hooked");
         g_hooked = false;
+    }
+    if (!Dunia::RenderProfile::WidescreenTest) {
+        api->Log("aim: the render profile was not found, so WidescreenFOV is taken as set");
     }
     // The laser's dot is in the world, so it goes before dirt in the eye, which is closest to the
     // eye and goes over the lens; the health's look and what a hit does to the sight go over
@@ -410,7 +456,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     AimingOverhaul::Damage::Install(&AimingOverhaul::Hit::OnHit, &AimingOverhaul::Health::Set);
     AimingOverhaul::Input::Install(&OnSignal);
     AimingOverhaul::Sprint::Install(&AimingOverhaul::Breath::HoldsSprint);
-    AimingOverhaul::IdleBreaker::Install(&AimingOverhaul::Inspect::Blocked);
+    AimingOverhaul::IdleBreaker::Install(&HoldIdle);
     AimingOverhaul::WorldUnload::Install(&OnWorldUnload);
     AimingOverhaul::Laser::Install();
     AimingOverhaul::Inertia::Install();
@@ -422,6 +468,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
         {"Sway", FCSE_CHECKBOX(true), &OnToggled, Toggles(&AimingOverhaul::Sway::SetEnabled)},
         {"Hold breath", FCSE_CHECKBOX(true), &OnToggled,
          Toggles(&AimingOverhaul::Breath::SetEnabled)},
+        {"Focus", FCSE_CHECKBOX(true), &OnToggled, Toggles(&AimingOverhaul::Breath::SetFocusEnabled)},
         {"Gun near walls", FCSE_CHECKBOX(true), &OnToggled,
          Toggles(&AimingOverhaul::Wall::SetEnabled)},
         {"Inertia", FCSE_CHECKBOX(true), &OnToggled,

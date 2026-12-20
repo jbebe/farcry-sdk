@@ -36,9 +36,8 @@
                   <object index="3" meshName="ACCESSORY" boneName="ACCESSORY" bboxMin="-0.0142011,-0.233557,-0.0221429" bboxMax="0.0142009,0.00558133,0.0158142" />
                   <object index="4" meshName="SUPPRESSOR" boneName="FRAME" bboxMin="-0.0240458,0.703375,0.0763449" bboxMax="0.0239542,0.953375,0.124345" />
                   <object index="5" meshName="HOLO" boneName="FRAME" bboxMin="-0.0165563,0.217569,0.0891954" bboxMax="0.0194542,0.321969,0.18458" />
-                  <object index="6" meshName="SCOPE_PSO" boneName="FRAME" bboxMin="-0.0336808,0.0355315,0.0831099" bboxMax="0.0378545,0.39388,0.199385" />
-                  <object index="7" meshName="LASER" boneName="FRAME" bboxMin="-0.0366706,0.437569,0.0921954" bboxMax="-0.00917055,0.513769,0.118195" />
-                  <resource fileName="graphics\Weapons\Primary\AK47\AK47_Gold.xbg" bboxMin="-0.0365,-0.0770373,-0.0931624" bboxMax="0.0380251,0.840806,0.18419" />
+                  <object index="6" meshName="LASER" boneName="FRAME" bboxMin="-0.0366706,0.437569,0.0921954" bboxMax="-0.00917055,0.513769,0.118195" />
+                  <resource fileName="graphics\Weapons\Primary\AK47\AK47_Gold.xbg" bboxMin="-0.0365,-0.0378364,-0.0931624" bboxMax="0.0241248,0.840806,0.169385" />
                   <skeleton name="AK47_Gold" pos="0,0,0" rot="1,-0,-0,-0">
                     <bone name="FRAME" pos="0.000171,-0.112569,-0.015195" rot="1,0,0,0" />
                     <bone name="CLIP" pos="0.000171,0.142812,0.067331" rot="1,0,0,0" />
@@ -147,17 +146,6 @@
               <value name="hidIndex" type="UInt32">6</value>
               <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\ak47_gold_parts.xbg</value>
               <value name="objModel" type="Hash">FD158DEF</value>
-              <value name="hidMeshName" type="String">SCOPE_PSO</value>
-              <value name="text_hidNodeName" type="String">FRAME</value>
-              <value name="hidNodeName" type="Hash">42ACFE7D</value>
-              <value name="text_hidNodeNameLOD0" type="String">SCOPE_PSO_LOD0</value>
-              <value name="hidNodeNameLOD0" type="Hash">7E39AA98</value>
-              <value name="hidDetailObject" type="Bool">False</value>
-            </object>
-            <object type="object">
-              <value name="hidIndex" type="UInt32">7</value>
-              <value name="text_objModel" type="String">graphics\weapons\weaponcustomization\ak47_gold_parts.xbg</value>
-              <value name="objModel" type="Hash">FD158DEF</value>
               <value name="hidMeshName" type="String">LASER</value>
               <value name="text_hidNodeName" type="String">FRAME</value>
               <value name="hidNodeName" type="Hash">42ACFE7D</value>
@@ -252,18 +240,6 @@
             </object>
             <object type="WeaponCustomization.HoloWindow.HalfHeight">
               <value name="Float" type="Float">0.0091</value>
-            </object>
-            <object type="WeaponCustomization.ScopeOcularX">
-              <value name="Float" type="Float">-0.0037</value>
-            </object>
-            <object type="WeaponCustomization.ScopeOcularY">
-              <value name="Float" type="Float">-0.0459</value>
-            </object>
-            <object type="WeaponCustomization.ScopeOcularZ">
-              <value name="Float" type="Float">0.1484</value>
-            </object>
-            <object type="WeaponCustomization.ScopeOcularRadius">
-              <value name="Float" type="Float">0.0184</value>
             </object>
             <object type="WeaponCustomization.LaserX">
               <value name="Float" type="Float">-0.0245</value>

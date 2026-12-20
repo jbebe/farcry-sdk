@@ -1,6 +1,6 @@
-// A clear disc a little wider than the lens, swung off its centre as the look turns and as the eye
-// strays off the scope's exit pupil, leaves the rest of the lens dark. It opens from nothing as the
-// eye settles into the scope, so a scope still being raised shows only its dark tube.
+// The scope's optics, laid over its ocular: the eye's pupil, off to a side or too far back, takes only
+// what it shares with the scope's exit pupil, so the lens goes dark from the side the eye missed it
+// on, or from its rim as the eye moves back. A scope still being raised shows only its dark tube.
 #include "scope_shadow.h"
 
 #include "engine/aim.h"
@@ -13,13 +13,15 @@
 #include <atomic>
 
 namespace {
-    // The shadow is the rim of the magnified tube, a circle wider than the lens by its soft edge, so
-    // the edge just reaches the lens's while it is centred. In lens radii, then how dark it gets, and
-    // how far past the lens's rim the dark blurs.
-    constexpr float kSoftEdge = 0.45f;
-    constexpr float kShadowRadius = 1.0f + kSoftEdge;
+    // How dark the lens gets where no light reaches the eye, and how far past its rim the dark blurs,
+    // in lens radii.
     constexpr float kDarkness = 0.95f;
     constexpr float kBlurredRim = 1.1f;
+    // The eye's pupil's radius, and how far behind the exit pupil the eye rests, in metres: near
+    // enough that the settled eye sees the whole picture, far enough that missing the pupil by a
+    // few millimetres darkens one side first.
+    constexpr float kEyePupil = 0.002f;
+    constexpr float kRestDistance = 0.006f;
 
     constexpr UINT kConstantCount = 3;
 
@@ -37,11 +39,10 @@ void AimingOverhaul::ScopeShadow::OnGunPass(const Frame::Pass& pass) {
 
     const float width = static_cast<float>(Frame::Width());
     const float height = static_cast<float>(Frame::Height());
-    const Aim::Swing swing = Aim::ScopeSwing();
     const float constants[kConstantCount * 4] = {
-        swing.x + ocular->eyeOffX, swing.y + ocular->eyeOffY, width / height, 0.0f,
-        kSoftEdge, kDarkness, kBlurredRim, kShadowRadius * Aim::Scoped(),
-        ocular->x, ocular->y, ocular->radius, 0.0f,
+        ocular->eyeRight, ocular->eyeUp, width / height, kRestDistance + ocular->eyeBehind,
+        ocular->exitPupil, kEyePupil, kBlurredRim, kDarkness,
+        ocular->x, ocular->y, ocular->radius, ocular->tanPerRadius,
     };
 
     IDirect3DDevice9* device = pass.device;

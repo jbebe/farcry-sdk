@@ -430,7 +430,7 @@ void AimingOverhaul::Laser::Forget() {
 bool AimingOverhaul::Laser::MoveShot(uint8_t* strategy, const float look[3], float origin[3],
                                      float direction[3]) {
     namespace Strategy = Dunia::CWeaponFireBulletStrategy;
-    if (!(g_on || Eyepiece::FreeUp()) || !g_carried || strategy == nullptr ||
+    if (!(g_on || Eyepiece::BarrelUp()) || !g_carried || strategy == nullptr ||
         Field<uint8_t*>(strategy, Strategy::kWeapon) != g_weapon) {
         return false;
     }
@@ -442,13 +442,17 @@ bool AimingOverhaul::Laser::MoveShot(uint8_t* strategy, const float look[3], flo
         !NodeMatrix(kRootNode, root) || !Gun(root, emitter, barrel)) {
         return false;
     }
-    // The game's spread is how far its shot went from the look; it is put on the barrel, unless it is
+    // The game's spread is how far its shot went from the view; it is put on the barrel, unless it is
     // more than a few degrees, which is not spread.
     float spread[3] = {direction[0] - look[0], direction[1] - look[1], direction[2] - look[2]};
     const float size = std::sqrt(Dot(spread, spread));
     const float keep = size < 0.1f ? 1.0f : 0.0f;
+    // Down a scope the gun moves freely the shot starts on its axis, at the eye, and goes along it: the
+    // line the reticle's centre is on. Else it leaves the muzzle.
+    float sight[3];
+    const bool scoped = Eyepiece::BarrelUp() && Eyepiece::SightPoint(root, sight);
     for (int i = 0; i < 3; i++) {
-        origin[i] = muzzle[12 + i];
+        origin[i] = scoped ? sight[i] : muzzle[12 + i];
         direction[i] = barrel[i] + spread[i] * keep;
     }
     Normalise(direction);

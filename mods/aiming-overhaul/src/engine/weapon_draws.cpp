@@ -57,6 +57,7 @@ namespace {
     Projection g_projection = {};
     // The frame the gun's colour last began in, and the frame and pass it was recognised in; and the
     // frame and pass of the last first-person colour draw, its glass and reticles among them.
+    uint32_t g_depthStart = kNever;
     uint32_t g_colourStart = kNever;
     uint32_t g_colourFrame = kNever;
     uint32_t g_colourPass = kNever;
@@ -179,17 +180,20 @@ namespace {
         }
     }
 
-    // For a gun drawn wide under a zoomed world: moves it by g_wideShift and scales clip space's x
+    // For a gun drawn wide: moves it by g_wideShift and, under a zoomed world, scales clip space's x
     // and y back to the aim's field of view, keeping the engine's four registers in `rows`, and
     // `projection` with them. False where nothing was changed.
     bool Widen(IDirect3DDevice9* device, Projection& projection, float rows[16]) {
-        if (g_zoomedFrame != AimingOverhaul::Frame::Number()) {
+        const bool zoomed = g_zoomedFrame == AimingOverhaul::Frame::Number();
+        const bool moved = g_wideGun && (g_wideShift[0] != 0.0f || g_wideShift[1] != 0.0f ||
+                                         g_wideShift[2] != 0.0f);
+        if (!zoomed && !moved) {
             return false;
         }
         if (FAILED(device->GetVertexShaderConstantF(kPlacingRegister, rows, 4))) {
             return false;
         }
-        const float wideScale = AimingOverhaul::Aim::AimScaleY();
+        const float wideScale = zoomed ? AimingOverhaul::Aim::AimScaleY() : projection.verticalScale;
         const float widen = wideScale / projection.verticalScale;
         float wider[16];
         for (int i = 0; i < 4; i++) {
@@ -288,6 +292,10 @@ namespace {
 
         const uint32_t frame = AimingOverhaul::Frame::Number();
         NoteZoom(frame, projection);
+        if (squeezed && g_depthStart != frame) {
+            g_depthStart = frame;
+            g_listener.beforeDepth(device);
+        }
         if (!squeezed && g_colourStart != frame) {
             g_colourStart = frame;
             g_listener.beforeColour(device);
@@ -329,7 +337,8 @@ namespace {
         if (AimingOverhaul::Aim::ScopeUp()) {
             g_scopedFrame = frame;
         }
-        g_watching = AimingOverhaul::Aim::Aiming() ||
+        // Down to the last of the lowering too, as the sights are still not wholly let go of.
+        g_watching = AimingOverhaul::Aim::Aiming() || AimingOverhaul::Aim::Raised() > 0.0f ||
                      AimingOverhaul::Frame::Within(g_scopedFrame, kLingerFrames);
         if (!g_watching || g_depthFrame != frame) {
             return;

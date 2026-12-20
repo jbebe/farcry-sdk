@@ -51,6 +51,11 @@ one, so spend the effort there.
 - Then, for a change to a mod, run `/reach` over it: the situations it reaches beyond the one it was
   tried in, each settled before the user plays it.
 
+## Size
+
+- Keep both the game's loaded size and the mod's download small. A changed game file replaces the
+  stock one at its own path, not a copy shipped beside it that the game loads as well.
+
 ## Features and commits
 
 Each mod's `STATUS.md` holds its feature list; the format is in `.claude/skills/status/SKILL.md`.

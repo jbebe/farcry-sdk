@@ -17,7 +17,6 @@ namespace {
     constexpr ManagedPart kScopeBody = Part("SCOPE_BODY_LOD0", kShown, Shown::WithSight, Sight::OwnScope);
     constexpr ManagedPart kHolo = Part("HOLO_LOD0", kHidden, Shown::WithSight, Sight::Holo);
     constexpr ManagedPart kScopeAr16 = Part("SCOPE_AR16_LOD0", kHidden, Shown::WithSight, Sight::Ar16Scope);
-    constexpr ManagedPart kScopePso = Part("SCOPE_PSO_LOD0", kHidden, Shown::WithSight, Sight::PsoScope);
 
     constexpr ManagedPart kRearSight = Part("REAR_SIGHT_LOD0", kHidden, Shown::WithoutScope);
     constexpr ManagedPart kFrontSight = Part("FRONT_SIGHT_LOD0", kHidden, Shown::WithoutScope);
@@ -32,27 +31,27 @@ namespace {
     constexpr ManagedPart kStockOpen = Part("STOCK_OPEN_LOD0", kHidden, Shown::Always);
 
     // Every managed part once, which is all a hash has to be looked up in.
-    constexpr ManagedPart kManaged[] = {kCan,   kScopeBody,   kHolo,        kScopeAr16, kScopePso,
-                                        kLaser, kScopePicture, kStockFolded, kStockOpen, kRearSight, kFrontSight};
+    constexpr ManagedPart kManaged[] = {kCan,   kScopeBody,   kHolo,        kScopeAr16, kLaser,
+                                        kScopePicture, kStockFolded, kStockOpen, kRearSight, kFrontSight};
 
-    // The rows the rifles share: the parts with and without a can, and the three sights. Which goes on
-    // which gun is what a mercenary could have fitted in 2008: the AK's 4x scope is the Soviet PSO-1 on
-    // its side rail, and no 4x scope goes on a 9 mm gun.
+    // The rows the rifles share: the parts with and without a can, and the three sights. No 4x scope
+    // goes on a 9 mm gun.
     using PartList = std::array<ManagedPart, GunType::kMostParts>;
     using SightList = std::array<Sight, GunType::kMostSights>;
     constexpr PartList kRifleParts = {kCan, kHolo, kScopeAr16, kLaser};
     constexpr SightList kHoloAr16Sights = {Sight::Irons, Sight::Holo, Sight::Ar16Scope};
 
     constexpr const char* kAk47 = "weapons.Primary.AK47";
+    constexpr const char* kFnFal = "weapons.Primary.FNFAL";
 
     // A part of a stock gun that an added one replaces is shown by default; an added one is hidden.
     constexpr GunType kGunTypes[] = {
-        {kAk47, 2, {0, 1}, {kCan, kHolo, kScopePso, kLaser}, 4, Shot::Automatic,
-         {Sight::Irons, Sight::Holo, Sight::PsoScope}, 3, 0, nullptr, Bloc::Soviet},
+        {kAk47, 2, {0, 1}, {kCan, kHolo, kLaser}, 3, Shot::Automatic,
+         {Sight::Irons, Sight::Holo}, 2, 0, nullptr, Bloc::Soviet},
         {"weapons.Primary.FNFAL", 2, {0, 1}, kRifleParts, 4, Shot::Automatic, kHoloAr16Sights, 3, 0, nullptr},
         {"weapons.Primary.G3KA4", 2, {0, 1}, kRifleParts, 4, Shot::Automatic, kHoloAr16Sights, 3, 0, nullptr},
         {"weapons.Primary.M16", 2, {3, 1}, {kCan, kScopeBody, kScopePicture, kHolo, kLaser, kRearSight}, 6, Shot::Automatic,
-         {Sight::Irons, Sight::Holo, Sight::OwnScope}, 3, 2, nullptr},
+         {Sight::Irons, Sight::Holo, Sight::OwnScope}, 3, 2, nullptr, Bloc::Nato, kFnFal},
         {"weapons.Primary.MP5", 2, {0, 1}, {kHolo, kLaser}, 2, Shot::Automatic, {Sight::Irons, Sight::Holo}, 2, 0,
          nullptr},
         {"weapons.Primary.USAS12", 2, {0, 1}, {kLaser}, 1, Shot::Automatic},
@@ -61,7 +60,7 @@ namespace {
         {"weapons.Primary.Ithaca", 1, {0, 0}, {kHolo, kLaser}, 2, Shot::Single, {Sight::Irons, Sight::Holo}, 2, 0,
          nullptr},
         {"weapons.Primary.Dragunov", 1, {0, 0}, {kScopeBody, kScopePicture}, 2, Shot::Single,
-         {Sight::Irons, Sight::OwnScope}, 2, 1, kAk47, Bloc::Soviet},
+         {Sight::Irons, Sight::OwnScope}, 2, 1, kAk47, Bloc::Soviet, kAk47},
         {"weapons.Special.M249_Saw", 1, {0, 0}, {kHolo, kScopeAr16, kLaser}, 3, Shot::Automatic, kHoloAr16Sights,
          3, 0, nullptr},
         {"weapons.Special.PKM", 1, {0, 0}, {kHolo, kLaser}, 2, Shot::Automatic, {Sight::Irons, Sight::Holo}, 2, 0,
@@ -70,7 +69,7 @@ namespace {
         {"weapons.Secondary.MAC10", 2, {0, 1}, {kCan, kLaser}, 2, Shot::Automatic},
         // The Springfield: its own iron sights by default, the scope an attachment; the irons use the AK's field of view.
         {"weapons.Special.M1903", 1, {0, 0}, {kCan, kScopeBody, kScopePicture, kRearSight, kFrontSight}, 5,
-         Shot::Single, {Sight::Irons, Sight::OwnScope}, 2, 0, kAk47},
+         Shot::Single, {Sight::Irons, Sight::OwnScope}, 2, 0, kAk47, Bloc::Nato, kFnFal},
         // The pistols take a laser on the trigger guard; the 6P9 is the suppressed pistol.
         {"weapons.Secondary.DesertEagle", 1, {0, 0}, {kLaser}, 1, Shot::Single},
         {"weapons.Secondary.Star45", 1, {0, 0}, {kLaser}, 1, Shot::Single},

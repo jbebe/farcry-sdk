@@ -14,7 +14,9 @@
 #include "ready.h"
 #include "recoil.h"
 #include "shot_shake.h"
-#include "sight_pitch.h"
+#include "scope_inertia.h"
+#include "stance_dip.h"
+#include "sight_turn.h"
 #include "wall.h"
 
 #include <windows.h>
@@ -435,8 +437,14 @@ namespace {
         float camera[16];
     };
 
+    // Whether the skeleton still has the bones followed: it can be torn down while its address is held.
+    bool Intact(uint8_t* skeleton) {
+        const uint32_t count = Skeleton::Count(skeleton);
+        return g_spine >= 0 && g_camera >= 0 && count > static_cast<uint32_t>((std::max)(g_spine, g_camera));
+    }
+
     bool Prepare(uint8_t* skeleton, Applied& out) {
-        if (GetTickCount64() - g_followed > kStaleMilliseconds) {
+        if (GetTickCount64() - g_followed > kStaleMilliseconds || !Intact(skeleton)) {
             return false;
         }
         out.pose = g_poses[g_current];
@@ -481,20 +489,44 @@ AimingOverhaul::Body::Offset AimingOverhaul::Body::AboutGrip(float yaw, float pi
     return About(grip, yaw, pitch, roll);
 }
 
-AimingOverhaul::Body::Offset AimingOverhaul::Body::AboutEye(float pitch) {
-    // Turned about the pivot as ArmsMove turns it, then moved back by what the turn carried the eye.
-    const float c = std::cos(pitch), s = std::sin(pitch);
-    return {0.0f, pitch, 0.0f, 0.0f, kPivot[1] * (c - 1.0f) - kPivot[2] * s,
-            kPivot[1] * s + kPivot[2] * (c - 1.0f)};
+AimingOverhaul::Body::Offset AimingOverhaul::Body::AboutEye(float pitch, float yaw) {
+    constexpr float kEye[3] = {};
+    return About(kEye, yaw, pitch, 0.0f);
+}
+
+void AimingOverhaul::Body::Displaced(const Offset& offset, const float eye[3], const float right[3],
+                                    const float forward[3], const float up[3], float point[3]) {
+    const float* axes[3] = {right, forward, up};
+    const ViewTurn turn = TurnInView(offset.yaw, offset.pitch, offset.roll);
+    const float shift[3] = {offset.right, offset.ahead, offset.up};
+    // In the view's axes, from the pivot, turned and moved; then back to the world.
+    float from[3];
+    for (int j = 0; j < 3; ++j) {
+        from[j] = -kPivot[j];
+        for (int k = 0; k < 3; ++k) {
+            from[j] += (point[k] - eye[k]) * axes[j][k];
+        }
+    }
+    for (int k = 0; k < 3; ++k) {
+        point[k] = eye[k];
+        for (int j = 0; j < 3; ++j) {
+            float turned = shift[j] + kPivot[j];
+            for (int b = 0; b < 3; ++b) {
+                turned += turn[j][b] * from[b];
+            }
+            point[k] += turned * axes[j][k];
+        }
+    }
 }
 
 void AimingOverhaul::Body::Follow(uint8_t* pawn) {
     // The arms reach for the gun, shoulders kept, while it is held up to be looked at; and hold it
-    // still to the eye down a scope held so.
+    // still to the eye down a scope held so, but for the scope's own lag.
     const Pose pose = {Lean::Posed(),
                        (Place::Posed() + Ready::Posed() + Wall::Posed() + Inspect::Posed() + Inertia::Posed() +
-                        Recoil::Posed() + ShotShake::Posed() + SightPitch::Posed()) *
-                           (1.0f - Eyepiece::Held()),
+                        Recoil::Posed() + ShotShake::Posed() + SightTurn::Posed()) *
+                           (1.0f - Eyepiece::Held()) +
+                       ScopeInertia::Posed() + StanceDip::Posed(),
                        Inspect::Blocked()};
     uint8_t* skeleton = Skeleton::Of(pawn, !(pose == g_poses[g_current]));
     if (skeleton != g_skeleton) {
@@ -511,12 +543,18 @@ void AimingOverhaul::Body::Follow(uint8_t* pawn) {
     g_cameraBinding = Aim::CameraBinding();
 }
 
+void AimingOverhaul::Body::Forget() {
+    g_skeleton = nullptr;
+    g_cameraBinding = nullptr;
+    g_followed = 0;
+}
+
 bool AimingOverhaul::Body::Found() {
     return g_skeleton != nullptr;
 }
 
 void AimingOverhaul::Body::OnPosed(uint8_t* skeleton) {
-    if (skeleton != g_skeleton) {
+    if (skeleton != g_skeleton || !Intact(skeleton)) {
         return;
     }
     MeasureHand(skeleton);

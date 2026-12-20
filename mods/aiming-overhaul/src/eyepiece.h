@@ -13,17 +13,20 @@
 namespace AimingOverhaul::Eyepiece {
 
 // The lens on screen: its centre off the screen's, x right and y down, and its radius, in screen
-// heights. Then how far the eye is off the scope's exit pupil, right and down, in the pupil's radii,
-// and what the world camera's scale is multiplied by to draw as the gun is drawn, at the aim's field
-// of view. The lens shows at its centre the zoomed world at `picture`, off the screen's centre in
-// screen heights: the view's middle, where a shot goes, unless the gun moves its scope `free`ly, when
-// it is where the scope points.
+// heights. Then how far the eye is off the scope's axis, right and up, and behind the exit pupil's
+// plane, the exit pupil's radius and the tangent of the angle a lens radius is seen at, in metres
+// and tangents, and what the world camera's scale is multiplied by to draw as the gun is drawn, at
+// the aim's field of view. The lens shows at its centre the zoomed world at `picture`, off the
+// screen's centre in screen heights: where the scope points.
 struct Opening {
     float x;
     float y;
     float radius;
-    float eyeOffX;
-    float eyeOffY;
+    float eyeRight;
+    float eyeUp;
+    float eyeBehind;
+    float exitPupil;
+    float tanPerRadius;
     float widen;
     float pictureX = 0.0f;
     float pictureY = 0.0f;
@@ -45,12 +48,25 @@ bool LensCarried();
 bool KeepsSwap(const uint8_t* weapon);
 
 // Game thread: how far a scope held to the eye is up, nought to one, which holds the gun still in the
-// arms; nought for a scope the gun moves freely.
+// arms but for its own sway; nought for a scope the gun moves freely.
 float Held();
 
-// Game thread: whether a scope the gun moves freely is up, so its shots leave along the barrel, where
-// it points.
-bool FreeUp();
+// Game thread: where a shot fired down the lens scope in hand starts, the eye's point on the scope's axis,
+// from the gun root's world matrix `root`; the shot goes along the root's +y, the axis the picture is
+// centred on. False with no lens scope or no eye placed.
+bool SightPoint(const float root[16], float origin[3]);
+
+// Game thread: how far the gun's axis points above and to the left of the view as last placed,
+// radians.
+void AxisOffView(float& pitch, float& yaw);
+
+// Game thread: whether the lens scope in hand is one the gun moves freely, which points along the
+// gun's axis; a scope held to the eye points along the view but for its own lag.
+bool FreeScope();
+
+// Game thread: whether a lens scope's picture is up, so its shots leave along the barrel, where it
+// points.
+bool BarrelUp();
 
 // Game thread, once the camera is placed: finds the lens on the gun, and settles the eye behind it.
 void OnCameraPlaced(const float eye[3], const float forward[3]);
@@ -61,6 +77,10 @@ void Refollow();
 // As the gun's colour pass begins: measures the lens and copies the zoomed world it shows, before
 // anything is laid over it.
 void BeforeColour(IDirect3DDevice9* device);
+
+// Render thread, as the gun's depth pass begins: works out how far the gun is moved this frame, for
+// its depth and colour draws alike.
+void BeforeDepth();
 
 // As the gun's colour pass ends: the lens measured from the gun as drawn, and its picture through its
 // glass over the gun's own lens.
@@ -79,8 +99,9 @@ void OnLateComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame);
 // The lens this frame, once measured.
 std::optional<Opening> Open();
 
-// The lens as the frame before this one opened it, which is all there is before the world is drawn.
-std::optional<Opening> LastOpen();
+// The lens as this frame will open it, from the game thread's placement nearest the last frame's
+// camera, which is all there is before the world is drawn; none where there is no placement.
+std::optional<Opening> Planned();
 
 // The scope's ocular this frame: the lens once it is open, and while the scope is still being raised
 // to the eye, the ocular as the gun is drawn, which shows nothing but the dark tube.

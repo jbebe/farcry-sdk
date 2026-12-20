@@ -7,12 +7,16 @@
 #include "ease.h"
 #include "engine/aim.h"
 #include "engine/frame.h"
+#include "engine/plain_copy.h"
 #include "engine/screen_draw.h"
 #include "engine/second_view.h"
+#include "engine/weapon_draws.h"
 #include "engine/shader.h"
 #include "eyepiece.h"
 #include "soft_copy.h"
+#include "tuning.h"
 
+#include "soft_alpha_ps.h"
 #include "surroundings_ps.h"
 
 #include <algorithm>
@@ -23,17 +27,25 @@
 namespace {
     // How soft the surroundings are, the blur's sigma as a share of the screen's height.
     constexpr float kSoftness = 0.007f;
-    // Seconds the view takes to soften as a scope comes up to the eye, slower than the scope comes, and
-    // to clear as it goes down.
-    constexpr float kSoftening = 1.5f;
+    // Seconds the view takes to clear as a scope goes down, and the screen as it was just before the
+    // zoomed view to fade into it.
     constexpr float kClearing = 0.3f;
-    // How soft the view is by the time the scope is wholly raised, whatever the time taken.
-    constexpr float kRaiseSoftness = 0.7f;
+    constexpr float kCrossfade = 0.3f;
+    // How far raised the gun is from the frame the zoomed view fades out of is taken.
+    constexpr float kHeldFrom = 0.95f;
     // A field of view narrower than the aim's by this share is a scope's.
     constexpr float kZoomed = 1.05f;
 
     AimingOverhaul::PixelShader g_shader{"surroundings", g_surroundingsPixelShader};
+    AimingOverhaul::PixelShader g_alpha{"surroundings alpha", g_softAlphaPixelShader};
     AimingOverhaul::SoftCopy g_soft{"surroundings"};
+    // The screen as the last frame of the raise showed it, whether it is held, and seconds into its
+    // fade.
+    AimingOverhaul::PlainCopy g_held{"surroundings held"};
+    bool g_holding = false;
+    // Whether the held copy's alpha says where the gun was not.
+    bool g_heldMasked = false;
+    double g_faded = 0.0;
 
     // The world's hole in the depth: its sides, how much wider it is than the lens, as the glass
     // fringes, in a share and in pixels, and the depth around it, which the gun's squeezed depth
@@ -63,6 +75,58 @@ namespace {
         IDirect3DTexture9* soft = g_soft.Soften(device, source, kSoftness);
         AimingOverhaul::Release(source);
         return soft;
+    }
+
+    // Lays `soft` over `sharp`, `soften` x of the way, with alpha `soften` y, over the whole screen.
+    void Lay(IDirect3DDevice9* device, IDirect3DPixelShader9* shader, IDirect3DTexture9* soft,
+             IDirect3DTexture9* sharp, const float soften[4]) {
+        AimingOverhaul::ScreenDraw draw(device, 0, 2);
+        device->SetPixelShaderConstantF(1, soften, 1);
+        device->SetTexture(0, soft);
+        device->SetTexture(1, sharp);
+        draw.Linear(0);
+        draw.Linear(1);
+        draw.KeepAlpha();
+        device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+        device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+        device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+        device->SetPixelShader(shader);
+        draw.Quad(0.0f, 0.0f, static_cast<float>(AimingOverhaul::Frame::Width()),
+                  static_cast<float>(AimingOverhaul::Frame::Height()));
+    }
+
+    // Keeps the screen as it stands, for the zoomed view to fade out of, its alpha nought where the
+    // gun's black unshaded area is.
+    bool Hold(IDirect3DDevice9* device) {
+        IDirect3DSurface9* target = nullptr;
+        if (FAILED(device->GetRenderTarget(0, &target))) {
+            return false;
+        }
+        // A frame without the gun's depth cannot say where its black area is, so it is not held.
+        AimingOverhaul::WeaponDraws::Depth depth;
+        IDirect3DPixelShader9* alpha = g_alpha.Get(device);
+        IDirect3DTexture9* held = alpha != nullptr && AimingOverhaul::WeaponDraws::GunDepth(depth)
+                                      ? g_held.Take(device, target)
+                                      : nullptr;
+        AimingOverhaul::Release(target);
+        g_heldMasked = false;
+        IDirect3DSurface9* surface = nullptr;
+        if (held != nullptr && SUCCEEDED(held->GetSurfaceLevel(0, &surface))) {
+            AimingOverhaul::ScreenDraw draw(device, 0, 1);
+            D3DSURFACE_DESC desc = {};
+            surface->GetDesc(&desc);
+            const float texel[4] = {1.0f / static_cast<float>(depth.width), 1.0f / static_cast<float>(depth.height),
+                                    0.0f, 0.0f};
+            device->SetPixelShaderConstantF(0, texel, 1);
+            device->SetRenderTarget(0, surface);
+            device->SetTexture(1, depth.texture);
+            device->SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_ALPHA);
+            device->SetPixelShader(alpha);
+            draw.Quad(0.0f, 0.0f, static_cast<float>(desc.Width), static_cast<float>(desc.Height));
+            g_heldMasked = true;
+        }
+        AimingOverhaul::Release(surface);
+        return held != nullptr;
     }
 
     // Depth over the screen, all but a hole around where the lens takes its picture from.
@@ -105,7 +169,7 @@ void AimingOverhaul::Surroundings::OnGunDepth(IDirect3DDevice9* device) {
     if (g_hiddenFrame == frame || Shader(device) == nullptr) {
         return;
     }
-    if (const std::optional<Eyepiece::Opening> lens = Eyepiece::LastOpen()) {
+    if (const std::optional<Eyepiece::Opening> lens = Eyepiece::Planned()) {
         g_hiddenFrame = frame;
         HideOutside(device, *lens);
     }
@@ -123,18 +187,14 @@ void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
     // The lens draws its own picture over what is here from a copy taken before, so the whole screen
     // is covered; what the depth pass hid is covered even where the lens did not open this frame.
     const bool covered = Eyepiece::Opened() || g_hiddenFrame == Frame::Number();
+    const bool zoomed = AimingOverhaul::WeaponDraws::ZoomedFrame();
     const double now = Now();
     const float seconds = static_cast<float>(std::clamp(now - g_softenedAt, 0.0, 0.1));
     g_softenedAt = now;
-    const bool raised = covered || (Eyepiece::LensCarried() && Aim::Aiming());
-    g_softness = Approach(g_softness, raised ? 1.0f : 0.0f, seconds / (raised ? kSoftening : kClearing));
-    // As soft as the raise has come at least, so the half-size view the lens opens on is not told from
-    // the view before it.
-    if (Eyepiece::LensCarried()) {
-        g_softness = (std::max)(g_softness, kRaiseSoftness * Aim::Raised());
-    }
-    const float width = static_cast<float>(Frame::Width());
-    const float height = static_cast<float>(Frame::Height());
+    const bool aiming = Eyepiece::LensCarried() && Aim::Aiming();
+    const bool raised = covered || aiming;
+    g_softness = Approach(g_softness, raised ? 1.0f : 0.0f,
+                          seconds / (raised ? Tuning::Sights().scopeBlur : kClearing));
 
     IDirect3DTexture9* view = nullptr;
     IDirect3DTexture9* soft = nullptr;
@@ -145,36 +205,50 @@ void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
         shader = Shader(device);
         view = SecondView::Latest();
         soft = shader != nullptr ? Soften(device, view) : nullptr;
-    } else if (g_softness > 0.0f && (shader = g_shader.Get(device)) != nullptr) {
-        // The scope coming up or going down: the unzoomed world as drawn, softened by as much.
+    } else if (!zoomed && g_softness > 0.0f && (shader = g_shader.Get(device)) != nullptr) {
+        // The scope coming up or going down: the unzoomed world as drawn, softened by as much, from
+        // where the gun's black unshaded area is not.
         IDirect3DSurface9* target = nullptr;
         if (SUCCEEDED(device->GetRenderTarget(0, &target))) {
-            soft = g_soft.Soften(device, target, kSoftness);
+            // Without the gun's depth to keep its black unshaded area out, nothing is laid.
+            AimingOverhaul::WeaponDraws::Depth depth;
+            if (AimingOverhaul::WeaponDraws::GunDepth(depth)) {
+                soft = g_soft.SoftenAround(device, target, kSoftness, depth.texture);
+                soften[2] = 1.0f;
+                soften[3] = 1.0f;
+            }
             AimingOverhaul::Release(target);
         }
         view = soft;
         soften[0] = 1.0f;
         soften[1] = Ease(g_softness);
     }
-    if (shader == nullptr || view == nullptr) {
+    if (shader != nullptr && view != nullptr) {
+        Lay(device, shader, soft != nullptr ? soft : view, view, soften);
+    }
+    // The zoomed view takes over from the last frame of the raise by fading out of it, under the gun
+    // and the lens, from a picture already copied.
+    if (!covered) {
+        // Only a true raise frame near its end is held: a zoomed one is black outside the lens.
+        g_faded = 0.0;
+        g_holding = aiming && !zoomed && Aim::Raised() >= kHeldFrom && Hold(device);
         return;
     }
-
-    ScreenDraw draw(device, 0, 2);
-    device->SetPixelShaderConstantF(1, soften, 1);
-    device->SetTexture(0, soft != nullptr ? soft : view);
-    device->SetTexture(1, view);
-    draw.Linear(0);
-    draw.Linear(1);
-    draw.KeepAlpha();
-    device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
-    device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
-    device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
-    device->SetPixelShader(shader);
-    draw.Quad(0.0f, 0.0f, width, height);
+    IDirect3DPixelShader9* fade = g_holding ? g_shader.Get(device) : nullptr;
+    g_faded += seconds;
+    const float left = 1.0f - Through(g_faded, kCrossfade);
+    if (fade != nullptr && left > 0.0f) {
+        const float held[4] = {0.0f, left, g_heldMasked ? 1.0f : 0.0f, 0.0f};
+        Lay(device, fade, g_held.Texture(), g_held.Texture(), held);
+    } else {
+        g_holding = false;
+    }
 }
 
 void AimingOverhaul::Surroundings::ReleaseDeviceObjects() {
     g_shader.Release();
     g_soft.Release();
+    g_alpha.Release();
+    g_held.Release();
+    g_holding = false;
 }

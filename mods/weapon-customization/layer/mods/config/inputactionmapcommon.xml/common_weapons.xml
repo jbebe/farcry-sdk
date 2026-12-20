@@ -3,6 +3,7 @@
 	<Import actionmap="common_shoot_remap" optional="" />
 	<Import actionmap="common_iron_remap" optional="" />
 	<Import actionmap="common_reload_remap" optional="" />
+	<Import actionmap="common_fire_mode_remap" optional="" />
 	<!--Keyboard-->
 	<Binding input="kb:r" action="press" signal="reload" />
 	<Binding input="kb:r" action="release" signal="stop_reload_weapon_customization" />
@@ -18,6 +19,7 @@
 	<Binding input="mouse:lb" action="press" signal="startshooting" />
 	<Binding input="mouse:lb" action="release" signal="stopshooting" />
 	<Binding input="mouse:wheel" action="update" signal="cycleweapon" />
+	<Binding input="mouse:mb" action="press" signal="cycle_fire_mode" />
 	<!--Gamepad-->
 	<Binding input="pad:x" action="press" signal="reload" />
 	<Binding input="pad:x" action="release" signal="stop_reload_weapon_customization" />

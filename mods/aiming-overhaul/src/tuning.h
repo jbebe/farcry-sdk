@@ -1,4 +1,4 @@
-// How far forward of each weapon the eye is at the hip and down its sights and how its shots shake
+// How far each weapon is moved from the game's hold at the hip and down each sight and how its shots shake
 // the view, how much of the sway is left down the sights, and how dirt in the eye and being hit look,
 // kept in bin\aiming-overhaul.ini and edited in Aiming Overhaul's window in DevTools' overlay.
 #pragma once
@@ -27,19 +27,35 @@ struct Values {
     float kickBack = 0.0f;
     float kickWiden = 0.0f;
     float kickReturn = 0.18f;
-    // How far forward of the gun the eye is at the hip and down the iron sights, in metres, against
-    // the game's hold: the gun and arms move back as far.
-    float hipEyeAhead = 0.0f;
-    float aimEyeAhead = 0.0f;
+    // How far the arms and gun are moved from the game's own hold, in metres, toward the eye and up:
+    // at the hip, down the irons, down a holo on top of the irons', and the eye's place down a scope
+    // toward its lens.
+    float hipCloser = 0.0f;
+    float hipUp = 0.0f;
+    float ironsCloser = 0.0f;
+    float ironsUp = 0.0f;
+    float holoCloser = 0.0f;
+    float holoUp = 0.0f;
+    float scopeCloser = 0.0f;
 };
 
-// How much of the sway down the sights is left, standing and crouched, the same for every weapon.
-struct SightSway {
+// How much of the sway down the sights is left, standing and crouched, and how many times narrower
+// the view is down every sight than at the hip, the seconds the world around a scope's lens takes
+// to blur once it comes up, how much a scope held to the eye lags the look, and focusing down the iron sights: the view
+// narrowed to this many times the hip view's magnification over this many seconds, the edges this dark;
+// the same for every weapon.
+struct SightsLook {
     float standing = 0.5f;
     float crouched = 0.5f;
+    float zoom = 1.1f;
+    float scopeBlur = 1.2f;
+    float scopeInertia = 1.0f;
+    float focusZoom = 2.0f;
+    float focusTime = 2.0f;
+    float focusDarkness = 0.9f;
 };
 
-const SightSway& Sights();
+const SightsLook& Sights();
 
 // How dirt in the eye looks and how near a round has to land to throw it, the same for every
 // weapon.
@@ -87,6 +103,13 @@ struct HealthLook {
 
 const HealthLook& HealthPicture();
 
+// How much the gun dips with a crouch or a stand, in times a default size, the same for every weapon.
+struct MovingLook {
+    float stanceSway = 1.0f;
+};
+
+const MovingLook& Moving();
+
 // Takes the values of the weapon now in hand, by its name. Call each time the weapon changes.
 void Follow();
 
@@ -103,6 +126,13 @@ bool AtTheSide();
 
 // Reads bin\aiming-overhaul.ini over the defaults and writes it back complete.
 void Load();
+
+// The Sway setting's value the window's checkbox asked for since the last call: 1 on, 0 off, -1 none.
+// For the game thread, which applies it as the setting.
+int TakeSwayRequest();
+
+// Whether the game's idle weapon inspection is allowed, which the window switches for the session.
+bool IdleInspection();
 
 // The window's contents, for DevTools' overlay.
 void DrawWindow(void*);

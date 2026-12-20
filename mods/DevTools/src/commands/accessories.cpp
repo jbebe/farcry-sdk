@@ -4,7 +4,7 @@ namespace {
     // Weapon Customization's dealer items.
     constexpr const char* kItems[] = {
         "nato suppressor", "soviet suppressor", "nato holo sight",   "soviet holo sight",
-        "nato laser",      "soviet laser",      "nato scope mount", "soviet scope mount",
+        "nato laser",      "soviet laser",      "nato scope mount",
     };
 }
 

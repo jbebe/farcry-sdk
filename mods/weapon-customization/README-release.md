@@ -6,7 +6,7 @@ unfolded stocks. Work in progress; nothing here is released yet.
 - **No key of its own.** Hold reload for a second to change the fire mode of the gun in hand; press use
   with nothing in reach to open the accessory selector, whose keys the game's hint names at the top of
   the screen.
-- **Bought from the arms dealer.** The suppressor, holo sight, laser and scope mount are on the shop's
+- **Bought from the arms dealer.** The suppressor, holo sight, laser and (NATO guns only) scope mount are on the shop's
   Equipment tab, each once for the Soviet guns and once for the NATO ones. Fire modes, iron sights and
   a gun's own scope are free.
 

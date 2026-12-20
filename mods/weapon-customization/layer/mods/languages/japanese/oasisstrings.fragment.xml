@@ -1,4 +1,7 @@
 <oasisstrings>
+  <section name="Actions">
+    <string enum="fire_mode" value="発射モード" />
+  </section>
   <section name="Tutorial">
     <string enum="WC_KEYS_123" value="キー1：サイレンサー   キー2：レーザー   キー3：照準器" />
     <string enum="WC_KEYS_23" value="キー2：レーザー   キー3：照準器" />
@@ -15,7 +18,6 @@
     <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="NATO製ホロサイト" />
     <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="ソ連製レーザー" />
     <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="NATO製レーザー" />
-    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="ソ連製スコープマウント" />
     <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="NATO製スコープマウント" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="アクセサリー" />
   </section>

@@ -604,6 +604,5 @@
             <Item category="equipment" subcategory="accessory" name="nato holo sight" nameOasis="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" descriptionOasis="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" availability="1" needsUnlock="0" cost="10" bonus="none" unlockUpgrade="0" icon="i_"/>
             <Item category="equipment" subcategory="accessory" name="soviet laser" nameOasis="WEAPONBAZAAR_SOVIET_LASER_NAME" descriptionOasis="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" availability="1" needsUnlock="0" cost="7" bonus="none" unlockUpgrade="0" icon="i_"/>
             <Item category="equipment" subcategory="accessory" name="nato laser" nameOasis="WEAPONBAZAAR_NATO_LASER_NAME" descriptionOasis="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" availability="1" needsUnlock="0" cost="7" bonus="none" unlockUpgrade="0" icon="i_"/>
-            <Item category="equipment" subcategory="accessory" name="soviet scope mount" nameOasis="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" descriptionOasis="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" availability="1" needsUnlock="0" cost="15" bonus="none" unlockUpgrade="0" icon="i_"/>
             <Item category="equipment" subcategory="accessory" name="nato scope mount" nameOasis="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" descriptionOasis="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" availability="2" needsUnlock="0" cost="15" bonus="none" unlockUpgrade="0" icon="i_"/>
 		</WeaponBazaar>

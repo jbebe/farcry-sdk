@@ -8,6 +8,9 @@ float4 Double : register(c0);
 // corner; z: how dark the whole view.
 float4 Dark : register(c1);
 
+// x: how dark focusing makes the edges; y: how far out from the middle they start, as in Dark.
+float4 Focus : register(c2);
+
 // A copy of the frame.
 sampler2D Frame : register(s0);
 
@@ -24,7 +27,8 @@ float4 HitPS(float2 uv : TEXCOORD0) : COLOR0 {
     // edges; 2^-1/4 brings a corner's 2^1/4 down to one.
     float2 d2 = (uv - 0.5f) * (uv - 0.5f) * 4.0f;
     float r = sqrt(sqrt(dot(d2, d2))) * 0.8408964f;
-    float seen = (1.0f - Darkened(r, Dark.x, Dark.y)) * (1.0f - Dark.z);
+    float seen = (1.0f - Darkened(r, Dark.x, Dark.y)) * (1.0f - Darkened(r, Focus.x, Focus.y)) *
+                 (1.0f - Dark.z);
     float3 second = tex2D(Frame, uv - Double.xy).rgb;
     return float4(second * Double.z * seen, 1.0f - (1.0f - Double.z) * seen);
 }

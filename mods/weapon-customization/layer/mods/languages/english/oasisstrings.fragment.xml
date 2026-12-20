@@ -1,4 +1,7 @@
 <oasisstrings>
+  <section name="Actions">
+    <string enum="fire_mode" value="Fire mode" />
+  </section>
   <section name="Tutorial">
     <string enum="WC_KEYS_123" value="Key 1: suppressor   Key 2: laser   Key 3: optics" />
     <string enum="WC_KEYS_23" value="Key 2: laser   Key 3: optics" />
@@ -15,7 +18,6 @@
     <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="NATO Holo Sight" />
     <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Soviet Laser" />
     <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="NATO Laser" />
-    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Soviet Scope Mount" />
     <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="NATO Scope Mount" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Accessory" />
   </section>

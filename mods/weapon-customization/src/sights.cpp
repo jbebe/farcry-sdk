@@ -2,6 +2,7 @@
 #include "sights.h"
 
 #include "engine/aim.h"
+#include "engine/player.h"
 #include "fcse_api.h"
 #include "gun_types.h"
 #include "parts.h"
@@ -32,31 +33,23 @@ namespace {
     constexpr const char* kSightKeys[] = {
         "HoldBreath",   "Holo",       "HoloWindow.X", "HoloWindow.Y", "HoloWindow.Z",  "HoloWindow.HalfWidth",
         "HoloWindow.HalfHeight",      "ScopeReticle", "ScopeReticleLit", "ScopeOcularX", "ScopeOcularY",
-        "ScopeOcularZ", "ScopeOcularRadius",          "SightPitch",   "ScopeFree",
+        "ScopeOcularZ", "ScopeOcularRadius",          "SightPitch",   "SightYaw",   "ScopeFree",
     };
     constexpr const char* kLaserKeys[] = {"Laser", "LaserGreen", "LaserX", "LaserY", "LaserZ"};
 
-    // The tilt in degrees of a gun's iron sights, for the guns whose sights sit on a tilted line.
+    // The tilt and the turn, in degrees, of a gun's iron sights, for the guns whose sights sit on a line off the view.
     constexpr const char* kIronsPitch = "WeaponCustomization.IronsPitch";
+    constexpr const char* kIronsYaw = "WeaponCustomization.IronsYaw";
 
     // The holographic sight's reticle by bloc, Nato's red and Soviet's green, images under bin\plugins.
     constexpr const char* kHoloReticle[] = {"aiming-overhaul\\reticles\\red-dot.png",
                                             "weapon-customization\\reticles\\green-dot.png"};
 
-    // A scope borrowed from another gun: its reticle as Aiming Overhaul's data gives it to that gun,
-    // whether it is lit, and the archetype whose field of view it is aimed with. The lens is where the
-    // host's own data puts it.
-    struct Borrowed {
-        const char* reticle;
-        bool lit;
-        const char* archetype;
-    };
-    constexpr Borrowed kAr16Scope = {"aiming-overhaul\\reticles\\holosight.png", true, "weapons.Primary.M16"};
-    constexpr Borrowed kPsoScope = {"aiming-overhaul\\reticles\\pso.png", false, "weapons.Primary.Dragunov"};
-
-    const Borrowed* BorrowedFor(Sight sight) {
-        return sight == Sight::Ar16Scope ? &kAr16Scope : sight == Sight::PsoScope ? &kPsoScope : nullptr;
-    }
+    // The AR-16's scope borrowed by another gun: its lit reticle as Aiming Overhaul's data gives it to the
+    // AR-16, and the archetype whose field of view it is aimed with. The lens is where the host's own data
+    // puts it.
+    constexpr const char* kAr16Reticle = "aiming-overhaul\\reticles\\holosight.png";
+    constexpr const char* kAr16Archetype = "weapons.Primary.M16";
 
     // The eye's offset from the stock aim down the irons or the holo.
     struct EyeOffset {
@@ -64,10 +57,31 @@ namespace {
         float rise;
     };
 
-    // The eye's offset and the field of view the sight is aimed with, 0 for the gun's own, set when the sight is.
+    // A value the mod holds on the player's sights in place of the gun's own: `value` is set every frame
+    // while it is above 0, and once it is 0 again the gun's own is put back, once.
+    struct Forced {
+        float value = 0.0f;
+        bool set = false;
+
+        template <class Own, class Put>
+        void Follow(Own own, Put put) {
+            if (value > 0.0f) {
+                put(value);
+                set = true;
+            } else if (set) {
+                set = false;
+                if (const float gun = own(); gun > 0.0f) {
+                    put(gun);
+                }
+            }
+        }
+    };
+
+    // The eye's offset, the field of view the sight is aimed with and the raise time of the irons of a gun whose
+    // own sight is a scope's; 0 for the gun's own, set when the sight is.
     EyeOffset g_eye = {0.0f, 0.0f};
-    float g_fov = 0.0f;
-    bool g_fovForced = false;
+    Forced g_fov;
+    Forced g_raise;
 
     const FCSE_EntityDataAPI* Data() { return FCSE::ApiPointer()->EntityData; }
 
@@ -100,10 +114,14 @@ namespace {
         }
     }
 
-    void SetIronsPitch(void* entity) {
+    void SetIronsAngles(void* entity) {
         const float pitch = Float(entity, kIronsPitch);
         if (pitch != 0.0f) {
             Data()->SetFloat(entity, AimingKey("SightPitch").c_str(), pitch);
+        }
+        const float yaw = Float(entity, kIronsYaw);
+        if (yaw != 0.0f) {
+            Data()->SetFloat(entity, AimingKey("SightYaw").c_str(), yaw);
         }
     }
 
@@ -126,7 +144,7 @@ namespace {
         switch (sight) {
         case Sight::Irons:
             Data()->SetInt(entity, "AimingOverhaul.HoldBreath", 0);
-            SetIronsPitch(entity);
+            SetIronsAngles(entity);
             break;
         case Sight::Holo:
             Data()->SetInt(entity, "AimingOverhaul.HoldBreath", 0);
@@ -137,19 +155,14 @@ namespace {
             Data()->SetInt(entity, "AimingOverhaul.ScopeReticleLit", 1);
             break;
         case Sight::Ar16Scope:
-        case Sight::PsoScope: {
-            const Borrowed& scope = *BorrowedFor(sight);
-            Data()->SetString(entity, "AimingOverhaul.ScopeReticle", scope.reticle);
-            Data()->SetInt(entity, "AimingOverhaul.ScopeReticleLit", scope.lit ? 1 : 0);
+            Data()->SetString(entity, "AimingOverhaul.ScopeReticle", kAr16Reticle);
+            Data()->SetInt(entity, "AimingOverhaul.ScopeReticleLit", 1);
             for (const char* part : kOcularParts) {
                 CopyFloat(entity, std::string("ScopeOcular") + part);
             }
             // The AR-16's scope on another gun keeps that gun's own movement.
-            if (sight == Sight::Ar16Scope) {
-                Data()->SetInt(entity, "AimingOverhaul.ScopeFree", 1);
-            }
+            Data()->SetInt(entity, "AimingOverhaul.ScopeFree", 1);
             break;
-        }
         case Sight::OwnScope:
             break;
         }
@@ -170,8 +183,8 @@ namespace {
 
     // The archetype whose field of view `sight` is aimed with, or null for the gun's own.
     const char* FovDonor(const GunTypes::GunType& type, Sight sight) {
-        if (const Borrowed* scope = BorrowedFor(sight)) {
-            return scope->archetype;
+        if (sight == Sight::Ar16Scope) {
+            return kAr16Archetype;
         }
         return sight == Sight::OwnScope ? nullptr : type.fovDonor;
     }
@@ -191,15 +204,24 @@ void Apply(void* weapon) {
         SetKeys(entity, sight, type->bloc);
         g_eye = {sight == Sight::Irons ? Float(entity, kIronsRight) : 0.0f, RiseFor(entity, sight)};
         if (!GunTypes::IsScope(sight)) {
+            const bool irons = sight == Sight::Irons;
             SightsWindow::Publish(*type, sight, g_eye.right, g_eye.rise, Float(entity, kIronsUp),
-                                  sight == Sight::Irons ? Float(entity, kIronsPitch) : 0.0f);
+                                  irons ? Float(entity, kIronsPitch) : 0.0f,
+                                  irons ? Float(entity, kIronsYaw) : 0.0f);
         }
         const char* donor = FovDonor(*type, sight);
-        g_fov = donor != nullptr ? Aim::FieldOfView(donor) : 0.0f;
+        g_fov.value = donor != nullptr ? Aim::FieldOfView(donor) : 0.0f;
+        g_raise.value =
+            sight == Sight::Irons && type->raiseDonor != nullptr ? Aim::TransitionTime(type->raiseDonor) : 0.0f;
     }
     SetLaser(entity, Setup::LaserOn(*type), type->bloc);
     Parts::Reapply(weapon);
     FCSE::ApiPointer()->Send("AimingOverhaul.GunChanged", nullptr, 0);
+}
+
+void Forget() {
+    g_fov = Forced();
+    g_raise = Forced();
 }
 
 void Follow(void* weapon) {
@@ -216,14 +238,12 @@ void Follow(void* weapon) {
         SightsWindow::Follow(Data()->EntityOf(weapon), eye.right, eye.rise);
         Aim::SetEye(weapon, eye.right, eye.rise);
     }
-    if (g_fov > 0.0f) {
-        Aim::SetSightsFieldOfView(g_fov);
-        g_fovForced = true;
-    } else if (g_fovForced) {
-        g_fovForced = false;
-        if (const float own = Aim::FieldOfView(weapon); own > 0.0f) {
-            Aim::SetSightsFieldOfView(own);
-        }
+    // Every frame, as the engine sets both only when the gun is drawn.
+    if (uint8_t* pawnData = Player::PawnData()) {
+        g_fov.Follow([&] { return Aim::FieldOfView(weapon); },
+                     [&](float radians) { Aim::SetSightsFieldOfView(pawnData, radians); });
+        g_raise.Follow([&] { return Aim::TransitionTime(weapon); },
+                       [&](float seconds) { Aim::SetSightsTransitionTime(pawnData, seconds); });
     }
 }
 

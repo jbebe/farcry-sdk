@@ -214,7 +214,7 @@ namespace {
 
 void AimingOverhaul::Blur::OnGunPass(const Frame::Pass& pass, const WeaponDraws::Depth& depth) {
     const bool lens = WeaponDraws::ZoomedFrame();
-    const float settled = !g_enabled ? 0.0f : lens ? Aim::Scoped() : Aim::Settled();
+    const float settled = !g_enabled ? 0.0f : lens ? Aim::Scoped() : Aim::Raised();
     if (settled <= 0.0f) {
         return;
     }

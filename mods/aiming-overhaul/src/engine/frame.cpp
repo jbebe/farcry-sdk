@@ -3,6 +3,7 @@
 #include "engine/com.h"
 #include "engine/engine_device.h"
 #include "engine/memory.h"
+#include "fcse_api.h"
 
 #include <algorithm>
 #include <array>
@@ -24,7 +25,7 @@ namespace {
 
     AimingOverhaul::Frame::PassFn g_onScenePass = nullptr;
     // The composite's callbacks, in the order they run.
-    std::array<AimingOverhaul::Frame::CompositeFn, 5> g_onComposites = {};
+    std::array<AimingOverhaul::Frame::CompositeFn, 8> g_onComposites = {};
     size_t g_composites = 0;
 
     // The viewport provider's registers the world camera is read from.
@@ -135,6 +136,8 @@ bool AimingOverhaul::Frame::Install(PassFn onScenePass, CompositeFn onComposite)
 void AimingOverhaul::Frame::AddComposite(CompositeFn onComposite) {
     if (g_composites < g_onComposites.size()) {
         g_onComposites[g_composites++] = onComposite;
+    } else {
+        FCSE::ApiPointer()->Log("frame: the composite list is full, so a screen layer is not drawn");
     }
 }
 

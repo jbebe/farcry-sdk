@@ -12,4 +12,7 @@ void Apply(void* weapon);
 // when it equips and the eye and scope flag when the gun's state is made again.
 void Follow(void* weapon);
 
+// Drops the field of view and raise time held for the gun that was in hand, as a world unloads.
+void Forget();
+
 }

@@ -1,4 +1,7 @@
 <oasisstrings>
+  <section name="Actions">
+    <string enum="fire_mode" value="Mode de tir" />
+  </section>
   <section name="Tutorial">
     <string enum="WC_KEYS_123" value="Touche 1 : silencieux   Touche 2 : laser   Touche 3 : optique" />
     <string enum="WC_KEYS_23" value="Touche 2 : laser   Touche 3 : optique" />
@@ -15,7 +18,6 @@
     <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Viseur holographique OTAN" />
     <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Laser soviétique" />
     <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Laser OTAN" />
-    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Support d'optique soviétique" />
     <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Support d'optique OTAN" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Accessoire" />
   </section>

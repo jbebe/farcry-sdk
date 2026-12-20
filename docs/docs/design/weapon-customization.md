@@ -114,6 +114,21 @@ rules, as its makers would have added them):
   bought for its kind, as a manual works on every gun of its type.
 - **Use with nothing to change does nothing**, as stock; the hint names only the keys bought or free.
 
+Dated 2026-12-18, the AK-47's scope:
+
+- **The AK-47 takes no scope** (the user: "just drop the pso, we dont need the m16 scope"): its sights are
+  the irons and the holo, the Dragunov's PSO-1 on a side rail is gone and the AR-16's scope is not put in
+  its place. The shop's Soviet scope mount goes with it, seven items left; the Dragunov keeps its own PSO.
+  This replaces the AK's PSO-1 above.
+
+Dated 2026-12-19, the rebuilt models:
+
+- **The five rebuilt models (SPAS-12, AR-16, Dragunov, M1903, AK-47) replace the game's own model in place**
+  (the user: "1. a", "we need to keep the game's loaded size small, not the mod's zip. technically we need
+  to keep both small"), so one model per gun is ever loaded. This replaces the rule that every gun but the
+  player's draws the stock model: a soldier's, dropped, shop or pickup gun now shows the user's mesh edits
+  (the AK-47's lower sight tops, the Dragunov's raised leaf), and nothing else of the mod.
+
 Dated 2026-12-15, the fire mode seen and the sidearms' pose:
 
 - **The weapon panel's bullet icon shows how the weapon fires**, on every weapon: the stock four bullets

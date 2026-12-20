@@ -149,7 +149,7 @@ AimingOverhaul::Aim::Offset AimingOverhaul::Sway::Drift(float seconds) {
         return {};
     }
     const float racing = Heart::Racing();
-    const Tuning::SightSway& sights = Tuning::Sights();
+    const Tuning::SightsLook& sights = Tuning::Sights();
     const float steady = Stance::Sway(sights.standing, sights.crouched);
     const float front = Stance::Sway(kStandingFront * sights.standing, sights.crouched);
     g_front = steady > 0.0f ? front / steady : 1.0f;
@@ -173,4 +173,8 @@ AimingOverhaul::Look::Angles AimingOverhaul::Sway::Wander() {
 
 void AimingOverhaul::Sway::SetEnabled(bool enabled) {
     g_enabled = enabled;
+}
+
+bool AimingOverhaul::Sway::Enabled() {
+    return g_enabled;
 }

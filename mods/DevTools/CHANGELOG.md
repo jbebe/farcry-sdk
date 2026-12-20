@@ -10,7 +10,7 @@ Notable changes to DevTools, loosely following
   in the world at every bullet hit for four seconds, red for the player's and blue for anyone
   else's, hidden behind walls; the remote command `impacts` lists them.
 - **Buy all accessories**: a button on the Armory tab, and the remote command `buyaccessories`, that
-  mark Weapon Customization's eight arms-dealer accessories bought in the current save without
+  mark Weapon Customization's seven arms-dealer accessories bought in the current save without
   diamonds, so every gun offers all it takes. They stay bought in that save.
 - **A guard post on the test range**: an ammo marker with four placed soldiers and their guard
   points at (416, 160), and a Range tab button that puts you in front of it. The soldiers stand on

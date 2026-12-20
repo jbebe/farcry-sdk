@@ -96,6 +96,31 @@ namespace {
     constexpr int kQuality = 5;
     constexpr float kSmallestObject = 0.5f;
 
+    // The reflection's objects collector, at the test of a near model's list: `cmp [near list], 0`,
+    // whose zero takes the collector on to the next object. And where that goes, found from the jump
+    // after it, and whether the second view is being drawn.
+    FCSE::Relocation<uint8_t*> g_nearTest{FCSE::Pattern(
+        "F6 47 4C 02 74 ?? 83 7C 24 60 00 0F 84 ?? ?? ?? ?? 80 7C 24 12 00")};
+    constexpr size_t kNearCompare = 6;
+    constexpr size_t kNearJump = 11;
+    uintptr_t g_nextObject = 0;
+    bool g_drawing = false;
+
+    // Holds g_drawing up while the second view is collected and drawn.
+    struct Drawing {
+        Drawing() { g_drawing = true; }
+        ~Drawing() { g_drawing = false; }
+    };
+
+    // The second view has no first-person gun or arms, which the main pass draws sharp in their own
+    // place: a near model is left uncollected, as when the list is nought, which the sort at the end
+    // of the call still finds valid.
+    void SkipNearModel(FCSE_MidHookContext* ctx) {
+        if (g_drawing) {
+            ctx->eip = g_nextObject;
+        }
+    }
+
     AimingOverhaul::SecondView::WantFn g_want = nullptr;
     alignas(16) uint8_t g_view[kViewSize];
     alignas(16) uint8_t g_component[kComponentSize];
@@ -172,12 +197,15 @@ namespace {
         Field<int>(config, kTargetHeight) = height;
         Field<int>(config, kTargetSamples) = 0;
 
-        g_query(renderer, nullptr, g_view, viewport, killScale);
-        const uint32_t* states = &Field<uint32_t>(scene, kRenderStates);
-        g_render(renderer, nullptr, g_view, Field<uint32_t>(frame, kEntityIndex),
-                 Field<uint32_t>(frame, kEntitySerial), viewport, g_component, lodScale, killScale,
-                 Field<float>(frame, kDetailScale), Field<float>(stack, kEffect), states[0],
-                 states[1], states[2], states[3], reinterpret_cast<void*>(ctx->esi));
+        {
+            const Drawing drawing;
+            g_query(renderer, nullptr, g_view, viewport, killScale);
+            const uint32_t* states = &Field<uint32_t>(scene, kRenderStates);
+            g_render(renderer, nullptr, g_view, Field<uint32_t>(frame, kEntityIndex),
+                     Field<uint32_t>(frame, kEntitySerial), viewport, g_component, lodScale, killScale,
+                     Field<float>(frame, kDetailScale), Field<float>(stack, kEffect), states[0],
+                     states[1], states[2], states[3], reinterpret_cast<void*>(ctx->esi));
+        }
         if (Copy(renderer)) {
             g_drawnFrame = AimingOverhaul::Frame::Number();
         }
@@ -210,6 +238,16 @@ bool AimingOverhaul::SecondView::Install(WantFn want) {
         return false;
     }
     g_want = want;
+    if (g_nearTest) {
+        const uint8_t* jump = g_nearTest.get() + kNearJump;
+        g_nextObject = reinterpret_cast<uintptr_t>(jump + 6) + *reinterpret_cast<const int32_t*>(jump + 2);
+        if (!api->MidHook(g_nearTest.get() + kNearCompare, &SkipNearModel)) {
+            g_nextObject = 0;
+        }
+    }
+    if (g_nextObject == 0) {
+        api->Log("second view: the first-person gun cannot be kept out of it, so it shows behind the lens");
+    }
     return api->MidHook(g_reflectionDrawn.get() + kAfterCall, &OnReflectionDrawn);
 }
 

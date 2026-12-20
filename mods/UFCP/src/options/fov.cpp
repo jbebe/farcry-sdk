@@ -23,7 +23,7 @@
 #include "fcse_api.h"
 
 #include "engine/memory_probe.h"
-#include "engine/render_profile.h"
+#include "dunia/render.h"
 
 #include <windows.h>
 
@@ -200,22 +200,9 @@ namespace {
         return kind;
     }
 
-    // The engine's own widescreen stretch factor.
-    constexpr float kWidescreenStretch = 0.75f;
-
-    // WidescreenFOV, a dword flag in the render profile, which render_profile.cpp's anchor tests.
-    constexpr ptrdiff_t kProfileWidescreenFov = 0x40;
-
     // How far the game widens a half-angle tangent on this screen, outside a computer's zoom.
-    // Widened when the profile cannot be read, that being the setting's default.
     float WidescreenScale(float aspect) {
-        const uint8_t* profile = UFCP::RenderProfile();
-        if (profile != nullptr &&
-            *reinterpret_cast<const uint32_t*>(profile + kProfileWidescreenFov) == 0) {
-            return 1.0f;
-        }
-
-        return kWidescreenStretch * aspect;
+        return Dunia::RenderProfile::Stretched() ? Dunia::RenderProfile::kWidescreenStretch * aspect : 1.0f;
     }
 
     // tan(FOV / 2) for the game's own 75 degrees.

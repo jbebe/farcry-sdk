@@ -20,10 +20,6 @@ bool SightsUp();
 // The gun in hand, a CWeapon, or null for empty hands or a world not loaded.
 uint8_t* GunInHand();
 
-// Whether the player's interaction monitor holds something to use. A monitor that cannot be found is
-// logged once and counts as something in reach.
-bool SomethingInReach();
-
 // Whether `weapon`, a CWeapon, is jammed.
 bool Jammed(const void* weapon);
 

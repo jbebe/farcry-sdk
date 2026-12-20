@@ -37,6 +37,12 @@ inline float Approach(float value, float target, float step) {
     return target > value ? (std::min)(value + step, target) : (std::max)(value - step, target);
 }
 
+// The share of the way to a target one frame at 60 frames a second covers at `perFrame`, for a frame of
+// `seconds`: the same speed at any frame rate.
+inline float PerFrameShare(float perFrame, double seconds) {
+    return 1.0f - std::pow(1.0f - perFrame, static_cast<float>(seconds * 60.0));
+}
+
 // `value` moved toward `target` as a lag of `lag` seconds would over `seconds`.
 inline float Follow(float value, float target, float seconds, float lag) {
     return value + (target - value) * (1.0f - std::exp(-seconds / lag));

@@ -134,7 +134,8 @@ uint8_t* AimingOverhaul::Skeleton::Of(uint8_t* pawn, bool repose) {
 }
 
 uint32_t AimingOverhaul::Skeleton::Count(uint8_t* skeleton) {
-    return Field<uint32_t>(skeleton, kBoneCount);
+    // A skeleton torn down or still being built has no bones to read.
+    return Field<uint8_t*>(skeleton, kBones) != nullptr ? Field<uint32_t>(skeleton, kBoneCount) : 0;
 }
 
 AimingOverhaul::Skeleton::Bone AimingOverhaul::Skeleton::At(uint8_t* skeleton, uint32_t index) {

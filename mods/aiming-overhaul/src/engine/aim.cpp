@@ -5,10 +5,14 @@
 
 #include "dunia/inventory.h"
 #include "dunia/player.h"
+#include "dunia/render.h"
 #include "ease.h"
 #include "engine/entity_name.h"
+#include "engine/frame.h"
 #include "engine/memory.h"
 #include "engine/pawn.h"
+#include "breath.h"
+#include "tuning.h"
 #include "fcse_api.h"
 
 #include <algorithm>
@@ -79,29 +83,21 @@ namespace {
 
     // Seconds to settle into the sights, and to let go of them.
     constexpr float kSettle = 0.4f;
-    // Seconds for the turn rate to follow the look. Faster than this in a frame is a cut, not a
-    // turn.
-    constexpr float kTurnSmoothing = 0.3f;
+    // The fastest turn, in radians a second; faster in a frame is a cut, not a turn.
     constexpr float kFastestTurn = 10.0f;
-
-    // The scope's far end swings against the turn. Turns slower than kSlowTurn radians a second
-    // hardly move it; past that it moves kSwingPerTurn lens radii per radian a second, and
-    // kMostSwing at most.
-    constexpr float kSlowTurn = 0.03f;
-    constexpr float kSwingPerTurn = 3.0f;
-    constexpr float kMostSwing = 0.7f;
 
     AimingOverhaul::Aim::FrameFn g_frame = nullptr;
     AimingOverhaul::Aim::FollowWeaponFn g_followWeapon = nullptr;
     AimingOverhaul::Aim::PlacedFn g_placed = nullptr;
-    // Every gun's aimed field of view, 74 degrees across a 16:9 screen, as a vertical scale, so a
-    // scope's lens fills the same share of the screen's height on any screen.
-    constexpr float kAimScaleY = 2.3592f;
+    // The aimed vertical scale until the screen's constant is read: 74 degrees across a 16:9 screen.
+    constexpr float kFallbackScaleY = 2.3592f;
     // The share of the raise by which the view is at the aim's field of view: the engine's weight
     // jumps to one from about 0.85 as a scope's sight picture comes up.
     constexpr float kAimedAt = 0.85f;
     std::atomic<bool> g_zoomAtOnce{true};
-    std::atomic<float> g_unaimedScale{0.0f};
+    // AimScaleY for the camera's unaimed angle, worked out once a frame; nought until there is one.
+    std::atomic<float> g_scaleY{0.0f};
+
     std::atomic<float> g_raised{0.0f};
     std::atomic<bool> g_ironsightZoom{true};
     // Whether the gun's iron-sight flag started the iron-sight field of view under way.
@@ -116,6 +112,8 @@ namespace {
     std::atomic<float> g_magnification{1.0f};
     std::atomic<float> g_fov{1.0f};
     std::atomic<uint8_t*> g_playerPawn{nullptr};
+    // The unit direction the camera was last placed looking, in the world.
+    float g_cameraForward[3] = {0.0f, 1.0f, 0.0f};
 
     // The equipped weapon as last seen, its name, how many times it has changed, and whether the
     // engine never shows its scope's sight picture.
@@ -152,10 +150,6 @@ namespace {
     uint8_t* g_lookPawn = nullptr;
     float g_lastPitch = 0.0f;
     float g_lastYaw = 0.0f;
-    float g_turnRight = 0.0f;
-    float g_turnUp = 0.0f;
-    std::atomic<float> g_turnedRight{0.0f};
-    std::atomic<float> g_turnedUp{0.0f};
     AimingOverhaul::Aim::Turning g_turning = {};
 
     // Notes the equipped weapon's name each time it changes.
@@ -178,7 +172,7 @@ namespace {
                              : Field<uint8_t>(weapon, kScopeShown) != 0;
     }
 
-    // How fast the look turns, smoothed over kTurnSmoothing seconds.
+    // How fast the look turns.
     void FollowLook(uint8_t* pawn, uint8_t* data, float seconds) {
         const float pitch = Field<float>(data, kEffectivePitch);
         const float yaw = Field<float>(data, kEffectiveYaw);
@@ -196,11 +190,6 @@ namespace {
         g_lastPitch = pitch;
         g_lastYaw = yaw;
         g_turning = {right, up};
-
-        g_turnRight = AimingOverhaul::Follow(g_turnRight, right, seconds, kTurnSmoothing);
-        g_turnUp = AimingOverhaul::Follow(g_turnUp, up, seconds, kTurnSmoothing);
-        g_turnedRight = g_turnRight;
-        g_turnedUp = g_turnUp;
     }
 
     void __fastcall UpdateCameraOffsetDetour(uint8_t* camera, void* unused, float seconds,
@@ -242,9 +231,9 @@ namespace {
         g_addedTo = camera;
     }
 
-    // The field of view worked out again: every gun's sights ease the view to the one aim's field of
-    // view, or keep it unaimed where the iron-sight zoom is switched off, and a scope's magnification
-    // is wholly in while its sight picture is up and wholly out while it is not.
+    // The field of view worked out again: every gun's sights ease the view to the unaimed view narrowed
+    // by one factor, or keep it unaimed where the iron-sight zoom is switched off, and a scope's
+    // magnification is wholly in while its sight picture is up and wholly out while it is not.
     void Rezoom(uint8_t* camera, uint8_t* pawn) {
         uint8_t* data = AimingOverhaul::Pawn::Data(pawn);
         uint8_t* weapon = g_equippedWeapon(data + kInventory);
@@ -269,11 +258,12 @@ namespace {
         }
         float fov = base;
         fov += (Field<float>(data, kOtherFov) - fov) * Field<float>(data, kOtherWeight);
-        const float unaimed = g_unaimedScale;
-        if ((scope || g_ironsightZoom) && unaimed > 0.0f) {
+        // Focusing down the iron sights narrows the view further.
+        const float focus = scope ? 1.0f : AimingOverhaul::Breath::FocusMagnification();
+        if (scope || g_ironsightZoom) {
             // The scale on screen goes as one over the tangent of half the angle, whichever way the
             // engine fits the angle to a wide screen.
-            const float view = 2.0f * std::atan(std::tan(0.5f * fov) * unaimed / AimingOverhaul::Aim::AimScaleY());
+            const float view = 2.0f * std::atan(std::tan(0.5f * fov) / (AimingOverhaul::Tuning::Sights().zoom * focus));
             fov += (view - fov) * raised;
         }
         if (scope && SightPictureUp(weapon, data)) {
@@ -282,12 +272,26 @@ namespace {
         Field<float>(camera, kFov) = fov + Field<float>(camera, kFovNoise);
     }
 
+    // The aim's vertical projection scale for the base field of view `base`: the screen's constant,
+    // the projection's vertical scale times the tangent of half the angle, over that tangent, times the
+    // aim's zoom. The constant is the engine's stretch with WidescreenFOV set, the aspect without it.
+    float ScaleYFor(float base) {
+        const float aspect = static_cast<float>(AimingOverhaul::Frame::Width()) /
+                             static_cast<float>(AimingOverhaul::Frame::Height());
+        const float constant = Dunia::RenderProfile::Stretched() || !(aspect > 0.0f)
+                                   ? 1.0f / Dunia::RenderProfile::kWidescreenStretch
+                                   : aspect;
+        return constant / std::tan(0.5f * base) * AimingOverhaul::Tuning::Sights().zoom;
+    }
+
     // The engine works the field of view out afresh each frame, so it is widened afresh too.
     void __fastcall UpdateFovDetour(uint8_t* camera, void* unused, uint8_t* pawn, float seconds) {
         g_originalUpdateFov(camera, unused, pawn, seconds);
         if (camera != g_playerCamera()) {
             return;
         }
+        const float base = Field<float>(camera, kBaseFov);
+        g_scaleY = base > 0.0f ? ScaleYFor(base) : 0.0f;
         Rezoom(camera, pawn);
         Field<float>(camera, kFov) *= 1.0f + g_widened;
         g_fov = Field<float>(camera, kFov);
@@ -309,6 +313,7 @@ namespace {
             const float yaw = Field<float>(scene, kSceneYaw);
             const float level = std::cos(pitch);
             const float forward[3] = {-std::sin(yaw) * level, std::cos(yaw) * level, std::sin(pitch)};
+            std::copy(forward, forward + 3, g_cameraForward);
             g_placed(g_eye, forward);
         }
     }
@@ -343,12 +348,8 @@ void AimingOverhaul::Aim::SetZoomAtOnce(bool atOnce) {
     g_zoomAtOnce = atOnce;
 }
 
-void AimingOverhaul::Aim::SetUnaimedScale(float scaleY) {
-    g_unaimedScale = scaleY;
-}
-
 float AimingOverhaul::Aim::AimScaleY() {
-    return (std::max)(kAimScaleY, g_unaimedScale.load());
+    return g_scaleY > 0.0f ? g_scaleY.load() : kFallbackScaleY;
 }
 
 float AimingOverhaul::Aim::Raised() {
@@ -404,18 +405,6 @@ AimingOverhaul::Aim::Turning AimingOverhaul::Aim::Turned() {
     return g_turning;
 }
 
-AimingOverhaul::Aim::Swing AimingOverhaul::Aim::ScopeSwing() {
-    const float right = g_turnedRight;
-    const float up = g_turnedUp;
-    const float speed = std::hypot(right, up);
-    if (speed <= 0.0f) {
-        return {};
-    }
-    const float eased = speed * speed / (speed + kSlowTurn);
-    const float swing = AimingOverhaul::SoftLimit(eased * kSwingPerTurn, kMostSwing) / speed;
-    return {-right * swing, up * swing};
-}
-
 float AimingOverhaul::Aim::Magnification() {
     return g_magnification;
 }
@@ -430,6 +419,10 @@ uint8_t* AimingOverhaul::Aim::CameraBinding() {
                                            FCSE::ApiPointer()->EntityData->EntityOf(camera))
                                      : nullptr;
     return entity != nullptr ? Field<uint8_t*>(entity, kEntityBinding) : nullptr;
+}
+
+void AimingOverhaul::Aim::CameraForward(float out[3]) {
+    std::copy(g_cameraForward, g_cameraForward + 3, out);
 }
 
 void AimingOverhaul::Aim::Forward(float out[3]) {

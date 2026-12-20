@@ -8,6 +8,8 @@
 #include "engine/pawn.h"
 #include "fcse_api.h"
 
+#include <windows.h>
+
 #include <cstddef>
 #include <cstdint>
 
@@ -25,17 +27,38 @@ namespace {
     constexpr ptrdiff_t kDesiredYaw = 0x180;
     constexpr ptrdiff_t kDesiredAimPitch = 0x184;
     constexpr ptrdiff_t kDesiredAimYaw = 0x18C;
+    constexpr ptrdiff_t kDesired[4] = {kDesiredPitch, kDesiredYaw, kDesiredAimPitch, kDesiredAimYaw};
 
     AimingOverhaul::Look::OffsetFn g_offset = nullptr;
     uint8_t* g_pawn = nullptr;
     Angles g_applied = {};
     Angles g_turn = {};
+    float g_mouseScale = 1.0f;
+    // Milliseconds the scale lasts without being set again: the camera that sets it can be taken away.
+    constexpr ULONGLONG kScaleLasts = 200;
+    ULONGLONG g_scaleSetAt = 0;
 
     void __fastcall UpdateLookDetour(uint8_t* listener, void* unused) {
-        g_originalUpdateLook(listener, unused);
         uint8_t* pawn = Field<uint8_t*>(listener, AimingOverhaul::Pawn::kListenerPawn);
+        uint8_t* before = pawn != nullptr ? AimingOverhaul::Pawn::Data(pawn) : nullptr;
+        // A view narrowed past the zoom the game slows the mouse for slows it further.
+        const float scale = GetTickCount64() - g_scaleSetAt < kScaleLasts ? g_mouseScale : 1.0f;
+        const bool slowed = before != nullptr && scale != 1.0f;
+        float was[4] = {};
+        if (slowed) {
+            for (int i = 0; i < 4; i++) {
+                was[i] = Field<float>(before, kDesired[i]);
+            }
+        }
+        g_originalUpdateLook(listener, unused);
         if (pawn == nullptr) {
             return;
+        }
+        if (slowed) {
+            for (int i = 0; i < 4; i++) {
+                float& now = Field<float>(before, kDesired[i]);
+                now = was[i] + (now - was[i]) * scale;
+            }
         }
         if (pawn != g_pawn) {
             g_pawn = pawn;
@@ -64,6 +87,11 @@ bool AimingOverhaul::Look::Install(OffsetFn offset) {
         return false;
     }
     return true;
+}
+
+void AimingOverhaul::Look::SetMouseScale(float scale) {
+    g_mouseScale = scale;
+    g_scaleSetAt = GetTickCount64();
 }
 
 void AimingOverhaul::Look::Turn(Angles by) {

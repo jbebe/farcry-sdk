@@ -44,6 +44,9 @@ using GunDrawFn = bool (*)(IDirect3DDevice9* device, const Call& call);
 using DeviceFn = void (*)(IDirect3DDevice9* device);
 
 struct Listener {
+    // As the gun's depth pass begins, before its first draw, so the gun's place is settled before
+    // any draw of it, depth or colour.
+    DeviceFn beforeDepth;
     // As the gun's colour pass begins, before its first draw, and as it ends.
     DeviceFn beforeColour;
     GunPassFn onGunPass;
@@ -75,7 +78,7 @@ bool GunDepth(Depth& out);
 void SetWideGun(bool on);
 
 // Render thread, as the gun's colour pass begins: how far the gun and arms drawn wide are moved, in
-// the world, from this draw on.
+// the world, from this draw on, under a zoomed world or on the way up to one.
 void SetWideShift(const float shift[3]);
 
 void ReleaseDeviceObjects();
