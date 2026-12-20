@@ -103,7 +103,8 @@ soldier appears once he first considers you and disappears a second after his up
 game time, so the dots stay while P holds the clock. Yours are red; everyone else's are blue: soldiers',
 mounted guns' that soldiers operate, and the ambient random shooters'. Each dot is seven pixels across
 at any distance, and is drawn against the world's depth like the AI view's lines, so a wall between you
-and a dot hides it. The Armory tab's checkbox sets it for the session; `fcse.ini` keeps its value. The dots
+and a dot hides it. It writes depth too, so the bullet hole and dust the game draws after it stay
+behind it. The Armory tab's checkbox sets it for the session; `fcse.ini` keeps its value. The dots
 come from the engine's own bullet puffs (`CWeaponFireBulletProperties::SpawnBulletPuff`), so none
 appears where the engine spawns no puff: a soldier's bullet that hits a comrade (friendly fire) and
 every later hit of that bullet, and a second hit in a row on the same body.

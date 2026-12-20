@@ -230,6 +230,8 @@ namespace {
 
         Triangles(device, g_frame.triangles);
         Triangles(device, g_ribbons);
+        // Dots write depth, so the bullet hole and dust the game draws later at the point stay behind.
+        device->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
         Triangles(device, g_discs);
 
         saved->Apply();

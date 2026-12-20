@@ -50,7 +50,7 @@ Stage: active
 - [done] Combat log (-combatlog): hits on the player, his hits on soldiers and deaths, and every mod's lines from FCSE's combat channel, in one session file; fight_report.py moved here - fc2drive damage run, GOG 2026-11-11
 
 ## To validate
-- Test range, the overlay's Armory tab, Bullet impacts on: shoot a wall and the ground: red dots that last 4 s; a spawned squad's fire: blue; a wall between you and the dots hides them; P pause keeps them; AI view on too: both draw; how red and blue read after the game's grade
+- Test range, the overlay's Armory tab, Bullet impacts on: shoot a wall and the ground: red dots that last 4 s, never covered by the bullet hole; a spawned squad's fire: blue; a wall between you and the dots hides them; P pause keeps them; AI view on too: both draw; how red and blue read after the game's grade
 - Test range with Aiming Overhaul, Bullet impacts on: fire into sand close up: the dirt still flies and the dots show; scoped: the dots show in the scope's picture where the hits are
 - Test range, a spawned vehicle with a mounted gun, Bullet impacts on: your shots from its gun leave red dots
 - Bullet impacts on, dots showing, load a save: no dot from before the load appears
