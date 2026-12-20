@@ -22,7 +22,7 @@ Stage: maintenance
 - [done] The player's own pickups never muffled - heard working
 - [done] A DevTools window muting single shots, full-auto fire or echoes
 - [done] Enumeration fix so an older or Wine-derived dsound.dll opens a device
-- [new] Shots echo off the playable square too: world 1 and 2's sound-region map filled outside it, where retail left it empty
+- [done] Shots echo where the two maps meet: the navmesh sectors off the playable square filled with open desert - user: "it works!"
 - [done] Own sound ids packed from 0x00FC0000 with no gaps, the 0x00FC block this mod's alone: one prefix per mod, Aiming Overhaul and Flashlight move out - user: "changes in instance 3 are verified"
 - [scrapped] Speed-of-sound delay - prototype rejected 2026-09-29; never re-propose
 - [scrapped] Engine-made gunshot echo through EAX - user: "all of them is awful"; never re-propose
@@ -40,6 +40,7 @@ Stage: maintenance
 ## Checks
 
 - simplify: 2cb21bcb 2026-12-01 - since sound-overhaul-1.1.0; nothing it ships changed since the tag
+- reach: 647e6d1c 2026-12-20 - since 9af0b6e3
 
 ## Release order
 

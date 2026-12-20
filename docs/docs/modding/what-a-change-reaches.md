@@ -411,6 +411,10 @@ reason is known, the linked page has it.
 - **Openings feed two things**: a building's door and window ranges set both its muffling and how much
   outdoor echo reaches inside.
 - **The player's own sounds** are world sounds, heard through the same occlusion indoors.
+- **Sound regions**: a cell's region and intensity set the outdoor echo length, the reverb and the
+  ambience's random one-shots together. Retail leaves the grid empty off the playable square, also on
+  the navmesh block where the two maps meet, so an edit for that ground is heard only there, never on
+  the test range. See [`.srl`](../file-formats/srl-zsr.md).
 - **Audio backends**: a replaced `dsound.dll`, headphones with HRTF, OpenAL Soft's limiter.
 - **Only the pause menu stops the game clock.** A sound a mod plays from a per-frame hook, timed on the
   game clock, plays on through a phone call, a scripted scene and the opening taxi ride (read from

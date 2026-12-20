@@ -40,6 +40,9 @@ the audio runtime page, `docs/docs/engine-internals/audio-runtime.md`.
   plays its single shot on every round.
 - **Gives NPC shots their echo** (`src/last_echo.cpp`), which the game plays only for the player's.
   From 40 m it crosses into a crack, and only the last echo of a burst rings out.
+- **Gives shots an echo where the two maps meet** (`layer\mods\levels\`, built by `sounds\sound-regions\`).
+  Retail's sound-region map is empty off the playable square; its sectors with a navmesh, 16x16
+  south of world 1 and north of world 2, become open desert, with a 5.5 s echo.
 - **Replaces the grenade and rocket blasts** (`00455b16`, `004b65df`, `00455bdb`).
 - **Makes voices fall off like speech** (`2fffffff.spk`), **drops the distant dogs** from the ambience
   (`004b89d8`), and **stops the player's own pickups being muffled** (the `pile_archetypes` and
@@ -61,6 +64,7 @@ layer\
 │     ├─ alsoft.ini           OpenAL Soft's settings: plain stereo, so headphones get no HRTF
 │     └─ Documentation\       licenses and exact versions
 └─ mods\
+   ├─ levels\                 sound-region sectors where the two maps meet
    ├─ soundbinary\            sound banks, new and replacing retail ones
    ├─ worlds\world1|world2\   weapon and pickup archetype fragments
    └─ downloadcontent\dlc1\   the same for the DLC weapons
