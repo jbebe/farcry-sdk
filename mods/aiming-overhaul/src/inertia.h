@@ -23,6 +23,9 @@ void Drop();
 // How far the arms slide this frame; none while switched off.
 Body::Offset Posed();
 
+// How far down the sights the gun is turned about its own middle this frame, radians left and up.
+void SightTurned(float& yaw, float& pitch);
+
 void SetEnabled(bool enabled);
 
 }

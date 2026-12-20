@@ -1,6 +1,6 @@
 // The sight's window is the window's corners placed off the camera from the gun as its colour pass drew
-// it, and projected with the camera the frame is drawn with. The dot is the view's own direction, the
-// screen's middle.
+// it, and projected with the camera the frame is drawn with. The dot is where the sight points: the
+// view's own direction, the screen's middle, turned with the gun as a turn swings it about its middle.
 #include "holo.h"
 
 #include "engine/aim.h"
@@ -11,6 +11,7 @@
 #include "engine/shader.h"
 #include "eyepiece.h"
 #include "gun_pose.h"
+#include "inertia.h"
 #include "laser.h"
 #include "math3.h"
 
@@ -30,12 +31,13 @@ namespace {
 
     AimingOverhaul::PixelShader g_shader{"holo reticle", g_holoPixelShader};
 
-    // The window as the game thread found it: the camera it was found with and its corners in the
-    // world.
+    // The window as the game thread found it: the camera it was found with, its corners in the world,
+    // and how far the gun was turned about its middle, radians left and up.
     struct Window {
         float eye[3];
         float forward[3];
         float corners[4][3];
+        float turn[2];
     };
     AimingOverhaul::CameraRing<Window> g_windows;
 
@@ -69,14 +71,14 @@ namespace {
                 return false;
             }
         }
-        // A first-person shot goes down the view, so the dot is the view's own direction at infinity,
-        // the middle of the screen.
+        // The dot is the sight's direction at infinity: the view's own, the middle of the screen, as
+        // far off it as the gun is turned.
         const float width = static_cast<float>(AimingOverhaul::Frame::Width());
         const float height = static_cast<float>(AimingOverhaul::Frame::Height());
-        const float worldX = 1.0f / std::tan(0.5f * AimingOverhaul::Aim::Fov());
-        placed.centre[0] = 0.5f * width;
-        placed.centre[1] = 0.5f * height;
-        placed.half = (std::max)(std::tan(0.5f * kImageMinutes * kMinute) * worldX * 0.5f * width,
+        const float pixels = 0.5f * width / std::tan(0.5f * AimingOverhaul::Aim::Fov());
+        placed.centre[0] = 0.5f * width - std::tan(window.turn[0]) * pixels;
+        placed.centre[1] = 0.5f * height - std::tan(window.turn[1]) * pixels;
+        placed.half = (std::max)(std::tan(0.5f * kImageMinutes * kMinute) * pixels,
                                  0.5f * kLeastDotPixels * kImageMinutes / kDotMinutes);
         return true;
     }
@@ -119,6 +121,7 @@ void AimingOverhaul::Holo::OnCameraPlaced(const float eye[3], const float forwar
     for (int i = 0; i < 4; i++) {
         Transform(m, corners[i], window.corners[i]);
     }
+    Inertia::SightTurned(window.turn[0], window.turn[1]);
     g_windows.Push(window);
 }
 
@@ -129,7 +132,8 @@ void AimingOverhaul::Holo::OnComposite(IDirect3DDevice9* device, IDirect3DSurfac
     }
     // Off the camera from the gun as drawn, or failing that, in the world as the game thread found it.
     Frame::Camera camera = Frame::WorldCamera();
-    Window window;
+    Window window = {};
+    const bool found = g_windows.Nearest(camera, window);
     GunPose::Pose pose;
     if (GunPose::Drawn(pose)) {
         float corners[4][3];
@@ -138,7 +142,7 @@ void AimingOverhaul::Holo::OnComposite(IDirect3DDevice9* device, IDirect3DSurfac
             GunPose::ToWorld(pose, corners[i], window.corners[i]);
         }
         std::fill(camera.position, camera.position + 3, 0.0f);
-    } else if (!g_windows.Nearest(camera, window)) {
+    } else if (!found) {
         return;
     }
     Placed placed;

@@ -91,10 +91,20 @@ AimingOverhaul::Body::Offset AimingOverhaul::Inertia::Posed() {
     const float lag = kLagPerRate * g_free;
     const Body::Offset hip = {SoftLimit(lag * g_right, kMostLag), SoftLimit(-lag * g_up, kMostLag),
                               0.0f, slide * g_right, 0.0f, slide * g_up};
-    // Down the sights, turning right the muzzle leads right; pitching up, it leads up.
+    float yaw, pitch;
+    SightTurned(yaw, pitch);
+    return hip + Body::AboutGun(yaw, pitch);
+}
+
+void AimingOverhaul::Inertia::SightTurned(float& yaw, float& pitch) {
+    yaw = pitch = 0.0f;
+    if (!g_enabled || !g_owns) {
+        return;
+    }
+    // Turning right the muzzle leads right; pitching up, it leads up.
     const float lead = kSightTurnPerRate * (1.0f - g_free);
-    return hip + Body::AboutGun(SoftLimit(-lead * g_right, kMostSightTurn),
-                                SoftLimit(lead * g_up, kMostSightTurn));
+    yaw = SoftLimit(-lead * g_right, kMostSightTurn);
+    pitch = SoftLimit(lead * g_up, kMostSightTurn);
 }
 
 void AimingOverhaul::Inertia::SetEnabled(bool enabled) {

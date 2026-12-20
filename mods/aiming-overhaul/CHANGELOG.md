@@ -24,7 +24,7 @@ Notable changes to Aiming Overhaul, loosely following
 - **Follows the sights Weapon Customization fits.** The gun in hand's data is read again when
   Weapon Customization changes it. A scope fitted to a gun with no sight picture of its own shows
   its zoomed view in its glass as every scope does; a holographic sight is seen through, its small lit red dot staying on the middle of the view
-  inside the sight's window as sway moves the gun, and a gun whose iron sight line rises from its
+  inside the sight's window as sway moves the gun and moving with the muzzle as a turn swings it, and a gun whose iron sight line rises from its
   bore (`AimingOverhaul.SightPitch`) is turned about the eye so the line lies along the view.
   Nothing changes without Weapon Customization.
 - **Full auto pulls the gun back.** Each round of a burst pushes the gun and your arms back, all
