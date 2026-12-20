@@ -70,7 +70,7 @@ Stage: active
 
 ## Checks
 
-- reach: 6f129575 2026-12-20 - since b29f92a1
+- reach: 597d690d 2026-12-20 - since b29f92a1
 
 ## Release order
 
