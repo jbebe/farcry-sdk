@@ -70,15 +70,14 @@ float4 CompositePS(float2 uv : TEXCOORD0) : COLOR0 {
     float3 smallColour = small.rgb / max(small.a, 0.0001f);
     float3 largeColour = large.rgb / max(large.a, 0.0001f);
 
-    // The gun goes from sharp through a little blur to a lot by its own amount, from its own colour
-    // alone; past its edge, its largest blur spreads over what is behind it.
-    float own = tex2D(Down, uv).a;
+    // The gun goes from sharp through a little blur to a lot by its own amount; a nearer part blurred
+    // more spreads its largest blur over it, gun or not.
+    float own = tex2D(WeaponDepth, uv).r < 1.0f ? tex2D(Down, uv).a : 0.0f;
     float3 gun = own < 0.5f ? lerp(sharp, smallColour, own * 2.0f)
                             : lerp(smallColour, largeColour, own * 2.0f - 1.0f);
-    float spread = saturate(2.0f * large.a);
-    bool onGun = tex2D(WeaponDepth, uv).r < 1.0f;
-    float3 blurred = onGun ? gun : lerp(sharp, largeColour, spread);
+    float spread = saturate(2.0f * (large.a - own));
+    float3 blurred = lerp(gun, largeColour, spread);
 
-    clip((onGun ? own : spread) * Lens.y - 1.0f / 256.0f);
+    clip(max(own, spread) * Lens.y - 1.0f / 256.0f);
     return float4(lerp(sharp, blurred, Lens.y), 1.0f);
 }

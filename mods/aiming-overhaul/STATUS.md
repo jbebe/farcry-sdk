@@ -96,6 +96,7 @@ Stage: active
 - Inspect pose: with Weapon Customization's selector open the gun comes up across the view, muzzle left, arms clean, pistols turning in the right hand; fire and aim wait, afterwards they work - seen (fc2drive), not played
 - Scope surroundings out of focus: raising a scope, the view around the lens eases to the aim's field of view and softens with no snap - seen (fc2drive), not played
 - Scope drawn only inside the lens: down the Dragunov or Dart Rifle the world outside the lens is the soft second view and the frame rate holds - seen (fc2drive), not measured
+- Gun blur down a scope after the front-sight fix: test range, Dragunov, blur on, Scope in the glass on - the scope body and arms around the lens are as soft as before, with no new smear and no sharp ring at the lens' edge - not played
 - Sights Weapon Customization fits: the holo's dot at the view's middle in its window, the AR-16's scope in its glass on the AK-47, FN FAL, G3KA4, MP5 and M249, SightPitch putting the front post on the middle - seen (fc2drive), not played
 - Laser pointer: the dot where the barrel points, hip and aimed, faded with distance, a faint beam at night, green on the AK-47 and PKM, shots along the barrel - dot and beam seen at night (fc2drive), not played
 - Scope in the glass: down each scope the gun stays in view and the zoomed picture shows only in the lens (35% of the screen), the shot landing on the reticle, Scope in the glass off in the menu giving the game's scope - all eight scopes seen (fc2drive), not played
@@ -118,7 +119,7 @@ Stage: active
 ## Checks
 
 - simplify: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: dead code, shared helpers (view basis, the exit pupil, the widescreen stretch in FCSE's render.h, a per-frame share), per-frame work cut; left: the gun's shift worked out for depth and colour in one place, the shot's origin and direction in one function, focus as its own module, the scope's centring as a direct angle, the crossfade's design, each a restructure of behaviour the user had just confirmed in play
-- reach: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: focus and the mouse scale reset on unload and when the camera is taken, focus on foot only, the shot's origin the engine's with the lean, focus apart from the hold breath switch; three situations in the catalog; the near-model hook's pattern verified on both builds
+- reach: e315915e 2026-12-20 - since 879a9aa7, the gun blur's composite: 6 unaffected, the irons with Weapon Customization's parts seen in play, the scope's gun blur on the card
 
 ## Release order
 

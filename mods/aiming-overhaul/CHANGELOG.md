@@ -91,6 +91,9 @@ Notable changes to Aiming Overhaul, loosely following
 - **Weapons with short names.** A weapon whose name has 15 characters or fewer was read as
   nameless, so it got none of its own scope or tuning. None of the game's own weapons has a name
   that short.
+- **No sharp ring around the front sight.** With gun blur on, a few pixels around the front sight
+  stayed sharp while the rear sight's blur covered everything else there. The rear sight's blur now
+  spreads over the front sight and its edge alike.
 
 ## [1.5.0] - 2026-12-01
 
