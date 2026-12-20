@@ -32,11 +32,11 @@ Stage: active
 
 ## Approvals
 
-- played: 1ccce20f 2026-12-20 - "everything is validated and works now both in WC and AO": the feature checklist and the fixes it asked for
+- played: 695451f0 2026-12-20 - "everything is validated and works now both in WC and AO": the feature checklist and the fixes it asked for; given at 1ccce20f, carried past the simplify pass (no change in behaviour)
 
 ## Checks
 
-- simplify: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: shared getters, one forced-value struct, the single borrowed scope inlined, the model build's tier helper (spas12.xbg byte-identical); left: the KD-tree speed-up of the stock lift (build time only)
+- simplify: 695451f0 2026-12-20 - since 65fe3586, in two passes: b0d7e196 over the aim-gun-place squash, and this one over 879a9aa7..695451f0, the day's fixes: the AR-16 scope's tint a named constant beside its reticle, the scope's rise gate and turn share tidied; left: the holo dot from the gun's drawn axis (would follow recoil and shake, beyond the user's 1b), an absolute per-frame scope turn (would chase its own measurement), per-frame repeats too cheap to matter
 - reach: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: a held reload never waits past 1.5 s, the sights' forced values reset on unload; the DLC library draws none of the five models; an old save's AK-47 on the PSO falls back to its irons; three situations in the catalog
 
 ## Release order

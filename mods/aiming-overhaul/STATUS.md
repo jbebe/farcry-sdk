@@ -97,12 +97,12 @@ Stage: active
 
 ## Approvals
 
-- played: 1ccce20f 2026-12-20 - "everything is validated and works now both in WC and AO": the feature checklist and the fixes it asked for
+- played: 695451f0 2026-12-20 - "everything is validated and works now both in WC and AO": the feature checklist and the fixes it asked for; given at 1ccce20f, carried past the simplify pass (no change in behaviour)
 - page text: e013d33a 2026-12-04 - "page text is accepted"
 
 ## Checks
 
-- simplify: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: dead code, shared helpers (view basis, the exit pupil, the widescreen stretch in FCSE's render.h, a per-frame share), per-frame work cut; left: the gun's shift worked out for depth and colour in one place, the shot's origin and direction in one function, focus as its own module, the scope's centring as a direct angle, the crossfade's design, each a restructure of behaviour the user had just confirmed in play
+- simplify: 695451f0 2026-12-20 - since 65fe3586, in two passes: b0d7e196 over the aim-gun-place squash, and this one over 879a9aa7..695451f0, the day's fixes: the AR-16 scope's tint a named constant beside its reticle, the scope's rise gate and turn share tidied; left: the holo dot from the gun's drawn axis (would follow recoil and shake, beyond the user's 1b), an absolute per-frame scope turn (would chase its own measurement), per-frame repeats too cheap to matter
 - reach: 61e612c7 2026-12-20 - since 879a9aa7, the gun blur's composite: 6 unaffected, the irons with Weapon Customization's parts seen in play, the scope's gun blur on the card
 
 ## Release order
