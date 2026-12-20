@@ -209,7 +209,9 @@ takes it less six.
 **Not every hit spawns a puff.** For the hits it walks, `ApplyDelayBullet` calls
 `CWeaponFireBulletStrategy::SpawnBulletPuff` (Steam `0x1010F3B0`, server `0x08F522A0`), its only
 caller, which wraps the shooter's entity proxy in a handle and calls
-`CWeaponFireBulletProperties::SpawnBulletPuff` (Steam `0x100FAAB0`, server `0x08F9D850`).
+`CWeaponFireBulletProperties::SpawnBulletPuff` (Steam `0x100FAAB0`, server `0x08F9D850`). The server
+build passes that handle by reference; the retail build passes it by value, so the argument there is
+the proxy itself (RE-verified, Steam).
 `CRandomShooterComponent::SpawnBulletPuff` (server `0x0934C9E0`) calls the latter too, for the ambient
 random shooters. No puff comes from a hit on the shooter himself, from a hit on a pawn once the bullet
 counts as friendly fire (that hit and every later one), from a second hit in a row on the same pawn's

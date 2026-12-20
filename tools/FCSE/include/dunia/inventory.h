@@ -254,9 +254,9 @@ inline constexpr ptrdiff_t kSoundsEnd = 0x4A0;
 inline constexpr ptrdiff_t kEmptySound = 0x474;
 inline constexpr ptrdiff_t kEmptySoundType = 0x478;
 
-// Spawns the puff of one bullet hit, an SPhysRayHit (dunia/ray.h); `shooter` points at a handle
-// holding the shooter's entity proxy.
-using SpawnBulletPuffFn = void(__fastcall*)(uint8_t* properties, void* unused, void* const* shooter,
+// Spawns the puff of one bullet hit, an SPhysRayHit (dunia/ray.h); `shooter` is the shooter's entity
+// proxy, a handle passed by value.
+using SpawnBulletPuffFn = void(__fastcall*)(uint8_t* properties, void* unused, void* shooter,
                                             const uint8_t* hit, char flag);
 inline FCSE::Relocation<SpawnBulletPuffFn> SpawnBulletPuff{FCSE::Uplay(0x000FAAB0)};
 

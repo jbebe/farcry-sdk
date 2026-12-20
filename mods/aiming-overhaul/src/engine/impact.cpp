@@ -17,7 +17,7 @@ namespace {
 
     AimingOverhaul::Impact::ImpactFn g_onImpact = nullptr;
 
-    void __fastcall SpawnPuffDetour(uint8_t* properties, void* unused, void* const* shooter,
+    void __fastcall SpawnPuffDetour(uint8_t* properties, void* unused, void* shooter,
                                     const uint8_t* impact, char flag) {
         if (impact != nullptr) {
             g_onImpact(&Field<const float>(impact, SPhysRayHit::kPoint),

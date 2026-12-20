@@ -27,13 +27,13 @@ namespace {
     size_t g_next = 0;
     size_t g_count = 0;
 
-    void __fastcall SpawnBulletPuffDetour(uint8_t* properties, void* unused, void* const* shooter,
+    void __fastcall SpawnBulletPuffDetour(uint8_t* properties, void* unused, void* shooter,
                                           const uint8_t* hit, char flag) {
         g_originalSpawnBulletPuff(properties, unused, shooter, hit, flag);
         if (!g_recording.load(std::memory_order_relaxed) || hit == nullptr) {
             return;
         }
-        const void* shooterEntity = shooter != nullptr ? Dunia::CEntityProxy::EntityOf(*shooter) : nullptr;
+        const void* shooterEntity = Dunia::CEntityProxy::EntityOf(shooter);
         const bool byPlayer = shooterEntity != nullptr && shooterEntity == DevTools::Player::Entity();
         const auto& point = Dunia::Field<const Dunia::Vec3>(hit, Dunia::SPhysRayHit::kPoint);
         const std::lock_guard lock(g_mutex);
