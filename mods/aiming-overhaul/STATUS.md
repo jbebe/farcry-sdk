@@ -146,8 +146,8 @@ Stage: active
 
 ## Checks
 
-- simplify: fee654cc 2026-12-20 - since main, at the worktree (aim-gun-place): dead code, shared helpers (view basis, the exit pupil, the widescreen stretch in FCSE's render.h, a per-frame share), per-frame work cut; left: the gun's shift worked out for depth and colour in one place, the shot's origin and direction in one function, focus as its own module, the scope's centring as a direct angle, the crossfade's design, each a restructure of behaviour the user had just confirmed in play
-- reach: fee654cc 2026-12-20 - since main, at the worktree (aim-gun-place): focus and the mouse scale reset on unload and when the camera is taken, focus on foot only, the shot's origin the engine's with the lean, focus apart from the hold breath switch; three situations in the catalog; the near-model hook's pattern verified on both builds
+- simplify: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: dead code, shared helpers (view basis, the exit pupil, the widescreen stretch in FCSE's render.h, a per-frame share), per-frame work cut; left: the gun's shift worked out for depth and colour in one place, the shot's origin and direction in one function, focus as its own module, the scope's centring as a direct angle, the crossfade's design, each a restructure of behaviour the user had just confirmed in play
+- reach: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: focus and the mouse scale reset on unload and when the camera is taken, focus on foot only, the shot's origin the engine's with the lean, focus apart from the hold breath switch; three situations in the catalog; the near-model hook's pattern verified on both builds
 
 ## Release order
 

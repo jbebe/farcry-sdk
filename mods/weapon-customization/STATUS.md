@@ -67,8 +67,8 @@ Stage: active
 
 ## Checks
 
-- simplify: fee654cc 2026-12-20 - since main, at the worktree (aim-gun-place): shared getters, one forced-value struct, the single borrowed scope inlined, the model build's tier helper (spas12.xbg byte-identical); left: the KD-tree speed-up of the stock lift (build time only)
-- reach: fee654cc 2026-12-20 - since main, at the worktree (aim-gun-place): a held reload never waits past 1.5 s, the sights' forced values reset on unload; the DLC library draws none of the five models; an old save's AK-47 on the PSO falls back to its irons; three situations in the catalog
+- simplify: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: shared getters, one forced-value struct, the single borrowed scope inlined, the model build's tier helper (spas12.xbg byte-identical); left: the KD-tree speed-up of the stock lift (build time only)
+- reach: b0d7e196 2026-12-20 - since 65fe3586, the squash of the aim-gun-place worktree: a held reload never waits past 1.5 s, the sights' forced values reset on unload; the DLC library draws none of the five models; an old save's AK-47 on the PSO falls back to its irons; three situations in the catalog
 
 ## Release order
 
