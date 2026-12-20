@@ -13,8 +13,8 @@ Notable changes to Aiming Overhaul, loosely following
   comes up held across the view, muzzle left, its left side and top toward you, your arms bending at
   the elbows to hold it with the shoulders kept, the game's own idle animation held off, and fire and
   aim wait until it is lowered. A pistol, the Uzi or the MAC-10 turns in your right hand instead, the
-  hand staying on its side. Nothing
-  changes without Weapon Customization.
+  hand staying on its side and the pose held on every frame. Nothing changes without Weapon
+  Customization.
 - **A laser pointer for Weapon Customization's guns.** A small red spot of real light where the barrel
   points, green on the Soviet guns it marks, lighting the first thing in its way, grass blades too, but not the trees around it, with a
   glare washed out against bright surroundings and hidden behind the gun down the sights; it dims past 20 m, faint at 80 m even at night,

@@ -93,6 +93,7 @@ Stage: active
 - [done] The two messages Weapon Customization sends renamed to this mod's own, AimingOverhaul.Inspect (the gun raised to be looked at) and AimingOverhaul.GunChanged (the gun in hand's data changed), so this mod's code names no other mod; the pose and how each gun is held stay here, as how the body holds a gun is this mod's (user 2026-12-18: "a") - works 2026-12-20
 
 ## To validate
+- Inspect pose held on every frame: test range, Star .45, then the AK-47: hold reload to open the selector and keep it up for ten seconds: the gun holds the pose and never flicks back to the game's idle for a frame; then lean both ways and walk the gun into a wall: the arms move as before - not played
 
 ## Approvals
 

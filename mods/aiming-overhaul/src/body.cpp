@@ -78,9 +78,11 @@ namespace {
     std::array<int8_t, kMostBones> g_armOf = {};
     std::array<Part, kMostBones> g_partOf = {};
     std::atomic<uint8_t*> g_cameraBinding{nullptr};
-    // What the last pose left in each bone. The animation writes most of the player's bones itself,
-    // and one it has not written again since still holds it.
+    // What the last pose left in each bone, and what the animation itself last put there. The
+    // animation writes most of the player's bones anew each frame but skips some now and then: one it
+    // skipped still holds the last pose, and is given the animation's own back to be posed again.
     std::array<std::array<float, 16>, kMostBones> g_written = {};
+    std::array<std::array<float, 16>, kMostBones> g_animated = {};
 
     // The body's pose this frame, two copies so a posing thread never reads one half written, and
     // when it was last followed.
@@ -321,10 +323,8 @@ namespace {
 
     // Bends one arm, `side` 0 the left, so its hand lands where `move` takes it with the gun while
     // its shoulder stays, the elbow keeping the side the animation bent it to and the forearm's
-    // twist bones sharing the wrist's roll by how far along it they are. Only `fresh` bones, posed
-    // anew this time, are touched.
-    void BendArm(uint8_t* skeleton, int side, const ArmsMove& move,
-                 const std::array<bool, kMostBones>& fresh) {
+    // twist bones sharing the wrist's roll by how far along it they are.
+    void BendArm(uint8_t* skeleton, int side, const ArmsMove& move) {
         const Arm& arm = g_armJoints[side];
         const float* upper = Skeleton::At(skeleton, arm.upper).model;
         const float* forearm = Skeleton::At(skeleton, arm.forearm).model;
@@ -401,7 +401,7 @@ namespace {
 
         const uint32_t count = Skeleton::Count(skeleton);
         for (uint32_t i = 0; i < count; ++i) {
-            if (g_armOf[i] != side || !fresh[i]) {
+            if (g_armOf[i] != side) {
                 continue;
             }
             float* model = Skeleton::At(skeleton, i).model;
@@ -567,17 +567,20 @@ void AimingOverhaul::Body::OnPosed(uint8_t* skeleton) {
     const bool moved = !(pose.arms == Offset{});
     const ArmsMove move(applied.camera, pose.arms);
     const uint32_t count = Skeleton::Count(skeleton);
-    // The bones posed anew this time; an arm that reaches is bent once the lean has had them all.
-    std::array<bool, kMostBones> fresh = {};
+    // An arm that reaches is bent once the lean has had all its bones.
     for (uint32_t i = g_spine; i < count; ++i) {
         const bool bends = bent && g_bends[i];
         const bool reaches = moved && pose.reach && g_armOf[i] >= 0;
         const bool moves = moved && g_arms[i] && !reaches;
-        float* model = Skeleton::At(skeleton, i).model;
-        if ((!bends && !moves && !reaches) || StillWritten(i, model)) {
+        if (!bends && !moves && !reaches) {
             continue;
         }
-        fresh[i] = true;
+        float* model = Skeleton::At(skeleton, i).model;
+        if (StillWritten(i, model)) {
+            std::copy_n(g_animated[i].begin(), 16, model);
+        } else {
+            std::copy_n(model, 16, g_animated[i].begin());
+        }
         if (bends) {
             Lean::Apply(model, applied.pivot, pose.bend);
         }
@@ -592,13 +595,12 @@ void AimingOverhaul::Body::OnPosed(uint8_t* skeleton) {
         return;
     }
     for (int side = 0; side < 2; ++side) {
-        const Arm& arm = g_armJoints[side];
-        if (arm.hand >= 0 && fresh[arm.upper] && fresh[arm.forearm] && fresh[arm.hand]) {
-            BendArm(skeleton, side, move, fresh);
+        if (g_armJoints[side].hand >= 0) {
+            BendArm(skeleton, side, move);
         }
     }
     for (uint32_t i = g_spine; i < count; ++i) {
-        if (fresh[i] && g_armOf[i] >= 0) {
+        if (g_armOf[i] >= 0) {
             std::copy_n(Skeleton::At(skeleton, i).model, 16, g_written[i].begin());
         }
     }
