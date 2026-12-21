@@ -149,6 +149,9 @@ reason is known, the linked page has it.
   [Presentation and input](../engine-internals/presentation-and-input.md).
 - **One press per map.** A key bound in two active maps arrives twice, so a toggle reads the key's
   level, not its presses.
+- **One map edited by two mods.** JackAll merges two layers' copies of one action map binding by
+  binding, so a key one mod moves and a binding the other adds both hold (read in a merged patch). A
+  copy put in by hand replaces the other mod's.
 - **Where an on-foot control is dead.** The maps of a ladder, the hang glider, a mounted gun, a downed
   buddy and a malaria attack do not import `common_gameplay`, so a control bound there does nothing
   in them; swimming keeps the on-foot map, so it still fires in water (seen in data).
@@ -159,7 +162,8 @@ reason is known, the linked page has it.
   sights by sprinting is refused for every gun with that state, not only the one the feature is for.
 - **A mode held open until a close.** A mode one plugin opens and another follows, such as a selector
   that raises the gun and blocks the trigger, outlasts what should end it unless the opener closes it
-  on every way out: a gun change, death or a load, a car, a heal, a grenade, a gadget.
+  on every way out: a gun change, death or a load, a car, a passenger seat left or changed, a heal, a
+  grenade, a gadget.
 - **A key tap held back to its release.** A reload moved to key-up, so that holding the key can open
   an accessory view on a gun that takes accessories, waits for a release a map change, a vehicle, a
   menu or death may swallow; the held tap is cleared on each of those, or the reload fires late or
@@ -207,6 +211,10 @@ reason is known, the linked page has it.
 - **A value written into the pawn for the gun in hand.** A field a mod sets every frame for the
   current gun, such as the iron-sight field of view or the raise time, outlives that gun across a
   swap or a world unload unless the mod puts the gun's own value back.
+- **A copy of a gun's shared data.** The weapon properties repository is built once at start-up and
+  never frees an entry: unloading a gun's properties only lowers a use count (RE-verified). A
+  plugin's copy of a gun's shared fire data, and the pointers it holds, stay good across loads and
+  the bus to the other world.
 - **A part on a moving piece of the gun.** A part that rides a bone the reload swings, such as the PKM's
   feed cover, turns with it and can end up behind it from the eye while it stands open.
 - **A small part close to the eye, through a shot.** A part added to a gun and fitted to its own few

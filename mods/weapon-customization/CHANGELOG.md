@@ -28,7 +28,8 @@ Notable changes to Weapon Customization, loosely following
   the screen names the keys, such as "Key 2: laser   Key 3: optics", unless one of the tutorial's hints is up.
   With Aiming Overhaul the gun comes up held across the view, its left side and top toward you, while it is
   open. Aiming, firing, sprinting or a gun switch closes it; reloading again, healing, a grenade, the map,
-  the pause menu or Inventory Overhaul's notebook closes it too and still goes ahead.
+  the pause menu, Inventory Overhaul's notebook, or leaving or changing a passenger seat closes it too
+  and still goes ahead.
 - **A suppressor**, fitted or taken off with key 1 in the accessory selector, on the AK-47, FN FAL,
   G3KA4, M16, Uzi, MAC-10 and M1903. Only the player's guns wear it; shots sound like the MP5 SD's (the
   M1903's like the suppressed pistol's), with no muzzle flash and no flash of light. The rifles wear a

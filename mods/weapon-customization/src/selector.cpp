@@ -27,11 +27,13 @@ namespace {
     };
 
     // What closes it and still does its own work: reloading, healing, a grenade, a gadget, the map or
-    // monocular, dropping the gun, the pause menu, Inventory Overhaul's notebook.
+    // monocular, dropping the gun, the pause menu, Inventory Overhaul's notebook, and leaving or
+    // changing a passenger seat.
     constexpr uint32_t kLeavers[] = {
-        FCSE::Crc32("reload"),    FCSE::Crc32("heal"),           FCSE::Crc32("throw_grenade"),
-        FCSE::Crc32("usegadget"), FCSE::Crc32("map"),            FCSE::Crc32("draw_monocular"),
-        FCSE::Crc32("drop_item"), FCSE::Crc32("show_pausemenu"), FCSE::Crc32("toggle_notebook"),
+        FCSE::Crc32("reload"),      FCSE::Crc32("heal"),           FCSE::Crc32("throw_grenade"),
+        FCSE::Crc32("usegadget"),   FCSE::Crc32("map"),            FCSE::Crc32("draw_monocular"),
+        FCSE::Crc32("drop_item"),   FCSE::Crc32("show_pausemenu"), FCSE::Crc32("toggle_notebook"),
+        FCSE::Crc32("exitvehicle"), FCSE::Crc32("change_seat"),
     };
 
     // The keyboard's number keys the selector reads, 1 to 3.

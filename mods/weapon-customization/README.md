@@ -28,7 +28,7 @@ The mod rides the stock reload control and has one of its own, Fire mode.
   `key 3` on the FCSE channel `weaponcustomization` (DevTools' remote `send`). While it is open every weapon slot's signal (`select_hand_to_hand_weapon`,
   `select_secondary_weapon`, `select_primary_weapon`, `select_special_weapon`) becomes a signal nothing
   listens to, so the stock select never runs. Aiming, firing, sprinting, another gun asked for
-  or the gun changing closes it, and the press that closes it is swallowed; reloading, healing or a grenade closes it and goes ahead.
+  or the gun changing closes it, and the press that closes it is swallowed; reloading, healing, a grenade, or leaving or changing a passenger seat closes it and goes ahead.
 - While it is open the game's floating tutorial hint, top centre, names the keys the gun offers: one of
   seven `Tutorial` strings, `WC_KEYS_` and the key digits (`123`, `12`, `13`, `23`, `1`, `2`, `3`), shown and hidden through the game's Lua
   (`CGameMessageBoxHelper`) from the frame. An id missing from a language shows an empty band.

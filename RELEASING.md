@@ -29,6 +29,7 @@ schedule.
 | Map Overhaul | `mods/map-overhaul` | `map-overhaul-<version>` | |
 | Wristwatch | `mods/wristwatch` | `wristwatch-<version>` | |
 | Outpost Overhaul | `mods/outpost-overhaul` | `outpost-overhaul-<version>` | |
+| Weapon Customization | `mods/weapon-customization` | `weapon-customization-<version>` | |
 
 The Blender add-on's release installs Blender on the runner before it builds. Blender builds its own
 extension zips — a hand-made one will not install — so that is a build prerequisite there in the way

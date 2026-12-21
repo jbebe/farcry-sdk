@@ -50,7 +50,7 @@ Stage: active
 - 0x0065AEA0: stacks - CXGame::Update, which every mod with per-frame work hooks; FCSE stacks same-address hooks
 - 0x00658AF0: stacks - CXGame::UnloadWorld, which Combat Overhaul, Map Overhaul and Wristwatch hook too, each only to drop its own state before the original runs; FCSE stacks same-address hooks
 - inventory-overhaul: stacks - the number-key signals are swallowed in the dispatcher before the gun slots read them, while the selector is open
-- aiming-overhaul: merged by JackAll, no shared field - both edit the guns' entity-library archetypes; this mod only adds model parts to their graphic component and baked descriptor
+- aiming-overhaul: merged by JackAll, no shared field - both edit the guns' entity-library archetypes; this mod only adds model parts to their graphic component and baked descriptor; both edit the common_passenger action map, Aiming Overhaul moving exitvehicle to F and this mod adding reload's release binding, and both hold in the merged patch (read in copy 1, 2026-12-21)
 - combat-overhaul: merged by JackAll, no shared field - both edit the guns' entity-library archetypes; this mod only adds model parts to their graphic component and baked descriptor
 - dialog-system: merged by JackAll, no shared field - both edit hud.mgb; this mod adds two images to the ammo group's a_ammo_bullet_fade and three exports, Dialog System its own areas and exports, and JackAll pairs them by name (user 2026-12-15)
 - tales-of-africa: merged by JackAll, no shared field - both edit hud.mgb; this mod adds two images to the ammo group's a_ammo_bullet_fade and three exports, Tales of Africa its pictures and exports, and JackAll pairs them by name (user 2026-12-15)

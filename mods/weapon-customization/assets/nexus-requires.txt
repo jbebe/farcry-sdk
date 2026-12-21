@@ -1,0 +1,1 @@
+aiming-overhaul >= 1.6.0

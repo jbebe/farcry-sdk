@@ -1,19 +1,34 @@
 # Weapon Customization
 
-Attachments and fire modes for the player's guns in Far Cry 2: a suppressor, a laser, sights and
-unfolded stocks. Work in progress; nothing here is released yet.
+Fire modes, a suppressor, a laser and sights for the guns you carry in Far Cry 2, bought from the arms
+dealer and fitted on one key. The parts go only on the guns you carry: soldiers' guns and guns on the
+ground carry none. It adds no gun and renames none.
 
-- **No key of its own.** Hold reload for a second to change the fire mode of the gun in hand; press use
-  with nothing in reach to open the accessory selector, whose keys the game's hint names at the top of
-  the screen.
-- **Bought from the arms dealer.** The suppressor, holo sight, laser and (NATO guns only) scope mount are on the shop's
-  Equipment tab, each once for the Soviet guns and once for the NATO ones. Fire modes, iron sights and
-  a gun's own scope are free.
+- **Fire mode.** A new control, on middle mouse by default, switches the gun in hand between full auto
+  and single shots, or between burst and single shots on the M16. The bullet icon beside the ammo
+  count shows the mode: four bullets for full auto, three for a burst, one for single shots. You can
+  rebind it in Options > Controls, under Weapons. It has no controller button.
+- **Accessory selector.** Hold reload for a moment with a gun that has something to change. You hold
+  the gun up to look at it, and keys 1, 2 and 3 fit or take off the suppressor, the laser and the next
+  sight. The game's hint at the top of the screen names the keys the gun takes. A tap of reload still
+  reloads. Aiming, firing, sprinting or changing guns closes the selector.
+- **Suppressor.** Shots sound quieter and show no muzzle flash.
+- **Laser.** A dot shows where the gun points, and your shots follow the barrel. It is off while you
+  aim, and dimmer by day.
+- **Sights.** Key 3 steps through the iron sights, a holo sight and a scope the gun can take. The
+  M1903 comes with iron sights and takes its scope on key 3.
+- **Bought from the arms dealer.** The suppressor, holo sight and laser are on the Equipment tab, each
+  once as a NATO part and once as a Warsaw Pact part for the AK-47 and the PKM. The scope mount, for
+  the FN FAL, G3KA4 and M249, is a NATO part on sale from act 2. Fire modes, iron sights and a gun's
+  own scope are free.
 
 ## Requirements
 
 - **FCSE 1.5.0 or later**, on Far Cry 2 1.03 (Steam or GOG).
-- **JackAll or the Vortex extension**, to install it.
+- **Aiming Overhaul 1.6.0 or later**, which draws the sights and the laser.
+- **JackAll 1.10.0 or later, or Vortex**, to install it.
+- **DirectX 9**, set in Options > Display > DirectX Version. The scopes, holo dots and laser dots only
+  show on DirectX 9.
 
 ## Installing
 
