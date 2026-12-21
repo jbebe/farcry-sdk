@@ -82,6 +82,8 @@ def description_problems(text):
         problems.append("headings not in the list: " + ", ".join(unknown))
     if misplaced:
         problems.append("headings out of order or repeated: " + ", ".join(misplaced))
+    if re.search(r"\[spoiler=", text, re.I):
+        problems.append("[spoiler=...] with a title; Nexus takes only a bare [spoiler]")
     return problems
 
 

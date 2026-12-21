@@ -34,7 +34,8 @@ heading markup. A section with nothing to say is left out.
    comes from the mod's README or the docs, never from a guess; where they don't say, the bullet
    gives the mod's side only. A number stays when the player acts on it: a key, a range they set, a distance
    they judge by.
-   - Detail that still lists features may follow the list in one `[spoiler]`.
+   - Detail that still lists features may follow the list in one `[spoiler]`, always bare: Nexus
+     does not support `[spoiler=Title]`. A plain line before it says what it holds.
    - Detail that is overly specific (distances, timings, rule tables, internals) is cut; the page
      links the README section that holds it.
 2. **Settings and controls**. Where the switches are, new keys and their defaults, keys it moves, the
