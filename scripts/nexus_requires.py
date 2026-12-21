@@ -25,7 +25,7 @@ from modstatus import REPO, git, version_key
 
 API = "https://api.nexusmods.com/v3"
 ABI_HEADER = "tools/FCSE/include/fcse_api.h"
-REQUIRES = "assets/nexus-requires.txt"
+REQUIRES = modstatus.NEXUS_REQUIRES
 ALTERNATIVE = re.compile(r"^([\w.-]+)\s*>=\s*(\S+?)(?:\s*,\s*<=\s*(\S+))?$")
 
 

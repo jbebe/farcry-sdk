@@ -18,6 +18,7 @@ mods/<mod>/
   assets/                   the Nexus page and nothing else
     nexus-summary.txt       plain text, at most 153 characters
     nexus-description.bbcode   at most 4,000 visible characters, the fixed headings in order
+    nexus-requires.txt      what a release requires on Nexus besides FCSE, when anything (RELEASING.md)
     images/                 every picture the page uses
   layer/                    the JackAll layer the release zips, all but mods/worlds/testrange/
     mods/                   game data, at the paths the game reads it from
@@ -40,9 +41,9 @@ Outside the folder, a released mod has its `.github/workflows/<tag prefix>-relea
 ## What is checked
 
 - The five files at the top. The page text and pictures are the release check's assets row.
-- Nothing in `assets/` but the two page files and `images/`. Build inputs, source art and texture
-  headers live in a folder of their own beside `src/`, named for what they are: Inventory Overhaul's
-  papers in `notebook/`, Sound Overhaul's local `sounds/`.
+- Nothing in `assets/` but the two page files, `nexus-requires.txt` and `images/`. Build inputs,
+  source art and texture headers live in a folder of their own beside `src/`, named for what they
+  are: Inventory Overhaul's papers in `notebook/`, Sound Overhaul's local `sounds/`.
 - A `layer/` for a mod with no plugin. A plugin with no data, like Legacy Plugin, has none.
 - For an FCSE plugin: `CMakeLists.txt`, `CMakePresets.json`, `build.ps1` and `src/main.cpp`; and, when
   it has a layer, a `.gitignore` line keeping the built DLL under `layer/plugins/` out of git.

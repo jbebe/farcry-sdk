@@ -25,6 +25,8 @@ RECORDS = ("played", "page text", "simplify", "reach")
 # The reach check covers only work after /reach existed: a mod with nothing newer passes.
 REACH_SINCE = "82aa8fbb"
 PAGE_TEXT = (nexus_page.SUMMARY, nexus_page.DESCRIPTION)
+# What a release requires on Nexus besides FCSE (RELEASING.md), the one other file a mod's assets/ holds.
+NEXUS_REQUIRES = "assets/nexus-requires.txt"
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 
 # Inside a project, what is neither code nor data: changing it leaves a "played" approval current and
@@ -662,7 +664,7 @@ def skeleton_check(project):
         required += ["CMakeLists.txt", "CMakePresets.json", "build.ps1", "src/main.cpp"]
     problems = [f"no {p}" for p in required if p not in tracked]
     strays = sorted(p for p in tracked if p.startswith("assets/") and p not in PAGE_TEXT
-                    and not p.startswith("assets/images/"))
+                    and p != NEXUS_REQUIRES and not p.startswith("assets/images/"))
     if strays:
         problems.append(f"{len(strays)} other file{'s' if len(strays) > 1 else ''} in assets/ ({strays[0]})")
     has_layer = any(p.startswith("layer/") for p in tracked)
