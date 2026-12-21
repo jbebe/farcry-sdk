@@ -116,8 +116,8 @@ Every gun of an archetype shares one `CWeaponFireBulletProperties` (0x508 bytes)
 `CWeaponFireBulletStrategy` reads through `strategy+0x50`, so a soldier's AK and the player's read the
 same object. Each frame, for the gun in hand, `engine/properties.cpp` points that pointer at a copy
 of the shared object holding the burst length of the gun's fire mode and, when suppressed, the
-donor's sounds; the copy is made once per shared object, burst and donor and kept for the session.
-A gun whose setup differs from its archetype in nothing is pointed back at the shared object. The
+donor's sounds and muzzle stims; the copy is made once per shared object, burst and donor and kept
+for the session. A gun whose setup differs from its archetype in nothing is pointed back at the shared object. The
 strategy is made again whenever its gun is, which the per-frame check puts right.
 
 ## Suppressor
@@ -137,6 +137,10 @@ parts at once and plays the weapon pickup grab (`Suppressor::kToggleSound`, one 
   it gives its per-round single shot, which its hook plays. The banks of every id copied are held
   (`Sound::Hold`) when the copy is made. A donor the game does not have is logged once and the gun
   keeps its own sounds.
+- **Hearing**: the copy also takes the donor's `MuzzleStims` array and count (`+0x1A4`, `+0x1A8`), the
+  Bang soldiers hear a shot by, so they hear a suppressed gun as near as the donor: 5 m (MP5), 2.5 m
+  (6P9). The stims are the donor's own objects, kept by the repository; the impact, victim and weapon
+  stims stay the gun's.
 - **Flash**: `engine/muzzle.cpp` hooks `SpawnMuzzleFlash` and the muzzle light request that follows it;
   the player's gun with its suppressor on spawns no flash particle and no light, as a real suppressor
   hides them. Every other gun flashes as stock.

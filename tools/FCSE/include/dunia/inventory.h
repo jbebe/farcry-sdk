@@ -236,6 +236,11 @@ namespace Dunia::CWeaponFireBulletProperties {
 // The size of the object, which the weapon's CWeaponProperties allocates once per archetype.
 inline constexpr size_t kSize = 0x508;
 
+// MuzzleStims, the stims each shot sends from the muzzle, how far soldiers hear it: an array of
+// 8-byte entries, each a CEntityEventStims pointer at +4, and its count.
+inline constexpr ptrdiff_t kMuzzleStims = 0x1A4;
+inline constexpr ptrdiff_t kMuzzleStimsCount = 0x1A8;
+
 // The most rounds one pull of the trigger fires, 0 for no limit.
 inline constexpr ptrdiff_t kBurstLength = 0x218;
 

@@ -90,6 +90,21 @@ The sound point is an entity with only an empty `CSoundComponent` (`sndptSoundPo
 a `CEventComponent`. `CSoundComponent::OnEvent` (`0x095821F0`) plays any `CSoundEvent` it receives on
 its own entity, so any entity carrying that empty component can be a link's sound target.
 
+## A shot's stims
+
+For each round a gun fires, `CWeaponFireBulletStrategy::SendShotStimsAndEvents` (Steam `0x101138A0`)
+sends two sets of stims from the gun's `CWeaponFireBulletProperties`, which the strategy points at
+(`+0x50`):
+
+- **`MuzzleStims`**, from the muzzle, with the shooter as sender and instigator, through `Send`
+  (vtable `+0x20`). This Bang is how far soldiers hear the shot ([hearing](ai.md#hearing)).
+- **`WeaponStims`**, to the weapon itself, through its `OnEvent`.
+
+Each set is an array in the properties of 8-byte entries, the stim's pointer at `+4`: `MuzzleStims` at
+`+0x1A4` with its count at `+0x1A8`, `WeaponStims` at `+0x1D4` and `+0x1D8`. The stims are the
+archetype's own objects, shared by every gun of it and stamped afresh each shot. `ImpactStims` go out
+where the bullet lands, from `SendImpactStims`. **(RE-verified, Steam.)**
+
 ## The player
 
 `CFCXCountersComponentPlayer::HandleDamageStim` (`0x087FDF20`, Steam `0x106A2880`) takes any

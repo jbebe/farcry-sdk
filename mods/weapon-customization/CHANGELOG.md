@@ -3,6 +3,13 @@
 Notable changes to Weapon Customization, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.2.0] - 2026-12-21
+
+### Changed
+- **Soldiers hear a suppressed gun as they hear the game's own suppressed guns**: within 5 m for the
+  automatics, as the MP5 SD, and 2.5 m for the M1903, as the 6P9, instead of the gun's full range (75 m
+  for an AK-47). A bullet that lands near a soldier or passes him still gives you away.
+
 ## [1.1.0] - 2026-12-21
 
 ### Changed

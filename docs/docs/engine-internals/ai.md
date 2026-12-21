@@ -759,14 +759,16 @@ sphere sits in its crown, so a line under the crown passes clear, as it should
 ### Hearing
 
 Sound reaches soldiers as stims. Only the player's archetypes carry `Stim_FootSteps`: type Snap,
-level 1, 7 m, with falloff. A weapon's muzzle stim is type Bang and falls off to level 1 at its
-radius, as the entity data gives it:
+level 1, 7 m, with falloff. A weapon's muzzle stim ([a shot's stims](stims-and-damage.md#a-shots-stims))
+is type Bang and falls off to level 1 at its radius, as the entity data gives it:
 
 | Weapon | Level, radius |
 |---|---|
 | AS50 | 12, 200 m |
+| M1903, Dragunov | 10, 150 m |
+| FN FAL | 9, 100 m |
 | M249 mounted | 11, 85 m, no falloff |
-| AK-47 | 8, 75 m |
+| AK-47, G3KA4, AR-16, Uzi | 8, 75 m |
 | Makarov, MK19 mounted | 7, 50 m |
 | MK19 carried | 10, 50 m |
 | MAC-10 | 8, 3 m |

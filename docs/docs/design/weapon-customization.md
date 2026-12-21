@@ -44,9 +44,13 @@ bolted on, not part of the game's interface):
 - **A setup belongs to the gun type**: every AK the player holds wears their AK setup, through drops,
   armory swaps and saves.
 - **Real-world only**: fire modes the real selector has, a suppressor where the real gun took one.
-- **The suppressor changes the sound only** for now: the game's own suppressed shots, the MP5 SD's for
-  automatics and the 6P9's for single-shot guns. The AI hears it as before; the flash moves to the can's
-  end.
+- **A suppressed gun sounds and is heard as the game's own suppressed guns**: the MP5 SD's shots for
+  automatics and the 6P9's for single-shot guns, and soldiers hear it only as near as they hear those,
+  within 5 m and 2.5 m (the user, 2026-12-21: "1 b"). The MAC-10, heard within only 3 m in the stock
+  game, keeps that (the user, 2026-12-21: "2 b").
+- **The suppressor changes how far a shot is heard, nothing else in the AI** (the user, 2026-12-21:
+  "3 a", "CO is the real AI rebraining mod"): how a soldier reacts to a shot he hears, and to a bullet
+  that lands near him or passes him, is the game's or Combat Overhaul's.
 - **Key 2 is a red laser pointer** on the side of the gun, its body Far Cry 3's short suppressor tube.
   The dot is where the barrel points, and while the laser is fitted the shots leave along the barrel. The
   dot is a red light of the engine's own, lighting the first thing in its way, grass blades too, but
@@ -168,7 +172,5 @@ Dated 2026-12-15, the fire mode seen and the sidearms' pose:
   player and what is bought; a choice whose item is not bought shows as off, and comes back when it is.
 - **The eight items are plain shop data**: `category="equipment"` is all the shop matches, and an item
   without a bonus plan is bought, charged and recorded with no other effect.
-
-## Ideas
-
-- The suppressor's effect on the AI's hearing and on the flash, later.
+- **A suppressed gun's copy of its fire properties also takes the donor's muzzle stims**, the Bang
+  soldiers hear a shot by, so the hearing follows the sound with no hook of its own.

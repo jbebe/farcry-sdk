@@ -237,6 +237,9 @@ reason is known, the linked page has it.
   multiplayer twin, the shop's and Mike's rusty variants, `.Persistent` copies, the DLC copies, its
   MOVE branches, depload entries and sound banks. Anything found by name misses some of them.
 - **Sharing a rig.** A gun given another gun's animation set takes clips from the donor.
+- **Borrowing another gun's fire data.** A gun given another gun's sounds or muzzle stims takes what
+  the donor has in the installed data, so a mod that edits the donor, its sound or how far soldiers
+  hear it, changes the borrower as well.
 - **A gadget's banks replaced by path** reach every use of that gadget: the watch's eight banks play
   for a bed's sleep as well as for a mod's own raise.
 - **A gadget raised by a plugin and then saved.** A quicksave or the pause menu's save keeps the

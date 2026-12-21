@@ -12,7 +12,8 @@ ground carry none. It adds no gun and renames none.
   the gun up to look at it, and keys 1, 2 and 3 fit or take off the suppressor, the laser and the next
   sight. The game's hint at the top of the screen names the keys the gun takes. A tap of reload still
   reloads. Aiming, firing, sprinting or changing guns closes the selector.
-- **Suppressor.** Shots sound quieter and show no muzzle flash.
+- **Suppressor.** Shots sound quieter and show no muzzle flash, and soldiers hear them only close by, as
+  they hear the game's own silenced guns.
 - **Laser.** A dot shows where the gun points, and your shots follow the barrel. It is off while you
   aim, and dimmer by day.
 - **Sights.** Key 3 steps through the iron sights, a holo sight and a scope the gun can take. Guns

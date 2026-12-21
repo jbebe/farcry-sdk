@@ -67,6 +67,9 @@ namespace {
         for (const Run& run : kRuns) {
             std::memcpy(copy + run.begin, donor + run.begin, static_cast<size_t>(run.end - run.begin));
         }
+        // The donor's own muzzle stims, so soldiers hear the shot only as far as the donor's.
+        Field<const void*>(copy, Props::kMuzzleStims) = Field<const void*>(donor, Props::kMuzzleStims);
+        Field<uint32_t>(copy, Props::kMuzzleStimsCount) = Field<uint32_t>(donor, Props::kMuzzleStimsCount);
         for (const ptrdiff_t id : kIds) {
             WeaponCustomization::Sound::Hold(Field<uint32_t>(copy, id));
         }
