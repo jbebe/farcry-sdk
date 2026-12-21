@@ -34,8 +34,8 @@ Stage: maintenance
 
 ## Approvals
 
-- played: 34cb4070 2026-11-18 - the repaired banks and the quieter Star .45 through fc2drive: "all good"
-- page text: 8224b040 2026-11-17 - "yes"
+- played: d1927628 2026-12-21 - the 1.2.0 build in game copy 2, the echo where the maps meet: "yes"
+- page text: d1927628 2026-12-21 - "yes"
 
 ## Checks
 
