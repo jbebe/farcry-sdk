@@ -3,7 +3,7 @@
 Notable changes to Weapon Customization, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-21
 
 ### Changed
 - **The dealer's parts are kits, priced to be saved up for.** Each is named a kit, such as the NATO
