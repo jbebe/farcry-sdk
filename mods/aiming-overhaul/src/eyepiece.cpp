@@ -589,10 +589,11 @@ void AimingOverhaul::Eyepiece::OnComposite(IDirect3DDevice9* device, IDirect3DSu
 }
 
 void AimingOverhaul::Eyepiece::OnLateComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame) {
-    // The lens's shaders and reticle are made while its gun is in hand, not as the scope first comes up.
+    // The lens's shaders are made with the first frame, and its reticle while its gun is in hand, not as
+    // the scope first comes up.
+    g_reticleShader.Get(device);
+    g_glassShader.Get(device);
     if (const Scope* scope = LensInHand(); scope != nullptr && Laser::Carried()) {
-        g_reticleShader.Get(device);
-        g_glassShader.Get(device);
         ReticleFor(device, *scope);
     }
     if (g_composedFrame != Frame::Number()) {

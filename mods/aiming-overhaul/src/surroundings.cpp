@@ -20,6 +20,7 @@
 #include "surroundings_ps.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <numbers>
 #include <optional>
@@ -41,8 +42,8 @@ namespace {
     // fade.
     AimingOverhaul::PlainCopy g_held{"surroundings held"};
     bool g_holding = false;
-    // Whether the second view was drawn once with a lens in hand, so the engine has made what it needs.
-    bool g_warmed = false;
+    // Whether the second view was drawn once since the last load, so the engine has made what it needs.
+    std::atomic<bool> g_warmed{false};
     // Whether the held copy's alpha says where the gun was not.
     bool g_heldMasked = false;
     double g_faded = 0.0;
@@ -184,15 +185,17 @@ void AimingOverhaul::Surroundings::OnGunDepth(IDirect3DDevice9* device) {
 float AimingOverhaul::Surroundings::Want(float cameraFov) {
     // The renderer's field of view is the angle across the screen. The frame asked for decides, not
     // the game's state, which can be a frame or two ahead of it.
-    const float aspect = static_cast<float>(Frame::Width()) / static_cast<float>(Frame::Height());
-    const float aimed = 2.0f * std::atan(aspect / Aim::AimScaleY());
+    // The first frame after a load draws it once as the view is, so no scope coming up makes it.
+    if (!g_warmed) {
+        g_warmed = true;
+        return cameraFov;
+    }
     if (!Eyepiece::LensCarried()) {
         return 0.0f;
     }
-    // A lens in hand has the second view drawn once unzoomed, so the first scope up makes nothing.
-    const bool warm = !g_warmed;
-    g_warmed = true;
-    return warm || cameraFov * kZoomed < aimed ? aimed : 0.0f;
+    const float aspect = static_cast<float>(Frame::Width()) / static_cast<float>(Frame::Height());
+    const float aimed = 2.0f * std::atan(aspect / Aim::AimScaleY());
+    return cameraFov * kZoomed < aimed ? aimed : 0.0f;
 }
 
 void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
@@ -257,6 +260,10 @@ void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
     } else {
         g_holding = false;
     }
+}
+
+void AimingOverhaul::Surroundings::Rewarm() {
+    g_warmed = false;
 }
 
 void AimingOverhaul::Surroundings::ReleaseDeviceObjects() {

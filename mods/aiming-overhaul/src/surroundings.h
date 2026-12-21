@@ -18,4 +18,7 @@ void BeforeColour(IDirect3DDevice9* device);
 
 void ReleaseDeviceObjects();
 
+// After a world unload: the second view is drawn once in the first frame of the world loaded next.
+void Rewarm();
+
 }

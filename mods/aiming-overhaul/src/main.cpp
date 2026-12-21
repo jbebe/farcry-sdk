@@ -220,6 +220,7 @@ namespace {
         AimingOverhaul::Body::Forget();
         AimingOverhaul::Scopes::Forget();
         AimingOverhaul::Eyepiece::Refollow();
+        AimingOverhaul::Surroundings::Rewarm();
         AimingOverhaul::Breath::Reset();
         AimingOverhaul::Look::SetMouseScale(1.0f);
     }
