@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Far Cry 2 support for the Vortex mod manager, backed by JackAll",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "main": "dist/index.js",
   "scripts": {
     "build": "webpack --mode production",

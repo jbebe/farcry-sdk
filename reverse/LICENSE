@@ -1,0 +1,11 @@
+# reverse/: no license granted
+
+This folder holds Ghidra projects of Far Cry 2's `Dunia.dll` and of the Far Cry 2 dedicated server
+build. The code they analyse belongs to Ubisoft Entertainment. No license in this repository covers
+this folder and none is granted here.
+
+The projects are shared for study: so that people can read how the game works and make mods for it.
+Anything you want to do with them beyond that is between you and Ubisoft.
+
+Far Cry is a trademark of Ubisoft Entertainment. This project is not affiliated with or endorsed by
+Ubisoft.

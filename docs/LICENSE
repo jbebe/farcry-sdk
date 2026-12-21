@@ -1,0 +1,90 @@
+# Far Cry 2 Modding Tools License
+
+Version 1.0 — effective 17 December 2026, 22:04 CET (UTC+1)
+
+Copyright (c) 2026 Bálint Juhász. All rights reserved, except for the permissions granted below.
+
+This License covers the folder that holds this file and everything beneath it, except a subfolder that holds a `LICENSE` file of its own. In the repository at https://github.com/jbebe/farcry-sdk (the "Repository") it is the license of `tools/` and of `docs/`. The rest of the Repository is licensed as its top-level `LICENSE` file says.
+
+The Tools are **source-available, not open source**. They are utilities and documentation I mainly use myself. They are public so that people can read them, learn from them and make their own mods with them. They are not public so that they can be reuploaded, rebranded or sold.
+
+If you are unsure whether something is allowed, ask me first (see Section 10).
+
+---
+
+## 1. Definitions
+
+- **"Tools"** means everything this License covers, and every compiled, packaged or released build made from it.
+- **"Snippet"** means a short excerpt of source code or text, such as a single function or a short block, copied so you can use a technique in your own work. A whole file, a complete feature, or enough to recreate all or a substantial part of a Tool is **not** a Snippet.
+- **"Distribute"** means to make something available to anyone else in any form, whether as source, compiled build, archive, installer, patch, mirror or part of a pack, collection or bundle.
+- **"Modding Platform"** means any website, service, launcher, app or community space where game mods are shared or downloaded. This includes, but is not limited to, Nexus Mods, Steam Workshop, CurseForge, mod.io, ModDB, Thunderstore and GameBanana, as well as Discord servers, forums, file hosts, and Patreon, Ko-fi or similar pages when used to share mods.
+- **"Sell"** means to charge money or anything of value for something, or for access to it. This includes paid downloads, paywalls, paid early access, subscriber-only releases, and bundling with a paid product or service. Voluntary donations that do not control access are not selling. Examples include Nexus Donation Points and tip jars where the content is free for everyone.
+
+## 2. What you may do
+
+Subject to Sections 3 to 8, you may:
+
+1. **Read and study** the Tools.
+2. **Build, run and use** them.
+3. **Use them to make your own mods and other content.** What you make with the Tools is yours. This License does not cover it, except for any part of the Tools copied into it.
+4. **Modify them** for your own use.
+5. **Fork the Repository on GitHub**, as GitHub's Terms of Service allow. A public fork must keep this License unchanged.
+6. **Distribute modified versions of the Tools as source code** on general code-hosting sites such as GitHub, GitLab or Codeberg, as long as:
+   - they are free of charge;
+   - you keep this License and all copyright notices;
+   - you clearly mark them as modified;
+   - you credit me as described in Section 4.
+7. **Copy Snippets** into your own original projects, as long as all of the following are true:
+   - you credit me as described in Section 4;
+   - your project is substantially your own work, and is not a version, rebrand, port, replacement or competitor of any of my mods in the Repository's `mods/` folder;
+   - your project is not Sold.
+8. **Add the Tools to a Nexus Mods Collection**, as long as the Collection downloads each Tool from its own page on Nexus Mods and does not bundle, rehost or alter any of its files.
+
+## 3. What you may NOT do without my prior written permission
+
+1. **Upload the Tools**, original or modified, to any Modding Platform, or include them in any collection, modpack or bundle. The only exception is a Nexus Mods Collection under Section 2.8. Any other collection, modpack or bundle needs my prior written permission.
+2. **Sell any part of the Tools**, including Snippets, or include any part of them in something that is Sold.
+3. **Present any part of the Tools as your own work**, or remove, hide or alter my credit, copyright notices or this License.
+
+## 4. How to credit me
+
+Where this License requires credit, include **both**:
+
+- a comment in the source code next to the copied material; and
+- a visible line in your project's README, description or credits page.
+
+Use this format:
+
+> Contains code from Far Cry 2 Modding by Bálint Juhász — https://github.com/jbebe/farcry-sdk
+
+## 5. Third-party content
+
+Some files may contain work by other people or be based on a game's own files. Those parts belong to their owners and stay under their owners' terms. This License grants no rights to them. You must get permission from those owners separately.
+
+## 6. Contributions
+
+By submitting a contribution, such as a pull request, patch or issue containing code, you confirm that you have the right to submit it. You also grant me a perpetual, worldwide, irrevocable, royalty-free right to use, modify, distribute, sublicense, relicense and commercialise it as part of this project or any other.
+
+## 7. Earlier versions
+
+Content that I published in this folder before 17 December 2026, 22:04 CET (UTC+1) was released under the Unlicense, except `tools/JackAll/`, which was released under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License. Copies of those earlier versions remain under those licenses. This License applies to everything added or changed from that time onward. It was added to the Repository by the commit that created this file.
+
+## 8. Ending your permissions
+
+If you break this License, all permissions it gives you end automatically. If you fix the breach within 30 days of my notifying you, and it is your first breach, your permissions are restored. Otherwise, they are restored only if I agree in writing.
+
+Ending your permissions does not affect anyone who received something from you lawfully under this License.
+
+## 9. No warranty
+
+THE TOOLS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE TOOLS OR THEIR USE.
+
+## 10. Asking for permission
+
+To ask for anything this License does not allow, contact me:
+
+- on Nexus Mods: https://www.nexusmods.com/profile/bajuh
+- on Discord: https://discord.com/users/265885720093261825
+- through the Repository's issue tracker: https://github.com/jbebe/farcry-sdk/issues
+
+Permission is only valid if I give it in writing, for example by private message, and only for what I explicitly state.

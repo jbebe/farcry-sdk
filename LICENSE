@@ -1,3 +1,43 @@
+# Far Cry 2 Modding: licensing
+
+Copyright (c) 2026 Bálint Juhász
+
+This repository is licensed folder by folder, effective 17 December 2026, 22:04 CET (UTC+1).
+
+- A folder that holds a file named `LICENSE` is under that license, together with everything beneath it, except a deeper folder that holds a `LICENSE` of its own.
+- Everything else is **free for all**: it is released under the Unlicense, whose text is at the end of this file.
+
+The folders with a license of their own are:
+
+| Folder | License | In short |
+|---|---|---|
+| `mods/` | Far Cry 2 Modding Mods License | Source-available. Read, build and learn from it, add it to Nexus Mods Collections; no reuploads, other collections, modified versions, reuse of assets or sales. |
+| `tools/` | Far Cry 2 Modding Tools License | Source-available. Read, use and learn from it, share modified source on code hosts, add it to Nexus Mods Collections; no uploads to modding platforms, no other collections, no sales. |
+| `docs/` | Far Cry 2 Modding Tools License | The same as `tools/`. |
+| `tools/BlenderFC2/` | GNU GPL 3.0 or later | Free software, as Blender requires of an add-on: use, change, share and sell it, but whatever you Distribute stays under the GPL with its source. |
+| `tools/vortex-farcry2/` | GNU GPL 3.0 or later | The same, as Vortex's own API is under the GPL. The `jackall-mi` program its release bundles is JackAll's and stays under the Tools License. |
+| `reverse/` | None | Ghidra projects of Far Cry 2's code, which belongs to Ubisoft. Shared for study; no rights are granted. |
+
+Everything else, such as `legacy/`, `scripts/`, `.github/`, `.claude/` and the files at the top of the repository, is free for all under the Unlicense. The `LICENSE` files themselves are what count; this table is a guide to them.
+
+## Third-party content
+
+No license in this repository covers work that is not mine. Some files hold other people's work or are based on it. Examples are Far Cry 2's own files and code, code ported from other mods under their authors' licenses, libraries bundled with a mod under the licenses that sit beside them, and models used under Creative Commons. Those parts belong to their owners and stay under their owners' terms. You must get permission from those owners separately.
+
+Far Cry is a trademark of Ubisoft Entertainment. This project is not affiliated with or endorsed by Ubisoft.
+
+## Contributions
+
+A contribution to a part of the repository is accepted under that part's license. By contributing to a part that is free for all, you release your contribution under the Unlicense as well.
+
+## Earlier versions
+
+Before 17 December 2026, 22:04 CET (UTC+1), the whole repository was under the Unlicense, except `tools/JackAll/`, which was under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License. Copies of those earlier versions stay under those licenses. The licenses above apply from that time onward. They were added to the repository in one commit, the one that created `mods/LICENSE`.
+
+---
+
+## The Unlicense
+
 This is free and unencumbered software released into the public domain.
 
 Anyone is free to copy, modify, publish, use, compile, sell, or distribute
@@ -19,8 +59,3 @@ ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE CONTENT OR THE USE OR OTHER DEALINGS IN THE CONTENT.
 
 For more information, please refer to <https://unlicense.org/>
-
----
-
-Exception: the `JackAll` tool (`tools/JackAll/`) is licensed separately under
-its own license — see `tools/JackAll/LICENSE`.

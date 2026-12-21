@@ -318,8 +318,9 @@ is what keeps `tests/` and the command-line scripts out of the package.
 the files being edited. `tests/_corpus.py` evicts it, which covers every test script; `open_model.py`
 does not, so rebuild and reinstall after changing code, or disable the extension while developing.
 
-The manifest declares `SPDX:Unlicense` to match the repository root; `tools/JackAll` uses a different
-licence, so change it here if this should follow that instead.
+The manifest declares `SPDX:GPL-3.0-or-later`, the add-on's own `LICENSE`. Blender requires an
+add-on built on its Python API to be under the GPL, so it stays out of the Tools License that covers
+the rest of `tools/`.
 
 ## Materials
 
