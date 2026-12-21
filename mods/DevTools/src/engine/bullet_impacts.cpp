@@ -26,6 +26,7 @@ namespace {
     Impact g_ring[kRingSize];
     size_t g_next = 0;
     size_t g_count = 0;
+    uint32_t g_nextId = 0;
 
     void __fastcall SpawnBulletPuffDetour(uint8_t* properties, void* unused, void* shooter,
                                           const uint8_t* hit, char flag) {
@@ -37,7 +38,7 @@ namespace {
         const bool byPlayer = shooterEntity != nullptr && shooterEntity == DevTools::Player::Entity();
         const auto& point = Dunia::Field<const Dunia::Vec3>(hit, Dunia::SPhysRayHit::kPoint);
         const std::lock_guard lock(g_mutex);
-        g_ring[g_next] = {{point.x, point.y, point.z}, byPlayer, Dunia::CTimer::Seconds()};
+        g_ring[g_next] = {{point.x, point.y, point.z}, byPlayer, g_nextId++, Dunia::CTimer::Seconds()};
         g_next = (g_next + 1) % kRingSize;
         g_count = g_count < kRingSize ? g_count + 1 : kRingSize;
     }

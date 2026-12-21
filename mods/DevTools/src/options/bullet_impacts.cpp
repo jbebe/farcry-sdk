@@ -21,7 +21,7 @@ namespace {
     void Fill(Frame& out) {
         DevTools::BulletImpacts::Snapshot(g_impacts);
         for (const Impact& impact : g_impacts) {
-            out.dots.push_back({impact.point[0], impact.point[1], impact.point[2], kDotPixels,
+            out.dots.push_back({impact.id, impact.point[0], impact.point[1], impact.point[2], kDotPixels,
                                 impact.byPlayer ? kPlayerColour : kOtherColour});
         }
     }

@@ -17,7 +17,7 @@ Stage: active
 - [done] Pause on P: the game clock stopped and the free camera through the frozen world
 - [done] FPS counter
 - [done] AI view: what each soldier sees of the player, drawn in the world - toggle works in game (2026-10-26)
-- [done] Bullet impacts: an unlit dot where each bullet hits, like CS2's impact markers - the player's red, soldiers' another colour, hidden behind walls, 4 seconds, a few pixels at any distance; a toggle in the overlay and the settings page, off by default (user 2026-12-20: "1 b, 2 a, 3 a, 4 a") - built, not run
+- [done] Bullet impacts: an unlit dot where each bullet hits, like CS2's impact markers - the player's red, soldiers' another colour, drawn over the finished frame in exact colour, hidden only by what stands more than 0.1 m in front of the hit (user 2026-12-20: "1 b, 2 0.1m"), 4 seconds, a few pixels at any distance; a toggle in the overlay and the settings page, off by default (user 2026-12-20: "1 b, 2 a, 3 a, 4 a") - built, not run
 - [done] Skip system detection
 - [done] Fast loading, on by default
 - [done] Session log (-perftest): a per-frame CSV with CPU, memory and VRAM samples, for /perftest - fc2drive-run 2026-11-10: no CSV without the switch, one with it
@@ -50,7 +50,7 @@ Stage: active
 - [done] Combat log (-combatlog): hits on the player, his hits on soldiers and deaths, and every mod's lines from FCSE's combat channel, in one session file; fight_report.py moved here - fc2drive damage run, GOG 2026-11-11
 
 ## To validate
-- Test range, the overlay's Armory tab, Bullet impacts on: shoot a wall and the ground: red dots that last 4 s, never covered by the bullet hole; a spawned squad's fire: blue; a wall between you and the dots hides them; P pause keeps them; AI view on too: both draw; how red and blue read after the game's grade
+- Test range, the overlay's Armory tab, Bullet impacts on: shoot a wall and the ground: bright red dots that last 4 s, never covered by the bullet hole, dust or smoke; a spawned squad's fire: blue; a wall between you and the dots hides them; P pause keeps them; AI view on too: both draw
 - Test range with Aiming Overhaul, Bullet impacts on: fire into sand close up: the dirt still flies and the dots show; scoped: the dots show in the scope's picture where the hits are
 - Test range, a spawned vehicle with a mounted gun, Bullet impacts on: your shots from its gun leave red dots
 - Bullet impacts on, dots showing, load a save: no dot from before the load appears

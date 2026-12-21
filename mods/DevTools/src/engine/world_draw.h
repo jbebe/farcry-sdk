@@ -1,6 +1,7 @@
 // Shapes drawn into the world itself, inside the frame's sky pass: the last of the world's passes,
 // where the scene's depth is complete and the camera the world was drawn with is still bound, so
-// they hide behind what stands in front of them. See
+// they hide behind what stands in front of them, and dots drawn over the finished frame at Present,
+// whose visibility is asked of the world's depth in that pass. See
 // docs/docs/engine-internals/presentation-and-input.md.
 #pragma once
 
@@ -17,8 +18,12 @@ struct Vertex {
     uint32_t colour;
 };
 
-// A disc facing the camera at a point in the world, `pixels` across on screen at any distance.
+// A disc at a point in the world, `pixels` across on screen at any distance. It is drawn over the
+// finished frame in exactly its colour, and only while nothing stands more than 0.1 m in front of
+// the point, judged by an occlusion query a frame or two late. `id` is the same for the same dot
+// in every frame, which is how its query is kept.
 struct Dot {
+    uint32_t id;
     float x;
     float y;
     float z;
@@ -27,7 +32,8 @@ struct Dot {
 };
 
 // One frame's shapes: lines as vertex pairs, drawn a few pixels wide facing the camera, and
-// translucent triangles as vertex triples, drawn under the lines, with the dots drawn last.
+// translucent triangles as vertex triples, drawn under the lines. The dots are not drawn in the
+// world; see Dot.
 struct Frame {
     std::vector<Vertex> lines;
     std::vector<Vertex> triangles;

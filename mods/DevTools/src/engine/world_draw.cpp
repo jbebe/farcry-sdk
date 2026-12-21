@@ -1,6 +1,7 @@
 #include "engine/world_draw.h"
 
 #include "dunia/render.h"
+#include "engine/renderer.h"
 #include "fcse_api.h"
 
 #include <algorithm>
@@ -8,6 +9,7 @@
 #include <atomic>
 #include <cmath>
 #include <d3d9.h>
+#include <unordered_map>
 
 namespace {
     using DevTools::WorldDraw::Dot;
@@ -39,7 +41,35 @@ namespace {
     std::array<std::atomic<FillFn>, kFillSlots> g_fills{};
     Frame g_frame;
     std::vector<Vertex> g_ribbons;
-    std::vector<Vertex> g_discs;
+
+    // How far from the hit toward the camera a dot's occlusion query is asked, in metres: what
+    // stands nearer than this to the hit does not hide the dot.
+    constexpr float kQueryLift = 0.1f;
+
+    // A dot's occlusion query across frames. An answer comes a frame or two after the question; the
+    // dot is drawn by the last one.
+    struct Tracked {
+        IDirect3DQuery9* query = nullptr;
+        bool inFlight = false;
+        bool answered = false;
+        bool visible = false;
+        uint32_t stamp = 0;
+    };
+    std::unordered_map<uint32_t, Tracked> g_tracked;
+    uint32_t g_stamp = 0;
+    bool g_queryFailed = false;
+    // Whether this frame's dots were already handled by a world pass. The Present draw clears it:
+    // the first qualifying pass after a Present is the main view's.
+    bool g_dotsHandled = false;
+
+    // A dot to draw over the finished frame: its centre in back-buffer pixels.
+    struct Circle {
+        float x;
+        float y;
+        float pixels;
+        uint32_t colour;
+    };
+    std::vector<Circle> g_visible;
 
     struct Surface {
         IDirect3DSurface9* surface = nullptr;
@@ -100,53 +130,148 @@ namespace {
         }
     }
 
-    // Each dot as a disc of kDotSegments triangles facing the camera, as wide on screen as its pixels.
-    // The centre is pulled toward the camera by one radius, so the half that would sink into the
-    // surface the dot sits on stays in front of it.
-    void Discs(const std::vector<Dot>& dots, const float camera[3], float metresPerPixel) {
-        g_discs.clear();
-        for (const Dot& dot : dots) {
-            float toCamera[3] = {camera[0] - dot.x, camera[1] - dot.y, camera[2] - dot.z};
-            const float distance = std::sqrt(toCamera[0] * toCamera[0] + toCamera[1] * toCamera[1] +
-                                             toCamera[2] * toCamera[2]);
-            if (distance <= 0.0f) {
+    // The camera-facing axes at a point seen along `toCamera`, a unit vector: a level one, or x when
+    // the view is straight up or down, and the one square to both.
+    void FaceCamera(const float toCamera[3], float right[3], float up[3]) {
+        right[0] = toCamera[1];
+        right[1] = -toCamera[0];
+        right[2] = 0.0f;
+        float length = std::sqrt(right[0] * right[0] + right[1] * right[1]);
+        if (length <= 0.0f) {
+            right[0] = 1.0f;
+            right[1] = 0.0f;
+            length = 1.0f;
+        }
+        for (int axis = 0; axis < 3; ++axis) {
+            right[axis] /= length;
+        }
+        up[0] = toCamera[1] * right[2] - toCamera[2] * right[1];
+        up[1] = toCamera[2] * right[0] - toCamera[0] * right[2];
+        up[2] = toCamera[0] * right[1] - toCamera[1] * right[0];
+    }
+
+    // The two triangles a dot's occlusion query draws: a quad facing the camera, as wide on screen
+    // as the dot, kQueryLift metres from the hit toward the camera, or halfway there when the
+    // camera is nearer than twice that.
+    bool QueryQuad(const Dot& dot, const float camera[3], float metresPerPixel, Vertex out[6]) {
+        float toCamera[3] = {camera[0] - dot.x, camera[1] - dot.y, camera[2] - dot.z};
+        const float distance = std::sqrt(toCamera[0] * toCamera[0] + toCamera[1] * toCamera[1] +
+                                         toCamera[2] * toCamera[2]);
+        if (distance <= 0.0f) {
+            return false;
+        }
+        for (float& axis : toCamera) {
+            axis /= distance;
+        }
+        float right[3];
+        float up[3];
+        FaceCamera(toCamera, right, up);
+        const float lift = std::min(kQueryLift, distance * 0.5f);
+        const float centre[3] = {dot.x + toCamera[0] * lift, dot.y + toCamera[1] * lift,
+                                 dot.z + toCamera[2] * lift};
+        const float half = dot.pixels * 0.5f * metresPerPixel * (distance - lift);
+        auto corner = [&](float across, float along) {
+            return Vertex{centre[0] + (right[0] * across + up[0] * along) * half,
+                          centre[1] + (right[1] * across + up[1] * along) * half,
+                          centre[2] + (right[2] * across + up[2] * along) * half, dot.colour};
+        };
+        const Vertex a = corner(-1, -1);
+        const Vertex b = corner(1, -1);
+        const Vertex c = corner(1, 1);
+        const Vertex d = corner(-1, 1);
+        const Vertex quad[6] = {a, b, c, a, c, d};
+        std::copy(quad, quad + 6, out);
+        return true;
+    }
+
+    // Where a world point lands in back-buffer pixels. The engine's registers hold the world-to-clip
+    // matrix one row each, so a row dotted with the point is one clip coordinate. False behind the
+    // camera.
+    bool ToPixels(const float rows[], const D3DVIEWPORT9& viewport, const Dot& dot, float& x,
+                  float& y) {
+        float clip[4];
+        for (int row = 0; row < 4; ++row) {
+            clip[row] = rows[row * 4] * dot.x + rows[row * 4 + 1] * dot.y +
+                        rows[row * 4 + 2] * dot.z + rows[row * 4 + 3];
+        }
+        if (clip[3] <= 0.0f) {
+            return false;
+        }
+        x = static_cast<float>(viewport.X) + (clip[0] / clip[3] * 0.5f + 0.5f) * viewport.Width;
+        y = static_cast<float>(viewport.Y) + (0.5f - clip[1] / clip[3] * 0.5f) * viewport.Height;
+        return true;
+    }
+
+    void ReleaseQuery(Tracked& tracked) {
+        if (tracked.query != nullptr) {
+            tracked.query->Release();
+            tracked.query = nullptr;
+        }
+    }
+
+    void ForgetDots() {
+        for (auto& entry : g_tracked) {
+            ReleaseQuery(entry.second);
+        }
+        g_tracked.clear();
+        g_visible.clear();
+    }
+
+    // Asks each dot's occlusion query, first reading the last one if it has answered, and publishes
+    // the dots that were visible at their last answer.
+    void QueryDots(IDirect3DDevice9* device, const D3DVIEWPORT9& viewport, const float rows[],
+                   const float camera[3], float metresPerPixel) {
+        g_visible.clear();
+        ++g_stamp;
+        for (const Dot& dot : g_frame.dots) {
+            float x;
+            float y;
+            Vertex quad[6];
+            if (!ToPixels(rows, viewport, dot, x, y) ||
+                !QueryQuad(dot, camera, metresPerPixel, quad)) {
                 continue;
             }
-            for (float& axis : toCamera) {
-                axis /= distance;
+            Tracked& tracked = g_tracked[dot.id];
+            tracked.stamp = g_stamp;
+            if (tracked.inFlight) {
+                DWORD passed = 0;
+                const HRESULT result = tracked.query->GetData(&passed, sizeof(passed), 0);
+                if (result == S_OK) {
+                    tracked.inFlight = false;
+                    tracked.answered = true;
+                    tracked.visible = passed > 0;
+                } else if (result != S_FALSE) {
+                    ReleaseQuery(tracked);
+                    tracked = {};
+                    tracked.stamp = g_stamp;
+                }
             }
-            // Two axes across the view: a level one, or x when the view is straight up or down, and
-            // the one square to both.
-            float right[3] = {toCamera[1], -toCamera[0], 0.0f};
-            float rightLength = std::sqrt(right[0] * right[0] + right[1] * right[1]);
-            if (rightLength <= 0.0f) {
-                right[0] = 1.0f;
-                right[1] = 0.0f;
-                rightLength = 1.0f;
+            if (tracked.query == nullptr &&
+                FAILED(device->CreateQuery(D3DQUERYTYPE_OCCLUSION, &tracked.query))) {
+                tracked.query = nullptr;
+                if (!g_queryFailed) {
+                    g_queryFailed = true;
+                    FCSE::ApiPointer()->Log("world draw: occlusion queries are not available - "
+                                            "bullet impacts cannot be judged");
+                }
+                continue;
             }
-            for (float& axis : right) {
-                axis /= rightLength;
+            if (!tracked.inFlight) {
+                tracked.query->Issue(D3DISSUE_BEGIN);
+                device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 2, quad, sizeof(Vertex));
+                tracked.query->Issue(D3DISSUE_END);
+                tracked.inFlight = true;
             }
-            const float up[3] = {toCamera[1] * right[2] - toCamera[2] * right[1],
-                                 toCamera[2] * right[0] - toCamera[0] * right[2],
-                                 toCamera[0] * right[1] - toCamera[1] * right[0]};
-
-            const float radius = dot.pixels * 0.5f * metresPerPixel * distance;
-            const Vertex centre = {dot.x + toCamera[0] * radius, dot.y + toCamera[1] * radius,
-                                   dot.z + toCamera[2] * radius, dot.colour};
-            auto rim = [&](int segment) {
-                const float angle = kTwoPi * static_cast<float>(segment) / kDotSegments;
-                const float across = std::cos(angle) * radius;
-                const float along = std::sin(angle) * radius;
-                return Vertex{centre.x + right[0] * across + up[0] * along,
-                              centre.y + right[1] * across + up[1] * along,
-                              centre.z + right[2] * across + up[2] * along, dot.colour};
-            };
-            Vertex previous = rim(0);
-            for (int segment = 1; segment <= kDotSegments; ++segment) {
-                const Vertex next = rim(segment);
-                g_discs.insert(g_discs.end(), {centre, previous, next});
-                previous = next;
+            if (tracked.answered && tracked.visible) {
+                g_visible.push_back({x, y, dot.pixels, dot.colour});
+            }
+        }
+        for (auto it = g_tracked.begin(); it != g_tracked.end();) {
+            if (it->second.stamp != g_stamp) {
+                ReleaseQuery(it->second);
+                it = g_tracked.erase(it);
+            } else {
+                ++it;
             }
         }
     }
@@ -167,7 +292,16 @@ namespace {
                 fill(g_frame);
             }
         }
-        if (g_frame.lines.empty() && g_frame.triangles.empty() && g_frame.dots.empty()) {
+        bool dotsNow = false;
+        if (!g_dotsHandled) {
+            g_dotsHandled = true;
+            if (g_frame.dots.empty()) {
+                ForgetDots();
+            } else {
+                dotsNow = true;
+            }
+        }
+        if (g_frame.lines.empty() && g_frame.triangles.empty() && !dotsNow) {
             return;
         }
         float rows[kTransformRows * 4];
@@ -182,7 +316,6 @@ namespace {
         // The height of the view at one metre's distance, over its height in pixels.
         const float metresPerPixel = 2.0f / (rows[kVerticalScale] * viewport.Height);
         Ribbons(g_frame.lines, camera, metresPerPixel);
-        Discs(g_frame.dots, camera, metresPerPixel);
 
         // Fixed function multiplies row vectors, so the engine's rows go in as columns.
         D3DMATRIX projection = {};
@@ -230,10 +363,90 @@ namespace {
 
         Triangles(device, g_frame.triangles);
         Triangles(device, g_ribbons);
-        // Dots write depth, so the bullet hole and dust the game draws later at the point stay behind.
-        device->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
-        Triangles(device, g_discs);
+        if (dotsNow) {
+            device->SetRenderState(D3DRS_COLORWRITEENABLE, 0);
+            QueryDots(device, viewport, rows, camera, metresPerPixel);
+        }
 
+        saved->Apply();
+        saved->Release();
+    }
+
+    struct ScreenVertex {
+        float x;
+        float y;
+        float z;
+        float rhw;
+        uint32_t colour;
+    };
+    std::vector<ScreenVertex> g_screenVertices;
+
+    // Draws the visible dots over the finished frame, in their exact colours. Runs at Present, with
+    // the back buffer bound, whether or not the overlay is open.
+    void ScreenDraw(IDirect3DDevice9* device) {
+        g_dotsHandled = false;
+        if (g_visible.empty()) {
+            return;
+        }
+        g_screenVertices.clear();
+        for (const Circle& circle : g_visible) {
+            // Pixel centres sit on whole numbers here, half a pixel off the edges the dot was projected to.
+            const float x = circle.x - 0.5f;
+            const float y = circle.y - 0.5f;
+            const float radius = circle.pixels * 0.5f;
+            auto rim = [&](int segment) {
+                const float angle = kTwoPi * static_cast<float>(segment) / kDotSegments;
+                return ScreenVertex{x + std::cos(angle) * radius, y + std::sin(angle) * radius, 0.0f,
+                                    1.0f, circle.colour};
+            };
+            const ScreenVertex centre = {x, y, 0.0f, 1.0f, circle.colour};
+            ScreenVertex previous = rim(0);
+            for (int segment = 1; segment <= kDotSegments; ++segment) {
+                const ScreenVertex next = rim(segment);
+                g_screenVertices.insert(g_screenVertices.end(), {centre, previous, next});
+                previous = next;
+            }
+        }
+        // Drawn once: a frame without a world pass, such as a loading screen, draws none.
+        g_visible.clear();
+
+        IDirect3DSurface9* target = nullptr;
+        IDirect3DStateBlock9* saved = nullptr;
+        if (FAILED(device->GetRenderTarget(0, &target)) || target == nullptr) {
+            return;
+        }
+        D3DSURFACE_DESC desc = {};
+        target->GetDesc(&desc);
+        target->Release();
+        if (FAILED(device->CreateStateBlock(D3DSBT_ALL, &saved))) {
+            return;
+        }
+
+        const D3DVIEWPORT9 full = {0, 0, desc.Width, desc.Height, 0.0f, 1.0f};
+        device->SetViewport(&full);
+        device->SetVertexShader(nullptr);
+        device->SetPixelShader(nullptr);
+        device->SetTexture(0, nullptr);
+        device->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+        device->SetRenderState(D3DRS_ZENABLE, D3DZB_FALSE);
+        device->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+        device->SetRenderState(D3DRS_LIGHTING, FALSE);
+        device->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+        device->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+        device->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+        device->SetRenderState(D3DRS_STENCILENABLE, FALSE);
+        device->SetRenderState(D3DRS_FOGENABLE, FALSE);
+        device->SetRenderState(D3DRS_SRGBWRITEENABLE, FALSE);
+        device->SetRenderState(D3DRS_SCISSORTESTENABLE, FALSE);
+        device->SetRenderState(D3DRS_COLORWRITEENABLE, 0xF);
+        device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+        device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
+        device->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+        device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+        device->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+
+        device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, static_cast<UINT>(g_screenVertices.size() / 3),
+                                g_screenVertices.data(), sizeof(ScreenVertex));
         saved->Apply();
         saved->Release();
     }
@@ -244,6 +457,9 @@ namespace {
         });
         auto* device = static_cast<IDirect3DDevice9*>(Dunia::CRenderDeviceD3D9::Direct3DDevice(self));
         D3DVIEWPORT9 viewport = {};
+        if (!anyFill) {
+            ForgetDots();
+        }
         if (anyFill && SUCCEEDED(device->GetViewport(&viewport)) &&
             viewport.MinZ >= kSkyPassMinZ && IsWorld(device) &&
             device->TestCooperativeLevel() == D3D_OK) {
@@ -262,6 +478,7 @@ void Install() {
                  "can be drawn");
         return;
     }
+    Renderer::AddDraw(&ScreenDraw, &ForgetDots);
     // A rejected hook is already logged by FCSE.
     api->Hook(reinterpret_cast<void*>(Dunia::CRenderDeviceD3D9::EndScene.address()),
               reinterpret_cast<void*>(&EndSceneDetour),

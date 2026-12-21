@@ -26,6 +26,11 @@ namespace {
     DevTools::Renderer::FrameFn g_subscribers[kMaxSubscribers]{};
     size_t g_subscriberCount = 0;
 
+    constexpr size_t kMaxDraws = 4;
+    DevTools::Renderer::DrawFn g_draws[kMaxDraws]{};
+    DevTools::Renderer::DeviceLostFn g_drawsLost[kMaxDraws]{};
+    size_t g_drawCount = 0;
+
     DevTools::Renderer::DrawFn g_draw = nullptr;
     DevTools::Renderer::DeviceLostFn g_onDeviceLost = nullptr;
 
@@ -48,6 +53,9 @@ namespace {
             if (SUCCEEDED(device->SetRenderTarget(0, backBuffer))) {
                 // Present is called outside the game's scene, and drawing needs one of our own.
                 if (SUCCEEDED(device->BeginScene())) {
+                    for (size_t i = 0; i < g_drawCount; ++i) {
+                        g_draws[i](device);
+                    }
                     g_draw(device);
                     device->EndScene();
                 }
@@ -75,6 +83,9 @@ namespace {
 
     bool __fastcall ResetDetour(void* self, void* unused) {
         DevTools::FrameStats::DeviceLost();
+        for (size_t i = 0; i < g_drawCount; ++i) {
+            g_drawsLost[i]();
+        }
         g_onDeviceLost();
         return g_originalReset(self, unused);
     }
@@ -85,6 +96,14 @@ namespace DevTools::Renderer {
 void Subscribe(FrameFn fn) {
     if (g_subscriberCount < kMaxSubscribers) {
         g_subscribers[g_subscriberCount++] = fn;
+    }
+}
+
+void AddDraw(DrawFn draw, DeviceLostFn onDeviceLost) {
+    if (g_drawCount < kMaxDraws) {
+        g_draws[g_drawCount] = draw;
+        g_drawsLost[g_drawCount] = onDeviceLost;
+        ++g_drawCount;
     }
 }
 

@@ -102,12 +102,13 @@ soldier appears once he first considers you and disappears a second after his up
 **Bullet impacts**, off by default, draws a dot in the world at every bullet hit, for four seconds of
 game time, so the dots stay while P holds the clock. Yours are red; everyone else's are blue: soldiers',
 mounted guns' that soldiers operate, and the ambient random shooters'. Each dot is seven pixels across
-at any distance, and is drawn against the world's depth like the AI view's lines, so a wall between you
-and a dot hides it. It writes depth too, so the bullet hole and dust the game draws after it stay
-behind it. The Armory tab's checkbox sets it for the session; `fcse.ini` keeps its value. The dots
-come from the engine's own bullet puffs (`CWeaponFireBulletProperties::SpawnBulletPuff`), so none
-appears where the engine spawns no puff: a soldier's bullet that hits a comrade (friendly fire) and
-every later hit of that bullet, and a second hit in a row on the same body.
+at any distance, and is drawn over the finished frame in exact red and blue, over the HUD and your own
+gun too, so no dust, smoke or bullet hole covers it. A dot is hidden when something stands more than
+0.1 m in front of its hit, judged a frame or two late. The Armory tab's checkbox sets it for the
+session; `fcse.ini` keeps its value. The dots come from the engine's own bullet puffs
+(`CWeaponFireBulletProperties::SpawnBulletPuff`), so none appears where the engine spawns no puff: a
+soldier's bullet that hits a comrade (friendly fire) and every later hit of that bullet, and a second
+hit in a row on the same body.
 
 **Skip system detection**, off by default, cuts the hardware probe out of startup. `systemdetection.dll`
 spins up WMI to enumerate the hardware and DxDiag to enumerate the display before the menu appears,

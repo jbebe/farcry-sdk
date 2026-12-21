@@ -24,6 +24,10 @@ using DeviceLostFn = void (*)();
 // Adds a frame subscriber, in the order they will be called. Call from FCSE_Load.
 void Subscribe(FrameFn fn);
 
+// Adds a draw that runs every frame before the overlay's, whether or not the overlay is open, and
+// what to do when the device is reset. Four at most; call from FCSE_Load.
+void AddDraw(DrawFn draw, DeviceLostFn onDeviceLost);
+
 // Takes over the engine's Present and Reset. Call once from FCSE_Load. False means the overlay
 // cannot draw, which it logs, and nothing that draws is left hooked.
 bool Install(DrawFn draw, DeviceLostFn onDeviceLost);

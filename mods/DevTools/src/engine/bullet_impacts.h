@@ -3,6 +3,7 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 #include <vector>
 
 namespace DevTools::BulletImpacts {
@@ -10,6 +11,8 @@ namespace DevTools::BulletImpacts {
 struct Impact {
     std::array<float, 3> point;
     bool byPlayer;
+    // Stays with the same hit for as long as it is kept, and is not used again.
+    uint32_t id;
     // The game's seconds when it landed.
     double at;
 };
