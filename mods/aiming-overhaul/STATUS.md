@@ -98,7 +98,7 @@ Stage: active
 ## Approvals
 
 - played: 7ab02842 2026-12-21 - "1 a": no hitch drawing a scoped gun or raising its scope after a load; before it, e4124a3c - "1 a": the lens placed from the bindings, the AR-16's scope right after drawing, turning and leaned, Third Person installed, and the first scope-up with no hitch; before it, 87b0cfc5 - "2. a": the AR-16 scope's leaned shots land on the reticle's centre both ways; before it, 7fc78843 - "I set everything up, use my values as default": the scope's surroundings darkened and less blurred, tuned by the user to 4 px and 0.8, and the PKM's iron sights 0.175 m closer, set in the window; before it, 9042ba74 2026-12-20 - "all is good": the lean and the gun at walls after the arms' pose change; the Star .45's inspect pose before it at 56ba16c7 ("now it works perfectly"), and the release card at 2b4fae8b ("All is verified and good")
-- page text: 06e6ed9c 2026-12-20 - "1. a": the 1.6.0 page and summary approved
+- page text: bac6c9a5 2026-12-21 - "1 a": the 1.6.0 page with Weapon Customization's sights and lasers linked
 
 ## Checks
 
