@@ -1,4 +1,4 @@
-// The gun in hand placed off the camera as it is drawn, from the bindings the engine hangs it and the
+// The gun in hand placed off the camera, from the bindings the engine hangs it and the
 // camera from: the gun's root is its skeleton's first node on the gun's binding, and both bindings
 // are placed in the same posing, so their difference is exact where a world position is rounded to
 // the world's floats. See docs/docs/engine-internals/first-person-aiming.md#the-gun-as-drawn.
@@ -31,11 +31,7 @@ void OnPlaced(const uint8_t* child, const float* placed);
 // the bindings as last placed; with `wanted` false, none is kept.
 void OnCameraPlaced(const float eye[3], const float forward[3], bool wanted);
 
-// Game thread: the gun in hand changed or was freed, so its skeleton is looked up anew.
-void Forget();
-
-// Render thread, once the gun's colour pass has drawn it: the root as placed for the camera of this
-// frame; false where it was not found.
-bool Drawn(Pose& out);
+// Render thread: the root as placed for the camera of this frame; false where it was not found.
+bool Placed(Pose& out);
 
 }

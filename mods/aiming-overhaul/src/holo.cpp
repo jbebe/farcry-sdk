@@ -1,4 +1,4 @@
-// The sight's window is the window's corners placed off the camera from the gun as its colour pass drew
+// The sight's window is the window's corners placed off the camera from the gun as the engine placed
 // it, and projected with the camera the frame is drawn with. The dot is where the sight points: the
 // view's own direction, the screen's middle, turned with the gun as a turn swings it about its middle.
 #include "holo.h"
@@ -135,7 +135,7 @@ void AimingOverhaul::Holo::OnComposite(IDirect3DDevice9* device, IDirect3DSurfac
     Window window = {};
     const bool found = g_windows.Nearest(camera, window);
     GunPose::Pose pose;
-    if (GunPose::Drawn(pose)) {
+    if (GunPose::Placed(pose)) {
         float corners[4][3];
         Corners(scope->window, corners);
         for (int i = 0; i < 4; i++) {

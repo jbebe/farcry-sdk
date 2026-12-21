@@ -317,12 +317,12 @@ namespace {
         return true;
     }
 
-    // The lens, or while the scope is raised its ocular, placed off the camera from the gun as drawn
-    // this frame; and, in the zoomed world, where its axis points.
+    // The lens, or while the scope is raised its ocular, placed off the camera from the gun as placed
+    // for this frame; and, in the zoomed world, where its axis points.
     bool MeasureDrawn(const Scope& scope, bool zoomed, AimingOverhaul::Eyepiece::Opening& opening) {
         using namespace AimingOverhaul;
         GunPose::Pose pose;
-        if (!GunPose::Drawn(pose)) {
+        if (!GunPose::Placed(pose)) {
             return false;
         }
         const Frame::Camera& camera = Frame::WorldCamera();
@@ -473,7 +473,6 @@ void AimingOverhaul::Eyepiece::AxisOffView(float& pitch, float& yaw) {
 
 void AimingOverhaul::Eyepiece::Refollow() {
     g_settledFor = nullptr;
-    GunPose::Forget();
 }
 
 void AimingOverhaul::Eyepiece::BeforeDepth() {

@@ -1,4 +1,4 @@
-// The gun in hand placed off the camera as it is drawn. See gun_pose.h.
+// The gun in hand placed off the camera from its binding. See gun_pose.h.
 #include "gun_pose.h"
 
 #include "dunia/entity.h"
@@ -36,23 +36,15 @@ namespace {
     };
     AimingOverhaul::CameraRing<Found> g_found;
 
-    // The gun's skeleton, looked up the first time it is needed after the weapon changes.
-    uint8_t* g_weapon = nullptr;
-    uint8_t* g_skeleton = nullptr;
-
+    // The gun's skeleton, or null while it is not built.
     uint8_t* GunSkeleton(uint8_t* weapon) {
-        if (weapon != g_weapon) {
-            g_weapon = weapon;
-            void* entity = AimingOverhaul::EntityOf(weapon);
-            uint8_t* graphic = entity != nullptr
-                                   ? AimingOverhaul::Component(entity, Dunia::CGraphicComponent::kClassId)
-                                   : nullptr;
-            g_skeleton = AimingOverhaul::Skeleton::OfGraphic(graphic);
-        }
-        return g_skeleton;
+        void* entity = AimingOverhaul::EntityOf(weapon);
+        uint8_t* graphic =
+            entity != nullptr ? AimingOverhaul::Component(entity, Dunia::CGraphicComponent::kClassId) : nullptr;
+        return AimingOverhaul::Skeleton::OfGraphic(graphic);
     }
 
-    // `a` then `b`, each three axes of four floats then a place: the point through a, then through b.
+    // `out` = `a` times `b`, rigid matrices of three axis rows then a place row, each row four floats.
     void Compose(const float* a, const float* b, float* out) {
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
@@ -105,16 +97,11 @@ void AimingOverhaul::GunPose::OnCameraPlaced(const float eye[3], const float for
     g_found.Push(found);
 }
 
-bool AimingOverhaul::GunPose::Drawn(Pose& out) {
+bool AimingOverhaul::GunPose::Placed(Pose& out) {
     Found found;
     if (!g_found.Nearest(Frame::WorldCamera(), found)) {
         return false;
     }
     out = found.pose;
     return true;
-}
-
-void AimingOverhaul::GunPose::Forget() {
-    g_weapon = nullptr;
-    g_skeleton = nullptr;
 }
