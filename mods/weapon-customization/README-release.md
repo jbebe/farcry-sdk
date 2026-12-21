@@ -19,8 +19,8 @@ ground carry none. It adds no gun and renames none.
   bought from the armory come bare, on iron sights. Guns from soldiers or the ground keep the scope they
   came with, and key 3 takes it off and puts it back.
 - **Bought from the arms dealer.** The suppressor, holo sight and laser are on the Equipment tab, each
-  once as a NATO part and once as a Warsaw Pact part for the AK-47 and PKM. The scope
-  mounts, from act 1, fit the AR-16's and M1903's own scope and the AR-16's scope on the FN FAL, G3KA4
+  once as a NATO part and once as a Warsaw Pact part for the AK-47 and PKM. The scopes,
+  from act 1, fit the AR-16's and M1903's own scope and the AR-16's scope on the FN FAL, G3KA4
   and M249 (NATO), and the Dragunov's scope (Warsaw Pact). Fire modes, iron sights and the scope a gun
   came with are free.
 

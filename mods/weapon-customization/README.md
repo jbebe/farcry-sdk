@@ -69,10 +69,17 @@ a respawn time above 0 (the float at pickup + 0x1C, which the engine itself test
 and every gun the player's inventory has after such a pick that it lacked before is marked bare. Nothing is
 written for a gun from anywhere else.
 
+A gun the player drops keeps its setup. The plugin hooks `CInventoryViewPawn::DropWeapon` (`engine/pickup.cpp`,
+`FCSE::Uplay(0x0012DB20)`, `RET 8`, the inventory, the gun and a flag), which makes the weapon pickup and returns its
+`CPickupWeapon`: when the inventory is the player's, the gun's saved keys are read before the call and written onto the
+pickup's entity after it. The engine makes a new `CWeapon` when the pickup is picked, so the same `Pick` hook reads the
+keys off the pickup of a pick by the player that is not the armory's and writes them onto each gun that entered the
+inventory. A pickup with no keys, a soldier's or one found, gives a gun as the game has it.
+
 What a gun wears is the saved choice and what is bought: a suppressor, laser, holo or borrowed scope
 whose shop item is not bought counts as off (a sight falls back to the base one), and the saved choice
 comes back once it is. A key steps only through what is bought or free: a gun's own scope is free on a
-gun that came with it and needs its bloc's scope mount on a bare one.
+gun that came with it and needs its bloc's scope on a bare one.
 
 ## The shop
 
@@ -224,7 +231,7 @@ windage drum on the right ear; the AR-16's irons line runs from the aperture's c
 The M1903 is the scoped M1903A4, so its `SCOPE_BODY` is cut out and the original Springfield's irons are its own
 parts, named the same: `REAR_SIGHT`, a flip leaf with a 3 mm peep aperture on the receiver (the user's 2.1 mm hole, scaled 1.5 times at build time), and `FRONT_SIGHT`, a ring over the
 muzzle with a blade; both are modelled by hand and read from `tmp\derived\weapon-parts\m1903_irons.json`. A soldier's M1903 is
-scoped and the armory's is on its irons; its scope is on key 3, and a bare one needs the NATO scope mount for it.
+scoped and the armory's is on its irons; its scope is on key 3, and a bare one needs the NATO scope for it.
 
 The five guns whose own mesh is cut or edited (SPAS-12, AR-16, Dragunov, M1903, and the AK-47 with the user's
 lowered sight tops, read from `tmp\derived\weapon-parts\ak47_frame.json`; the gold AK-47 keeps the stock frame) are
@@ -258,7 +265,7 @@ src\                         the FCSE plugin
   selector.cpp               the selector's state and the signals it takes
   engine\                    the game's own seams: the frame, the signal dispatcher, the player and
                              the gun in hand, the sound system, a gun's properties copy, the muzzle
-                             flash, the weapon pickup, a gun's model parts, the scope flag, eye and field of view
+                             flash, the weapon pickup and drop, a gun's model parts, the scope flag, eye and field of view
 layer\mods\
   config\                    reload's release binding, the fire mode control and its binding
   engine\gamemodes\          the shop's eight accessory items

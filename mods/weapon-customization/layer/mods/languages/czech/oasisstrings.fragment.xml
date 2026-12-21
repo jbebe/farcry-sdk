@@ -18,8 +18,8 @@
     <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Holografický zaměřovač NATO" />
     <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Laser Varšavské smlouvy" />
     <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Laser NATO" />
-    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Držák optiky NATO" />
-    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Držák optiky Varšavské smlouvy" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Puškohled NATO" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Puškohled Varšavské smlouvy" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Příslušenství" />
   </section>
 </oasisstrings>

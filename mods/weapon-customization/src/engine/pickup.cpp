@@ -1,10 +1,12 @@
 // The armory's pickups are the weapon pickups with a respawn time above 0, which the engine itself tests to
-// tell a purchase from a gun found: CPickupWeapon::Pick sends its purchase event on it.
+// tell a purchase from a gun found: CPickupWeapon::Pick sends its purchase event on it. A gun the player drops
+// carries its saved setup onto its pickup, and back onto the gun picked from it.
 #include "engine/pickup.h"
 
 #include "dunia/inventory.h"
 #include "engine/player.h"
 #include "fcse_api.h"
+#include "setup.h"
 
 #include <array>
 
@@ -52,13 +54,22 @@ namespace {
         void* player = Player::Entity();
         const bool byPlayer = player != nullptr && Dunia::CEntityProxy::EntityOf(picker) == player;
         const bool armory = byPlayer && Dunia::Field<float>(pickup, kRespawnTime) > 0.0f;
-        const Carried before = armory ? CarriedNow() : Carried();
+        const WeaponCustomization::Setup::Kept kept =
+            byPlayer && !armory ? WeaponCustomization::Setup::Keep(pickup) : WeaponCustomization::Setup::Kept();
+        const bool tracked = armory || kept.present != 0;
+        const Carried before = tracked ? CarriedNow() : Carried();
         const bool picked = g_original(pickup, unused, picker, addOnly);
-        if (armory) {
+        if (tracked) {
             const Carried after = CarriedNow();
             for (size_t i = 0; i < after.count; ++i) {
-                if (!before.Has(after.guns[i])) {
-                    g_bare(const_cast<uint8_t*>(after.guns[i]));
+                if (before.Has(after.guns[i])) {
+                    continue;
+                }
+                auto* gun = const_cast<uint8_t*>(after.guns[i]);
+                if (armory) {
+                    g_bare(gun);
+                } else {
+                    WeaponCustomization::Setup::Restore(gun, kept);
                 }
             }
         }
@@ -66,6 +77,21 @@ namespace {
             g_picked();
         }
         return picked;
+    }
+
+    Dunia::CInventoryViewPawn::DropWeaponFn g_dropOriginal = nullptr;
+
+    // CInventoryViewPawn::DropWeapon: makes the weapon pickup from the gun and returns its CPickupWeapon, or null.
+    // RET 8. The gun is gone once it returns, so its setup is read first.
+    uint8_t* __fastcall DropDetour(uint8_t* inventory, void* unused, uint8_t* weapon, int32_t flag) {
+        const bool players = weapon != nullptr && inventory == WeaponCustomization::Player::Inventory();
+        const WeaponCustomization::Setup::Kept kept =
+            players ? WeaponCustomization::Setup::Keep(weapon) : WeaponCustomization::Setup::Kept();
+        uint8_t* pickup = g_dropOriginal(inventory, unused, weapon, flag);
+        if (pickup != nullptr) {
+            WeaponCustomization::Setup::Restore(pickup, kept);
+        }
+        return pickup;
     }
 }
 
@@ -78,6 +104,11 @@ void Install(BareFn bare, PickedFn picked) {
                                               reinterpret_cast<void*>(&PickDetour),
                                               reinterpret_cast<void**>(&g_original))) {
         FCSE::Logf("pickup: the weapon pickup could not be hooked - the armory's guns come as found");
+    }
+    if (!Dunia::CInventoryViewPawn::DropWeapon ||
+        !FCSE::ApiPointer()->Hook(reinterpret_cast<void*>(Dunia::CInventoryViewPawn::DropWeapon.address()),
+                                  reinterpret_cast<void*>(&DropDetour), reinterpret_cast<void**>(&g_dropOriginal))) {
+        FCSE::Logf("pickup: the weapon drop could not be hooked - a dropped gun comes back as found");
     }
 }
 

@@ -13,8 +13,8 @@ Notable changes to Weapon Customization, loosely following
   the AK-47, soldiers' and dropped ones included (the gold AK-47 keeps its stock sights).
 - **Accessories from the arms dealer**: eight new items at the end of the shop's Equipment tab, each
   accessory once for the Soviet guns (AK-47, PKM, Dragunov), sold as Warsaw Pact, and once for the NATO ones: a
-  suppressor for 12 diamonds, a holo sight for 10, a laser for 7 and a scope mount for 15, all on sale from act 1.
-  The NATO scope mount fits the AR-16's and the M1903's own scope and the AR-16's scope on the FN FAL, G3KA4 and
+  suppressor for 12 diamonds, a holo sight for 10, a laser for 7 and a scope for 15, all on sale from act 1.
+  The NATO scope fits the AR-16's and the M1903's own scope and the AR-16's scope on the FN FAL, G3KA4 and
   M249; the Warsaw Pact one fits the Dragunov's PSO. What you have bought fits every gun of its kind you carry
   and goes into your save; soldiers' guns carry none. Fire modes, iron sights, the SPAS-12's stock and the scope
   a gun came with cost nothing.
@@ -60,7 +60,7 @@ Notable changes to Weapon Customization, loosely following
   shoulder rest swung down square, at every distance (the stock is cut out of each level of detail);
   soldiers' and dropped ones keep it folded.
 - **The M1903 as the original Springfield**: the armory's M1903 comes up on iron sights, a flip leaf
-  with a peep and a blade at the muzzle, and key 3 puts its own scope on once the NATO scope mount is bought;
+  with a peep and a blade at the muzzle, and key 3 puts its own scope on once the NATO scope is bought;
   one taken from a soldier comes scoped and can take its scope off and put it back free.
 - **Guns as they come**: a gun you take from a soldier or find on the ground comes as the game has it, the
   AR-16, Dragunov and M1903 with their scopes, and one bought from the armory comes bare, on iron sights with

@@ -279,9 +279,11 @@ reason is known, the linked page has it.
   through its own code. The armory's pickup and a soldier's dropped one give the same weapon
   archetype; only the pickup tells them apart, the armory's respawning (`fRespawnTime` above 0, the
   engine's own test in `CPickupWeapon::Pick`, read from code).
-- **A value kept on a gun's entity** lasts as long as that entity. A gun dropped and picked up again,
-  or taken away by a mission and given back, may be a new entity without it, and a new gun can take
-  a freed gun's address.
+- **A value kept on a gun's entity** lasts as long as that entity. A gun dropped and picked up again
+  is a new entity: `CInventoryViewPawn::DropWeapon` makes a pickup and removes the gun, copying only
+  the engine's own state onto the pickup (reliability, jams), and `CPickupWeapon::Pick` makes a new
+  gun from it (read from code). A plugin's own values cross only if it copies them both ways. A gun a
+  mission takes away and gives back is new too, and a new gun can take a freed gun's address.
 - **A locked inventory.** Safe houses and headquarters keep the player's guns put away: the engine's
   own switch refuses there, while a gun drawn at once, as a pickup draws it, comes up in the hands
   and will not fire. A mod that draws a gun checks the lock on every path, with or without a gun in

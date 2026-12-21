@@ -1,5 +1,5 @@
 // The setup of each gun the player carries: the fire mode, suppressor, laser and sight it is on, saved
-// on the gun's own entity. The suppressor, laser, holographic sight and scope mounts are the arms
+// on the gun's own entity. The suppressor, laser, holographic sight and scopes are the arms
 // dealer's: a gun has one only when it is saved on and bought for its bloc. A gun with nothing saved has
 // the base setup: its first fire mode, nothing fitted and its base sight, the gun's own for a gun that
 // came with it and irons for a bare one, which the armory sells.
@@ -53,6 +53,18 @@ bool CycleSight(void* weapon);
 
 // Marks `weapon`, a CWeapon, as bought bare: its base sight is irons.
 void MarkBare(void* weapon);
+
+// The saved setup of a gun or of a weapon pickup: each key's value and which keys were there.
+struct Kept {
+    int32_t values[5] = {};
+    uint32_t present = 0;
+};
+
+// Reads the setup saved on the entity of `component`, a CWeapon or a CPickupWeapon.
+Kept Keep(void* component);
+
+// Saves `kept` on the entity of `component`; nothing for a setup with no key.
+void Restore(void* component, const Kept& kept);
 
 // The gun in hand's type, or null when the mod does not know it.
 const GunTypes::GunType* Type();

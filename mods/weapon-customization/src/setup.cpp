@@ -20,6 +20,8 @@ namespace {
     constexpr const char* kSight = "WeaponCustomization.Sight";
     constexpr const char* kBare = "WeaponCustomization.Bare";
 
+    constexpr const char* kKeys[] = {kFireMode, kSuppressor, kLaser, kSight, kBare};
+
     const FCSE_EntityDataAPI* Data() { return FCSE::ApiPointer()->EntityData; }
 
     int32_t SavedInt(void* weapon, const char* key) {
@@ -68,7 +70,7 @@ namespace {
     bool Owned(Kind kind, GunTypes::Bloc bloc) { return (g_owned >> Bit(kind, bloc) & 1) != 0; }
 
     // Whether the player can use `sight` on a gun of `type`, `bare` or not: a bare gun's own scope needs the
-    // bloc's scope mount, the AR-16's scope on another gun the Nato one.
+    // bloc's scope, the AR-16's scope on another gun the Nato one.
     bool Available(GunTypes::Sight sight, const GunType& type, bool bare) {
         switch (sight) {
         case GunTypes::Sight::Holo:
@@ -205,6 +207,29 @@ bool ToggleLaser(void* weapon) {
 }
 
 void MarkBare(void* weapon) { Save(weapon, kBare, 1); }
+
+Kept Keep(void* component) {
+    Kept kept;
+    void* entity = Data()->EntityOf(component);
+    for (size_t i = 0; i < std::size(kKeys); ++i) {
+        if (Data()->GetInt(entity, kKeys[i], &kept.values[i])) {
+            kept.present |= 1u << i;
+        }
+    }
+    return kept;
+}
+
+void Restore(void* component, const Kept& kept) {
+    if (kept.present == 0) {
+        return;
+    }
+    void* entity = Data()->EntityOf(component);
+    for (size_t i = 0; i < std::size(kKeys); ++i) {
+        if (kept.present >> i & 1) {
+            Data()->SetInt(entity, kKeys[i], kept.values[i]);
+        }
+    }
+}
 
 const GunTypes::GunType* Type() { return g_type; }
 
