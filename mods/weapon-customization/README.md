@@ -91,11 +91,11 @@ accessory is sold once per side:
 
 | Item `name` | Cost | On sale | Fits |
 |---|---|---|---|
-| `soviet suppressor`, `nato suppressor` | 12 | act 1 | the type's `SUPPRESSOR` |
-| `soviet holo sight`, `nato holo sight` | 10 | act 1 | the holo |
-| `soviet laser`, `nato laser` | 7 | act 1 | the type's `LASER` |
-| `nato scope mount` | 15 | act 1 | the own scope of a bare AR-16 and M1903, the AR-16's scope on the FN FAL, G3KA4 and M249 |
-| `soviet scope mount` | 15 | act 1 | the own PSO of a bare Dragunov |
+| `soviet suppressor`, `nato suppressor` | 35 | act 1 | the type's `SUPPRESSOR` |
+| `soviet holo sight`, `nato holo sight` | 30 | act 1 | the holo |
+| `soviet laser`, `nato laser` | 15 | act 1 | the type's `LASER` |
+| `nato scope mount` | 30 | act 1 | the own scope of a bare AR-16 and M1903, the AR-16's scope on the FN FAL, G3KA4 and M249 |
+| `soviet scope mount` | 30 | act 1 | the own PSO of a bare Dragunov |
 
 The game records an item's `name` in the player's `CEconomyComponent` when it is bought, and the save
 carries it. The plugin reads that list on the game thread when the gun changes, after a load and as the
