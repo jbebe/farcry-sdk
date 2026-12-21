@@ -29,14 +29,13 @@ Stage: active
 - [done] The M1903's can slimmer, 32 mm across as the Maxim silencer made for the Springfield, seated over the bare muzzle ahead of the front sight, the blade's tip 11 mm clear above it (user 2026-12-18: the can hid the front sight) - seen in the selector and down the irons (fc2drive) - works 2026-12-20
 
 ## To validate
-- Dealer kits: an arms dealer's Equipment tab in act 1: the holo sight, laser and scope kits named as kits, NATO / Warsaw Pact 35 / 20, 20 / 12, 40 / 12, and no suppressor kit; in act 2 the suppressor kits at 60 / 45; names readable in another language too - not played
 - Selector in a passenger seat: wherever you ride with your own gun in hand (a buddy driving) and a part bought: hold reload to open the selector, then leave the seat, and again change seats: each closes it - not played
 - Third Person's outside view: AK-47 with the suppressor, laser and holo fitted (DevTools `buy soviet suppressor` and the like): the parts show on the gun in your hands, seen from outside - not played
 
 ## Approvals
 
-- played: e0c87bb0 2026-12-21 - "now it works. and the scope acquiration too", "buying it and putting it on it also works": the per-gun setup, the armory's bare guns, a dropped gun kept bare, found guns scoped, the scopes bought and fitted; the reach's two other card lines (the passenger seat, Third Person's outside view) left unplayed by the user's 3b and kept under To validate; before it, "everything is validated and works now both in WC and AO" at 695451f0, given at 1ccce20f
-- page text: fbfff72a 2026-12-21 - "1 approved": the page and summary with the per-gun setup, guns as they come and the scopes
+- played: e1e7e08d 2026-12-21 - "2. a": the dealer's kits, named and priced, the suppressor kits from act 2; before it, e0c87bb0 - "now it works. and the scope acquiration too", "buying it and putting it on it also works": the per-gun setup, the armory's bare guns, a dropped gun kept bare, found guns scoped, the scopes bought and fitted; the reach's two other card lines (the passenger seat, Third Person's outside view) left unplayed by the user's 3b and kept under To validate; before it, "everything is validated and works now both in WC and AO" at 695451f0, given at 1ccce20f
+- page text: e1e7e08d 2026-12-21 - "1. a": the page with the dealer's kits and their prices
 
 ## Checks
 
