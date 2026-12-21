@@ -31,7 +31,5 @@ void ApplyPlayerReverb() {
         return;
     }
 
-    if (api->MidHook(g_roomLevel.get(), &OnRoomLevel)) {
-        FCSE::Logf("player reverb: 2D voices' reverb send raised by %u mB", kBoost);
-    }
+    api->MidHook(g_roomLevel.get(), &OnRoomLevel);
 }

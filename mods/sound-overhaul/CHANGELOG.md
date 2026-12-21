@@ -3,7 +3,7 @@
 Notable changes to Sound Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-21
 
 ### Added
 - **Shots echo where the two maps meet,** as on the open desert nearby: the game left that ground

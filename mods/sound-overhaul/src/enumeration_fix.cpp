@@ -20,7 +20,5 @@ void ApplyEnumerationFix() {
         return;
     }
 
-    if (api->Patch(g_enumerateCheck.get(), &kJns, sizeof(kJns))) {
-        api->Log("enumeration fix applied");
-    }
+    api->Patch(g_enumerateCheck.get(), &kJns, sizeof(kJns));
 }

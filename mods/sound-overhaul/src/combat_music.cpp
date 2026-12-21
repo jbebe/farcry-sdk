@@ -67,7 +67,7 @@ void ApplyCombatMusic() {
         api->Log("combat music: the music state's start or stop was not found in this build - always on");
         return;
     }
-    if (api->MidHook(g_start.get() + kAfterLoad, &OnStart) && api->MidHook(g_stop.get() + kAfterLoad, &OnStop)) {
-        api->Log("combat music: follows its setting");
+    if (api->MidHook(g_start.get() + kAfterLoad, &OnStart)) {
+        api->MidHook(g_stop.get() + kAfterLoad, &OnStop);
     }
 }

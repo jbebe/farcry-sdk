@@ -45,7 +45,5 @@ void ApplyReverbFix() {
     }
 
     void* body = reinterpret_cast<void*>(&PlaySoundReverb);
-    if (api->Patch(&vtable[kPlaySoundReverb], &body, sizeof(body))) {
-        api->Log("reverb fix applied: buildings, regions and mix presets now set the reverb");
-    }
+    api->Patch(&vtable[kPlaySoundReverb], &body, sizeof(body));
 }

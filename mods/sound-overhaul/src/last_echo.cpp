@@ -177,7 +177,7 @@ void ApplyLastEcho() {
         api->Log("echoes: GetFromSoundId was not found in this build - NPC echoes fall back to the player's");
     }
 
-    if (api->MidHook(g_playerEcho.get(), &OnPlayerEcho) && api->MidHook(g_npcShot.get(), &OnNpcShot)) {
-        api->Log("echoes: NPC shots echo, and a burst's echo rings out only after its last round");
+    if (api->MidHook(g_playerEcho.get(), &OnPlayerEcho)) {
+        api->MidHook(g_npcShot.get(), &OnNpcShot);
     }
 }

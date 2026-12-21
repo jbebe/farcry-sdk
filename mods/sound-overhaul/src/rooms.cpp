@@ -148,19 +148,17 @@ void ApplyRooms() {
         return;
     }
 
-    if (api->MidHook(g_resizeBoundingBox.get(), &OnResizeBoundingBox)) {
-        api->Log("rooms: buildings take their reverb from their type and size, and their muffle from their material");
-    }
+    api->MidHook(g_resizeBoundingBox.get(), &OnResizeBoundingBox);
 
     if (!g_addHole) {
         api->Log("rooms: CSoundOcclusionManager::AddHole was not found in this build - doors and windows keep their reach");
-    } else if (api->MidHook(g_addHole.get(), &OnAddHole)) {
-        api->Log("rooms: open doors and windows reach into the room by their size");
+    } else {
+        api->MidHook(g_addHole.get(), &OnAddHole);
     }
 
     if (!g_echoWeight) {
         api->Log("rooms: CAmbianceManager::GetEchoLength was not found in this build - echoes fade in by doorways");
-    } else if (api->MidHook(g_echoWeight.get() + kStoreWeight, &OnEchoWeight)) {
-        api->Log("rooms: inside a building, shots take its echo length");
+    } else {
+        api->MidHook(g_echoWeight.get() + kStoreWeight, &OnEchoWeight);
     }
 }

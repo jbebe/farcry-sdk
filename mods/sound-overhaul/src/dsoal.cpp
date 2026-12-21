@@ -130,9 +130,7 @@ void LoadDsoal() {
 
     DWORD* eaxCreateSlot =
         reinterpret_cast<DWORD*>(base + eax->FirstThunk) + (eaxCreate - eaxOrdinals.begin());
-    if (api->Patch(dsoundSlots, replacements.data(), replacements.size() * sizeof(FARPROC)) &&
-        api->Patch(eaxCreateSlot, &create, sizeof(create))) {
-        FCSE::Logf("DSOAL: DirectSound and EAX.DLL's device creation now go through %ls",
-                   directory.c_str());
+    if (api->Patch(dsoundSlots, replacements.data(), replacements.size() * sizeof(FARPROC))) {
+        api->Patch(eaxCreateSlot, &create, sizeof(create));
     }
 }
