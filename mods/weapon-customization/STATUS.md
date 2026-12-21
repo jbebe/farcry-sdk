@@ -34,17 +34,17 @@ Stage: active
 
 ## Approvals
 
-- played: 695451f0 2026-12-20 - "everything is validated and works now both in WC and AO": the feature checklist and the fixes it asked for; given at 1ccce20f, carried past the simplify pass (no change in behaviour)
+- played: 687ef41d 2026-12-21 - user 2026-12-21, 3b: released without playing the reach's two card lines (the selector closed on leaving or changing a passenger seat, Third Person's outside view), which stay under To validate; before it, "everything is validated and works now both in WC and AO" at 695451f0, given at 1ccce20f
 - page text: 06e6ed9c 2026-12-20 - "1. a": the first page and summary approved
 
 ## Checks
 
 - simplify: 09b77e90 2026-12-21 - since 65fe3586, in three passes: b0d7e196 over the aim-gun-place squash, 09b77e90 over two signals added to the selector's leavers (nothing to simplify), and 695451f0 over 879a9aa7..695451f0, the day's fixes: the AR-16 scope's tint a named constant beside its reticle, the scope's rise gate and turn share tidied; left: the holo dot from the gun's drawn axis (would follow recoil and shake, beyond the user's 1b), an absolute per-frame scope turn (would chase its own measurement), per-frame repeats too cheap to matter
-- reach: 09b77e90 2026-12-21 - since 82aa8fbb over the whole mod for its first release: 27 situations, 21 unaffected (soldiers', pickup and named guns kept stock; the fire properties copies valid across loads and the bus, as the repository never frees an entry; Aiming Overhaul's and this mod's common_passenger both held in the merged patch; old profiles take the new control as Aiming Overhaul's lean did; the shop played; the tutorial offers nothing to change, so its hints never meet the selector), 1 fixed and on the card (the selector closed on leaving or changing a passenger seat), 1 more on the card (Third Person's outside view), 2 the user's call (the selector in the game's weapon safe mode; the setup across the bus to act 2), 2 left: a mission's floating hint arriving while the selector's own is up (a1sm01, a1gm00), not settled without the game's message box code, and a buddy's PKM_Merc or M249_Saw_Merc in the player's hands, defined in both libraries but used by nothing there, which would take the keys with no part drawn; two situations added to the catalog
+- reach: 09b77e90 2026-12-21 - since 82aa8fbb over the whole mod for its first release: 27 situations, 21 unaffected (soldiers', pickup and named guns kept stock; the fire properties copies valid across loads and the bus, as the repository never frees an entry; Aiming Overhaul's and this mod's common_passenger both held in the merged patch; old profiles take the new control as Aiming Overhaul's lean did; the shop played; the tutorial offers nothing to change, so its hints never meet the selector), 1 fixed and on the card (the selector closed on leaving or changing a passenger seat), 1 more on the card (Third Person's outside view), 2 the user's call (the selector in the game's weapon safe mode; the setup across the bus to act 2; both left as they are, user 2026-12-21: "ignore"), 2 left: a mission's floating hint arriving while the selector's own is up (a1sm01, a1gm00), not settled without the game's message box code, and a buddy's PKM_Merc or M249_Saw_Merc in the player's hands, defined in both libraries but used by nothing there, which would take the keys with no part drawn; two situations added to the catalog
 
 ## Release order
 
-- Aiming Overhaul's release after 1.5.0 first, or both together: it listens for AimingOverhaul.Inspect and AimingOverhaul.GunChanged, which this mod sends
+- after aiming-overhaul-1.6.0
 
 ## Collisions
 
