@@ -60,6 +60,7 @@ namespace {
 
     AimingOverhaul::Skeleton::PosedFn g_posed = nullptr;
     AimingOverhaul::Skeleton::AttachedFn g_attached = nullptr;
+    AimingOverhaul::Skeleton::PlacedFn g_placed = nullptr;
 
     uint8_t* BoneAt(uint8_t* skeleton, uint32_t index) {
         return Field<uint8_t*>(skeleton, kBones) + index * kBoneSize;
@@ -111,8 +112,8 @@ namespace {
         g_originalPlaceChild(parent, unused, child, matrix);
         const int bone = Field<int>(child, kChildBone);
         uint8_t* skeleton = Field<uint8_t*>(parent, kParentSkeleton);
+        float* placed = &Field<float>(child, kChildBoneMatrix);
         if (bone >= 0 && skeleton != nullptr) {
-            float* placed = &Field<float>(child, kChildBoneMatrix);
             float posed[16];
             std::copy_n(placed, 16, posed);
             Unturn(matrix, posed);
@@ -121,16 +122,20 @@ namespace {
                 std::copy_n(posed, 16, placed);
             }
         }
+        g_placed(child, placed);
     }
 }
 
-uint8_t* AimingOverhaul::Skeleton::Of(uint8_t* pawn, bool repose) {
-    uint8_t* graphic = Field<uint8_t*>(Pawn::Data(pawn), kBodyGraphic);
+uint8_t* AimingOverhaul::Skeleton::OfGraphic(uint8_t* graphic, bool repose) {
     if (graphic == nullptr) {
         return nullptr;
     }
     const ptrdiff_t slot = repose ? kGraphicChangeSkeletonSlot : kGraphicSkeletonSlot;
     return Field<GraphicSkeletonFn*>(graphic, 0)[slot](graphic);
+}
+
+uint8_t* AimingOverhaul::Skeleton::Of(uint8_t* pawn, bool repose) {
+    return OfGraphic(Field<uint8_t*>(Pawn::Data(pawn), kBodyGraphic), repose);
 }
 
 uint32_t AimingOverhaul::Skeleton::Count(uint8_t* skeleton) {
@@ -153,9 +158,10 @@ int AimingOverhaul::Skeleton::Find(uint8_t* skeleton, uint32_t name) {
     return -1;
 }
 
-bool AimingOverhaul::Skeleton::Install(PosedFn posed, AttachedFn attached) {
+bool AimingOverhaul::Skeleton::Install(PosedFn posed, AttachedFn attached, PlacedFn placed) {
     g_posed = posed;
     g_attached = attached;
+    g_placed = placed;
     if (!Hook(g_pose.address(), &PoseDetour, &g_originalPose) ||
         !Hook(g_poseJob.address(), &PoseJobDetour, &g_originalPoseJob) ||
         !Hook(g_placeChild.address(), &PlaceChildDetour, &g_originalPlaceChild)) {

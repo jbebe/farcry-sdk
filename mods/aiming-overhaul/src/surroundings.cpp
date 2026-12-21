@@ -41,6 +41,8 @@ namespace {
     // fade.
     AimingOverhaul::PlainCopy g_held{"surroundings held"};
     bool g_holding = false;
+    // Whether the second view was drawn once with a lens in hand, so the engine has made what it needs.
+    bool g_warmed = false;
     // Whether the held copy's alpha says where the gun was not.
     bool g_heldMasked = false;
     double g_faded = 0.0;
@@ -184,7 +186,13 @@ float AimingOverhaul::Surroundings::Want(float cameraFov) {
     // the game's state, which can be a frame or two ahead of it.
     const float aspect = static_cast<float>(Frame::Width()) / static_cast<float>(Frame::Height());
     const float aimed = 2.0f * std::atan(aspect / Aim::AimScaleY());
-    return Eyepiece::LensCarried() && cameraFov * kZoomed < aimed ? aimed : 0.0f;
+    if (!Eyepiece::LensCarried()) {
+        return 0.0f;
+    }
+    // A lens in hand has the second view drawn once unzoomed, so the first scope up makes nothing.
+    const bool warm = !g_warmed;
+    g_warmed = true;
+    return warm || cameraFov * kZoomed < aimed ? aimed : 0.0f;
 }
 
 void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
@@ -257,4 +265,5 @@ void AimingOverhaul::Surroundings::ReleaseDeviceObjects() {
     g_alpha.Release();
     g_held.Release();
     g_holding = false;
+    g_warmed = false;
 }

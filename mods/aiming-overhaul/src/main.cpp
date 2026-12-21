@@ -114,10 +114,6 @@ namespace {
     // While a lens is up the gun writes no depth before the world is drawn, so the world is shaded
     // behind it too, where the lens shows it; the world outside the lens is hidden there instead.
     bool BeforeGunDraw(IDirect3DDevice9* device, const AimingOverhaul::WeaponDraws::Call& call) {
-        if (!call.depthPass && PoseWanted()) {
-            AimingOverhaul::GunPose::OnColourDraw(device, call.startIndex, call.primitiveCount,
-                                                  call.numVertices);
-        }
         if (!call.depthPass || !AimingOverhaul::WeaponDraws::ZoomedFrame()) {
             return true;
         }
@@ -128,9 +124,7 @@ namespace {
     // The laser first: it reads the gun's matrix afresh for the others.
     void OnCameraPlaced(const float eye[3], const float forward[3]) {
         AimingOverhaul::Laser::OnCameraPlaced(eye, forward);
-        alignas(16) float root[16];
-        const bool found = PoseWanted() && AimingOverhaul::Laser::PlacedFrame(root);
-        AimingOverhaul::GunPose::OnCameraPlaced(eye, forward, found ? root : nullptr);
+        AimingOverhaul::GunPose::OnCameraPlaced(eye, forward, PoseWanted());
         AimingOverhaul::Holo::OnCameraPlaced(eye, forward);
         AimingOverhaul::Eyepiece::OnCameraPlaced(eye, forward);
     }
@@ -467,7 +461,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     AimingOverhaul::Inertia::Install();
     AimingOverhaul::Sound::Install();
     AimingOverhaul::Skeleton::Install(&AimingOverhaul::Body::OnPosed,
-                                      &AimingOverhaul::Body::OnAttached);
+                                      &AimingOverhaul::Body::OnAttached, &AimingOverhaul::GunPose::OnPlaced);
 
     const FCSE_Setting settings[] = {
         {"Sway", FCSE_CHECKBOX(true), &OnToggled, Toggles(&AimingOverhaul::Sway::SetEnabled)},

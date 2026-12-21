@@ -421,6 +421,11 @@ uint8_t* AimingOverhaul::Aim::CameraBinding() {
     return entity != nullptr ? Field<uint8_t*>(entity, kEntityBinding) : nullptr;
 }
 
+uint8_t* AimingOverhaul::Aim::WeaponBinding(uint8_t* weapon) {
+    auto* entity = static_cast<uint8_t*>(AimingOverhaul::EntityOf(weapon));
+    return entity != nullptr ? Field<uint8_t*>(entity, kEntityBinding) : nullptr;
+}
+
 void AimingOverhaul::Aim::CameraForward(float out[3]) {
     std::copy(g_cameraForward, g_cameraForward + 3, out);
 }

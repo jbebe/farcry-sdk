@@ -1,258 +1,120 @@
 // The gun in hand placed off the camera as it is drawn. See gun_pose.h.
 #include "gun_pose.h"
 
+#include "dunia/entity.h"
+#include "engine/aim.h"
 #include "engine/camera_ring.h"
-#include "engine/com.h"
 #include "engine/frame.h"
+#include "engine/memory.h"
+#include "engine/skeleton.h"
 #include "math3.h"
+#include "scopes.h"
 
 #include <algorithm>
-#include <atomic>
-#include <cmath>
-#include <map>
 
 namespace {
+    using AimingOverhaul::Field;
     using AimingOverhaul::GunPose::Pose;
-    using AimingOverhaul::Frame::kNever;
 
-    // The gun's vertex shader places a point p of a part at c0..c3 applied to
-    // (T - camera) - camera fraction + world fraction + R p: the camera's place and its fraction, and
-    // the part's world matrix, a row of R with T's coordinate in w in each of three registers, and its
-    // fraction.
-    constexpr UINT kCamera = 45;
-    constexpr UINT kCameraFraction = 59;
-    constexpr UINT kWorld = 71;
-    constexpr UINT kWorldFraction = 77;
-    // The gun's own vertices are 32 bytes each, the arms' 40.
-    constexpr UINT kGunStride = 32;
+    // A binding's world matrix, in the same sixteen floats as a placed one: where the engine keeps it
+    // once the whole body is placed, its position now in the world.
+    constexpr ptrdiff_t kBindingMatrix = 0x40;
 
-    // A frame's camera is taken for the one the root was found with when it is this near it, as a sum
-    // of differences of place and direction, and the next nearest at least this many times further.
-    constexpr float kPaired = 3e-5f;
-    constexpr float kRunnerUp = 2.5f;
-    // A part is the gun's own when each of its axes lies along one of the root's, either way, to within
-    // this cosine, as a model's parts are turned by quarter turns off its root at most. Its root is
-    // learned while the part moves less than kSteady metres off the camera in a frame, and trusted
-    // once kTrusted frames agree to within kAgreed metres; kMostFrames make the average.
-    constexpr float kAlong = 0.9995f;
-    constexpr float kSteady = 2e-3f;
-    constexpr uint32_t kTrusted = 8;
-    constexpr double kAgreed = 3e-4;
-    constexpr uint32_t kMostFrames = 240;
+    // The matrices the engine placed the camera's and the gun's bindings with, and whether each was
+    // placed since the last camera placement.
+    uint8_t* g_cameraBinding = nullptr;
+    uint8_t* g_gunBinding = nullptr;
+    float g_cameraPlaced[16];
+    float g_gunPlaced[16];
+    bool g_cameraSeen = false;
+    bool g_gunSeen = false;
 
     struct Found {
         float eye[3];
         float forward[3];
-        float root[16];
+        Pose pose;
     };
     AimingOverhaul::CameraRing<Found> g_found;
-    std::atomic<uint32_t> g_forgotten{0};
 
-    struct Key {
-        UINT start;
-        UINT primitives;
-        UINT vertices;
-        auto operator<=>(const Key&) const = default;
-    };
+    // The gun's skeleton, looked up the first time it is needed after the weapon changes.
+    uint8_t* g_weapon = nullptr;
+    uint8_t* g_skeleton = nullptr;
 
-    // One of the gun's parts as drawn this frame: its place off the camera and its axes.
-    struct Part {
-        Key key;
-        float place[3];
-        float axes[3][3];
-    };
-    constexpr size_t kMostParts = 48;
-    Part g_parts[kMostParts] = {};
-    size_t g_partCount = 0;
-    uint32_t g_partsFrame = kNever;
-
-    // Where the root lies in a part's axes and how its axes lie in them: the averages, the sum of squared
-    // differences from the place's, and how many frames made them; and the part's place in the last
-    // frame it was drawn.
-    struct Learned {
-        double mean[3] = {};
-        double turn[3][3] = {};
-        double squares = 0.0;
-        uint32_t frames = 0;
-        float last[3] = {};
-        uint32_t lastFrame = kNever;
-    };
-    std::map<Key, Learned> g_learned;
-    uint32_t g_learnedFor = 0;
-
-    Pose g_pose = {};
-    bool g_poseFound = false;
-    uint32_t g_poseFrame = kNever;
-
-    void Learn(const Part& part, const Found& found, Learned& learned) {
-        const float* m = found.root;
-        // turn[a][b]: root axis b along part axis a.
-        double turn[3][3];
-        for (int a = 0; a < 3; a++) {
-            double along = 0.0;
-            for (int b = 0; b < 3; b++) {
-                turn[a][b] = part.axes[a][0] * m[4 * b] + part.axes[a][1] * m[4 * b + 1] + part.axes[a][2] * m[4 * b + 2];
-                along = (std::max)(along, std::abs(turn[a][b]));
-            }
-            if (along < kAlong) {
-                return;
-            }
+    uint8_t* GunSkeleton(uint8_t* weapon) {
+        if (weapon != g_weapon) {
+            g_weapon = weapon;
+            void* entity = AimingOverhaul::EntityOf(weapon);
+            uint8_t* graphic = entity != nullptr
+                                   ? AimingOverhaul::Component(entity, Dunia::CGraphicComponent::kClassId)
+                                   : nullptr;
+            g_skeleton = AimingOverhaul::Skeleton::OfGraphic(graphic);
         }
-        double sample[3];
-        for (int a = 0; a < 3; a++) {
-            sample[a] = 0.0;
-            for (int i = 0; i < 3; i++) {
-                const double root = static_cast<double>(m[12 + i]) - found.eye[i];
-                sample[a] += (root - part.place[i]) * part.axes[a][i];
-            }
-        }
-        // Past the most frames, the oldest's share of the spread goes as a new one comes.
-        if (learned.frames < kMostFrames) {
-            learned.frames++;
-        } else {
-            learned.squares *= (kMostFrames - 1.0) / kMostFrames;
-        }
-        double squares = 0.0;
-        for (int a = 0; a < 3; a++) {
-            const double before = sample[a] - learned.mean[a];
-            learned.mean[a] += before / learned.frames;
-            squares += before * (sample[a] - learned.mean[a]);
-            for (int b = 0; b < 3; b++) {
-                learned.turn[a][b] += (turn[a][b] - learned.turn[a][b]) / learned.frames;
-            }
-        }
-        learned.squares += squares;
+        return g_skeleton;
     }
 
-    bool Trusted(const Learned& learned) {
-        return learned.frames >= kTrusted &&
-               std::sqrt(learned.squares / learned.frames) < kAgreed;
-    }
-
-    // Learns from this frame's parts where the root was found for the camera drawn, and places it
-    // from the largest part trusted.
-    bool Place(Pose& out) {
-        const AimingOverhaul::Frame::Camera& camera = AimingOverhaul::Frame::WorldCamera();
-        const uint32_t frame = AimingOverhaul::Frame::Number();
-        if (g_partsFrame != frame) {
-            return false;
-        }
-        const uint32_t forgotten = g_forgotten;
-        if (g_learnedFor != forgotten) {
-            g_learnedFor = forgotten;
-            g_learned.clear();
-        }
-        Found found;
-        float apart = 0.0f;
-        float runnerUp = 0.0f;
-        const bool paired = g_found.Nearest(camera, found, &apart, &runnerUp) && apart < kPaired &&
-                            runnerUp > kRunnerUp * apart;
-        const Part* best = nullptr;
-        const Learned* bestLearned = nullptr;
-        for (size_t i = 0; i < g_partCount; i++) {
-            const Part& part = g_parts[i];
-            Learned& learned = g_learned[part.key];
-            const bool steady = learned.lastFrame + 1 == frame &&
-                                std::abs(part.place[0] - learned.last[0]) + std::abs(part.place[1] - learned.last[1]) +
-                                        std::abs(part.place[2] - learned.last[2]) < kSteady;
-            if (paired && steady) {
-                Learn(part, found, learned);
-            }
-            std::copy(part.place, part.place + 3, learned.last);
-            learned.lastFrame = frame;
-            if (Trusted(learned) && (best == nullptr || part.key.primitives > best->key.primitives)) {
-                best = &part;
-                bestLearned = &learned;
+    // `a` then `b`, each three axes of four floats then a place: the point through a, then through b.
+    void Compose(const float* a, const float* b, float* out) {
+        for (int r = 0; r < 3; r++) {
+            for (int c = 0; c < 3; c++) {
+                out[4 * r + c] = a[4 * r] * b[c] + a[4 * r + 1] * b[4 + c] + a[4 * r + 2] * b[8 + c];
             }
         }
-        if (best == nullptr) {
-            return false;
+        for (int c = 0; c < 3; c++) {
+            out[12 + c] = a[12] * b[c] + a[13] * b[4 + c] + a[14] * b[8 + c] + b[12 + c];
         }
-        for (int i = 0; i < 3; i++) {
-            double place = best->place[i];
-            for (int a = 0; a < 3; a++) {
-                place += bestLearned->mean[a] * best->axes[a][i];
-            }
-            out.place[i] = static_cast<float>(place);
-        }
-        for (int b = 0; b < 3; b++) {
-            float* axis = out.axes[b];
-            std::fill(axis, axis + 3, 0.0f);
-            for (int a = 0; a < 3; a++) {
-                for (int i = 0; i < 3; i++) {
-                    axis[i] += static_cast<float>(bestLearned->turn[a][b]) * best->axes[a][i];
-                }
-            }
-            if (!AimingOverhaul::Normalise(axis)) {
-                std::fill(axis, axis + 3, 0.0f);
-            }
-        }
-        return true;
     }
 }
 
-void AimingOverhaul::GunPose::OnCameraPlaced(const float eye[3], const float forward[3], const float* root) {
-    if (root == nullptr) {
+void AimingOverhaul::GunPose::OnPlaced(const uint8_t* child, const float* placed) {
+    if (child == g_cameraBinding) {
+        std::copy_n(placed, 16, g_cameraPlaced);
+        g_cameraSeen = true;
+    } else if (child == g_gunBinding) {
+        std::copy_n(placed, 16, g_gunPlaced);
+        g_gunSeen = true;
+    }
+}
+
+void AimingOverhaul::GunPose::OnCameraPlaced(const float eye[3], const float forward[3], bool wanted) {
+    uint8_t* weapon = wanted ? Scopes::Weapon() : nullptr;
+    g_cameraBinding = weapon != nullptr ? Aim::CameraBinding() : nullptr;
+    g_gunBinding = weapon != nullptr ? Aim::WeaponBinding(weapon) : nullptr;
+    uint8_t* skeleton = weapon != nullptr ? GunSkeleton(weapon) : nullptr;
+    const bool placed = g_cameraSeen && g_gunSeen;
+    g_cameraSeen = g_gunSeen = false;
+    if (g_cameraBinding == nullptr || g_gunBinding == nullptr || skeleton == nullptr ||
+        Skeleton::Count(skeleton) == 0 || !placed) {
         g_found.Clear();
         return;
     }
     Found found;
     std::copy(eye, eye + 3, found.eye);
     std::copy(forward, forward + 3, found.forward);
-    std::copy(root, root + 16, found.root);
+    float root[16];
+    Compose(Skeleton::At(skeleton, 0).model, g_gunPlaced, root);
+    // The camera's binding in the world, whose difference with the eye is how far the view is moved off it.
+    const float* cameraAt = &Field<float>(g_cameraBinding, kBindingMatrix + 48);
+    for (int i = 0; i < 3; i++) {
+        found.pose.place[i] = root[12 + i] - g_cameraPlaced[12 + i] - (eye[i] - cameraAt[i]);
+        std::copy_n(root + 4 * i, 3, found.pose.axes[i]);
+        if (!Normalise(found.pose.axes[i])) {
+            g_found.Clear();
+            return;
+        }
+    }
     g_found.Push(found);
 }
 
-void AimingOverhaul::GunPose::Forget() {
-    g_forgotten++;
-}
-
-void AimingOverhaul::GunPose::OnColourDraw(IDirect3DDevice9* device, UINT startIndex, UINT primitiveCount,
-                                           UINT numVertices) {
-    IDirect3DVertexBuffer9* vertices = nullptr;
-    UINT offset = 0;
-    UINT stride = 0;
-    if (FAILED(device->GetStreamSource(0, &vertices, &offset, &stride))) {
-        return;
-    }
-    Release(vertices);
-    if (stride != kGunStride) {
-        return;
-    }
-    const uint32_t frame = Frame::Number();
-    if (g_partsFrame != frame) {
-        g_partsFrame = frame;
-        g_partCount = 0;
-    }
-    // The four registers read at once, from the camera's to the world fraction's.
-    constexpr UINT kRegisters = kWorldFraction + 1 - kCamera;
-    float registers[4 * kRegisters];
-    if (g_partCount == kMostParts || FAILED(device->GetVertexShaderConstantF(kCamera, registers, kRegisters))) {
-        return;
-    }
-    const float* camera = registers;
-    const float* cameraFraction = registers + 4 * (kCameraFraction - kCamera);
-    const float* world = registers + 4 * (kWorld - kCamera);
-    const float* worldFraction = registers + 4 * (kWorldFraction - kCamera);
-    Part& part = g_parts[g_partCount++];
-    part.key = {startIndex, primitiveCount, numVertices};
-    for (int i = 0; i < 3; i++) {
-        // Near the camera the difference of the two rounded places is exact.
-        part.place[i] = (world[4 * i + 3] - camera[i]) - cameraFraction[i] + worldFraction[i];
-        for (int k = 0; k < 3; k++) {
-            part.axes[k][i] = world[4 * i + k];
-        }
-    }
-}
-
 bool AimingOverhaul::GunPose::Drawn(Pose& out) {
-    const uint32_t frame = Frame::Number();
-    if (g_poseFrame != frame) {
-        g_poseFrame = frame;
-        g_poseFound = Place(g_pose);
+    Found found;
+    if (!g_found.Nearest(Frame::WorldCamera(), found)) {
+        return false;
     }
-    if (g_poseFound) {
-        out = g_pose;
-    }
-    return g_poseFound;
+    out = found.pose;
+    return true;
+}
+
+void AimingOverhaul::GunPose::Forget() {
+    g_weapon = nullptr;
+    g_skeleton = nullptr;
 }

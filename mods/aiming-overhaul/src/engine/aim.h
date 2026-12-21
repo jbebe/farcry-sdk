@@ -96,6 +96,9 @@ const float* Eye();
 // The first-person camera entity's binding to the body's view bone, or null; on the game thread.
 uint8_t* CameraBinding();
 
+// The binding of the weapon in hand's entity to the bone it hangs from, or null; on the game thread.
+uint8_t* WeaponBinding(uint8_t* weapon);
+
 // The view's direction, as a unit vector in the world: the body's look this frame.
 void Forward(float out[3]);
 

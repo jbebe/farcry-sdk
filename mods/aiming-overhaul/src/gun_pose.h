@@ -1,10 +1,10 @@
-// The gun in hand placed off the camera as it is drawn, from its own draws' constants, which carry
-// the engine's fractions of a world position: it holds still far out in a world, where the game
-// thread's root and eye, rounded to the world's floats, step by fractions of a millimetre.
-// See docs/docs/engine-internals/presentation-and-input.md.
+// The gun in hand placed off the camera as it is drawn, from the bindings the engine hangs it and the
+// camera from: the gun's root is its skeleton's first node on the gun's binding, and both bindings
+// are placed in the same posing, so their difference is exact where a world position is rounded to
+// the world's floats. See docs/docs/engine-internals/first-person-aiming.md#the-gun-as-drawn.
 #pragma once
 
-#include <d3d9.h>
+#include <cstdint>
 
 namespace AimingOverhaul::GunPose {
 
@@ -23,18 +23,19 @@ inline void ToWorld(const Pose& pose, const float local[3], float world[3]) {
     }
 }
 
-// Game thread, as the camera is placed: the gun root's matrix as it was found, or null with no lens
-// or holographic sight in hand to place.
-void OnCameraPlaced(const float eye[3], const float forward[3], const float* root);
+// Game thread, as the engine places an entity from the bone it hangs from: its binding and the
+// matrix it was given, which is the bone's, in a frame shared by every child of the same body.
+void OnPlaced(const uint8_t* child, const float* placed);
 
-// Game thread: the gun in hand or its parts changed, so where its root lies in them is learned anew.
+// Game thread, as the camera is placed at `eye` looking along `forward`: the gun's pose off it from
+// the bindings as last placed; with `wanted` false, none is kept.
+void OnCameraPlaced(const float eye[3], const float forward[3], bool wanted);
+
+// Game thread: the gun in hand changed or was freed, so its skeleton is looked up anew.
 void Forget();
 
-// Render thread, before each of the gun's colour draws.
-void OnColourDraw(IDirect3DDevice9* device, UINT startIndex, UINT primitiveCount, UINT numVertices);
-
-// Render thread, once the gun's colour pass has drawn it: the root as drawn this frame; false before
-// where it lies in the gun's parts is known.
+// Render thread, once the gun's colour pass has drawn it: the root as placed for the camera of this
+// frame; false where it was not found.
 bool Drawn(Pose& out);
 
 }

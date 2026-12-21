@@ -44,7 +44,8 @@ Notable changes to Aiming Overhaul, loosely following
 - **Scopes in the glass.** Down a scope the gun stays in view at your eye, and the magnified view
   shows only in the scope's lens, with its reticle exactly where the shot goes, the lens 35% of the
   screen's height on every scope; around it the view is unmagnified, softly out of focus and darkened
-  to match the world as drawn (Surroundings blur, Surroundings brightness). Raising
+  to match the world as drawn (Surroundings blur, Surroundings brightness); the picture stays on the
+  eyepiece from the first moment, turning and leaned too. Raising
   it, the gun comes to your eye in one motion, from just below its place and never past it, the view blurs over its own time (Scope blur), the
   full view fades into the soft one as the zoom comes in, and the picture opens from the side as
   your eye comes onto the scope; lowering it is the mirror. Your eye off to a side darkens the
@@ -89,6 +90,8 @@ Notable changes to Aiming Overhaul, loosely following
 - **The gun is carried higher after a sprint**, so it stays in sight at the bottom of the screen.
 
 ### Fixed
+- **No hitch the first time a scope comes up.** The first raise of a scope in a session no longer
+  stalls the game for a moment.
 - **A gun brushed by something comes back up.** When something passed close in front for a moment,
   the gun near walls could swing down a little and stay down for good. It now comes back up once
   nothing is in its way.

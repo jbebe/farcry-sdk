@@ -1,4 +1,4 @@
-// The lens is the scope's ocular placed off the camera from the gun as its colour pass drew it, at the
+// The lens is the scope's ocular placed off the camera from the gun as the engine placed it, at the
 // aim's field of view; the picture in it is the zoomed world copied before the gun's colour pass lays
 // anything over it, at its middle, where a shot goes, or where a free scope points.
 #include "eyepiece.h"
@@ -508,7 +508,8 @@ void AimingOverhaul::Eyepiece::BeforeColour(IDirect3DDevice9* device) {
     const Scope* scope = LensInHand();
     const bool found = scope != nullptr && g_placements.Nearest(camera, placement);
     // The frame drawn decides, not the game's state, which can be a frame or two ahead of it. The
-    // game thread's placement places the lens until the gun as drawn does, after its colour pass.
+    // lens is placed from the gun as placed for this camera; the game thread's placement does it
+    // where that is not known yet.
     const bool zoomed = WeaponDraws::ZoomedFrame();
     // The gun comes along the view toward its place at the eye's relief with the raise, whole once
     // the world is zoomed, and is kept from the eye's side of it; the camera never moves. Its depth
@@ -524,17 +525,16 @@ void AimingOverhaul::Eyepiece::BeforeColour(IDirect3DDevice9* device) {
         }
         WeaponDraws::SetWideShift(g_shift);
     }
-    if (!zoomed) {
-        if (found && MeasureRaised(placement, *scope, camera, g_ocular)) {
-            g_ocularFrame = Frame::Number();
-        }
-        return;
-    }
     if (scope == nullptr) {
         return;
     }
-    if (found && Measure(placement, *scope, camera, g_ocular)) {
+    if (MeasureDrawn(*scope, zoomed, g_ocular) ||
+        (found && (zoomed ? Measure(placement, *scope, camera, g_ocular)
+                          : MeasureRaised(placement, *scope, camera, g_ocular)))) {
         g_ocularFrame = Frame::Number();
+    }
+    if (!zoomed) {
+        return;
     }
     IDirect3DSurface9* target = nullptr;
     if (FAILED(device->GetRenderTarget(0, &target))) {
@@ -548,10 +548,6 @@ void AimingOverhaul::Eyepiece::BeforeColour(IDirect3DDevice9* device) {
 
 void AimingOverhaul::Eyepiece::OnGunPass(const Frame::Pass& pass) {
     const Scope* scope = LensInHand();
-    const bool zoomed = WeaponDraws::ZoomedFrame();
-    if (scope != nullptr && (!zoomed || g_openFrame == Frame::Number()) && MeasureDrawn(*scope, zoomed, g_ocular)) {
-        g_ocularFrame = Frame::Number();
-    }
     const std::optional<Opening> opening = Open();
     IDirect3DPixelShader9* shader = opening ? g_glassShader.Get(pass.device) : nullptr;
     IDirect3DTexture9* copy = g_copy.Texture();
@@ -594,6 +590,12 @@ void AimingOverhaul::Eyepiece::OnComposite(IDirect3DDevice9* device, IDirect3DSu
 }
 
 void AimingOverhaul::Eyepiece::OnLateComposite(IDirect3DDevice9* device, IDirect3DSurface9* frame) {
+    // The lens's shaders and reticle are made while its gun is in hand, not as the scope first comes up.
+    if (const Scope* scope = LensInHand(); scope != nullptr && Laser::Carried()) {
+        g_reticleShader.Get(device);
+        g_glassShader.Get(device);
+        ReticleFor(device, *scope);
+    }
     if (g_composedFrame != Frame::Number()) {
         OnComposite(device, frame);
     }

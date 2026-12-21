@@ -255,9 +255,10 @@ both field by field with other mods' edits, reporting any clash.
   animation throws the gun back, the head rides back with it. The gun's knock of a single shot is not
   added to the pose down a scope for the same reason. The gun and the scope's body are softly out of
   focus, the eye focused on the distance, by the same 8 mm pupil as the iron sights' gun blur; the
-  Gun blur setting covers both. The lens is placed where the gun was drawn, from the gun's own draws
-  with the engine's fractions of a world position, so it holds still on the scope's glass far out in
-  a world, where world places round to fractions of a millimetre. A sniper's scope, and every scope
+  Gun blur setting covers both. The lens is placed from the bindings the engine hangs the gun
+  and the camera from, placed in the same posing, so it is on the scope's glass from the first frame,
+  turning and leaned, and holds still far out in a world, where world places round to fractions of a
+  millimetre. A sniper's scope, and every scope
   but the AR-16's, is held still to the eye: the arms add nothing of their own down it, no lead behind
   a turn, no shake of a burst, no swing at a wall, so the gun moves only with the scope's own lag, below,
   and the lens shows the zoomed view where the scope points, where a shot goes. The AR-16's scope
@@ -377,13 +378,13 @@ bloom, in `src/blur.cpp` and `src/scope_shadow.cpp`; while a lens is up the blur
 the distance, and the shadow is drawn at the same point as the lens.
 The lens is `src/eyepiece.cpp`. It settles the eye through the gun's `CameraOffsetIronsight` from the
 gun's root matrix on the game thread, copies the zoomed world as the gun's colour pass begins,
-before the surroundings are laid down, measures the lens from the gun as that pass drew it, and
+before the surroundings are laid down, measures the lens from the gun as placed, and
 draws it through the glass, `src/shaders/glass.fx`, at the end of the last pass with a first-person
 draw, so it covers the model's own glass and reticle; the reticle goes over the finished frame. The
-gun as drawn is `src/gun_pose.cpp`: each of its colour draws' world matrix and the engine's
-fractions of a world position, and where the root lies in the gun's largest part, learned from frames
-whose game-thread root was found for the camera drawn (the M249 and PKM, drawn as one skinned mesh,
-are placed from the game thread's root instead). The holographic sight's window is placed from it too.
+gun as placed is `src/gun_pose.cpp`: the skeleton hook (`src/engine/skeleton.cpp`) reports the
+matrices the camera's and the gun's bindings are placed with, and the gun's root is its skeleton's
+first node on the gun's binding, off the camera by the binding's difference and the camera's offset,
+kept for the camera it was found with. The holographic sight's window is placed from it too.
 The engine's
 `CFCXWeapon::ShowHiResScope` is hooked in `src/engine/hires_scope.cpp`, so a gun with a lens keeps
 its parts drawn while the engine still treats the sight picture as up. `src/engine/weapon_draws.cpp`

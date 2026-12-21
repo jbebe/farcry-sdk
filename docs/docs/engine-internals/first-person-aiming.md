@@ -626,6 +626,27 @@ The first-person body is drawn lined up on its `Camera` bone. Turn every bone bu
 point after the skeleton's job, and the arms and the gun turn on screen. Turn `Camera` with them,
 and the arms and the gun stay where they were in the world while the view turns.
 
+### The gun as drawn
+
+The weapon in hand's binding is its entity's, at `+0x78`, found the way the camera's is. The camera
+and the gun are children of the same parent binding, on different bones (the camera on `Camera`, the
+gun on `R Hand`, or on `Camera` down the sights), and are placed one after the other in the same
+posing, so the `0x105530F0` call reports both, each with the matrix it was given (RE-verified, GOG
+v1.03). That matrix is in a frame shared by every child of the body: its place is the bone's off the
+body's origin, and the body's world place is added to the child's `+0x40` after the call. A place
+read from the two bindings' difference is therefore exact, where a world place is a float rounded to
+the world's grid.
+
+The gun's root, the skeleton's node 0, is its skeleton's first bone's model matrix times the gun's
+binding matrix; that skeleton is the weapon entity's `CGraphicComponent`'s, through the same
+`vt+0x78`. It equals the root `GetNodeWorldMatrix` returns to 0.0001, hip and aimed, and it moves
+with the gun's animation, not with the binding: at the hip it is turned a quarter turn off the
+binding's axes, aimed it is the binding's axes moved 0.29 m ahead and 0.13 m below. A lean or an
+arm offset applied to the bindings is in it. The camera the frame is drawn from is the camera's
+binding moved by the camera offset (3 mm on the AR-16's scope, 14 cm on the Dragunov's), so the
+root's place off the camera is the root off the camera's binding less that offset, which is the
+scene camera's place less the binding's, read in the world.
+
 ### Leaning by the bones
 
 Aiming Overhaul leans the player by bending the body's posed bones after the skeleton's job: `Spine`

@@ -16,6 +16,9 @@ struct Bone {
 // `repose` has its bones posed again this frame though the animation has not moved them.
 uint8_t* Of(uint8_t* pawn, bool repose);
 
+// The skeleton of a CGraphicComponent, such as a gun's, or null; `repose` as for `Of`.
+uint8_t* OfGraphic(uint8_t* graphic, bool repose = false);
+
 uint32_t Count(uint8_t* skeleton);
 Bone At(uint8_t* skeleton, uint32_t index);
 
@@ -31,7 +34,11 @@ using PosedFn = void (*)(uint8_t* skeleton);
 // entity from the copy as changed.
 using AttachedFn = bool (*)(uint8_t* skeleton, int bone, uint8_t* child, float* model);
 
+// Runs once an entity bound to a bone is placed, `attached` having had its say: the entity's binding
+// and the matrix it is placed with.
+using PlacedFn = void (*)(const uint8_t* child, const float* placed);
+
 // False, and logged, when posing cannot be hooked.
-bool Install(PosedFn posed, AttachedFn attached);
+bool Install(PosedFn posed, AttachedFn attached, PlacedFn placed);
 
 }
