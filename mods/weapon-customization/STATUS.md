@@ -35,7 +35,7 @@ Stage: active
 ## Approvals
 
 - played: e0c87bb0 2026-12-21 - "now it works. and the scope acquiration too", "buying it and putting it on it also works": the per-gun setup, the armory's bare guns, a dropped gun kept bare, found guns scoped, the scopes bought and fitted; the reach's two other card lines (the passenger seat, Third Person's outside view) left unplayed by the user's 3b and kept under To validate; before it, "everything is validated and works now both in WC and AO" at 695451f0, given at 1ccce20f
-- page text: 06e6ed9c 2026-12-20 - "1. a": the first page and summary approved
+- page text: fbfff72a 2026-12-21 - "1 approved": the page and summary with the per-gun setup, guns as they come and the scopes
 
 ## Checks
 
