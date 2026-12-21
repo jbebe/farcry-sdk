@@ -7,6 +7,8 @@
 // z: one where the soft picture's alpha is how much of it there is.
 // w: one where its colour is also multiplied by that, to be divided by it here.
 float4 Soften : register(c1);
+// x: what the colour is multiplied by.
+float4 Gain : register(c2);
 
 // The view softened, then as it is.
 sampler2D Soft : register(s0);
@@ -17,7 +19,7 @@ float4 SurroundingsPS(float2 uv : TEXCOORD0) : COLOR0 {
     float alpha = lerp(soft.a, saturate(soft.a * 4.0f), Soften.w);
     soft.rgb /= lerp(1.0f, max(soft.a, 0.0001f), Soften.w);
     float cover = lerp(1.0f, alpha, Soften.z);
-    return float4(lerp(tex2D(Sharp, uv), soft, Soften.x).rgb, Soften.y * cover);
+    return float4(lerp(tex2D(Sharp, uv), soft, Soften.x).rgb * Gain.x, Soften.y * cover);
 }
 
 // One half-resolution texel.

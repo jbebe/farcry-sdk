@@ -43,7 +43,8 @@ Notable changes to Aiming Overhaul, loosely following
   `AimingOverhaul.GunChanged`, which Weapon Customization sends from this version on.
 - **Scopes in the glass.** Down a scope the gun stays in view at your eye, and the magnified view
   shows only in the scope's lens, with its reticle exactly where the shot goes, the lens 35% of the
-  screen's height on every scope; around it the view is unmagnified and softly out of focus. Raising
+  screen's height on every scope; around it the view is unmagnified, softly out of focus and darkened
+  to match the world as drawn (Surroundings blur, Surroundings brightness). Raising
   it, the gun comes to your eye in one motion, from just below its place and never past it, the view blurs over its own time (Scope blur), the
   full view fades into the soft one as the zoom comes in, and the picture opens from the side as
   your eye comes onto the scope; lowering it is the mirror. Your eye off to a side darkens the

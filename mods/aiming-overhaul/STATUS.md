@@ -93,6 +93,7 @@ Stage: active
 - [done] The two messages Weapon Customization sends renamed to this mod's own, AimingOverhaul.Inspect (the gun raised to be looked at) and AimingOverhaul.GunChanged (the gun in hand's data changed), so this mod's code names no other mod; the pose and how each gun is held stay here, as how the body holds a gun is this mod's (user 2026-12-18: "a") - works 2026-12-20
 
 ## To validate
+- Scope surroundings darker and less blurred: test range by day, Dragunov: raise its scope; the blurred world around the lens is about as bright as the world was just before, and less blurred than before; if not, Surroundings blur and Surroundings brightness in the window's Down the sights - not played
 
 ## Approvals
 

@@ -25,8 +25,6 @@
 #include <optional>
 
 namespace {
-    // How soft the surroundings are, the blur's sigma as a share of the screen's height.
-    constexpr float kSoftness = 0.007f;
     // Seconds the view takes to clear as a scope goes down, and the screen as it was just before the
     // zoomed view to fade into it.
     constexpr float kClearing = 0.3f;
@@ -68,20 +66,26 @@ namespace {
         return AimingOverhaul::SecondView::Latest() != nullptr ? g_shader.Get(device) : nullptr;
     }
 
+    // How soft the surroundings are, the blur's sigma as a share of the screen's height.
+    float Softness() { return AimingOverhaul::Tuning::Sights().surroundingsBlur / 1080.0f; }
+
     // The second view, shrunk and blurred across and down; null if it could not be.
     IDirect3DTexture9* Soften(IDirect3DDevice9* device, IDirect3DTexture9* view) {
         IDirect3DSurface9* source = nullptr;
         view->GetSurfaceLevel(0, &source);
-        IDirect3DTexture9* soft = g_soft.Soften(device, source, kSoftness);
+        IDirect3DTexture9* soft = g_soft.Soften(device, source, Softness());
         AimingOverhaul::Release(source);
         return soft;
     }
 
-    // Lays `soft` over `sharp`, `soften` x of the way, with alpha `soften` y, over the whole screen.
+    // Lays `soft` over `sharp`, `soften` x of the way, with alpha `soften` y, over the whole screen,
+    // its colour times `brightness`.
     void Lay(IDirect3DDevice9* device, IDirect3DPixelShader9* shader, IDirect3DTexture9* soft,
-             IDirect3DTexture9* sharp, const float soften[4]) {
+             IDirect3DTexture9* sharp, const float soften[4], float brightness) {
         AimingOverhaul::ScreenDraw draw(device, 0, 2);
+        const float gain[4] = {brightness, 0.0f, 0.0f, 0.0f};
         device->SetPixelShaderConstantF(1, soften, 1);
+        device->SetPixelShaderConstantF(2, gain, 1);
         device->SetTexture(0, soft);
         device->SetTexture(1, sharp);
         draw.Linear(0);
@@ -213,7 +217,7 @@ void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
             // Without the gun's depth to keep its black unshaded area out, nothing is laid.
             AimingOverhaul::WeaponDraws::Depth depth;
             if (AimingOverhaul::WeaponDraws::GunDepth(depth)) {
-                soft = g_soft.SoftenAround(device, target, kSoftness, depth.texture);
+                soft = g_soft.SoftenAround(device, target, Softness(), depth.texture);
                 soften[2] = 1.0f;
                 soften[3] = 1.0f;
             }
@@ -223,8 +227,10 @@ void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
         soften[0] = 1.0f;
         soften[1] = Ease(g_softness);
     }
+    // The second view comes out brighter than the world as drawn.
     if (shader != nullptr && view != nullptr) {
-        Lay(device, shader, soft != nullptr ? soft : view, view, soften);
+        Lay(device, shader, soft != nullptr ? soft : view, view, soften,
+            covered ? Tuning::Sights().surroundingsBrightness : 1.0f);
     }
     // The zoomed view takes over from the last frame of the raise by fading out of it, under the gun
     // and the lens, from a picture already copied.
@@ -239,7 +245,7 @@ void AimingOverhaul::Surroundings::BeforeColour(IDirect3DDevice9* device) {
     const float left = 1.0f - Through(g_faded, kCrossfade);
     if (fade != nullptr && left > 0.0f) {
         const float held[4] = {0.0f, left, g_heldMasked ? 1.0f : 0.0f, 0.0f};
-        Lay(device, fade, g_held.Texture(), g_held.Texture(), held);
+        Lay(device, fade, g_held.Texture(), g_held.Texture(), held, 1.0f);
     } else {
         g_holding = false;
     }

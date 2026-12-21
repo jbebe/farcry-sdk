@@ -41,7 +41,8 @@ struct Values {
 
 // How much of the sway down the sights is left, standing and crouched, and how many times narrower
 // the view is down every sight than at the hip, the seconds the world around a scope's lens takes
-// to blur once it comes up, how much a scope held to the eye lags the look, and focusing down the iron sights: the view
+// to blur once it comes up, how far it blurs in pixels of a 1080-line screen and how bright it is
+// against the world as drawn, how much a scope held to the eye lags the look, and focusing down the iron sights: the view
 // narrowed to this many times the hip view's magnification over this many seconds, the edges this dark;
 // the same for every weapon.
 struct SightsLook {
@@ -49,6 +50,8 @@ struct SightsLook {
     float crouched = 0.5f;
     float zoom = 1.1f;
     float scopeBlur = 1.2f;
+    float surroundingsBlur = 5.0f;
+    float surroundingsBrightness = 0.85f;
     float scopeInertia = 1.0f;
     float focusZoom = 2.0f;
     float focusTime = 2.0f;

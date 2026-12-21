@@ -285,7 +285,9 @@ both field by field with other mods' edits, reporting any clash.
   own raise, to the aim's field of view, which it reaches as the scope's picture comes up; the
   magnification comes in at once inside the lens when the sights are wholly raised, and the world
   around it, the gun and the second view are all drawn at that one field of view, so nothing jumps.
-  The surroundings are evenly out of focus, as the other eye sees past a scope: the view goes out of
+  The surroundings are evenly out of focus, as the other eye sees past a scope, by Surroundings blur,
+  5 px of a 1080-line screen, and darkened by Surroundings brightness, 0.85, as the second view comes
+  out brighter than the world as drawn: the view goes out of
   focus over Scope blur seconds from the aim press, 1.2 s, carried on by the surroundings once the
   lens opens, and comes back into focus over 0.3 s as the scope goes down. As the lens opens the
   last frame of the raise, held as a picture, fades into the half-size surroundings over 0.3 s, so
@@ -501,6 +503,8 @@ Idle inspection, off holding back the game's look over the gun when the player s
 | Sway crouched | share of it left crouched, on top of the stance's own half | 0.5 |
 | Aim zoom | how many times narrower the view is down every sight than at the hip | 1.10 |
 | Scope blur | seconds the world around a scope's lens takes to blur from the aim press | 1.2 |
+| Surroundings blur | how far the world around a scope's lens blurs, in pixels of a 1080-line screen | 5 |
+| Surroundings brightness | how bright the world around a scope's lens is against the world as drawn | 0.85 |
 | Scope inertia | how much a scope held to the eye lags the look and the body, 0 for none | 1 |
 | Focus zoom | how many times the hip view's magnification focusing narrows the view to | 2.0 |
 | Focus time | seconds focusing takes to narrow the view and darken the edges | 2.0 |
