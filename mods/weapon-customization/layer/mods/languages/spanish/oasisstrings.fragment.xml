@@ -19,6 +19,7 @@
     <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Láser del Pacto de Varsovia" />
     <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Láser OTAN" />
     <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Montura de mira OTAN" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Montura de mira del Pacto de Varsovia" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Accesorio" />
   </section>
 </oasisstrings>

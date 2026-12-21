@@ -19,6 +19,7 @@
     <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Varsói Szerződés lézer" />
     <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="NATO lézer" />
     <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="NATO optikatartó" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Varsói Szerződés optikatartó" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Tartozék" />
   </section>
 </oasisstrings>

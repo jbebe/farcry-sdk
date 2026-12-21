@@ -66,9 +66,9 @@ namespace {
         {"weapons.Special.PKM", 1, {0, 0}, {kLaser}, 1, Shot::Automatic, {}, 0, 0, nullptr, Bloc::Soviet},
         {"weapons.Secondary.Uzi", 2, {0, 1}, {kCan, kLaser}, 2, Shot::Automatic},
         {"weapons.Secondary.MAC10", 2, {0, 1}, {kCan, kLaser}, 2, Shot::Automatic},
-        // The Springfield: its own iron sights by default, the scope an attachment; the irons use the AK's field of view.
+        // The Springfield: its own scope, and irons with the AK's field of view.
         {"weapons.Special.M1903", 1, {0, 0}, {kCan, kScopeBody, kScopePicture, kRearSight, kFrontSight}, 5,
-         Shot::Single, {Sight::Irons, Sight::OwnScope}, 2, 0, kAk47, Bloc::Nato, kFnFal},
+         Shot::Single, {Sight::Irons, Sight::OwnScope}, 2, 1, kAk47, Bloc::Nato, kFnFal},
         // The pistols take a laser on the trigger guard; the 6P9 is the suppressed pistol.
         {"weapons.Secondary.DesertEagle", 1, {0, 0}, {kLaser}, 1, Shot::Single},
         {"weapons.Secondary.Star45", 1, {0, 0}, {kLaser}, 1, Shot::Single},

@@ -1,62 +1,64 @@
-// The setup of each gun type. See setup.h.
+// The setup of each gun the player carries. See setup.h.
 #include "setup.h"
 
 #include "dunia/economy.h"
 #include "engine/player.h"
 #include "fcse_api.h"
 
-#include <array>
 #include <atomic>
-#include <string>
 
 namespace {
     using WeaponCustomization::GunTypes::GunType;
     namespace GunTypes = WeaponCustomization::GunTypes;
+    using WeaponCustomization::Setup::Look;
 
-    std::string KeyOf(const GunType& type, const char* field) {
-        return std::string("WeaponCustomization.") + type.archetype + "." + field;
-    }
+    // The keys the setup is saved under on a gun's entity. A sight is saved as its place in its type's
+    // list plus one, so that 0 is none chosen.
+    constexpr const char* kFireMode = "WeaponCustomization.FireMode";
+    constexpr const char* kSuppressor = "WeaponCustomization.Suppressor";
+    constexpr const char* kLaser = "WeaponCustomization.Laser";
+    constexpr const char* kSight = "WeaponCustomization.Sight";
+    constexpr const char* kBare = "WeaponCustomization.Bare";
 
-    int32_t Saved(const GunType& type, const char* field) {
+    const FCSE_EntityDataAPI* Data() { return FCSE::ApiPointer()->EntityData; }
+
+    int32_t SavedInt(void* weapon, const char* key) {
         int32_t value = 0;
-        if (void* player = WeaponCustomization::Player::Entity()) {
-            FCSE::ApiPointer()->EntityData->GetInt(player, KeyOf(type, field).c_str(), &value);
-        }
+        Data()->GetInt(Data()->EntityOf(weapon), key, &value);
         return value;
     }
 
-    void Save(const GunType& type, const char* field, int32_t value) {
-        FCSE::ApiPointer()->EntityData->SetInt(WeaponCustomization::Player::Entity(), KeyOf(type, field).c_str(),
-                                               value);
+    void Save(void* weapon, const char* key, int32_t value) {
+        Data()->SetInt(Data()->EntityOf(weapon), key, value);
     }
 
-    // The saved suppressor, laser and sight of a type, read from the player's entity when it changes
-    // and kept up to date by the toggles, so that no draw reads the entity's data.
-    struct Cached {
-        std::atomic<bool> suppressor{false};
-        std::atomic<bool> laser{false};
-        std::atomic<size_t> sight{0};
+    // A gun's saved choices, as saved.
+    struct Choices {
+        int mode = 0;
+        bool suppressor = false;
+        bool laser = false;
+        size_t sight = 0;
+        bool bare = false;
     };
-    std::array<Cached, GunTypes::kTypeCount> g_cache;
-    const void* g_entity = nullptr;
-    bool g_loaded = false;
 
-    Cached& Of(const GunType& type) { return g_cache[GunTypes::Index(type)]; }
-
-    // The index of a type's sight in the saved setup, one more than in its list so that 0 is "none
-    // chosen".
-    size_t SightIndex(const GunType& type) {
-        const int32_t saved = Saved(type, "Sight");
-        return saved > 0 && static_cast<size_t>(saved) <= type.sightCount ? static_cast<size_t>(saved) - 1
-                                                                          : type.stockSight;
+    Choices Read(void* weapon, const GunType& type) {
+        Choices setup;
+        const int32_t mode = SavedInt(weapon, kFireMode);
+        setup.mode = mode > 0 && mode < type.modes ? mode : 0;
+        setup.suppressor = GunTypes::TakesSuppressor(type) && SavedInt(weapon, kSuppressor) != 0;
+        setup.laser = GunTypes::TakesLaser(type) && SavedInt(weapon, kLaser) != 0;
+        const int32_t sight = SavedInt(weapon, kSight);
+        setup.sight = sight > 0 && static_cast<size_t>(sight) <= type.sightCount ? static_cast<size_t>(sight) : 0;
+        setup.bare = SavedInt(weapon, kBare) != 0;
+        return setup;
     }
 
-    // The arms dealer's accessories, each kind for Nato then for Soviet guns, but for the scope mount,
-    // which is Nato's alone: the item at bit n of the owned set is kItems[n].
-    enum Kind { kSuppressor, kHolo, kLaser, kMount };
+    // The arms dealer's accessories, each kind for Nato then for Soviet guns: the item at bit n of the
+    // owned set is kItems[n].
+    enum Kind { kSuppressorItem, kHolo, kLaserItem, kMount };
     constexpr const char* kItems[] = {
-        "nato suppressor", "soviet suppressor", "nato holo sight", "soviet holo sight",
-        "nato laser",      "soviet laser",      "nato scope mount",
+        "nato suppressor", "soviet suppressor", "nato holo sight",    "soviet holo sight",
+        "nato laser",      "soviet laser",      "nato scope mount",   "soviet scope mount",
     };
     // The items the player has bought, as bits.
     std::atomic<uint32_t> g_owned{0};
@@ -65,47 +67,52 @@ namespace {
 
     bool Owned(Kind kind, GunTypes::Bloc bloc) { return (g_owned >> Bit(kind, bloc) & 1) != 0; }
 
-    // Whether the player can use `sight` on a gun of `bloc`.
-    bool Available(GunTypes::Sight sight, GunTypes::Bloc bloc) {
+    // Whether the player can use `sight` on a gun of `type`, `bare` or not: a bare gun's own scope needs the
+    // bloc's scope mount, the AR-16's scope on another gun the Nato one.
+    bool Available(GunTypes::Sight sight, const GunType& type, bool bare) {
         switch (sight) {
         case GunTypes::Sight::Holo:
-            return Owned(kHolo, bloc);
+            return Owned(kHolo, type.bloc);
         case GunTypes::Sight::Ar16Scope:
             return Owned(kMount, GunTypes::Bloc::Nato);
+        case GunTypes::Sight::OwnScope:
+            return !bare || Owned(kMount, type.bloc);
         default:
             return true;
         }
     }
 
-    size_t AvailableSights(const GunType& type) {
+    size_t AvailableSights(const GunType& type, bool bare) {
         size_t count = 0;
         for (size_t i = 0; i < type.sightCount; ++i) {
-            count += Available(type.sights[i], type.bloc);
+            count += Available(type.sights[i], type, bare);
         }
         return count;
     }
 
-    // The index in the type's list of the sight it has: the saved one when it can be used, else its own.
-    size_t EffectiveSight(const GunType& type) {
-        const size_t saved = Of(type).sight;
-        return Available(type.sights[saved], type.bloc) ? saved : type.stockSight;
+    // The index in the type's list of the sight a gun has: the saved one when it can be used, else its base
+    // one, the irons for a bare gun and the type's stock sight for any other.
+    size_t SightIndex(const GunType& type, const Choices& setup) {
+        const size_t base = setup.bare ? 0 : type.stockSight;
+        const size_t saved = setup.sight > 0 ? setup.sight - 1 : base;
+        return Available(type.sights[saved], type, setup.bare) ? saved : base;
     }
 
-    void Load() {
-        for (size_t i = 0; i < GunTypes::kTypeCount; ++i) {
-            const GunType& type = GunTypes::At(i);
-            Cached& cached = g_cache[i];
-            cached.suppressor = GunTypes::TakesSuppressor(type) && Saved(type, "Suppressor") != 0;
-            cached.laser = GunTypes::TakesLaser(type) && Saved(type, "Laser") != 0;
-            cached.sight = type.sightCount > 0 ? SightIndex(type) : 0;
+    Look Resolve(const GunType& type, const Choices& setup) {
+        Look look;
+        look.suppressor = setup.suppressor && Owned(kSuppressorItem, type.bloc);
+        look.laser = setup.laser && Owned(kLaserItem, type.bloc);
+        if (type.sightCount > 0) {
+            look.sight = type.sights[SightIndex(type, setup)];
         }
+        return look;
     }
 
-    // The gun in hand, its type and the index of its mode, read on the game thread and by the muzzle
-    // flash, which runs there too.
+    // The gun in hand, its type and its saved setup, read on the game thread and by the muzzle flash, which
+    // runs there too.
     std::atomic<const void*> g_weapon{nullptr};
     const GunType* g_type = nullptr;
-    std::atomic<int> g_mode{0};
+    Choices g_hand;
 
     // The type of the gun in hand when `weapon` is it and the mod knows the type, else null.
     const GunType* Current(void* weapon) { return weapon == g_weapon ? g_type : nullptr; }
@@ -113,25 +120,16 @@ namespace {
 
 namespace WeaponCustomization::Setup {
 
-void Refresh(bool resumed) {
-    void* entity = Player::Entity();
-    if (!g_loaded || resumed || entity != g_entity) {
-        g_loaded = true;
-        g_entity = entity;
-        Load();
-    }
-}
-
 void Equip(void* weapon) {
     g_weapon = nullptr;
     g_type = weapon != nullptr ? GunTypes::TypeOf(Player::ArchetypeOf(weapon)) : nullptr;
-    Load();
-    const int32_t mode = g_type != nullptr ? Saved(*g_type, "FireMode") : 0;
-    g_mode = mode > 0 && mode < (g_type != nullptr ? g_type->modes : 0) ? mode : 0;
+    g_hand = g_type != nullptr ? Read(weapon, *g_type) : Choices();
     g_weapon = weapon;
 }
 
 const void* Weapon() { return g_weapon; }
+
+void Forget() { g_weapon = nullptr; }
 
 bool ReadOwned() {
     const uint8_t* wallet = Dunia::CEconomyComponent::Wallet(Player::Entity());
@@ -147,15 +145,18 @@ bool ReadOwned() {
     return g_owned.exchange(owned) != owned;
 }
 
-int Keys(const GunTypes::GunType& type) {
+int Keys() {
+    if (g_type == nullptr) {
+        return 0;
+    }
     int keys = 0;
-    if (GunTypes::TakesSuppressor(type) && Owned(kSuppressor, type.bloc)) {
+    if (GunTypes::TakesSuppressor(*g_type) && Owned(kSuppressorItem, g_type->bloc)) {
         keys |= kKeySuppressor;
     }
-    if (GunTypes::TakesLaser(type) && Owned(kLaser, type.bloc)) {
+    if (GunTypes::TakesLaser(*g_type) && Owned(kLaserItem, g_type->bloc)) {
         keys |= kKeyLaser;
     }
-    if (AvailableSights(type) >= 2) {
+    if (AvailableSights(*g_type, g_hand.bare) >= 2) {
         keys |= kKeySight;
     }
     return keys;
@@ -163,15 +164,15 @@ int Keys(const GunTypes::GunType& type) {
 
 bool CycleSight(void* weapon) {
     const GunType* type = Current(weapon);
-    if (type == nullptr || AvailableSights(*type) < 2) {
+    if (type == nullptr || AvailableSights(*type, g_hand.bare) < 2) {
         return false;
     }
-    size_t next = EffectiveSight(*type);
+    size_t next = SightIndex(*type, g_hand);
     do {
         next = (next + 1) % type->sightCount;
-    } while (!Available(type->sights[next], type->bloc));
-    Of(*type).sight = next;
-    Save(*type, "Sight", static_cast<int32_t>(next) + 1);
+    } while (!Available(type->sights[next], *type, g_hand.bare));
+    g_hand.sight = next + 1;
+    Save(weapon, kSight, static_cast<int32_t>(g_hand.sight));
     return true;
 }
 
@@ -180,49 +181,39 @@ bool CycleMode(void* weapon) {
     if (type == nullptr || type->modes < 2) {
         return false;
     }
-    g_mode = (g_mode + 1) % type->modes;
-    Save(*type, "FireMode", g_mode);
+    g_hand.mode = (g_hand.mode + 1) % type->modes;
+    Save(weapon, kFireMode, g_hand.mode);
     return true;
 }
 
 bool ToggleSuppressor(void* weapon) {
-    const GunType* type = Current(weapon);
-    if (type == nullptr || !(Keys(*type) & kKeySuppressor)) {
+    if (Current(weapon) == nullptr || !(Keys() & kKeySuppressor)) {
         return false;
     }
-    Cached& cached = Of(*type);
-    cached.suppressor = !cached.suppressor;
-    Save(*type, "Suppressor", cached.suppressor);
+    g_hand.suppressor = !g_hand.suppressor;
+    Save(weapon, kSuppressor, g_hand.suppressor);
     return true;
 }
 
 bool ToggleLaser(void* weapon) {
-    const GunType* type = Current(weapon);
-    if (type == nullptr || !(Keys(*type) & kKeyLaser)) {
+    if (Current(weapon) == nullptr || !(Keys() & kKeyLaser)) {
         return false;
     }
-    Cached& cached = Of(*type);
-    cached.laser = !cached.laser;
-    Save(*type, "Laser", cached.laser);
+    g_hand.laser = !g_hand.laser;
+    Save(weapon, kLaser, g_hand.laser);
     return true;
 }
 
+void MarkBare(void* weapon) { Save(weapon, kBare, 1); }
+
 const GunTypes::GunType* Type() { return g_type; }
 
-int Burst() { return g_type->bursts[g_mode]; }
+int Burst() { return g_type->bursts[g_hand.mode]; }
 
-bool SuppressorOn(const GunTypes::GunType& type) {
-    return Of(type).suppressor && Owned(kSuppressor, type.bloc);
-}
+Look InHand() { return g_type != nullptr ? Resolve(*g_type, g_hand) : Look(); }
 
-bool LaserOn(const GunTypes::GunType& type) { return Of(type).laser && Owned(kLaser, type.bloc); }
+Look LookOf(const GunTypes::GunType& type, void* weapon) { return Resolve(type, Read(weapon, type)); }
 
-GunTypes::Sight SightOf(const GunTypes::GunType& type) {
-    return type.sightCount > 0 ? type.sights[EffectiveSight(type)] : GunTypes::Sight::Irons;
-}
-
-bool MuzzleSuppressed(const void* weapon) {
-    return weapon == g_weapon && g_type != nullptr && SuppressorOn(*g_type);
-}
+bool MuzzleSuppressed(const void* weapon) { return weapon == g_weapon && InHand().suppressor; }
 
 }

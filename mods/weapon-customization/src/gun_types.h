@@ -65,7 +65,7 @@ enum class Shot : uint8_t {
 
 // A gun type, and its archetype's variants (such as AK47_gold). `bursts` are the rounds a pull fires
 // in each fire mode, the gun's own first: 0 automatic. `sights` are in the order key 3 steps through
-// them, `stockSight` the one a new or unsaved setup has (the gun's own, but for the M1903's irons);
+// them, `stockSight` the one a gun that came with its sight has (the gun's own);
 // `fovDonor` is the archetype whose iron-sight field of view the irons and the holographic sight are
 // aimed with, null for the gun's own. `bloc` says which of the arms dealer's accessories fit it. `raiseDonor`
 // is the archetype of an iron-sight rifle whose raise time the irons come up in, for a gun whose own is a

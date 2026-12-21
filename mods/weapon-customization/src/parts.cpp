@@ -1,7 +1,6 @@
 // Which model parts of a gun are drawn. See parts.h.
 #include "parts.h"
 
-#include "dunia/entity.h"
 #include "dunia/inventory.h"
 #include "engine/graphic.h"
 #include "engine/player.h"
@@ -15,17 +14,22 @@ namespace {
     using namespace WeaponCustomization;
 
     // The graphic components of the guns the player carries, as of the last frame, each with its gun
-    // type (null for a gun the mod does not know). Read from any thread, changed from the game's.
+    // type (null for a gun the mod does not know) and what the gun shows. Read from any thread, changed
+    // from the game's.
     class PlayersGraphics {
     public:
         static constexpr size_t kMost = 8;
 
-        // Whether `component` is listed; `type` gets its gun type.
-        bool Contains(const uint8_t* component, const GunTypes::GunType** type = nullptr) const {
+        // Whether `component` is listed; `type` and `look` get its gun type and what the gun shows.
+        bool Contains(const uint8_t* component, const GunTypes::GunType** type = nullptr,
+                      Setup::Look* look = nullptr) const {
             for (const Slot& slot : m_slots) {
                 if (slot.component == component) {
                     if (type != nullptr) {
                         *type = slot.type;
+                    }
+                    if (look != nullptr) {
+                        *look = {slot.suppressor, slot.laser, slot.sight};
                     }
                     return true;
                 }
@@ -33,14 +37,31 @@ namespace {
             return false;
         }
 
-        void Add(const uint8_t* component, const GunTypes::GunType* type) {
+        void Add(const uint8_t* component, const GunTypes::GunType* type, const Setup::Look& look) {
             for (Slot& slot : m_slots) {
                 if (slot.component == nullptr) {
                     slot.type = type;
+                    Set(slot, look);
                     slot.component = component;
                     return;
                 }
             }
+        }
+
+        // Sets what the gun of `component` shows.
+        void Update(const uint8_t* component, const Setup::Look& look) {
+            for (Slot& slot : m_slots) {
+                if (slot.component == component) {
+                    Set(slot, look);
+                }
+            }
+        }
+
+        // The gun type listed for `component`, or null.
+        const GunTypes::GunType* TypeOf(const uint8_t* component) const {
+            const GunTypes::GunType* type = nullptr;
+            Contains(component, &type);
+            return type;
         }
 
         void Forget(const uint8_t* component) {
@@ -67,7 +88,16 @@ namespace {
         struct Slot {
             std::atomic<const uint8_t*> component{nullptr};
             std::atomic<const GunTypes::GunType*> type{nullptr};
+            std::atomic<bool> suppressor{false};
+            std::atomic<bool> laser{false};
+            std::atomic<GunTypes::Sight> sight{GunTypes::Sight::Irons};
         };
+
+        static void Set(Slot& slot, const Setup::Look& look) {
+            slot.suppressor = look.suppressor;
+            slot.laser = look.laser;
+            slot.sight = look.sight;
+        }
 
         static void Clear(Slot& slot, const uint8_t* component) {
             if (slot.component == component) {
@@ -81,23 +111,19 @@ namespace {
 
     PlayersGraphics g_players;
 
-    const GunTypes::GunType* TypeOf(const uint8_t* component) {
-        return GunTypes::TypeOf(Dunia::CEntity::NameOf(Dunia::CEntityComponent::EntityOf(component)));
-    }
-
-    bool ShownOnPlayers(const GunTypes::GunType& type, const GunTypes::ManagedPart& part) {
+    bool ShownOnPlayers(const Setup::Look& look, const GunTypes::ManagedPart& part) {
         switch (part.shownOnPlayers) {
         case GunTypes::Shown::Always:
             return true;
         case GunTypes::Shown::WithSuppressor:
-            return Setup::SuppressorOn(type);
+            return look.suppressor;
         case GunTypes::Shown::WithLaser:
-            return Setup::LaserOn(type);
+            return look.laser;
         case GunTypes::Shown::WithSight:
         case GunTypes::Shown::EngineWithSight:
-            return Setup::SightOf(type) == part.sight;
+            return look.sight == part.sight;
         case GunTypes::Shown::WithoutScope:
-            return !GunTypes::IsScope(Setup::SightOf(type));
+            return !GunTypes::IsScope(look.sight);
         default:
             return false;
         }
@@ -111,14 +137,15 @@ namespace {
             return -1;
         }
         const GunTypes::GunType* type = nullptr;
-        if (!g_players.Contains(component, &type) || type == nullptr) {
+        Setup::Look look;
+        if (!g_players.Contains(component, &type, &look) || type == nullptr) {
             return managed->elsewhere;
         }
         const GunTypes::ManagedPart* part = GunTypes::PartOf(*type, name);
         if (part == nullptr) {
             return managed->elsewhere;
         }
-        const bool shown = ShownOnPlayers(*type, *part);
+        const bool shown = ShownOnPlayers(look, *part);
         const bool engineOwned = part->shownOnPlayers == GunTypes::Shown::EngineWithSight;
         return shown && (engineCall || engineOwned) ? -1 : shown;
     }
@@ -133,26 +160,39 @@ bool Install() { return Graphic::Install(&Want, &Made); }
 
 void Reapply(void* weapon) {
     if (uint8_t* component = Player::GraphicOf(weapon)) {
+        if (const GunTypes::GunType* type = g_players.TypeOf(component)) {
+            g_players.Update(component, Setup::LookOf(*type, weapon));
+        }
         Graphic::Apply(component);
     }
 }
 
-void Refresh() {
+void Refresh(bool rebuild) {
+    std::array<uint8_t*, PlayersGraphics::kMost> guns{};
     std::array<const uint8_t*, PlayersGraphics::kMost> now{};
     size_t count = 0;
     if (const uint8_t* inventory = Player::Inventory()) {
         Dunia::CInventory::ForEachWeapon(inventory, [&](uint8_t* weapon) {
             uint8_t* component = Player::GraphicOf(weapon);
             if (component != nullptr && count < now.size()) {
+                guns[count] = weapon;
                 now[count++] = component;
             }
         });
     }
     for (size_t i = 0; i < count; ++i) {
-        if (!g_players.Contains(now[i])) {
-            g_players.Add(now[i], TypeOf(now[i]));
-            Graphic::Apply(const_cast<uint8_t*>(now[i]));
+        const bool listed = g_players.Contains(now[i]);
+        if (listed && !rebuild) {
+            continue;
         }
+        const GunTypes::GunType* type = listed ? g_players.TypeOf(now[i]) : GunTypes::TypeOf(Player::ArchetypeOf(guns[i]));
+        const Setup::Look look = type != nullptr ? Setup::LookOf(*type, guns[i]) : Setup::Look();
+        if (listed) {
+            g_players.Update(now[i], look);
+        } else {
+            g_players.Add(now[i], type, look);
+        }
+        Graphic::Apply(const_cast<uint8_t*>(now[i]));
     }
     g_players.Prune(now.data(), count);
 }

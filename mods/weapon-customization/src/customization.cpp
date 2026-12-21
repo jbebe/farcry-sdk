@@ -5,6 +5,7 @@
 #include "engine/hud.h"
 #include "engine/input.h"
 #include "engine/muzzle.h"
+#include "engine/pickup.h"
 #include "engine/player.h"
 #include "engine/properties.h"
 #include "engine/sound.h"
@@ -77,7 +78,7 @@ namespace {
             return g_reloadAnswer;
         }
         const GunTypes::GunType* type = Setup::Type();
-        const bool waits = !Selector::IsOpen() && type != nullptr && Setup::Keys(*type) != 0 &&
+        const bool waits = !Selector::IsOpen() && type != nullptr && Setup::Keys() != 0 &&
                            !Player::SightsUp() && !Player::Jammed(Setup::Weapon());
         g_reloadHeld = waits;
         g_reloadAnswer = waits ? Selector::kTaken : Selector::Filter(kReload);
@@ -105,7 +106,7 @@ namespace {
         if (type == nullptr) {
             return;
         }
-        const char* donor = Setup::SuppressorOn(*type) ? Suppressor::DonorFor(type->shot) : nullptr;
+        const char* donor = Setup::InHand().suppressor ? Suppressor::DonorFor(type->shot) : nullptr;
         Properties::Use(weapon, Setup::Burst(), donor);
     }
 
@@ -124,9 +125,8 @@ namespace {
     void Tick() {
         using namespace WeaponCustomization;
         const bool resumed = g_unloaded.exchange(false);
-        Setup::Refresh(resumed);
         const bool bought = Setup::ReadOwned();
-        Parts::Refresh();
+        Parts::Refresh(bought || resumed);
         void* weapon = Player::GunInHand();
         if (weapon != Setup::Weapon() || resumed) {
             g_reloadHeld = false;
@@ -155,7 +155,7 @@ namespace {
             const ULONGLONG held = GetTickCount64() - g_reloadAt;
             if (held >= kHoldMilliseconds) {
                 g_reloadHeld = false;
-                if (held < kLostMilliseconds && known && Setup::Keys(*Setup::Type()) != 0) {
+                if (held < kLostMilliseconds && known && Setup::Keys() != 0) {
                     Selector::Open();
                 }
             }
@@ -183,6 +183,7 @@ bool Install() {
     Input::Install(&OnSignal);
     Selector::Install();
     Muzzle::Install(&Setup::MuzzleSuppressed);
+    Pickup::Install(&Setup::MarkBare, &Setup::Forget);
     Parts::Install();
     return true;
 }

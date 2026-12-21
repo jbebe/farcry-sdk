@@ -19,6 +19,7 @@
     <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Warschauer-Pakt-Laser" />
     <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="NATO-Laser" />
     <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="NATO-Optikhalterung" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Warschauer-Pakt-Optikhalterung" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Zubehör" />
   </section>
 </oasisstrings>

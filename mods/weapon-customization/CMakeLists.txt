@@ -34,6 +34,7 @@ add_library(WeaponCustomization SHARED
   "src/engine/hud.cpp"
   "src/engine/input.cpp"
   "src/engine/muzzle.cpp"
+  "src/engine/pickup.cpp"
   "src/engine/player.cpp"
   "src/engine/properties.cpp"
   "src/engine/sound.cpp"

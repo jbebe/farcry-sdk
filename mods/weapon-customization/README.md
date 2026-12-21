@@ -53,18 +53,30 @@ does for a reload.
 
 ## Setup
 
-`setup.cpp` keeps one setup per gun type, shared by every gun of it and saved on the player's entity:
-`WeaponCustomization.<archetype>.FireMode`, `.Suppressor`, `.Laser` and `.Sight` (the sight's place in the type's
-list, one more, so that 0 is none chosen: the type's stock sight). The gun in hand's setup is cached
-when the gun changes; the parts read the saved one for any gun the player carries.
+`setup.cpp` keeps the setup of each gun the player carries on the gun's own entity, so two guns of one
+type differ and the save carries it: `WeaponCustomization.FireMode`, `.Suppressor`, `.Laser`, `.Sight` (the
+sight's place in the type's list, one more, so that 0 is none chosen: the base sight) and `.Bare`. A gun with
+no keys has its first fire mode, no suppressor, no laser and its base sight. The gun in hand's setup is read
+when the gun changes and written by the selector's keys and the fire mode switch; `parts.cpp` gives each
+carried gun's slot a copy of what that gun shows, read on the game thread when the gun is first carried,
+when its setup changes and when what is bought does, so no draw reads entity data.
+
+The base sight is the type's stock sight for a gun as the game has it (a soldier's, one found or a mission's:
+the AR-16's, Dragunov's and M1903's own scope, irons for the rest) and irons for a bare gun, one bought from
+the armory, which carries `.Bare`. The plugin tells the armory by hooking `CPickupWeapon::Pick`
+(`engine/pickup.cpp`, `FCSE::Uplay(0x00099E90)`, `RET 8`): the weapon pickups of the armory's wall alone have
+a respawn time above 0 (the float at pickup + 0x1C, which the engine itself tests to send its purchase event),
+and every gun the player's inventory has after such a pick that it lacked before is marked bare. Nothing is
+written for a gun from anywhere else.
 
 What a gun wears is the saved choice and what is bought: a suppressor, laser, holo or borrowed scope
-whose shop item is not bought counts as off (a sight falls back to the stock one), and the saved choice
-comes back once it is. A key steps only through what is bought or free.
+whose shop item is not bought counts as off (a sight falls back to the base one), and the saved choice
+comes back once it is. A key steps only through what is bought or free: a gun's own scope is free on a
+gun that came with it and needs its bloc's scope mount on a bare one.
 
 ## The shop
 
-The accessories are seven items of the arms dealer, `layer\mods\engine\gamemodes\gamemodesconfig.xml\WeaponBazaar.xml`,
+The accessories are eight items of the arms dealer, `layer\mods\engine\gamemodes\gamemodesconfig.xml\WeaponBazaar.xml`,
 appended after the stock Equipment Items (`category="equipment"`, `subcategory="accessory"`, no bonus
 plan, no picture, no dependency, no "new items" notice), with their names in each language's
 `WeaponBazaar` strings. Each type is Soviet (AK-47, PKM, Dragunov) or NATO (every other), and each
@@ -75,12 +87,13 @@ accessory is sold once per side:
 | `soviet suppressor`, `nato suppressor` | 12 | act 1 | the type's `SUPPRESSOR` |
 | `soviet holo sight`, `nato holo sight` | 10 | act 1 | the holo |
 | `soviet laser`, `nato laser` | 7 | act 1 | the type's `LASER` |
-| `nato scope mount` | 15 | act 2 | the AR-16's scope on the FN FAL, G3KA4 and M249 |
+| `nato scope mount` | 15 | act 1 | the own scope of a bare AR-16 and M1903, the AR-16's scope on the FN FAL, G3KA4 and M249 |
+| `soviet scope mount` | 15 | act 1 | the own PSO of a bare Dragunov |
 
 The game records an item's `name` in the player's `CEconomyComponent` when it is bought, and the save
 carries it. The plugin reads that list on the game thread when the gun changes, after a load and as the
-selector opens (`dunia/economy.h`, shared with Inventory Overhaul). Fire modes, the irons, a type's own
-scope and the SPAS-12's stock need nothing bought. DevTools' `buy <name>` records an item without the
+selector opens (`dunia/economy.h`, shared with Inventory Overhaul). Fire modes, the irons, the own scope of a gun that came
+with it and the SPAS-12's stock need nothing bought. DevTools' `buy <name>` records an item without the
 shop, for tests.
 
 ## Sights window
@@ -125,10 +138,10 @@ parts at once and plays the weapon pickup grab (`Suppressor::kToggleSound`, one 
 Key 3 in the selector steps the gun in hand through its type's sights, wraps round, applies the sight at
 once and plays the fitting sound. A type with no sights, or one, takes no key 3.
 
-| Gun | Sights, in order | Stock |
+| Gun | Sights, in order | Stock (bare: irons) |
 |---|---|---|
 | Dragunov | irons, own PSO | own PSO |
-| M1903 | irons (the Springfield's peep leaf and blade), own scope | irons |
+| M1903 | irons (the Springfield's peep leaf and blade), own scope | own scope |
 | AR-16 (M16) | irons, holo, own carry-handle scope | own scope |
 | AK-47 (+gold) | irons, holo | irons |
 | FN FAL, G3KA4, M249 | irons, holo, AR-16 scope | irons |
@@ -210,8 +223,8 @@ scope. It is a 9 mm flip leaf, an upside-down U round its 5 mm aperture, between
 windage drum on the right ear; the AR-16's irons line runs from the aperture's centre to the front post.
 The M1903 is the scoped M1903A4, so its `SCOPE_BODY` is cut out and the original Springfield's irons are its own
 parts, named the same: `REAR_SIGHT`, a flip leaf with a 3 mm peep aperture on the receiver (the user's 2.1 mm hole, scaled 1.5 times at build time), and `FRONT_SIGHT`, a ring over the
-muzzle with a blade; both are modelled by hand and read from `tmp\derived\weapon-parts\m1903_irons.json`. The irons are its
-default sight, the scope an attachment on key 3.
+muzzle with a blade; both are modelled by hand and read from `tmp\derived\weapon-parts\m1903_irons.json`. A soldier's M1903 is
+scoped and the armory's is on its irons; its scope is on key 3, and a bare one needs the NATO scope mount for it.
 
 The five guns whose own mesh is cut or edited (SPAS-12, AR-16, Dragunov, M1903, and the AK-47 with the user's
 lowered sight tops, read from `tmp\derived\weapon-parts\ak47_frame.json`; the gold AK-47 keeps the stock frame) are
@@ -238,17 +251,17 @@ once a frame, so a slung gun is set too.
 src\                         the FCSE plugin
   customization.cpp          the keys: reload held, fire mode, the frame
   gun_types.cpp              the table of gun types: fire modes and managed parts
-  setup.cpp                  the saved setup of each gun type: fire mode, suppressor, laser, sight
+  setup.cpp                  the saved setup of each gun: fire mode, suppressor, laser, sight, bare
   sights.cpp                 what a sight and the laser set on the gun in hand: parts, eye, field of view, keys
   suppressor.cpp             the donor sounds of a suppressed gun
   parts.cpp                  which parts are drawn on which gun
   selector.cpp               the selector's state and the signals it takes
   engine\                    the game's own seams: the frame, the signal dispatcher, the player and
                              the gun in hand, the sound system, a gun's properties copy, the muzzle
-                             flash, a gun's model parts, the scope flag, eye and field of view
+                             flash, the weapon pickup, a gun's model parts, the scope flag, eye and field of view
 layer\mods\
   config\                    reload's release binding, the fire mode control and its binding
-  engine\gamemodes\          the shop's seven accessory items
+  engine\gamemodes\          the shop's eight accessory items
   languages\                 the selector's hints, the items' names and the fire mode control's label, in every language
 layer\plugins\weapon-customization\   the built plugin, staged here by build.ps1, and the green holo dot
 ```

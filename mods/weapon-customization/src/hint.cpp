@@ -23,10 +23,10 @@ namespace {
         }
     }
 
-    // The Tutorial string naming the keys `type` takes, WC_KEYS_ and the keys' digits; empty for none.
-    std::string IdFor(const WeaponCustomization::GunTypes::GunType& type) {
+    // The Tutorial string naming the keys the gun in hand takes, WC_KEYS_ and the keys' digits; empty for none.
+    std::string IdFor() {
         using namespace WeaponCustomization::Setup;
-        const int offered = Keys(type);
+        const int offered = Keys();
         std::string keys;
         for (int key = 0; key < 3; ++key) {
             if (offered >> key & 1) {
@@ -49,7 +49,7 @@ void Follow(bool open) {
     }
     // A hint of the game's own, a tutorial's, stays: the game shows one at a time.
     const bool gameHint = type != nullptr && Dunia::CGameMessageBoxHelper::FloatingShown();
-    const std::string id = type != nullptr && !gameHint ? IdFor(*type) : std::string();
+    const std::string id = type != nullptr && !gameHint ? IdFor() : std::string();
     if (!id.empty()) {
         Run("WCHintSink=WCHintSink or {E=function() end}; WCHint="
             "CGameMessageBoxHelper_GetInstance():CreateFloatingTutorialMessageBox(\"" +

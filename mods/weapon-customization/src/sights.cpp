@@ -204,8 +204,9 @@ void Apply(void* weapon) {
         return;
     }
     void* entity = Data()->EntityOf(weapon);
+    const Setup::Look look = Setup::InHand();
     if (type->sightCount > 0) {
-        const Sight sight = Setup::SightOf(*type);
+        const Sight sight = look.sight;
         SetKeys(entity, sight, type->bloc);
         g_eye = {sight == Sight::Irons ? Float(entity, kIronsRight) : 0.0f, RiseFor(entity, sight)};
         if (!GunTypes::IsScope(sight)) {
@@ -219,7 +220,7 @@ void Apply(void* weapon) {
         g_raise.value =
             sight == Sight::Irons && type->raiseDonor != nullptr ? Aim::TransitionTime(type->raiseDonor) : 0.0f;
     }
-    SetLaser(entity, Setup::LaserOn(*type), type->bloc);
+    SetLaser(entity, look.laser, type->bloc);
     Parts::Reapply(weapon);
     FCSE::ApiPointer()->Send("AimingOverhaul.GunChanged", nullptr, 0);
 }
@@ -234,7 +235,7 @@ void Follow(void* weapon) {
     if (type == nullptr || type->sightCount == 0) {
         return;
     }
-    const Sight sight = Setup::SightOf(*type);
+    const Sight sight = Setup::InHand().sight;
     const bool scope = GunTypes::IsScope(sight);
     Aim::SetScopePicture(weapon, scope);
     // Down a scope Aiming Overhaul settles the eye behind its lens itself.
