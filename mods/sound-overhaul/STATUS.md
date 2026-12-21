@@ -40,7 +40,7 @@ Stage: maintenance
 ## Checks
 
 - simplify: a64fb07d 2026-12-21 - since sound-overhaul-1.1.1
-- reach: a64fb07d 2026-12-21 - since sound-overhaul-1.1.1
+- reach: a64fb07d 2026-12-21 - since 4f5fd02e
 
 ## Release order
 
