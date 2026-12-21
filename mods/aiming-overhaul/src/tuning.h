@@ -50,8 +50,8 @@ struct SightsLook {
     float crouched = 0.5f;
     float zoom = 1.1f;
     float scopeBlur = 1.2f;
-    float surroundingsBlur = 5.0f;
-    float surroundingsBrightness = 0.85f;
+    float surroundingsBlur = 4.0f;
+    float surroundingsBrightness = 0.8f;
     float scopeInertia = 1.0f;
     float focusZoom = 2.0f;
     float focusTime = 2.0f;

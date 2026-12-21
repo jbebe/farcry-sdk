@@ -234,7 +234,7 @@ namespace {
          Placed(SingleShot(kLongGun, 0.026f, 2.0f, 0.48f), {.hipCloser = 0.06f, .ironsCloser = 0.3f})},
         {"AS50", "Primary.AS50", SingleShot(kLongGun, 0.056f, 4.8f, 1.0f)},
         {"M249", "Special.M249_Saw", FullAuto(kLongGun, 0.3f, 0.008f, 1.0f)},
-        {"PKM", "Special.PKM", FullAuto(kLongGun, 0.6f, 0.02f, 2.0f)},
+        {"PKM", "Special.PKM", Placed(FullAuto(kLongGun, 0.6f, 0.02f, 2.0f), {.ironsCloser = 0.175f})},
         {"M79", "Secondary.M79"},
         {"MGL-140", "Primary.MGL140"},
         {"RPG-7", "Special.RPG7"},

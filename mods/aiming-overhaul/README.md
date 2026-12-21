@@ -100,7 +100,7 @@ both field by field with other mods' edits, reporting any clash.
   from the game's own hold toward the eye and up, by values of the gun's own in the window below: at
   the hip, down the irons, down a holographic sight on top of the irons' values, and the eye's place
   behind a scope's lens, nearer or farther. The gun goes from the hip's place to the sight's in one motion with the
-  game's own raise, arriving with it, and the places themselves ease to a new gun's as it is drawn. Every gun starts as the game holds it.
+  game's own raise, arriving with it, and the places themselves ease to a new gun's as it is drawn. A gun with no place of its own in the table starts as the game holds it.
   Down a scope the arms are held to the scope, so only the eye's place moves.
 - **Stance dip.** Walking is the game's own animation. A crouch dips the gun 1.5 cm and
   tips it down, over about 0.4 s, and a stand lifts it 6 mm and settles. It does this at the hip,
@@ -286,7 +286,7 @@ both field by field with other mods' edits, reporting any clash.
   magnification comes in at once inside the lens when the sights are wholly raised, and the world
   around it, the gun and the second view are all drawn at that one field of view, so nothing jumps.
   The surroundings are evenly out of focus, as the other eye sees past a scope, by Surroundings blur,
-  5 px of a 1080-line screen, and darkened by Surroundings brightness, 0.85, as the second view comes
+  4 px of a 1080-line screen, and darkened by Surroundings brightness, 0.8, as the second view comes
   out brighter than the world as drawn: the view goes out of
   focus over Scope blur seconds from the aim press, 1.2 s, carried on by the surroundings once the
   lens opens, and comes back into focus over 0.3 s as the scope goes down. As the lens opens the
@@ -503,8 +503,8 @@ Idle inspection, off holding back the game's look over the gun when the player s
 | Sway crouched | share of it left crouched, on top of the stance's own half | 0.5 |
 | Aim zoom | how many times narrower the view is down every sight than at the hip | 1.10 |
 | Scope blur | seconds the world around a scope's lens takes to blur from the aim press | 1.2 |
-| Surroundings blur | how far the world around a scope's lens blurs, in pixels of a 1080-line screen | 5 |
-| Surroundings brightness | how bright the world around a scope's lens is against the world as drawn | 0.85 |
+| Surroundings blur | how far the world around a scope's lens blurs, in pixels of a 1080-line screen | 4 |
+| Surroundings brightness | how bright the world around a scope's lens is against the world as drawn | 0.8 |
 | Scope inertia | how much a scope held to the eye lags the look and the body, 0 for none | 1 |
 | Focus zoom | how many times the hip view's magnification focusing narrows the view to | 2.0 |
 | Focus time | seconds focusing takes to narrow the view and darken the edges | 2.0 |
