@@ -93,12 +93,11 @@ Stage: active
 - [done] The two messages Weapon Customization sends renamed to this mod's own, AimingOverhaul.Inspect (the gun raised to be looked at) and AimingOverhaul.GunChanged (the gun in hand's data changed), so this mod's code names no other mod; the pose and how each gun is held stay here, as how the body holds a gun is this mod's (user 2026-12-18: "a") - works 2026-12-20
 
 ## To validate
-- AR-16 scope leaned: test range, AR-16 with its own scope: lean left and right and fire single shots at a target: each lands on the reticle's centre, as it does unleaned - not played
 - Scope surroundings at night: world 1 or the test range at night, Dragunov: raise its scope; the darkened world around the lens is not much darker than the world just before - not played
 
 ## Approvals
 
-- played: 7fc78843 2026-12-21 - "I set everything up, use my values as default": the scope's surroundings darkened and less blurred, tuned by the user to 4 px and 0.8, and the PKM's iron sights 0.175 m closer, set in the window; before it, 9042ba74 2026-12-20 - "all is good": the lean and the gun at walls after the arms' pose change; the Star .45's inspect pose before it at 56ba16c7 ("now it works perfectly"), and the release card at 2b4fae8b ("All is verified and good")
+- played: 87b0cfc5 2026-12-21 - "2. a": the AR-16 scope's leaned shots land on the reticle's centre both ways; before it, 7fc78843 - "I set everything up, use my values as default": the scope's surroundings darkened and less blurred, tuned by the user to 4 px and 0.8, and the PKM's iron sights 0.175 m closer, set in the window; before it, 9042ba74 2026-12-20 - "all is good": the lean and the gun at walls after the arms' pose change; the Star .45's inspect pose before it at 56ba16c7 ("now it works perfectly"), and the release card at 2b4fae8b ("All is verified and good")
 - page text: 06e6ed9c 2026-12-20 - "1. a": the 1.6.0 page and summary approved
 
 ## Checks
