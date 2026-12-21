@@ -3,6 +3,15 @@
 Notable changes to Weapon Customization, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Changed
+- **The dealer's parts are kits, priced to be saved up for.** Each is named a kit, such as the NATO
+  Suppressor Kit, as one purchase fits every gun of its side. In diamonds, NATO / Warsaw Pact: a
+  suppressor kit for 60 / 45, on sale from act 2; a holo sight kit for 35 / 20, a laser kit for 20 / 12
+  and a scope kit for 40 / 12, from act 1. A NATO kit costs more as it fits more guns. What you already
+  bought stays yours.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added
@@ -11,12 +20,11 @@ Notable changes to Weapon Customization, loosely following
   scope keeps its slower raise.
 - **The AK-47's iron sights remodelled**: the rear sight's and the front post's tops are about 1.5 mm lower on
   the AK-47, soldiers' and dropped ones included (the gold AK-47 keeps its stock sights).
-- **Accessories from the arms dealer**: eight new kits at the end of the shop's Equipment tab, each
-  accessory once for the Soviet guns (AK-47, PKM, Dragunov), sold as Warsaw Pact, and once for the NATO ones,
-  in diamonds NATO / Warsaw Pact: a suppressor kit for 60 / 45 from act 2, a holo sight kit for 35 / 20, a
-  laser kit for 20 / 12 and a scope kit for 40 / 12 from act 1. The NATO scope kit fits the AR-16's and the
-  M1903's own scope and the AR-16's scope on the FN FAL, G3KA4 and M249; the Warsaw Pact one fits the
-  Dragunov's PSO. What you have bought fits every gun of its kind you carry
+- **Accessories from the arms dealer**: eight new items at the end of the shop's Equipment tab, each
+  accessory once for the Soviet guns (AK-47, PKM, Dragunov), sold as Warsaw Pact, and once for the NATO ones: a
+  suppressor for 12 diamonds, a holo sight for 10, a laser for 7 and a scope for 15, all on sale from act 1.
+  The NATO scope fits the AR-16's and the M1903's own scope and the AR-16's scope on the FN FAL, G3KA4 and
+  M249; the Warsaw Pact one fits the Dragunov's PSO. What you have bought fits every gun of its kind you carry
   and goes into your save; soldiers' guns carry none. Fire modes, iron sights, the SPAS-12's stock and the scope
   a gun came with cost nothing.
 - **Fire modes on their own control**: a new rebindable control, Fire mode, middle mouse by default, changes
