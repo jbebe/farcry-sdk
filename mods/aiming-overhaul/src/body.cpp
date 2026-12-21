@@ -621,7 +621,7 @@ bool AimingOverhaul::Body::OnAttached(uint8_t* skeleton, int bone, uint8_t* chil
     return bent || moved;
 }
 
-void AimingOverhaul::Body::MoveShot(uint8_t* pawn, float origin[3]) {
+void AimingOverhaul::Body::MoveShot(uint8_t* pawn, float origin[3], float direction[3]) {
     uint8_t* skeleton = g_skeleton;
     Applied applied;
     if (skeleton == nullptr || !Prepare(skeleton, applied) || applied.pose.bend.angle == 0.0f) {
@@ -635,5 +635,24 @@ void AimingOverhaul::Body::MoveShot(uint8_t* pawn, float origin[3]) {
         for (int k = 0; k < 3; ++k) {
             origin[k] += moved[k];
         }
+    }
+    if (direction == nullptr) {
+        return;
+    }
+    // Its share along each of the view's axes, laid along the bent view's.
+    float turned[3] = {};
+    for (int a = 0; a < 3; ++a) {
+        float from[3];
+        float to[3];
+        if (!Pawn::ToWorld(pawn, view + 4 * a, from) || !Pawn::ToWorld(pawn, applied.camera + 4 * a, to)) {
+            return;
+        }
+        const float share = Dot(direction, from);
+        for (int k = 0; k < 3; ++k) {
+            turned[k] += share * to[k];
+        }
+    }
+    if (Normalise(turned)) {
+        std::copy(turned, turned + 3, direction);
     }
 }

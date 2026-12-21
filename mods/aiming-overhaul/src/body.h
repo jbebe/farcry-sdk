@@ -66,7 +66,7 @@ void OnPosed(uint8_t* skeleton);
 bool OnAttached(uint8_t* skeleton, int bone, uint8_t* child, float* model);
 
 // Moves the player's shot, leaving from `origin` in the world, to where the lean has taken the view's
-// bone.
-void MoveShot(uint8_t* pawn, float origin[3]);
+// bone, and turns its `direction`, when given, as the lean turned the view.
+void MoveShot(uint8_t* pawn, float origin[3], float direction[3] = nullptr);
 
 }

@@ -360,18 +360,23 @@ namespace {
     }
 
     // A laser's shot, and one down a scope the gun moves freely, leaves along the barrel, which the arms'
-    // recoil, the wall and the scope's own lag already turn; one down a scope held to the eye goes the
-    // engine's way, turned by the scope's own lag. Every other shot leaves from the engine's origin, the
-    // view's bone, moved to where the lean has taken it.
+    // recoil, the wall and the scope's own lag already turn, and down that scope the lean too; one down a
+    // scope held to the eye goes the engine's way, turned by the scope's own lag. Every other shot leaves
+    // from the engine's origin, the view's bone, moved to where the lean has taken it.
     void MoveShot(uint8_t* pawn, uint8_t* strategy, float origin[3], float direction[3]) {
         float look[3];
         AimingOverhaul::Aim::CameraForward(look);
         AimingOverhaul::Breath::OnShot();
         if (OnFoot(pawn)) {
-            if (AimingOverhaul::Eyepiece::BarrelUp() && !AimingOverhaul::Eyepiece::FreeScope()) {
+            const bool barrelUp = AimingOverhaul::Eyepiece::BarrelUp();
+            if (barrelUp && !AimingOverhaul::Eyepiece::FreeScope()) {
                 AimingOverhaul::Body::MoveShot(pawn, origin);
                 AimingOverhaul::ScopeInertia::Turn(direction);
-            } else if (!AimingOverhaul::Laser::MoveShot(strategy, look, origin, direction)) {
+            } else if (AimingOverhaul::Laser::MoveShot(strategy, look, origin, direction)) {
+                if (barrelUp) {
+                    AimingOverhaul::Body::MoveShot(pawn, origin, direction);
+                }
+            } else {
                 AimingOverhaul::Body::MoveShot(pawn, origin);
                 if (AimingOverhaul::Eyepiece::Held() < 0.5f) {
                     AimingOverhaul::Recoil::Bend(direction);

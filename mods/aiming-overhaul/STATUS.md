@@ -93,6 +93,7 @@ Stage: active
 - [done] The two messages Weapon Customization sends renamed to this mod's own, AimingOverhaul.Inspect (the gun raised to be looked at) and AimingOverhaul.GunChanged (the gun in hand's data changed), so this mod's code names no other mod; the pose and how each gun is held stay here, as how the body holds a gun is this mod's (user 2026-12-18: "a") - works 2026-12-20
 
 ## To validate
+- AR-16 scope leaned: test range, AR-16 with its own scope: lean left and right and fire single shots at a target: each lands on the reticle's centre, as it does unleaned - not played
 - Scope surroundings at night: world 1 or the test range at night, Dragunov: raise its scope; the darkened world around the lens is not much darker than the world just before - not played
 
 ## Approvals

@@ -50,7 +50,7 @@ Notable changes to Aiming Overhaul, loosely following
   your eye comes onto the scope; lowering it is the mirror. Your eye off to a side darkens the
   picture with a crescent and too far back narrows it to a ring, as a real scope does. A scope held
   to your eye lags a little behind your turns and moves, and its picture and shots follow it; the
-  AR-16's short scope moves with the gun. This replaces the black eyepiece drawn over a zoomed
+  AR-16's short scope moves with the gun, and its shots go where it points, leaned too. This replaces the black eyepiece drawn over a zoomed
   view, on every magnifying scope; the holographic sight is unchanged. One setting, Scope in the
   glass, takes the place of Scope eyepiece and Scope surroundings.
 - **Focus down the iron sights.** Aimed down iron sights, hold sprint: you hold your breath, the
