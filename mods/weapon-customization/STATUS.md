@@ -35,7 +35,7 @@ Stage: active
 ## Approvals
 
 - played: 0e5010bb 2026-12-21 - "the feature works": a suppressed gun heard by soldiers as the stock silenced guns, at the test range's guard post; before it, e1e7e08d - "2. a": the dealer's kits, named and priced, the suppressor kits from act 2; before it, e0c87bb0 - "now it works. and the scope acquiration too", "buying it and putting it on it also works": the per-gun setup, the armory's bare guns, a dropped gun kept bare, found guns scoped, the scopes bought and fitted; the reach's two other card lines (the passenger seat, Third Person's outside view) left unplayed by the user's 3b and kept under To validate; before it, "everything is validated and works now both in WC and AO" at 695451f0, given at 1ccce20f
-- page text: e1e7e08d 2026-12-21 - "1. a": the page with the dealer's kits and their prices
+- page text: 1327c13b 2026-12-21 - "yup": the suppressor's hearing on the page and in README-release; before it, e1e7e08d - "1. a": the page with the dealer's kits and their prices
 
 ## Checks
 
