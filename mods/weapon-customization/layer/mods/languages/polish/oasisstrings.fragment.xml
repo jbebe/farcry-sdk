@@ -12,14 +12,14 @@
     <string enum="WC_KEYS_3" value="Klawisz 3: celownik" />
   </section>
   <section name="WeaponBazaar">
-    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Tłumik Układu Warszawskiego" />
-    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="Tłumik NATO" />
-    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Celownik holo Układu Warszawskiego" />
-    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Celownik holo NATO" />
-    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Laser Układu Warszawskiego" />
-    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Laser NATO" />
-    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Luneta NATO" />
-    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Luneta Układu Warszawskiego" />
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Zestaw tłumików Układu Warszawskiego" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="Zestaw tłumików NATO" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Zestaw celowników holo Układu Warszawskiego" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Zestaw celowników holo NATO" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Zestaw laserów Układu Warszawskiego" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Zestaw laserów NATO" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Zestaw lunet NATO" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Zestaw lunet Układu Warszawskiego" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Akcesorium" />
   </section>
 </oasisstrings>

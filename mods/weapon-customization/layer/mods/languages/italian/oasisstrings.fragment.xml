@@ -12,14 +12,14 @@
     <string enum="WC_KEYS_3" value="Tasto 3: ottica" />
   </section>
   <section name="WeaponBazaar">
-    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Silenziatore del Patto di Varsavia" />
-    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="Silenziatore NATO" />
-    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Mirino olografico del Patto di Varsavia" />
-    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Mirino olografico NATO" />
-    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Laser del Patto di Varsavia" />
-    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Laser NATO" />
-    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Cannocchiale NATO" />
-    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Cannocchiale del Patto di Varsavia" />
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Kit silenziatori del Patto di Varsavia" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="Kit silenziatori NATO" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Kit mirini olografici del Patto di Varsavia" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="Kit mirini olografici NATO" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Kit laser del Patto di Varsavia" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="Kit laser NATO" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="Kit cannocchiali NATO" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Kit cannocchiali del Patto di Varsavia" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Accessorio" />
   </section>
 </oasisstrings>

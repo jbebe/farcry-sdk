@@ -12,14 +12,14 @@
     <string enum="WC_KEYS_3" value="キー3：照準器" />
   </section>
   <section name="WeaponBazaar">
-    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="ワルシャワ条約機構製サイレンサー" />
-    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="NATO製サイレンサー" />
-    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="ワルシャワ条約機構製ホロサイト" />
-    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="NATO製ホロサイト" />
-    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="ワルシャワ条約機構製レーザー" />
-    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="NATO製レーザー" />
-    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="NATO製スコープ" />
-    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="ワルシャワ条約機構製スコープ" />
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="ワルシャワ条約機構製サイレンサーキット" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="NATO製サイレンサーキット" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="ワルシャワ条約機構製ホロサイトキット" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="NATO製ホロサイトキット" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="ワルシャワ条約機構製レーザーキット" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="NATO製レーザーキット" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="NATO製スコープキット" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="ワルシャワ条約機構製スコープキット" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="アクセサリー" />
   </section>
 </oasisstrings>

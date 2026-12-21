@@ -12,14 +12,14 @@
     <string enum="WC_KEYS_3" value="Taste 3: Optik" />
   </section>
   <section name="WeaponBazaar">
-    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Warschauer-Pakt-Schalldämpfer" />
-    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="NATO-Schalldämpfer" />
-    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Warschauer-Pakt-Holovisier" />
-    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="NATO-Holovisier" />
-    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Warschauer-Pakt-Laser" />
-    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="NATO-Laser" />
-    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="NATO-Zielfernrohr" />
-    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Warschauer-Pakt-Zielfernrohr" />
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="Warschauer-Pakt-Schalldämpfer-Set" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="NATO-Schalldämpfer-Set" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="Warschauer-Pakt-Holovisier-Set" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="NATO-Holovisier-Set" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="Warschauer-Pakt-Laser-Set" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="NATO-Laser-Set" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="NATO-Zielfernrohr-Set" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="Warschauer-Pakt-Zielfernrohr-Set" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="Zubehör" />
   </section>
 </oasisstrings>

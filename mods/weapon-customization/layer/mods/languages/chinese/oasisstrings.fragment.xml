@@ -12,14 +12,14 @@
     <string enum="WC_KEYS_3" value="按键3：瞄具" />
   </section>
   <section name="WeaponBazaar">
-    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="华约消音器" />
-    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="北约消音器" />
-    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="华约全息瞄具" />
-    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="北约全息瞄具" />
-    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="华约激光" />
-    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="北约激光" />
-    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="北约瞄准镜" />
-    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="华约瞄准镜" />
+    <string enum="WEAPONBAZAAR_SOVIET_SUPPRESSOR_NAME" value="华约消音器套件" />
+    <string enum="WEAPONBAZAAR_NATO_SUPPRESSOR_NAME" value="北约消音器套件" />
+    <string enum="WEAPONBAZAAR_SOVIET_HOLO_SIGHT_NAME" value="华约全息瞄具套件" />
+    <string enum="WEAPONBAZAAR_NATO_HOLO_SIGHT_NAME" value="北约全息瞄具套件" />
+    <string enum="WEAPONBAZAAR_SOVIET_LASER_NAME" value="华约激光套件" />
+    <string enum="WEAPONBAZAAR_NATO_LASER_NAME" value="北约激光套件" />
+    <string enum="WEAPONBAZAAR_NATO_SCOPE_MOUNT_NAME" value="北约瞄准镜套件" />
+    <string enum="WEAPONBAZAAR_SOVIET_SCOPE_MOUNT_NAME" value="华约瞄准镜套件" />
     <string enum="WEAPONBAZAAR_ACCESSORY_DESCRIPTION" value="配件" />
   </section>
 </oasisstrings>

@@ -86,16 +86,17 @@ gun that came with it and needs its bloc's scope on a bare one.
 The accessories are eight items of the arms dealer, `layer\mods\engine\gamemodes\gamemodesconfig.xml\WeaponBazaar.xml`,
 appended after the stock Equipment Items (`category="equipment"`, `subcategory="accessory"`, no bonus
 plan, no picture, no dependency, no "new items" notice), with their names in each language's
-`WeaponBazaar` strings. Each type is Soviet (AK-47, PKM, Dragunov) or NATO (every other), and each
-accessory is sold once per side:
+`WeaponBazaar` strings, each a kit (the NATO Suppressor Kit), as one purchase fits every gun of its
+side. Each type is Soviet (AK-47, PKM, Dragunov) or NATO (every other), and each accessory is sold
+once per side, the NATO kit dearer as it fits more guns:
 
-| Item `name` | Cost | On sale | Fits |
+| Item `name` | Cost, NATO / Soviet | On sale | Fits |
 |---|---|---|---|
-| `soviet suppressor`, `nato suppressor` | 35 | act 1 | the type's `SUPPRESSOR` |
-| `soviet holo sight`, `nato holo sight` | 30 | act 1 | the holo |
-| `soviet laser`, `nato laser` | 15 | act 1 | the type's `LASER` |
-| `nato scope mount` | 30 | act 1 | the own scope of a bare AR-16 and M1903, the AR-16's scope on the FN FAL, G3KA4 and M249 |
-| `soviet scope mount` | 30 | act 1 | the own PSO of a bare Dragunov |
+| `nato suppressor`, `soviet suppressor` | 60 / 45 | act 2 | the type's `SUPPRESSOR` |
+| `nato holo sight`, `soviet holo sight` | 35 / 20 | act 1 | the holo |
+| `nato laser`, `soviet laser` | 20 / 12 | act 1 | the type's `LASER` |
+| `nato scope mount` | 40 | act 1 | the own scope of a bare AR-16 and M1903, the AR-16's scope on the FN FAL, G3KA4 and M249 |
+| `soviet scope mount` | 12 | act 1 | the own PSO of a bare Dragunov |
 
 The game records an item's `name` in the player's `CEconomyComponent` when it is bought, and the save
 carries it. The plugin reads that list on the game thread when the gun changes, after a load and as the
