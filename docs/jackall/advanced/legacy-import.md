@@ -28,6 +28,9 @@ stages the changes into your **workspace** (2) and lists them on the right (3). 
 
 ![Skip Intro imported into the workspace](/img/jackall/legacy-import/01-imported.png)
 
+Shader files in the mod's archive come in too and install into `shadersobj.dat`, the only archive
+the game reads shaders from; the import counts them.
+
 A file that splits into pieces, like an entity library or an input map, comes in as only the pieces
 the mod changed (see [Containers and fragments](/jackall/fragments)).
 

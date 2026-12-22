@@ -18,6 +18,9 @@ public sealed record BuildResult(
     /// build: a new world's sectors and library, which <c>jackall-cli world pack</c> builds.</summary>
     public IReadOnlyList<string> Unpacked { get; init; } = [];
 
+    /// <summary>What the build did to shadersobj.dat, where the engine reads shaders from.</summary>
+    public ShadersObjResult ShadersObj { get; init; }
+
     /// <summary>What the build decided on its own that a modder should hear about, one sentence each.</summary>
     public IEnumerable<string> Warnings()
         => Conflicts.Select(c => c.Describe())
@@ -31,8 +34,8 @@ public sealed record BuildResult(
 
 /// <summary>
 /// Compiles the vanilla patch archive plus the enabled mod layers into a new patch.dat/patch.fat,
-/// then mirrors the layers' <c>plugins\</c> payloads into <c>bin\plugins</c> (see
-/// <see cref="PluginSync"/>).
+/// shader files into shadersobj.dat (<see cref="ShaderArchive"/>), then mirrors the layers'
+/// <c>plugins\</c> payloads into <c>bin\plugins</c> (see <see cref="PluginSync"/>).
 /// </summary>
 /// <remarks>
 /// The output is a pure function of (vanilla backup, enabled layers, order). Nothing is read from
@@ -67,6 +70,8 @@ public static class PatchBuilder
     /// with a live <see cref="JackAll.Core.Vfs.GameVfs"/> pass its own <c>Definitions</c> so a
     /// fragment's ancestor text decodes the same way <c>GameVfs.Read</c> would show it.
     /// </summary>
+    /// <param name="vanillaHashes">Checks a shadersobj.dat with no backup yet against the stock hashes;
+    /// null skips the check. <paramref name="force"/> builds over a mismatch.</param>
     /// <param name="resolveFragmentConflictsWithLoadOrder">
     /// Forwarded to every <see cref="FragmentMerge.Resolve"/> call - see that parameter's remarks.
     /// False (the default) matches every caller before this option existed: a genuine fragment
@@ -79,7 +84,9 @@ public static class PatchBuilder
         IReadOnlyList<IModLayer> layers,
         Func<uint, byte[]?>? readArchiveOriginal = null,
         FcbClassDefinitions? fcbDefinitions = null,
-        bool resolveFragmentConflictsWithLoadOrder = false)
+        bool resolveFragmentConflictsWithLoadOrder = false,
+        VanillaHashes? vanillaHashes = null,
+        bool force = false)
     {
         var conflicts = new ConcurrentQueue<ModConflict>();
         var unpacked = new ConcurrentQueue<string>();
@@ -104,7 +111,10 @@ public static class PatchBuilder
             throw;
         }
 
-        BuildResult result = WriteArchive(install, replacements, [.. conflicts]);
+        // Before the patch is written, so a refused shadersobj.dat leaves both archives as they were.
+        ShadersObjResult shadersObj = ShaderArchive.Sync(install,
+            ShaderArchive.Extract(replacements, layers, install.StockShadersObjHashes), vanillaHashes, force);
+        BuildResult result = WriteArchive(install, replacements, [.. conflicts]) with { ShadersObj = shadersObj };
 
         // After the archive swap, so a plugin-sync failure never leaves a half-written patch. The
         // pair's atomicity doesn't extend to bin\plugins - the manifest lets the next build
@@ -285,119 +295,21 @@ public static class PatchBuilder
         }
     }
 
-    /// <summary>
-    /// Streams the vanilla backup plus <paramref name="replacements"/> into a fresh
-    /// patch.dat/patch.fat pair, written to temp files and swapped in only once complete.
-    /// </summary>
+    /// <summary>Rewrites the live patch pair from the vanilla backup plus <paramref name="replacements"/>.</summary>
     private static BuildResult WriteArchive(
         GameInstall install, Dictionary<uint, byte[]> replacements, IReadOnlyList<ModConflict> conflicts)
     {
-        var vanillaIndex = FatArchive.Read(install.VanillaPatchFat);
-        using var vanillaData = File.OpenRead(install.VanillaPatchDat);
+        int vanillaCount = FatArchive.Read(install.VanillaPatchFat).Entries.Count;
+        RewriteResult written = ArchiveRewriter.Write(
+            install.VanillaPatchFat, install.VanillaPatchDat, install.PatchFat, install.PatchDat, replacements);
 
-        string tempDat = install.PatchDat + ".building";
-        string tempFat = install.PatchFat + ".building";
-
-        var entries = new List<FatEntry>(vanillaIndex.Entries.Count + replacements.Count);
-        int overridden = 0;
-
-        try
-        {
-            using (var output = File.Create(tempDat))
-            {
-                // Offset order, not the index's hash order. The shipped .dat packs its entries
-                // contiguously in an order of its own, so copying them in that same order makes a
-                // no-mod build reproduce the original file byte for byte — which is what lets the
-                // tests assert exact equality instead of merely "it still loads".
-                foreach (var vanilla in vanillaIndex.Entries.OrderBy(e => e.Offset))
-                {
-                    if (replacements.ContainsKey(vanilla.Hash))
-                    {
-                        overridden++;
-                        continue; // an enabled mod replaces this one; written below
-                    }
-
-                    // Straight byte copy of the stored (still-compressed) payload.
-                    var stored = new byte[vanilla.StoredSize];
-                    vanillaData.Seek(vanilla.Offset, SeekOrigin.Begin);
-                    vanillaData.ReadExactly(stored);
-
-                    long offset = output.Position;
-                    output.Write(stored);
-                    entries.Add(vanilla with { Offset = offset });
-                }
-
-                foreach ((uint hash, byte[] content) in replacements)
-                {
-                    long offset = output.Position;
-                    output.Write(content);
-
-                    entries.Add(new FatEntry(
-                        Hash: hash,
-                        Offset: offset,
-                        CompressedSize: content.Length,
-                        UncompressedSize: 0, // engine invariant for uncompressed entries
-                        Compression: CompressionScheme.None));
-                }
-            }
-
-            FatArchive.FromEntries(entries, vanillaIndex.Flags).Write(tempFat);
-
-            // Only now, with both files fully written, replace the live pair.
-            ReplaceFile(tempDat, install.PatchDat);
-            ReplaceFile(tempFat, install.PatchFat);
-        }
-        catch
-        {
-            SafeDelete(tempDat);
-            SafeDelete(tempFat);
-            throw;
-        }
-
-        int added = replacements.Count - overridden;
         return new BuildResult(
-            TotalEntries: entries.Count,
-            VanillaEntries: vanillaIndex.Entries.Count - overridden,
-            OverriddenEntries: overridden,
-            AddedEntries: added,
+            TotalEntries: written.Entries,
+            VanillaEntries: vanillaCount - written.Overridden,
+            OverriddenEntries: written.Overridden,
+            AddedEntries: replacements.Count - written.Overridden,
             OutputBytes: new FileInfo(install.PatchDat).Length,
             Conflicts: conflicts,
             Plugins: PluginSyncResult.Empty);
-    }
-
-    /// <summary>
-    /// Swaps <paramref name="tempPath"/> into <paramref name="destPath"/>'s place, renaming the live
-    /// file aside first: a reader may hold it open (the App's <c>GameVfs</c>), and while one does, an
-    /// overwriting move is refused and a delete keeps the name taken on Windows 10 1809 and older.
-    /// </summary>
-    private static void ReplaceFile(string tempPath, string destPath)
-    {
-        string aside = $"{destPath}.{Guid.NewGuid():N}.old";
-        if (File.Exists(destPath))
-        {
-            File.Move(destPath, aside);
-        }
-        try
-        {
-            File.Move(tempPath, destPath);
-        }
-        catch
-        {
-            if (File.Exists(aside)) File.Move(aside, destPath);
-            throw;
-        }
-        SafeDelete(aside);
-    }
-
-    private static void SafeDelete(string path)
-    {
-        try
-        {
-            if (File.Exists(path)) File.Delete(path);
-        }
-        catch
-        {
-            // Best effort: a leftover file is noise, not damage.
-        }
     }
 }

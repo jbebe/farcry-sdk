@@ -28,7 +28,12 @@ Far Cry 2 at C:\Games\Far Cry 2
 ```
 
 The vanilla backup is the copy of the game's own `patch.dat` that every build starts from. JackAll
-makes it on the first build.
+makes it on the first build. A layer file under `engine\shaders\obj\` or `obj10\`, or a
+`_hash\<hash>` file whose hash the stock `shadersobj.fat` holds, is a shader: the game reads those
+from `shadersobj.dat` alone, so `mod build` writes them there, from a second backup
+(`shadersobj.dat.vanilla`, made at the first build that has a shader). Every other file goes to
+`patch.dat`. When two layers carry the same shader, the later layer wins and the clash is listed
+with the other conflicts.
 
 ## Look inside a mod
 
@@ -90,7 +95,9 @@ takes it out of the game.
 If the game's `patch.dat` already looks modded and there's no vanilla backup yet, `mod build` stops:
 building would make that mod part of the base game. Put the original patch back, for example by
 verifying the game's files in Steam or GOG Galaxy. Pass `--force` only if you're sure the patch is
-the game's own.
+the game's own. The same holds for `shadersobj.dat` and `shadersobj.fat` when a layer has a shader
+and no `shadersobj.dat.vanilla` exists yet: they are checked against the stock hashes first. With no
+shader in any layer and a copy present, the build copies the stock pair back if the live one differs.
 
 `mod build` also stops when two sound banks the layers install hold different records under the same
 id. The game's own banks repeat an id only as an identical copy of its record, and the game crashed on
@@ -132,10 +139,16 @@ No dead archetype edits - every edited archetype is the copy the game reads.
 Restored the original patch.dat/patch.fat in C:\Games\Far Cry 2\Data_Win32
 ```
 
+It restores `shadersobj.dat` and `shadersobj.fat` too when they differ from the copy, which stays.
+
 ## In a script
 
 Add `--json` to any `mod` command and it prints exactly one JSON object on stdout. Progress goes to
 stderr, and a failure is `{"ok":false,"error":"…"}` with exit code 1.
+
+The shader archive shows in these fields: `mod build` returns `shadersObj` (`replaced`, the shader
+files written, and `restored`, whether the stock pair was copied back), `mod status` returns
+`hasShadersObjBackup` and `shadersObjModified`, and `mod restore` returns `shadersObjRestored`.
 
 ```
 > jackall-cli mod status --game "C:\Games\Far Cry 2" --json

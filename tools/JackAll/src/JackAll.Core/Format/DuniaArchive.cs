@@ -74,7 +74,7 @@ public sealed class DuniaArchive : IDisposable
     {
         var index = FatArchive.Read(fatPath);
         // Shared with delete: PatchBuilder.Build renames patch.dat aside while the App still has it
-        // mounted here, and GameVfs.ReloadPatchArchive re-opens the new one after the build.
+        // mounted here, and GameVfs.ReloadRewrittenArchives re-opens the new one after the build.
         SafeFileHandle data = File.OpenHandle(
             datPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 

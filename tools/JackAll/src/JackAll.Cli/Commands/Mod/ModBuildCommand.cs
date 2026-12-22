@@ -30,7 +30,7 @@ public sealed class ModBuildCommand : CliCommand<ModBuildCommand.Settings>
         public string[] Layers { get; init; } = [];
 
         [CommandOption("--force")]
-        [Description("Build even though the current patch.dat looks modded and no vanilla backup exists yet.")]
+        [Description("Build even though the current patch.dat looks modded, or shadersobj.dat is not stock, and no vanilla backup exists yet.")]
         public bool Force { get; init; }
     }
 
@@ -41,7 +41,7 @@ public sealed class ModBuildCommand : CliCommand<ModBuildCommand.Settings>
 
         List<IModLayer> layers = [.. settings.Layers.Select(ModPipeline.OpenLayer)];
         GuardSoundIds(layers, settings.Layers);
-        BuildResult result = ModPipeline.Build(install, layers, new SyncProgress(JsonOutput.Report));
+        BuildResult result = ModPipeline.Build(install, layers, new SyncProgress(JsonOutput.Report), settings.Force);
 
         if (settings.Json)
         {
@@ -59,6 +59,7 @@ public sealed class ModBuildCommand : CliCommand<ModBuildCommand.Settings>
                 pluginsRemoved = result.Plugins.Removed,
                 pluginCollisions = result.Plugins.SkippedForeign,
                 unpacked = result.Unpacked,
+                shadersObj = new { replaced = result.ShadersObj.Replaced, restored = result.ShadersObj.Restored },
                 layers = layers.Select((layer, index) => new
                 {
                     index,
@@ -87,6 +88,11 @@ public sealed class ModBuildCommand : CliCommand<ModBuildCommand.Settings>
             $"[green]Built[/] {install.PatchDat.EscapeMarkup()} - {result.TotalEntries:N0} entries "
             + $"({result.OverriddenEntries:N0} overridden, {result.AddedEntries:N0} added, "
             + $"{result.OutputBytes / 1024.0 / 1024.0:N1} MB)");
+        string shadersNote = result.ShadersObj.Describe();
+        if (shadersNote.Length > 0)
+        {
+            AnsiConsole.MarkupLine(shadersNote);
+        }
         if (result.Plugins.Deployed + result.Plugins.Removed > 0)
         {
             AnsiConsole.MarkupLine(

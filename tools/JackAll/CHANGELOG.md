@@ -2,6 +2,15 @@
 
 Notable changes to JackAll, loosely following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- **Shader mods work.** The game reads its compiled shaders from `shadersobj.dat` alone, never from
+  `patch.dat`, so a mod's shader files did nothing. Deploy, `jackall-cli mod build` and Vortex now
+  build them into `shadersobj.dat`, from a stock copy, `shadersobj.dat.vanilla`, made the first time
+  a mod has a shader. With no shader mod left, the original comes back; Revert and `mod restore`
+  restore it too.
+
 ## [1.10.0] - 2026-11-30
 
 ### Added

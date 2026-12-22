@@ -659,11 +659,11 @@ public class PatchBuilderTests : IDisposable
         // First build: no mods, just replaces patch.dat/.fat once so the "GameVfs's archive handle
         // needs re-opening" condition actually exists before the real test below.
         PatchBuilder.Build(_install, [], vfs.ReadOriginal);
-        vfs.ReloadPatchArchive();
+        vfs.ReloadRewrittenArchives();
 
         // Second build: a fragment override whose container lives in "patch" - the only archive this
         // fixture mounts, so readArchiveOriginal has no choice but to read through the handle the
-        // first build just invalidated. Without ReloadPatchArchive above, this throws.
+        // first build just invalidated. Without ReloadRewrittenArchives above, this throws.
         var replacement = new FcbObject { TypeHash = 0xE0BDB3DB };
         replacement.Values.Add(0xDEADBEEF, [0x01, 0x02, 0x03, 0x04]);
         string xml = FcbXml.ToXml(replacement, FcbClassDefinitions.Empty);
@@ -705,7 +705,7 @@ public class PatchBuilderTests : IDisposable
         var mod = MakeZipMod("fragment_mod_vanilla_check", ($"mods/{fragmentPath}", System.Text.Encoding.UTF8.GetBytes(xml)));
 
         PatchBuilder.Build(_install, [mod], vfs.ReadOriginal);
-        vfs.ReloadPatchArchive();
+        vfs.ReloadRewrittenArchives();
 
         // Sanity check that the deploy actually changed this container - otherwise the assertion below
         // would trivially pass without exercising the bug at all.

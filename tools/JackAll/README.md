@@ -37,7 +37,9 @@ archive already gives you, so existing community mods drop straight in.
 ## Safety
 
 `patch.dat` is backed up to `patch.dat.vanilla` before the first build, and **every build regenerates
-the patch from that backup**, never from whatever is currently on disk. So:
+the patch from that backup**, never from whatever is currently on disk. Shader files go to
+`shadersobj.dat` instead, the one archive the game reads them from, rebuilt the same way from
+`shadersobj.dat.vanilla`, made at the first build that has a shader. So:
 
 - building twice produces identical bytes (you can't accumulate corruption by clicking the button),
 - disabling a mod and rebuilding genuinely removes it,

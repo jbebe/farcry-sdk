@@ -9,8 +9,9 @@ description: Introduce JackAll, the Far Cry 2 mod installer, file explorer and e
 # JackAll
 
 Far Cry 2 keeps everything inside 13 packed archives. That's around 215,000 files, and the game
-finds them by a hash of the filename instead of the name itself. The only archive a mod is allowed
-to touch is `patch.dat`, so installing a mod means rebuilding that archive.
+finds them by a hash of the filename instead of the name itself. A mod goes into `patch.dat`, the
+archive the game lets override the rest, except compiled shaders: the game reads those from
+`shadersobj.dat` alone, so JackAll builds them into that archive instead.
 
 JackAll opens all of it. It shows every archive as one big file tree, decodes the files into
 something you can actually read and edit, and packs your changes back into a `patch.dat` that the
@@ -48,7 +49,8 @@ to your game and stages only what it changed into your workspace. See
 
 **Deploy mods** builds everything into the game, **Revert to original** puts the clean archive back.
 JackAll saves your original `patch.dat` once as `patch.dat.vanilla`, and every build starts from that
-backup again, never from the file that happens to be there. So building twice gives you the exact
+backup again, never from the file that happens to be there. The first build that carries a shader
+saves `shadersobj.dat` the same way, as `shadersobj.dat.vanilla`. So building twice gives you the exact
 same bytes, turning a mod off really removes it, and a failed build leaves the game untouched. If
 two mods change different parts of the same file they get merged instead of one of them winning
 silently; if they set the same value differently, the lower mod wins it and **Deploy mods** names
@@ -224,7 +226,7 @@ game actually ships. The format notes are under [File Formats](/docs/category/fi
 
 | Format | What it is | What JackAll does |
 |---|---|---|
-| `.fat` / `.dat` | The archive pair, LZO compressed, indexed by hash | Reads every entry, rebuilds `patch.dat`/`patch.fat`. Every shipped `.fat` comes back byte for byte identical |
+| `.fat` / `.dat` | The archive pair, LZO compressed, indexed by hash | Reads every entry, rebuilds `patch.dat`/`patch.fat`, and `shadersobj.dat`/`shadersobj.fat` when a mod carries shaders. Every shipped `.fat` comes back byte for byte identical |
 | `.fcb` | Binary object trees: entities, weapons, AI, world sectors | Decodes and encodes, splits into one piece per entity, property tree editor, merges edits coming from different mods |
 | `.rml` | Binary XML, used for manifests and the translated text table | Decodes and encodes, text editor with a diff against the original |
 | `.mgb` (+ `.mgb.desc`) | Magma UI packages: menus and HUD | Full decode and encode plus a real editor, splits into one piece per area, merges edits coming from different mods. `verify` checks that a package only uses names it declares |
@@ -322,7 +324,7 @@ The same code the Mods tab runs.
 | `mod import-legacy --game <dir> --from <zip> --out <dir>` | Turns an old style full `patch.dat`/`patch.fat` mod into a normal layer folder |
 | `mod lint --game <dir> --layer <dir>` | Lists archetype edits that a later entity library overrides, so they do nothing in game |
 | `mod build --game <dir> --layer <a> --layer <b>…` | Builds the clean patch plus your layers into the game's archive pair. Order matters, later layers win |
-| `mod restore --game <dir>` | Puts the clean `patch.dat`/`patch.fat` back and undoes every build |
+| `mod restore --game <dir>` | Puts the clean `patch.dat`/`patch.fat` (and `shadersobj.dat`/`shadersobj.fat`) back and undoes every build |
 
 ```
 jackall-cli mod build --game "C:\Games\Far Cry 2" --layer mods\bettersights --layer workspace

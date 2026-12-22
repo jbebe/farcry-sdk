@@ -21,8 +21,11 @@ Stage: maintenance
 - [done] Bundled jackall-mi, or a local CLI build through JACKALL_MI
 - [scrapped] Showing the discovered FCSE tool or primary tool on Vortex's Tools page - the user dropped it
 - [done] Mods changing the pawn's state machines merge, through jackall-mi's JackAll 1.9.0 core (#81) - not run in Vortex
+- [done] Shader files built into shadersobj.dat, restored on purge - unreleased; not run in Vortex
 
 ## To validate
+
+- A Vortex deploy of a mod holding a shader: the toast names shadersobj.dat and the shader shows in game; purge puts the original back - nothing, not run in Vortex
 
 ## Approvals
 

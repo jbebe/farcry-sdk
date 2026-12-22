@@ -95,8 +95,7 @@ def create():
         if (target / STOCK).exists():
             print(f"{target}: exists")
             continue
-        # Stock files are hard links, since nothing rewrites one; the patch is copied, since JackAll's
-        # vanilla restore rewrites it in place.
+        # Stock files are hard links: JackAll swaps a rebuilt archive in, never writing through one.
         entries = [place(target, rel, rel, "link") for rel in stock]
         entries += [place(target, rel, source, "copy") for rel, source in PATCH.items()]
         (target / STOCK).write_text(json.dumps(entries, indent=1))

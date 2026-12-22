@@ -23,6 +23,8 @@ internal sealed record StatusPayload
     public string? PatchFat { get; init; }
     public string? PatchDat { get; init; }
     public bool? HasVanillaBackup { get; init; }
+    public bool? HasShadersObjBackup { get; init; }
+    public bool? ShadersObjModified { get; init; }
     public bool? LooksModded { get; init; }
     public int? PatchEntries { get; init; }
     /// <summary>The one state a caller must refuse to build from without an explicit override.</summary>
@@ -43,10 +45,18 @@ internal sealed record BuildPayload
     public int PluginsRemoved { get; init; }
     /// <summary>Plugin paths whose target in bin\plugins exists but isn't JackAll's — left untouched.</summary>
     public IReadOnlyList<string> PluginCollisions { get; init; } = [];
+    public ShadersObjPayload ShadersObj { get; init; } = new();
     public IReadOnlyList<BuildLayerPayload> Layers { get; init; } = [];
     public IReadOnlyList<ConflictPayload> Conflicts { get; init; } = [];
     /// <summary>Installed anyway: jackall-cli stops on these, a Vortex deploy only warns.</summary>
     public IReadOnlyList<SoundIdClashPayload> SoundIdClashes { get; init; } = [];
+}
+
+/// <summary>What a build did to shadersobj.dat: shader files written, or the stock pair copied back.</summary>
+internal sealed record ShadersObjPayload
+{
+    public int Replaced { get; init; }
+    public bool Restored { get; init; }
 }
 
 /// <summary>Two banks holding different records under the same ids - see <c>SpkIdClash</c>.</summary>
@@ -104,6 +114,9 @@ internal sealed record ImportLegacyPayload
     /// <summary>Content the mod shipped that the import left behind, because the engine cannot reach
     /// it either.</summary>
     public IReadOnlyList<string> Unreachable { get; init; } = [];
+
+    /// <summary>Staged files that now reach the game through shadersobj.dat, not patch.dat.</summary>
+    public int ShaderFiles { get; init; }
 }
 
 internal sealed record RestorePayload
@@ -113,6 +126,7 @@ internal sealed record RestorePayload
     public string PatchFat { get; init; } = string.Empty;
     public string PatchDat { get; init; } = string.Empty;
     public int PluginsRemoved { get; init; }
+    public bool ShadersObjRestored { get; init; }
 }
 
 /// <summary>

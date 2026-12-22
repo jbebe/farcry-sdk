@@ -43,6 +43,7 @@ public sealed class ModStatusCommand : CliCommand<GameCommandSettings>
         bool hasBackup = install.HasVanillaBackup;
         bool looksModded = install.LooksModded();
         int patchEntries = install.TryCountPatchEntries();
+        bool shadersObjModified = install.ShadersObjIsModified();
 
         if (settings.Json)
         {
@@ -55,6 +56,8 @@ public sealed class ModStatusCommand : CliCommand<GameCommandSettings>
                 patchFat = install.PatchFat,
                 patchDat = install.PatchDat,
                 hasVanillaBackup = hasBackup,
+                hasShadersObjBackup = install.ShadersObj.HasBackup,
+                shadersObjModified,
                 looksModded,
                 patchEntries,
                 // The one state a caller must refuse to build from without an explicit override.
@@ -66,6 +69,20 @@ public sealed class ModStatusCommand : CliCommand<GameCommandSettings>
         AnsiConsole.MarkupLine($"[green]Far Cry 2[/] at {install.RootPath.EscapeMarkup()}");
         AnsiConsole.MarkupLine($"  patch.fat entries : {patchEntries:N0}");
         AnsiConsole.MarkupLine($"  vanilla backup    : {(hasBackup ? "[green]present[/]" : "[yellow]not created yet[/]")}");
+        string shadersBackup;
+        if (!install.ShadersObj.HasBackup)
+        {
+            shadersBackup = "none (made when a mod has a shader)";
+        }
+        else if (shadersObjModified)
+        {
+            shadersBackup = "[yellow]present, shadersobj.dat modded[/]";
+        }
+        else
+        {
+            shadersBackup = "present";
+        }
+        AnsiConsole.MarkupLine($"  shadersobj backup : {shadersBackup}");
         if (!hasBackup && looksModded)
         {
             AnsiConsole.MarkupLine(

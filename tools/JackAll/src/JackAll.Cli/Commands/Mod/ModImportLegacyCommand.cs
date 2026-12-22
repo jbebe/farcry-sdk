@@ -81,6 +81,7 @@ public sealed class ModImportLegacyCommand : CliCommand<ModImportLegacyCommand.S
                 settings.From, workspace, names, definitions, vfs.ReadOriginal, vfs.ReadOriginalHash, progress);
 
         ModPipeline.SaveCache(vfs, install);
+        int shaderFiles = ShaderArchive.CountIn(workspace, install);
 
         if (settings.Json)
         {
@@ -93,6 +94,7 @@ public sealed class ModImportLegacyCommand : CliCommand<ModImportLegacyCommand.S
                 result.Imported,
                 result.FragmentsImported,
                 result.Skipped,
+                shaderFiles,
                 stagedFiles = Directory.EnumerateFiles(settings.Out, "*", SearchOption.AllDirectories).Count(),
                 refused = result.Refused.Select(r => new { r.ContainerPath, r.Reason }),
                 wholeFile = result.WholeFile.Select(r => new { r.ContainerPath, r.Reason }),
@@ -105,6 +107,12 @@ public sealed class ModImportLegacyCommand : CliCommand<ModImportLegacyCommand.S
             $"[green]Imported[/] {result.Imported:N0} file(s) and {result.FragmentsImported:N0} fragment(s) "
             + $"into {settings.Out.EscapeMarkup()} from {result.TotalEntries:N0} archive entries; "
             + $"{result.Skipped:N0} files and fragments matched the base game and were skipped.");
+
+        if (shaderFiles > 0)
+        {
+            AnsiConsole.MarkupLine(
+                $"{shaderFiles:N0} of them are shader files, which now install into shadersobj.dat.");
+        }
 
         foreach (LegacyImportNote refusal in result.Refused)
         {

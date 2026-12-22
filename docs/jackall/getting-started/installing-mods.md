@@ -86,7 +86,9 @@ for their in-game tests.
 
 The first time you deploy, JackAll saves a copy of the original files as `patch.dat.vanilla` and
 `patch.fat.vanilla` in the game's `Data_Win32` folder. Never delete those, they are how JackAll gets
-your clean game back.
+your clean game back. The first build with a shader in it does the same for `shadersobj.dat` and
+`shadersobj.fat`, since the game reads shaders from that archive alone. If those two files are not
+the game's own and no copy exists yet, the build stops: verify the game files in your launcher.
 
 **Every time you change something in the Mods tab** (add, remove, tick, untick, reorder), click
 **Deploy mods** again. Nothing reaches the game until you do.

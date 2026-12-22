@@ -16,6 +16,10 @@ export interface StatusResult extends Envelope {
   hasVanillaBackup?: boolean;
   /** patch.dat looks modded and there is no backup to build from - a build has to refuse. */
   needsVanillaConfirmation?: boolean;
+  /** shadersobj.dat.vanilla exists: a build once wrote a shader into shadersobj.dat. */
+  hasShadersObjBackup?: boolean;
+  /** shadersobj.dat differs from its backup, so a shader mod is installed. */
+  shadersObjModified?: boolean;
 }
 
 export interface ImportLegacyResult extends Envelope {
@@ -30,6 +34,9 @@ export interface BuildResult extends Envelope {
   pluginsRemoved: number;
   /** Plugin files whose bin\plugins target exists but isn't JackAll's - left untouched. */
   pluginCollisions: string[];
+  /** Shader files go into shadersobj.dat, never patch.dat: how many were written, or whether the
+   * stock archive was copied back because no mod has a shader any more. */
+  shadersObj: { replaced: number; restored: boolean };
   /** Places where the build kept one mod's version over another's. A headless build has nobody to ask. */
   conflicts: Array<{
     /** See ConflictKind in JackAll.Core. */
@@ -131,8 +138,9 @@ export function importLegacy(
 }
 
 /**
- * Rebuilds patch.dat/patch.fat from the vanilla backup plus layerDirs, in the order given - later
- * layers win. Passing no layers is meaningful: it restores the patch to stock.
+ * Rebuilds patch.dat/patch.fat (and shadersobj.dat, when a layer holds a shader) from the vanilla
+ * backups plus layerDirs, in the order given - later layers win. Passing no layers is meaningful: it
+ * restores both to stock.
  */
 export function build(
   gamePath: string, layerDirs: string[], options?: RunOptions & { force?: boolean },
@@ -145,6 +153,10 @@ export function build(
   return run<BuildResult>(args, options);
 }
 
-export function restore(gamePath: string, options?: RunOptions): Promise<Envelope> {
-  return run<Envelope>(['mod', 'restore', '--game', gamePath], options);
+export interface RestoreResult extends Envelope {
+  shadersObjRestored: boolean;
+}
+
+export function restore(gamePath: string, options?: RunOptions): Promise<RestoreResult> {
+  return run<RestoreResult>(['mod', 'restore', '--game', gamePath], options);
 }

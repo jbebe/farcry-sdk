@@ -1,3 +1,4 @@
+using JackAll.Core;
 using JackAll.App.FileHandlers.Mft;
 using JackAll.Core.Mods;
 using JackAll.Tools.World;
@@ -301,15 +302,20 @@ public partial class MainWindow
         _vm.Status = "Building patch.dat…";
         try
         {
-            BuildResult result = await _vm.BuildPatch();
+            if (await BuildWithShadersGuard() is not { } result)
+            {
+                return;
+            }
 
             string pluginsNote = result.Plugins.Deployed + result.Plugins.Removed > 0
                 ? $", {result.Plugins.Deployed:N0} plugin file(s) deployed, {result.Plugins.Removed:N0} removed"
                 : string.Empty;
+            string shadersSentence = result.ShadersObj.Describe();
+            string shadersNote = shadersSentence.Length > 0 ? $", {shadersSentence}" : string.Empty;
             _vm.Status =
                 $"Built patch.dat - {result.TotalEntries:N0} files "
                 + $"({result.OverriddenEntries:N0} replaced, {result.AddedEntries:N0} added, "
-                + $"{MainViewModel.FormatSize(result.OutputBytes)}{pluginsNote}). Launch the game to see it.";
+                + $"{MainViewModel.FormatSize(result.OutputBytes)}{pluginsNote}{shadersNote}). Launch the game to see it.";
 
             _vm.SaveConfig();
 
@@ -333,6 +339,29 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>Builds the patch; when shadersobj.dat is not stock and has no backup, asks before
+    /// building anyway. Null when the user declines.</summary>
+    private async Task<BuildResult?> BuildWithShadersGuard()
+    {
+        try
+        {
+            return await _vm.BuildPatch();
+        }
+        catch (ShadersObjNotStockException)
+        {
+            if (MessageBox.Show(this,
+                    "shadersobj.dat in your game folder isn't the original, and JackAll has no backup of it yet.\n\n" +
+                    "Building now would keep it as the base game's shaders for good, including anything a mod " +
+                    "already changed in it. Build anyway only if you know these are the original files.",
+                    "Shaders are not original", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            {
+                _vm.Status = "Build cancelled - the game's files were not changed.";
+                return null;
+            }
+            return await _vm.BuildPatch(force: true);
+        }
+    }
+
     private void RestoreVanilla_Click(object sender, RoutedEventArgs e)
     {
         if (_vm.Install is not { } install) return;
@@ -352,13 +381,13 @@ public partial class MainWindow
         }
 
         install.RestoreVanilla();
-        _vm.ReloadPatchArchive();
+        _vm.ReloadRewrittenArchives();
 
         IReadOnlyList<string> patchMismatches = VanillaHashesProvider.Value.Value
-            .FindMismatches(install.DataDir, install.PatchArchiveRelativePaths());
+            .FindMismatches(install.DataDir, install.RewrittenArchiveRelativePaths());
         if (patchMismatches.Count > 0)
         {
-            Warn("All mods were removed, but the restored patch.dat/patch.fat still don't match the " +
+            Warn("All mods were removed, but the restored patch.dat/patch.fat or shadersobj.dat/shadersobj.fat still don't match the " +
                  "known hash for a clean 1.03 Far Cry 2. This can happen if the backup JackAll made " +
                  "was already modded before this tool ever saw it, or if your game is a different " +
                  "version. Verifying the game files in Steam or GOG Galaxy is the safest way back to a truly clean install.");

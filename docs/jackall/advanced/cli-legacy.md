@@ -137,4 +137,5 @@ Build it with `mod build --layer picked\skip-opening` (see
 with **Import mod**.
 
 To convert a whole old mod instead, `mod import-legacy --from <zip> --out <folder>` does what
-**Import legacy mod** does, into a layer folder.
+**Import legacy mod** does, into a layer folder. It reports how many of the staged files are
+shaders that install into `shadersobj.dat` (`shaderFiles` with `--json`).

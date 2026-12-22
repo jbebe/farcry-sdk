@@ -98,6 +98,8 @@ internal static class Program
             PatchFat = install.PatchFat,
             PatchDat = install.PatchDat,
             HasVanillaBackup = hasBackup,
+            HasShadersObjBackup = install.ShadersObj.HasBackup,
+            ShadersObjModified = install.ShadersObjIsModified(),
             LooksModded = looksModded,
             PatchEntries = patchEntries,
             NeedsVanillaConfirmation = !hasBackup && looksModded,
@@ -127,7 +129,7 @@ internal static class Program
         IReadOnlyList<string> layerPaths = [.. cli.Values("layer"), .. cli.Values("l")];
         List<IModLayer> layers = [.. layerPaths.Select(ModPipeline.OpenLayer)];
         IReadOnlyList<SpkIdClash> clashes = SpkIdClashes.Find(layers);
-        BuildResult result = ModPipeline.Build(install, layers, new SyncProgress(Report));
+        BuildResult result = ModPipeline.Build(install, layers, new SyncProgress(Report), cli.Has("force"));
 
         Emit(cli, new BuildPayload
         {
@@ -141,6 +143,7 @@ internal static class Program
             PluginsDeployed = result.Plugins.Deployed,
             PluginsRemoved = result.Plugins.Removed,
             PluginCollisions = result.Plugins.SkippedForeign,
+            ShadersObj = new ShadersObjPayload { Replaced = result.ShadersObj.Replaced, Restored = result.ShadersObj.Restored },
             Layers = [.. layers.Select((layer, index) => new BuildLayerPayload
             {
                 Index = index,
@@ -213,6 +216,7 @@ internal static class Program
                 from, workspace, names, definitions, vfs.ReadOriginal, vfs.ReadOriginalHash, progress);
 
         ModPipeline.SaveCache(vfs, install);
+        int shaderFiles = ShaderArchive.CountIn(workspace, install);
 
         Emit(cli, new ImportLegacyPayload
         {
@@ -226,10 +230,12 @@ internal static class Program
             Refused = [.. result.Refused.Select(r => $"{r.ContainerPath}: {r.Reason}")],
             WholeFile = [.. result.WholeFile.Select(r => $"{r.ContainerPath}: {r.Reason}")],
             Unreachable = [.. result.Unreachable.Select(r => $"{r.ContainerPath}: {r.Reason}")],
+            ShaderFiles = shaderFiles,
         }, ModInstallerJson.Default.ImportLegacyPayload,
             $"Imported {result.Imported:N0} file(s) and {result.FragmentsImported:N0} .fcb fragment(s) "
             + $"into {outDir} (out of {result.TotalEntries:N0} entries; {result.Skipped:N0} matched the "
-            + "base game and were skipped).");
+            + "base game and were skipped)."
+            + (shaderFiles > 0 ? $" {shaderFiles:N0} of them are shader files, which install into shadersobj.dat." : ""));
         return 0;
     }
 
@@ -248,13 +254,15 @@ internal static class Program
                 + "by JackAll, so there is nothing to undo.");
         }
 
-        PluginSyncResult plugins = install.RestoreVanilla();
+        RestoreResult restored = install.RestoreVanilla();
+        PluginSyncResult plugins = restored.Plugins;
 
         Emit(cli, new RestorePayload
         {
             PatchFat = install.PatchFat,
             PatchDat = install.PatchDat,
             PluginsRemoved = plugins.Removed,
+            ShadersObjRestored = restored.ShadersObjRestored,
         }, ModInstallerJson.Default.RestorePayload,
             $"Restored the original patch.dat/patch.fat in {install.DataDir}"
             + (plugins.Removed > 0
@@ -348,9 +356,9 @@ internal static class Program
     private const string Usage = """
         jackall-mi - Far Cry 2 mod installer
 
-        Compiles mods into Data_Win32\patch.dat and syncs their plugins\ folders into bin\plugins
-        (restore removes what build deployed). The headless half of JackAll's Mods tab, and the whole
-        surface a mod manager needs. Every command takes --json: one object on stdout, progress on stderr.
+        Compiles mods into Data_Win32\patch.dat (shader files into shadersobj.dat) and syncs their plugins\
+        folders into bin\plugins (restore removes what build deployed). The headless half of JackAll's
+        Mods tab, and the whole surface a mod manager needs. Every command takes --json: one object on stdout, progress on stderr.
 
         Commands
           mod status         --game <dir>
@@ -364,7 +372,7 @@ internal static class Program
           -f, --from <path>  A legacy mod: a .zip, or a folder holding a patch.fat/patch.dat pair.
           -o, --out <dir>    Where to write a converted layer. Created if missing.
               --name <name>  A converted layer's display name (default: the output folder's name).
-              --force        Build even though patch.dat looks modded with no vanilla backup yet.
+              --force        Build even though patch.dat or shadersobj.dat looks modded with no vanilla backup yet.
               --json         Emit one JSON object on stdout instead of human-readable text.
 
         For the asset-format commands (xbt, xbg, sbao, spk, fcb, rml, archive), use jackall-cli.

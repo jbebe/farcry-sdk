@@ -3,6 +3,12 @@
 Notable changes to the Vortex Far Cry 2 extension, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- **Shader mods work.** A mod's shader files are built into `shadersobj.dat`, where the game reads
+  them, instead of `patch.dat`, where it never does. Purging puts the original back.
+
 ## [0.8.1] - 2026-11-30
 
 ### Fixed

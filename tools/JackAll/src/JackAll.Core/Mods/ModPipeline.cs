@@ -55,7 +55,8 @@ public static class ModPipeline
     /// builds with load-order conflict resolution (nobody is present to hand-fix a collision the way
     /// JackAll.App's conflict row allows), and persists whatever the run freshly sniffed or hashed.
     /// </summary>
-    public static BuildResult Build(GameInstall install, IReadOnlyList<IModLayer> layers, IProgress<string> progress)
+    public static BuildResult Build(
+        GameInstall install, IReadOnlyList<IModLayer> layers, IProgress<string> progress, bool force = false)
     {
         bool needsOriginals = layers.Any(l => l.Enabled && l.FragmentOverrides.Count > 0);
 
@@ -74,7 +75,7 @@ public static class ModPipeline
 
             progress.Report($"Building patch.dat from {layers.Count} layer(s)…");
             return PatchBuilder.Build(install, layers, readOriginal, definitions,
-                resolveFragmentConflictsWithLoadOrder: true);
+                resolveFragmentConflictsWithLoadOrder: true, vanillaHashes: BundledAssets.LoadVanillaHashes(), force: force);
         }
         finally
         {

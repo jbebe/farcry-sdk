@@ -157,13 +157,30 @@ public sealed class GameVfs : IDisposable
     private string _volatileFat = string.Empty;
 
     /// <summary>
-    /// The immutable `.vanilla` backup of <c>install.PatchFat</c>/<c>.Dat</c> (see
-    /// <see cref="GameInstall.EnsureVanillaBackup"/>), mounted separately from <see cref="_archives"/>
-    /// so it never affects the merged view - only <see cref="ReadOriginal"/> consults it. Null until
-    /// the first ever deploy creates the backup, in which case the live patch archive mounted in
-    /// <see cref="_archives"/> is itself still genuinely vanilla (nothing has written to it yet).
+    /// The archives JackAll rewrites on a build (patch and shadersobj), each with its immutable
+    /// `.vanilla` backup, mounted separately from <see cref="_archives"/> so it never affects the
+    /// merged view - only <see cref="ReadOriginal"/> consults it. A backup is null until the first
+    /// build that needs one creates it; until then the live archive is itself still genuinely vanilla.
     /// </summary>
-    private DuniaArchive? _vanillaPatchArchive;
+    private readonly List<RewrittenArchive> _rewritten = [];
+
+    private sealed class RewrittenArchive(ArchivePair pair)
+    {
+        public string Fat { get; } = Path.GetFullPath(pair.Fat);
+        public DuniaArchive? Vanilla { get; private set; }
+
+        /// <summary>Mounts the backup if it exists now and is not mounted yet.</summary>
+        public void MountVanilla()
+        {
+            if (Vanilla is null && pair.HasBackup)
+            {
+                Vanilla = DuniaArchive.Open(pair.VanillaFat, pair.VanillaDat);
+            }
+        }
+
+        public bool Is(DuniaArchive archive)
+            => string.Equals(Path.GetFullPath(archive.FatPath), Fat, StringComparison.OrdinalIgnoreCase);
+    }
 
     public IReadOnlyList<DuniaArchive> Archives => _archives;
     public IReadOnlyDictionary<ulong, VfsFile> Files => _files;
@@ -243,8 +260,8 @@ public sealed class GameVfs : IDisposable
     /// fragment-override index, they just diff or splice against the archives' own bytes),
     /// <see cref="Rebuild"/>'s <c>BuildMergedFiles</c> pass is pure waste — a `VfsFile` record
     /// allocated for every entry in every mounted archive, on every single invocation, to populate a
-    /// dictionary nobody reads. <see cref="ReadOriginal"/> only touches <see cref="_archives"/>/
-    /// <see cref="_vanillaPatchArchive"/>, both fully populated by the time this returns, so it works
+    /// dictionary nobody reads. <see cref="ReadOriginal"/> only touches <see cref="_archives"/> and the
+    /// backups held in <see cref="_rewritten"/>, all populated by the time this returns, so it works
     /// identically to a <see cref="Load"/>'d instance — just without the unused index. <paramref
     /// name="cache"/> is still accepted and exposed via <see cref="Cache"/>: it's never touched by
     /// <c>BuildMergedFiles</c>'s type-sniffing here (that pass doesn't run), but <see
@@ -267,15 +284,17 @@ public sealed class GameVfs : IDisposable
     {
         var vfs = new GameVfs(names, cache ?? new GameCache(), fcbDefinitions ?? FcbClassDefinitions.Empty);
         vfs._volatileFat = Path.GetFullPath(install.PatchFat);
+        vfs._rewritten.AddRange(install.Rewritten.Select(pair => new RewrittenArchive(pair)));
 
         foreach (string fat in install.EnumerateArchiveFats())
         {
             progress?.Report($"Reading {Path.GetFileName(fat)}…");
             try
             {
-                vfs._archives.Add(vanillaPatch && install.HasVanillaBackup && Path.GetFullPath(fat) == vfs._volatileFat
-                    ? DuniaArchive.Open(install.VanillaPatchFat, install.VanillaPatchDat, Path.GetFileNameWithoutExtension(fat))
-                    : DuniaArchive.Open(fat));
+                string baseFat = vanillaPatch ? install.BasePath(fat) : fat;
+                vfs._archives.Add(baseFat == fat
+                    ? DuniaArchive.Open(fat)
+                    : DuniaArchive.Open(baseFat, install.BasePath(Path.ChangeExtension(fat, ".dat")), Path.GetFileNameWithoutExtension(fat)));
             }
             catch (Exception ex)
             {
@@ -283,15 +302,15 @@ public sealed class GameVfs : IDisposable
             }
         }
 
-        if (install.HasVanillaBackup)
+        foreach (RewrittenArchive rewritten in vfs._rewritten)
         {
             try
             {
-                vfs._vanillaPatchArchive = DuniaArchive.Open(install.VanillaPatchFat, install.VanillaPatchDat);
+                rewritten.MountVanilla();
             }
             catch (Exception ex)
             {
-                progress?.Report($"Skipped vanilla patch backup: {ex.Message}");
+                progress?.Report($"Skipped vanilla backup of {Path.GetFileName(rewritten.Fat)}: {ex.Message}");
             }
         }
 
@@ -320,49 +339,37 @@ public sealed class GameVfs : IDisposable
             Path.GetFullPath(archive.FatPath), _volatileFat, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Re-opens the one archive <c>PatchBuilder.Build</c> just replaced (<c>install.PatchFat</c>/
-    /// <c>.Dat</c>) and refreshes the merged view from it. Call this after every successful build —
-    /// the old <see cref="DuniaArchive"/>'s file handle doesn't just show stale content afterward, it
-    /// actively throws <see cref="EndOfStreamException"/> on any further read (see the remarks on
-    /// <see cref="DuniaArchive.Open"/>), so holding onto it is not merely wrong, it's a live crash
-    /// waiting for the next read that happens to land on that archive — which
-    /// <see cref="ReadOriginal"/> can, since it's the one archive <see cref="GameVfs"/> otherwise never
-    /// needs to touch again after the initial <see cref="Load"/>.
+    /// Re-opens the archives <c>PatchBuilder.Build</c> (or a restore) just replaced - patch and
+    /// shadersobj - and refreshes the merged view from them. Call this after every one: the old
+    /// <see cref="DuniaArchive"/>'s file handle doesn't just show stale content afterward, it actively
+    /// throws <see cref="EndOfStreamException"/> on any further read (see the remarks on
+    /// <see cref="DuniaArchive.Open"/>), so holding onto it is a live crash waiting for the next read
+    /// that lands on that archive.
     /// </summary>
-    public void ReloadPatchArchive()
+    public void ReloadRewrittenArchives()
     {
-        // The swap and the merge it feeds both need _rebuildLock - held for the whole method (not just
-        // released and re-acquired inside Rebuild) so a concurrent Reindex()/LoadFragments() can never
-        // observe the archive list mid-swap or read from the about-to-be-disposed stale handle. Safe to
-        // nest: _rebuildLock is a plain object, so the classic `lock` statement's Monitor-based
-        // reentrancy lets Rebuild's own `lock` below re-enter on this same thread.
+        // Held for the whole method so a concurrent Reindex()/LoadFragments() never sees the archive
+        // list mid-swap or reads from a stale handle; Rebuild's own lock re-enters on this thread.
         lock (_rebuildLock)
         {
-            int index = _archives.FindIndex(
-                a => string.Equals(Path.GetFullPath(a.FatPath), _volatileFat, StringComparison.OrdinalIgnoreCase));
-            if (index < 0)
+            foreach (RewrittenArchive rewritten in _rewritten)
             {
-                return; // no patch.fat was ever mounted (shouldn't happen - it's required for a valid install)
-            }
-
-            DuniaArchive stale = _archives[index];
-            _archives[index] = DuniaArchive.Open(stale.FatPath);
-            _archivesByName = IndexByName(_archives);
-            stale.Dispose();
-
-            // A build also calls install.EnsureVanillaBackup(), so the very first deploy of this
-            // session is exactly when the backup can go from not-existing to existing - mount it now
-            // rather than waiting for the next app launch, or ReadOriginal would keep treating the
-            // live patch archive (now this build's own output) as vanilla for the rest of the session.
-            if (_vanillaPatchArchive is null)
-            {
-                string vanillaFat = _volatileFat + GameInstall.VanillaSuffix;
-                string vanillaDat = Path.ChangeExtension(_volatileFat, ".dat") + GameInstall.VanillaSuffix;
-                if (File.Exists(vanillaFat) && File.Exists(vanillaDat))
+                int index = _archives.FindIndex(rewritten.Is);
+                if (index < 0)
                 {
-                    _vanillaPatchArchive = DuniaArchive.Open(vanillaFat, vanillaDat);
+                    // Not mounted: the shadersobj of an install without one.
+                    continue;
                 }
+
+                DuniaArchive stale = _archives[index];
+                _archives[index] = DuniaArchive.Open(stale.FatPath);
+                stale.Dispose();
+
+                // A build creates the backup, so the first deploy of a session is when it appears -
+                // mount it now or ReadOriginal would treat this build's own output as vanilla.
+                rewritten.MountVanilla();
             }
+            _archivesByName = IndexByName(_archives);
 
             Rebuild(_layers);
         }
@@ -648,12 +655,15 @@ public sealed class GameVfs : IDisposable
         _skeletons = skeletons;
     }
 
-    /// <summary>A file only the live patch has, left there by the last deploy rather than shipped.</summary>
+    /// <summary>A file only the live patch or shadersobj has, left there by the last deploy rather than shipped.</summary>
     private bool IsBuildOutput(VfsFile file)
         => file.SourceKind == SourceKind.Archive
-           && _vanillaPatchArchive is { } vanilla
-           && _archiveIsVolatile.GetValueOrDefault(file.SourceName)
-           && !vanilla.Contains(file.EngineHash);
+           && _archivesByName.TryGetValue(file.SourceName, out DuniaArchive[]? mounted)
+           && mounted.Any(a => RewrittenWithBackup(a)?.Vanilla is { } vanilla && !vanilla.Contains(file.EngineHash));
+
+    /// <summary>The rewritten archive <paramref name="archive"/> is the live copy of, once it has a backup.</summary>
+    private RewrittenArchive? RewrittenWithBackup(DuniaArchive archive)
+        => _rewritten.FirstOrDefault(r => r.Vanilla is not null && r.Is(archive));
 
     /// <summary>
     /// Adds fragment rows for container files that split (see <see cref="IContainerSplitter"/>) — this is what lets
@@ -1091,23 +1101,23 @@ public sealed class GameVfs : IDisposable
     /// only archive-provided home is <c>patch.dat</c> itself (rare, but real — e.g. the game's own
     /// <c>entitylibrarypatchoverride.fcb</c>): once a single deploy has happened, the live patch.dat
     /// mounted there is JackAll's *own* previous build output, not vanilla, and a hash added by that
-    /// build wouldn't be "original" at all. <see cref="_vanillaPatchArchive"/> — the immutable
+    /// build wouldn't be "original" at all. <see cref="_rewritten"/> — the immutable
     /// pre-first-deploy backup — is checked first and, when it exists, the live patch archive is
     /// excluded from the fallback search entirely, so this can't silently drift onto JackAll's own
     /// output the way it used to.
     /// </remarks>
     public byte[]? ReadOriginal(uint hash)
     {
-        if (_vanillaPatchArchive?.Contains(hash) == true)
+        if (_rewritten.Select(r => r.Vanilla).FirstOrDefault(v => v?.Contains(hash) == true) is { } vanilla)
         {
-            return _vanillaPatchArchive.Read(hash);
+            return vanilla.Read(hash);
         }
 
-        // Once the vanilla backup exists, the live patch archive is JackAll's own build output, not
-        // an original source - excluded here so a hash it only has because of a previous deploy
-        // correctly falls through to null, same as any other mod-added file.
+        // Once an archive's backup exists, the live one is JackAll's own build output, not an original
+        // source - excluded here so a hash it only has because of a previous deploy correctly falls
+        // through to null, same as any other mod-added file.
         var winner = _archives
-            .Where(a => a.Contains(hash) && (_vanillaPatchArchive is null || !IsVolatile(a)))
+            .Where(a => a.Contains(hash) && RewrittenWithBackup(a) is null)
             .OrderByDescending(a => PriorityOf(a.Name))
             .FirstOrDefault();
 
@@ -1258,7 +1268,10 @@ public sealed class GameVfs : IDisposable
         {
             archive.Dispose();
         }
-        _vanillaPatchArchive?.Dispose();
+        foreach (RewrittenArchive rewritten in _rewritten)
+        {
+            rewritten.Vanilla?.Dispose();
+        }
         _ancestryMemo = null;
     }
 }

@@ -221,7 +221,7 @@ public class PluginSyncTests : IDisposable
         File.Copy(_install.PatchDat, _install.VanillaPatchDat);
         PluginSync.Apply(_install, [MakeFolderLayer("m", (@"plugins\a.dll", "x"))]);
 
-        PluginSyncResult result = _install.RestoreVanilla();
+        PluginSyncResult result = _install.RestoreVanilla().Plugins;
 
         Assert.Equal(1, result.Removed);
         Assert.False(File.Exists(PluginFile("a.dll")));

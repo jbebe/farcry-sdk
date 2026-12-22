@@ -226,9 +226,20 @@ public sealed partial class MainViewModel
     public string ModOrigin => SelectedFile switch
     {
         { FragmentOverrideSource: { } source } => $"Mod: {source}  (overrides one or more fragments inside this file)",
-        { IsModded: true } f => f.IsOverriding ? $"Mod: {f.SourceName}  (overrides the base game file)" : $"Mod: {f.SourceName}",
+        { IsModded: true } f => (f.IsOverriding ? $"Mod: {f.SourceName}  (overrides the base game file)" : $"Mod: {f.SourceName}")
+            + (GoesToShadersObj(f) ? "  - built into shadersobj.dat" : string.Empty),
         _ => string.Empty,
     };
+
+    /// <summary>Whether a build writes this mod file into shadersobj.dat instead of patch.dat.</summary>
+    private bool GoesToShadersObj(VfsFile file)
+    {
+        if (file.IsSynthetic || Install is not { } install)
+        {
+            return false;
+        }
+        return ShaderArchive.Owns(file.Path, file.EngineHash, install.StockShadersObjHashes);
+    }
 
     /// <summary>Empty for a synthetic row — its key is tool-internal, not an engine hash anyone can
     /// address the file by.</summary>

@@ -37,6 +37,10 @@ public static class BundledAssets
         return path is null ? Format.Move.MoveNames.Empty : Format.Move.MoveNames.Load(path);
     }
 
+    /// <summary>The known-good archive hashes; empty when the file did not ship beside the exe.</summary>
+    public static VanillaHashes LoadVanillaHashes()
+        => VanillaHashes.Load(FindAsset(".archivehashes", Path.Combine("assets", "vanilla_hashes.ini")) ?? string.Empty);
+
     public static FcbClassDefinitions LoadFcbClasses()
     {
         string? path = FindAsset(".fcbclasses", Path.Combine("assets", "binary_classes.xml"));

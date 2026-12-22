@@ -41,8 +41,8 @@ joined by straight lines. [Tune the AI](/jackall/ai#curves)
 declares the same archetype again and wins. **Check for dead edits** finds them.
 [Which copy does the game read?](/jackall/archetypes)
 
-**Deploy mods.** Builds your mods and your workspace into the game's `patch.dat`, always starting
-from the vanilla backup. Nothing reaches the game until you click it.
+**Deploy mods.** Builds your mods and your workspace into the game's `patch.dat` (compiled shaders into
+`shadersobj.dat`), always starting from the vanilla backup. Nothing reaches the game until you click it.
 [Installing mods](/jackall/installing-mods#4-deploy)
 
 **depload.** A world's list of what every resource needs loaded with it. A new weapon or model has
@@ -130,7 +130,8 @@ it shows. [Rename a weapon](/jackall/renaming)
 [Files the game never reads](/jackall/finding-files#files-the-game-never-reads)
 
 **Vanilla backup.** `patch.dat.vanilla` and `patch.fat.vanilla` in `Data_Win32`, the copy of the
-game's own patch the first deploy makes. Every build starts from it, so don't delete it.
+game's own patch the first deploy makes. Every build starts from it, so don't delete it. The first
+deploy with a shader makes `shadersobj.dat.vanilla` and `shadersobj.fat.vanilla` the same way.
 [Installing mods](/jackall/installing-mods#4-deploy)
 
 **Workspace.** The folder next to JackAll where your own changes live while it's the active layer,

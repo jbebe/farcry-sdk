@@ -63,7 +63,8 @@ Beside `JackAll.exe`:
 In the game folder:
 
 - `Data_Win32\patch.dat.vanilla` and `patch.fat.vanilla`: a copy of the game's own patch, made by
-  the first **Deploy mods**. Every build starts from it.
+  the first **Deploy mods**. Every build starts from it. `shadersobj.dat.vanilla` and
+  `shadersobj.fat.vanilla` are the same for shaders, made by the first deploy that has one.
 - `.jackallcache`: the index of the game's archives that makes the next start faster.
 - `bin\plugins\`: the FCSE plugins your mods bring.
 

@@ -390,16 +390,14 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>
-    /// Compiles the enabled layers into patch.dat/patch.fat, on a background thread. Wraps
-    /// <see cref="PatchBuilder.Build"/> rather than letting <c>MainWindow</c> call it directly so it
-    /// can supply <see cref="GameVfs.ReadOriginal"/> without exposing <see cref="_vfs"/> itself —
-    /// needed as the base a fragment override splices onto
-    /// when its container has no whole-file override of its own. On success, also re-opens <c>_vfs</c>'s
-    /// mounted patch.fat/.dat — the one archive this build just replaced — since holding onto the old
-    /// handle isn't just stale, it throws on the next read that happens to land on it (see the remarks
-    /// on <see cref="GameVfs.ReloadPatchArchive"/>).
+    /// Compiles the enabled layers into patch.dat/patch.fat and shadersobj.dat, on a background thread.
+    /// Wraps <see cref="PatchBuilder.Build"/> so it can supply <see cref="GameVfs.ReadOriginal"/> (the
+    /// base a fragment override splices onto) without exposing <see cref="_vfs"/>, and the stock hashes
+    /// that guard shadersobj.dat's backup; <paramref name="force"/> builds past that guard. On success
+    /// the mounted archives are re-opened, since the old handles throw on their next read (see
+    /// <see cref="GameVfs.ReloadRewrittenArchives"/>).
     /// </summary>
-    public async Task<BuildResult> BuildPatch()
+    public async Task<BuildResult> BuildPatch(bool force = false)
     {
         if (Install is not { } install || _vfs is not { } vfs)
         {
@@ -407,17 +405,13 @@ public sealed partial class MainViewModel
         }
         IReadOnlyList<IModLayer> layers = Layers;
         BuildResult result = await Task.Run(() => PatchBuilder.Build(install, layers, vfs.ReadOriginal, vfs.Definitions,
-            resolveFragmentConflictsWithLoadOrder: !StopOnConflict));
-        await Task.Run(vfs.ReloadPatchArchive);
+            resolveFragmentConflictsWithLoadOrder: !StopOnConflict,
+            vanillaHashes: VanillaHashesProvider.Value.Value, force: force));
+        await Task.Run(vfs.ReloadRewrittenArchives);
         return result;
     }
 
-    /// <summary>
-    /// Re-opens the mounted patch.fat/.dat after anything else replaces them on disk outside
-    /// <see cref="BuildPatch"/> — currently just <c>GameInstall.RestoreVanilla</c>
-    /// (<c>MainWindow.RestoreVanilla_Click</c>). Same reasoning as <see cref="BuildPatch"/>'s own
-    /// reload: <see cref="_vfs"/> is a session-long instance, and a stale archive handle risks more
-    /// than stale answers (see <see cref="GameVfs.ReloadPatchArchive"/>). A no-op if nothing is loaded.
-    /// </summary>
-    public void ReloadPatchArchive() => _vfs?.ReloadPatchArchive();
+    /// <summary>Re-opens the mounted archives after <c>GameInstall.RestoreVanilla</c> replaced them
+    /// outside <see cref="BuildPatch"/>. A no-op if nothing is loaded.</summary>
+    public void ReloadRewrittenArchives() => _vfs?.ReloadRewrittenArchives();
 }

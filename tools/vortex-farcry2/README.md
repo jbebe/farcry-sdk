@@ -21,9 +21,11 @@ Vortex                                  jackall-mi
 ──────                                  ───────────
 download, extract, stage      ──────>   (classified locally - no CLI call)
 install a legacy patch mod    ──────>   mod import-legacy diff it against the base game
-deploy layer folders          ──────>   mod build        compile layers into patch.dat,
+deploy layer folders          ──────>   mod build        compile layers into patch.dat
+                                                         (shaders: shadersobj.dat),
                                                          sync plugins\ into bin\plugins
-purge                         ──────>   mod restore      put the pristine patch.dat back,
+purge                         ──────>   mod restore      put the pristine patch.dat and
+                                                         shadersobj.dat back,
                                                          remove the deployed plugins
 ```
 
@@ -44,6 +46,8 @@ That single rule buys a lot:
 - disabling a mod and redeploying genuinely removes it,
 - purge is a true restore, not an unwind,
 - a failed build leaves the game untouched (JackAll writes a temp file and swaps it in at the end),
+- a mod's shader files go into `shadersobj.dat` (the engine reads shaders from there alone), rebuilt
+  from a permanent `shadersobj.dat.vanilla` made at the first build that has a shader,
 - starting the game from Vortex mid-build waits for the build to finish.
 
 The one situation that can't be undone is capturing an *already modded* `patch.dat` as the vanilla

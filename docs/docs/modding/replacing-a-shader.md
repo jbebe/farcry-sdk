@@ -93,15 +93,16 @@ jackall-cli shader build replacement.bin shadernumber_3ffcc3dd.xml -o shadernumb
 The binding table comes from the original, so the engine keeps feeding the same values. `build` drops
 the constant table `fxc` writes, which no shipped object carries.
 
-The result has to go into `shadersobj.dat` itself, under its own path
-(`engine\shaders\obj\h5d\shadernumber_3ffcc3dd.pso`). A copy in `patch.dat` is never read: the shader
-system looks its objects up in `shadersobj.dat`'s archive alone and skips the search order every other
-asset goes through (see [Shaders skip the search order](../file-formats/archives-fat-dat.md#shaders-skip-the-search-order)).
-`jackall-cli mod build` packs a layer into `patch.dat`, so it cannot install a shader.
+Stage the result in a layer at `layer/mods/engine/shaders/obj/h5d/shadernumber_3ffcc3dd.pso` (an
+object the stock index does not name goes at `_hash\<hash>.pso`) and build with
+`jackall-cli mod build --game <game> --layer layer`. JackAll writes it into `shadersobj.dat`, because a
+copy in `patch.dat` is never read: the shader system looks its objects up in `shadersobj.dat`'s archive
+alone and skips the search order every other asset goes through (see
+[Shaders skip the search order](../file-formats/archives-fat-dat.md#shaders-skip-the-search-order)).
 
 ## Render states need no compiler
 
-A `.rs` is plain text, loaded from `shadersobj.dat` like the shaders. To stop a sky element being
+A `.rs` is plain text, loaded from `shadersobj.dat` like the shaders and installed the same way. To stop a sky element being
 clipped by terrain, replace its render state with a copy with one line added:
 
 ```

@@ -50,6 +50,11 @@ or the mod ships its own `patch.dat` and `patch.fat` and goes in with **Import l
 [Import an old patch.dat mod](/jackall/legacy-import)). A zip with `FCSE.exe` in it is FCSE itself;
 see [Install FCSE](/jackall/installing-mods#install-fcse).
 
+**Deploy stops with "shadersobj.dat in Data_Win32 is not the stock file".** A mod carries a shader,
+the game's `shadersobj.dat` or `shadersobj.fat` was changed, and JackAll has no copy of the stock
+pair to build from. Verify the game's files in Steam or GOG Galaxy, then deploy again. With
+`jackall-cli mod build`, `--force` takes the current files as stock.
+
 **Import legacy mod staged far more than the mod changes.** The mod was built on a patch that is
 neither yours nor Steam's 1.03, such as GOG's when you have Steam, and the differences came along.
 Trim the workspace to the mod's own files. See

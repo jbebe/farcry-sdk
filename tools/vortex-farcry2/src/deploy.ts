@@ -54,8 +54,9 @@ export async function waitForBuild(
 }
 
 /**
- * The engine reads mods out of Data_Win32\patch.dat and nowhere else, so deploying files is only half
- * the job: Vortex deploys one layer folder per mod, and patch.dat gets compiled from them here.
+ * The engine reads mods out of Data_Win32\patch.dat (shaders: shadersobj.dat) and nowhere else, so
+ * deploying files is only half the job: Vortex deploys one layer folder per mod, and the archives get
+ * compiled from them here.
  * Purging is the mirror image - restoring the pristine archive, not removing files.
  */
 export function registerEvents(api: types.IExtensionApi): void {
@@ -137,9 +138,12 @@ async function buildPatch(api: types.IExtensionApi, trigger: 'deploy' | 'manual'
       type: 'success',
       title: trigger === 'deploy' ? 'Far Cry 2 mods applied' : 'patch.dat rebuilt',
       message: layers.length === 0
-        ? 'No mods enabled — patch.dat is back to stock.'
+        ? 'No mods enabled — patch.dat and shadersobj.dat are back to stock.'
         : `${result.overriddenEntries} file(s) replaced and ${result.addedEntries} added across `
           + `${layers.length} mod(s).`
+          + (result.shadersObj.replaced > 0
+            ? ` ${result.shadersObj.replaced} shader file(s) written to shadersobj.dat.`
+            : '')
           + (result.pluginsDeployed > 0
             ? ` ${result.pluginsDeployed} plugin file(s) deployed to bin\\plugins.`
             : ''),
@@ -189,7 +193,7 @@ async function restorePatch(api: types.IExtensionApi): Promise<void> {
     notify(api, {
       type: 'success',
       title: 'Far Cry 2 restored',
-      message: 'patch.dat and patch.fat are back to their original, unmodded state.',
+      message: 'patch.dat and shadersobj.dat are back to their original, unmodded state.',
       displayMS: 8000,
     });
   } catch (err) {

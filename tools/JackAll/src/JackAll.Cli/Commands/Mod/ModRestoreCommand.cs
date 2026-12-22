@@ -25,7 +25,8 @@ public sealed class ModRestoreCommand : CliCommand<GameCommandSettings>
                 "JackAll, so there is nothing to undo.");
         }
 
-        Core.Mods.PluginSyncResult plugins = install.RestoreVanilla();
+        RestoreResult restored = install.RestoreVanilla();
+        Core.Mods.PluginSyncResult plugins = restored.Plugins;
 
         if (settings.Json)
         {
@@ -36,11 +37,16 @@ public sealed class ModRestoreCommand : CliCommand<GameCommandSettings>
                 patchFat = install.PatchFat,
                 patchDat = install.PatchDat,
                 pluginsRemoved = plugins.Removed,
+                shadersObjRestored = restored.ShadersObjRestored,
             });
             return 0;
         }
 
         AnsiConsole.MarkupLine($"[green]Restored[/] the original patch.dat/patch.fat in {install.DataDir.EscapeMarkup()}");
+        if (restored.ShadersObjRestored)
+        {
+            AnsiConsole.MarkupLine("Restored the original shadersobj.dat/shadersobj.fat");
+        }
         if (plugins.Removed > 0)
         {
             AnsiConsole.MarkupLine($"Removed {plugins.Removed:N0} deployed plugin file(s) from bin\\plugins");
