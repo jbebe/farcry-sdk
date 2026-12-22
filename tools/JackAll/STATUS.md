@@ -50,6 +50,7 @@ Stage: active
 - [done] mod build stops on two installed sound banks with different records under one id; jackall-mi only warns - unreleased; stopped on Vehicle and Inventory Overhaul's 0x00FD0001-0x00FD0004
 - [done] Test fixtures restored from a Steam install and two Nexus mods by manifest.tsv - fixtures restore/record, a Stop hook for unlisted files
 - [done] Stop on conflicts, a Mods-tab box, off by default: off, the lower mod wins a value two mods set differently, as in jackall-mi and the CLI; on, Deploy stops there; the conflicts are listed either way, as selectable text in a window with only OK - user: "I tested and approve the light theme of the JackAll conflict window"
+- [new] Shader replacements installed into shadersobj.dat - the engine reads shader objects from that archive alone, never patch.dat, so a layer's engine\shaders\ files do nothing today
 - [postponed] Tutorial docs and screenshot scripts - run-all not re-run since the UI-script refactor; verify-in-game.ps1 never deployed; postponed by the user past 1.8.0
 - [scrapped] Map editor on FC2Editor/FCE over host IPC - user: the wrong direction; the AVATAR port (18e58eab) is a quarry only
 - [scrapped] Map tab per-sector view culling - culled almost nothing, refilled streams on turns (d8b0f884)
