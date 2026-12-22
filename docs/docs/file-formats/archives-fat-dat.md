@@ -47,12 +47,15 @@ the first ten **(RE-verified)**:
 | 3 | `sound.dat` | `0x2E` | `0x7FFFFFFF` |
 | 4 | `sound_%lang%.dat` | `0x2E` | `0x7FFFFFFF` |
 | 5 | `soundcache.dat` | `0x28` | `0x7FFFFFFF` |
-| 6, 7 | named later | `0x2D` | `0x7FFFFFFF` |
-| 8 | named later | `0x24` | `0x7FFFFFFF` |
+| 6, 7 | `<world>.dat`, `<world>_<lang>.dat`, named at world load | `0x2D` | `0x7FFFFFFF` |
+| 8 | the world loader's archive, named at world load | `0x24` | `0x7FFFFFFF` |
 | 9 | `shadersobj.dat` | `0x0E` | `0x7FFFFFFF` |
 | 10–41 | — | 0 | `0x7FFFFFFF` |
 
-The flags are not ids: `0x24` is slot 8, and `shadersobj.dat` carries `0x0E`. A separate dynamic vector
+The flags are options, not ids **(RE-verified, GOG)**. Bit 1 opens the slot at startup (`0x10cb7070`);
+bit 5 adds the opened archive to the search list (`0x102337d0`), and bit 0 reads it through a
+buffered stream (`0x102a4670`). Every archive but `shadersobj.dat` has bit 5 set, so slot 9 is opened
+but never searched ([Shaders skip the search order](#shaders-skip-the-search-order)). A separate dynamic vector
 is then populated with six more names: `worlds/tmpla/tmpla.dat`, `worlds/world1/world1.dat`,
 `worlds/world2/world2.dat`, `worlds/multicommon/multicommon.dat`, and the `_%lang%` variant of each.
 These are pre-merge components of what ships as the single `worlds.dat`/`worlds.fat` pair.
@@ -175,7 +178,8 @@ wins — `common.dat` is checked before any `worlds/*.dat`, so its copy of a col
 
 ## Shaders skip the search order
 
-The shader system never asks the resolver. Its file source opens every object under
+`shadersobj.dat` is the one archive the search list leaves out: its flags (`0x0E`) lack bit 5. The
+shader system reads it alone and never asks the resolver. Its file source opens every object under
 `engine\shaders\obj\` (or `obj10\`) — each `shadernumber_*.pso`/`.vso`/`.rs` and the `index.*` tables —
 by taking archive slot 9, `shadersobj.dat`, straight out of the archive table and looking the path's
 hash up in that one archive (`0x10436ad0`, GOG, **RE-verified**). A miss returns nothing; no other
@@ -183,6 +187,10 @@ archive is tried. So a copy of a shader object in `patch.dat` or a DLC archive i
 replacement has to be packed into `shadersobj.dat` itself. Only when slot 9 holds no mounted archive
 does the routine open the path as a loose file under the install root, again without the search
 order. The shader cache's setup (`0x1043ae50`, GOG) opens slot 9's file by its name the same way.
+
+Every other archive — `common.dat`, the sound archives, `soundcache.dat`, the world and DLC archives —
+is in the search list behind `patch.dat`, and sound banks (`%08x.spk`) load through the resolver
+(`0x1061e310`, GOG), so `patch.dat` overrides all of them **(RE-verified)**.
 
 ## Existing override precedent in the engine
 
