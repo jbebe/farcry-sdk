@@ -93,22 +93,16 @@ jackall-cli shader build replacement.bin shadernumber_3ffcc3dd.xml -o shadernumb
 The binding table comes from the original, so the engine keeps feeding the same values. `build` drops
 the constant table `fxc` writes, which no shipped object carries.
 
-Stage the result in a mod layer at its archive path and build:
-
-```
-layer/mods/engine/shaders/obj/h5d/shadernumber_3ffcc3dd.pso
-```
-
-```
-jackall-cli mod build --game "C:\Games\Far Cry 2" --layer layer
-```
-
-`patch.dat` is searched before `shadersobj.dat`, so the staged file wins.
+The result has to go into `shadersobj.dat` itself, under its own path
+(`engine\shaders\obj\h5d\shadernumber_3ffcc3dd.pso`). A copy in `patch.dat` is never read: the shader
+system looks its objects up in `shadersobj.dat`'s archive alone and skips the search order every other
+asset goes through (see [Shaders skip the search order](../file-formats/archives-fat-dat.md#shaders-skip-the-search-order)).
+`jackall-cli mod build` packs a layer into `patch.dat`, so it cannot install a shader.
 
 ## Render states need no compiler
 
-A `.rs` is plain text. To stop a sky element being clipped by terrain, stage a copy of its render
-state with one line added:
+A `.rs` is plain text, loaded from `shadersobj.dat` like the shaders. To stop a sky element being
+clipped by terrain, replace its render state with a copy with one line added:
 
 ```
 AlphaBlendEnable=true

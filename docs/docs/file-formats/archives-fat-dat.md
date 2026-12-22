@@ -13,7 +13,9 @@ loose-file mod loader can hook in.
 
 Far Cry 2 ships its assets packed into `.dat`/`.fat` pairs (`common.dat`, `patch.dat`, `worlds.dat`,
 `sound.dat`, ...). Every asset request — a config, a script, a `.fcb`, a sound bank — funnels through
-one generic resolver that decides whether to serve it from a packed archive or straight off disk.
+one generic resolver that decides whether to serve it from a packed archive or straight off disk. The
+compiled shaders are the exception: they are read from `shadersobj.dat` alone
+([below](#shaders-skip-the-search-order)).
 
 ## Three lazily-constructed singletons
 
@@ -129,7 +131,7 @@ operation.
 
 ## The generic resolver — `FUN_102358a0`
 
-**Every asset load funnels through this function**, both the per-archive open above and high-level
+**Every asset load but the shaders' funnels through this function**, both the per-archive open above and high-level
 format loaders (confirmed caller: `FUN_102340f0`, the FCB-loader trampoline, mode `0x21`).
 
 ```
@@ -170,6 +172,17 @@ This confirms the archive search order behind the
 archives > `common.dat` > `sound*.dat`/`soundcache.dat`/`shadersobj.dat` > `worlds/*.dat`, first match
 wins — `common.dat` is checked before any `worlds/*.dat`, so its copy of a colliding hash wins over
 `World.dat`'s.
+
+## Shaders skip the search order
+
+The shader system never asks the resolver. Its file source opens every object under
+`engine\shaders\obj\` (or `obj10\`) — each `shadernumber_*.pso`/`.vso`/`.rs` and the `index.*` tables —
+by taking archive slot 9, `shadersobj.dat`, straight out of the archive table and looking the path's
+hash up in that one archive (`0x10436ad0`, GOG, **RE-verified**). A miss returns nothing; no other
+archive is tried. So a copy of a shader object in `patch.dat` or a DLC archive is never read, and a
+replacement has to be packed into `shadersobj.dat` itself. Only when slot 9 holds no mounted archive
+does the routine open the path as a loose file under the install root, again without the search
+order. The shader cache's setup (`0x1043ae50`, GOG) opens slot 9's file by its name the same way.
 
 ## Existing override precedent in the engine
 
