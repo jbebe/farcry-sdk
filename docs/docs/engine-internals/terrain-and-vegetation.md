@@ -219,7 +219,7 @@ Per-sector vegetation extents are available without walking any of it, from
 :::
 
 A `resourceList` element is the same CRC32 the `.fat` index keys on, taken over the resource's
-normalized path — so a reverse lookup against the known path list resolves it. All 84 distinct ids
+normalized path — so a reverse lookup against the known path list resolves it. All 134 distinct ids
 across `world1`'s landmark files resolve this way, with no misses.
 
 What they resolve to is worth knowing before building anything on top. `world1` places **2,472,226
@@ -227,9 +227,9 @@ instances** across 5,377 landmark files:
 
 | | resources | instances |
 |---|---|---|
-| grass meshes (`1_grass<biome>_<letter>.xbg`) | 9 | 2,340,025 (95%) |
-| all `.xbg` | 24+ | 2,370,625 (96%) |
-| `.rtx` [RealTree](../file-formats/rtx.md) | 60 | ~101,000 (4%) |
+| grass meshes (`1_grass<biome>_<letter>.xbg`, with `_a_short` and two `_mp` twins) | 12 | 2,340,025 (95%) |
+| all `.xbg` | 54 | 2,370,625 (96%) |
+| `.rtx` [RealTree](../file-formats/rtx.md) | 80 | 101,601 (4%) |
 
 `1_grasssavannah_a.xbg` alone is placed 793,864 times. Two consequences:
 
@@ -297,6 +297,17 @@ cluster's sphere sits at the middle of their bounds, and its radius is the longe
 bounds, so the sphere is about twice as large as it needs to be. `VegetationData`'s `bboxMin` and
 `bboxMax` bound every tuft's turned mesh box in the sector.
 
+A tuft is drawn instanced: every grass draw seen in game (GOG v1.03) read a per-tuft instance stream
+of 28-byte records, stepped once per tuft, beside the mesh in stream 0. A record holds a
+box fraction in a `SHORT4N` with the ground normal's `x`, the ground
+colour and height scale in a colour, two wind words, the sky colour, and the ground normal's `y`; the
+bent kinds read the rotation from it as well. The element list is under
+[the grass kinds](../file-formats/shader-objects.md#what-a-grass-draw-looks-like-at-the-device).
+
+The record has no element for the stored turn: every grass vertex shader turns every clump to the
+camera's heading instead. It has no burn value either, so what a burning tuft shows is settled
+before the draw (inferred); how is not traced.
+
 A RealTree uses the same lists differently (`StClusterData::AddRealtreeInstance`,
 `StSerialVegetationZoneData::RestoreRealtreeCluster`; **RE-verified**):
 
@@ -336,6 +347,48 @@ the grasses only `1_grasssavannah_b`, `_f`, `_g`
 and `_bold`, and `2_sorghum`, have a `playerCoverage` of 1. The multiplayer grasses (`*_mp`), the
 short and `_a`/`_c` savannah grasses, and every jungle and desert grass have 0: they are drawn, but
 hide no one.
+
+What a grass mesh holds is in [grass tuft meshes](../file-formats/xbm-xbg.md#grass-tuft-meshes).
+
+## Pressing grass down
+
+:::info[Verified via reverse engineering]
+Traced in `FarCry2_server` (the names and the arithmetic) and in the GOG v1.03 `Dunia.dll` (the
+client addresses and offsets).
+:::
+
+An entity presses grass through a `CGrassDisplacementComponent`, whose `Primitives` each have a
+`selPrimitiveType`: 1 a sphere, 2 a segment, 3 a quad. In stock data only vehicles have it (22
+archetypes in world 1's library, the land and water vehicles), with a quad in the first slot.
+
+**The only trigger is the entity moving.** `CGrassDisplacementComponent::OnEntityMove` (server
+`0x094D49E0`) calls `ComputeDisplacement` (`0x094D43F0`), which calls `DisplaceGrass` on each
+primitive; the component asks for no update or event. An entity that stands still keeps the
+footprint of its last move, and each call first releases the previous one. It follows that a vehicle
+that has not moved since it was placed presses nothing (inferred from the trigger). A component added
+to a soldier's archetype is called as the soldier walks (seen in game, GOG v1.03, by a plugin's
+log).
+
+| Primitive | Its fields | Where it presses |
+| --- | --- | --- |
+| Sphere | `fRadius` (default 0.6 m), `sBoneName` | the entity's position, or the named bone's when it resolves |
+| Segment | `vStartPoint`, `vEndPoint` | between the two points, placed on the entity |
+| Quad | `vPosition`, `fWidth`, `fLength` | a box along the entity's right and forward axes, centred on its position plus `vPosition`, which is added unrotated |
+
+For a sphere of radius `R`, a tuft counts when its distance `d` in the ground plane is under `R` and
+its height span meets the sphere's. With `t = clamp((R - d) / min(R, 0.25), 0, 1)`, the tuft bends
+by `t × 54°`, away from the centre. The bend goes into the cluster's `CClusterBendData`, which the
+[bent grass kinds](../file-formats/shader-objects.md#the-grass-vertex-shaders-by-kind) draw; with
+`bBreaksGrass` the tuft can [stay flat](../cut-and-dormant/vegetation-fire-weather.md#grass).
+
+In `Dunia.dll`, `ComputeDisplacement` is `0x105AFAD0` (Steam `0x105BD1C0`), a `thiscall` taking the
+direction of movement, `RET 4`. The component keeps its entity handle at `+0x08`, its primitive
+array at `+0x14` and the count at `+0x18`; an array entry is 8 bytes, the type and then the
+primitive's pointer. A sphere holds its radius at `+0x14`; a segment its points at `+0x14` and
+`+0x20`; a quad `vPosition` at `+0x14`, then the width at `+0x20` and the length at `+0x24`.
+`ComputeDisplacement` passes each `DisplaceGrass` its own counted reference to the entity handle,
+which the callee releases: a hook that skips all of `ComputeDisplacement` leaves the count
+unchanged.
 
 ## Not mapped
 

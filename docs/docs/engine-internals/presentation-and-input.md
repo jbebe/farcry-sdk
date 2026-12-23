@@ -142,8 +142,14 @@ The world half of the frame runs in this order:
    draws come among 257 to 413 solid ones (seen in game, GOG v1.03), so no copy of the linear depth
    taken partway through holds the world without its foliage.
 5. **The main colour pass for solid geometry**, depth-tested against that depth without writing it.
-6. **The foliage colour pass**, every draw with `ZFUNC` equal, so foliage is coloured only where its
-   own depth landed. Taking foliage out of the depth prepass would take it out of the frame.
+6. **The foliage colour pass**, leaf and grass draws with `ZFUNC` equal, so foliage is coloured only
+   where its own depth landed (of four sun-lit grass programs seen in one run, one drew
+   `LESSEQUAL`). Taking foliage out of the depth prepass would take it out of the frame. In a
+   test world every instanced grass draw of the sun's pass was matched by one in the depth pass (500
+   plain and 3,000 alpha-tested in a second, 3,500 lit), and a tree's trunk, leaf cards and modelled
+   leaves drew as often lit as in the depth pass (seen in game, GOG v1.03; the
+   [grass kinds](../file-formats/shader-objects.md#the-grass-vertex-shaders-by-kind) and
+   [tree draws](./realtree-drawing.md) have their states).
 7. **Further colour passes and 12 or so blended draws**, some of them reading the linear depth.
    Every draw in passes 5 to 7 runs with the stencil enabled.
 8. **The sky pass.**

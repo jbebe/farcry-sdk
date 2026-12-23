@@ -165,6 +165,178 @@ to `c79`, `SkyColor` `c80` and `DiffuseTiling1` `c81`. The shadowless pair moves
 placement instruction for instruction lands on the depth the depth pass wrote; Sky Overhaul's
 `grass.fx` does.
 
+### The grass vertex shaders, by kind
+
+:::info[Verified via reverse engineering]
+Read from the retail D3D9 vertex shader bytecode and `fastinitdata_d3d9.bin`; the kinds that bind were
+seen in game (GOG v1.03).
+:::
+
+`fastinitdata_d3d9.bin` lists 7,728 `Mesh_Grass` permutations; 7,441 resolve to an object, and they
+load 457 distinct vertex shader bytecodes and 62 pixel shader bytecodes. 456 of the 457 are grass. The
+457th, `45F8FA19` (object `951e2b40`), is an `aaa` shader that one `Mesh_Grass` permutation reaches
+through a name-CRC collision: no billboard turn, 105 instructions, `ViewRotProjection` at `c0` to `c3`.
+The 456 are 2 (instanced or not) × 2 (upright or bent) × 114. 148 are `GRASSQUALITYHIGH`, 74 of them
+instanced; only 218 distinct bodies exist among all 456, because the multisample level changes only
+`def` constants, never code.
+
+A grass vertex shader is told by three `dp3` that read `c32`, `c33` and `c34` (not `def`ed): all 456
+read all three and no other of the 2,844 reads even one. Bent is an `lrp` that writes three or more
+components. Instanced is a declared `TEXCOORD2` and `COLOR1`. What a shader is for follows from the
+outputs it declares:
+
+| Kind | Pass | Writes |
+| --- | --- | --- |
+| D0 | depth, shadow map, no alpha test | position only; the shadow map's takes `z × w` |
+| D1 | the same with alpha test or alpha-to-coverage | position, `uv` |
+| E0 | depth with the encoded linear depth | position, depth along the camera's axis |
+| E1 | E0 with alpha | position, `uv`, depth |
+| L0 | first lit pass with no shadow: ambient with nothing, a directional, an omni or a spot light | lit colour and the fog's scatter weight, fog amount, `uv` |
+| L1 | an additive light with no shadow: directional, omni, spot | this light's colour and the fog amount, `uv` |
+| L2 | an additive spot light with its shadow | shadow coordinates, spot colour and fog amount, `uv` |
+| L3 | first pass, ambient and a spot light with its shadow | shadow coordinates, ambient, spot colour, fog, `uv` |
+| L4 | first pass, ambient and the sun with its shadow: one program for a single cascade, one for several | shadow coordinates, ambient, sun colour, fog, `uv`, the shadow's fade |
+
+The kinds come in 17 pass programs: D0 and D1 as depth and as shadow map, E0, E1, L0 with ambient
+alone or with a directional, omni or spot light, L1 with a directional, omni or spot light, L2, L3,
+and L4 cascaded and single. Within a kind the bytecode tells them apart: a shadow program's `mul`
+writes the position's `z`, a cascaded L4 has an `sge` and a single-cascade one none, and an L0 or L1
+program names its light by the register of the constant its `uv` is multiplied by (the diffuse
+tiling, which closes the pass's constants).
+
+Every kind exists upright and bent, instanced and not. The vertex shaders read `c4` to `c7`
+(`ViewProjectionMatrix`), `c32` to `c34`, `c45`, `c65`, `c66` and `c71` or later by kind. The grass tier changes the wind, sway and wave
+arithmetic and nothing about a kind's outputs. `defaultrenderconfig.xml` picks the tier from the
+vegetation quality: `low` and `legacy` take `GRASSQUALITYLOW`, `medium` and `custom` `MEDIUM`, `high`
+`CONSOLE`, `veryhigh` and `ultrahigh` `HIGH`. Every resolvable permutation carries exactly one tier.
+
+No grass vertex shader reads a constant above `c91` **(measured over all 456)**, or addresses one
+relatively.
+
+#### What each kind hands its pixel shader
+
+A replacement vertex shader that leaves the stock pixel shaders in place writes the same layout. The
+numbers are the `TEXCOORD` index of each output, which is also the pixel shader's `vN`.
+
+| Kind | Outputs after the position | Stock pixel shaders: opaque, alpha-tested, alpha-to-coverage |
+| --- | --- | --- |
+| D0 | none | `7C4F5441` depth, `415EE582` shadow map |
+| D1 | `TEXCOORD0.xy` uv | `9930BE18` alpha test, `F9AAC1FD` coverage |
+| E0 | `TEXCOORD0.x` depth | `98A0382A` |
+| E1 | `TEXCOORD0.xy` uv, `.z` depth | `7BA3949C` alpha test, `9866EE88` coverage |
+| L0 | `0.rgb` colour, `0.w` fog scatter weight, `1.x` fog amount, `1.yz` uv | `ABB7093C`, `98F18717`, `A746AE37` |
+| L1 | `0.rgb` colour, `0.w` fog amount, `1.xy` uv | `5D532300`, `77D2F4F9`, `8FE88A8C` |
+| L2 | `0` shadow coordinates, `1.rgb` spot colour, `1.w` fog amount, `2.xy` uv | several, by the shadow filter |
+| L3 | `0` shadow coordinates, `1` ambient and scatter weight, `2` spot colour and fog amount, `3.xy` uv | several, by the shadow filter |
+| L4 | `0.xyz` shadow coordinates, `0.w` 1 (single) or the cascade's measure (cascaded), `1` ambient and scatter weight, `2` sun colour and fog amount, `3.xy` uv, `3.z` how far the shadow is faded out (1: no shadow) | several, by the shadow filter |
+
+The depth along the camera's axis is `dot(CameraDirection, world - camera) * CameraDistances.w`. The
+coverage pixel shaders write the texture's alpha times their own `c71.z`.
+
+#### The registers of each pass program
+
+Every program reads `c4` to `c7`, `c32` to `c34`, `c45`, `c65` and `c66`; the lit ones also read
+`FogValues` `c51` and `FogHeightValues` `c52`, and L0, L3 and L4 `FogColorVector` `c48`. The rest
+sit by program, the same at every grass tier and multisample level:
+
+| Program | Registers |
+| --- | --- |
+| D0 | `MeshDecompression` `c71` |
+| D1 | `c71`, then `DiffuseTiling1` `c72` |
+| E0 | `CameraDistances` `c40`, `CameraDirection` `c46`, `MeshDecompression` `c71` |
+| E1 | E0's, and `DiffuseTiling1` `c72` |
+| L0 ambient | `MeshDecompression` `c71`, `SkyColor` `c72`, `DiffuseTiling1` `c73` |
+| L0 directional | `c71`, `LightColor` `c72`, `LightDirectionWS` `c73`, `SkyColor` `c74`, tiling `c75` |
+| L0 omni | `c71`, `RcpSquaredLightRadius` `c72`, `LightColor` `c73`, `LightPositionWS` `c74`, `SkyColor` `c75`, tiling `c76` |
+| L0 spot | `c71`, radius `c72`, `SpotFactors` `c73`, colour `c74`, position `c75`, direction `c76`, `SkyColor` `c77`, tiling `c78` |
+| L1 directional | `c71`, colour `c72`, direction `c73`, tiling `c74` |
+| L1 omni | `c71`, radius `c72`, colour `c73`, position `c74`, tiling `c75` |
+| L1 spot | `c71`, radius `c72`, `SpotFactors` `c73`, colour `c74`, position `c75`, direction `c76`, tiling `c77` |
+| L2 | `ShadowProjectionMatrix` `c71` to `c74`, `MeshDecompression` `c75`, radius `c76`, `SpotFactors` `c77`, colour `c78`, position `c79`, direction `c80`, tiling `c81` |
+| L3 | L2's to `c80`, then `SkyColor` `c81`, tiling `c82` |
+| L4 | shadow matrix `c71` to `c73`, `MeshDecompression` `c74`, `LightColor` `c75`, `LightDirectionWS` `c76`, `ShadowFactor` `c77`, the fades and cascade scale `c78` and `c79`, `SkyColor` `c80`, tiling `c81` |
+
+The non-instanced twin of each kind declares only `POSITION`, `TEXCOORD0` and `COLOR0` and takes the
+clump from constants (`c72` to `c75` in the depth kinds: position, colour, and the wind's two
+parameters). No non-instanced grass draw was seen in game.
+
+#### What a grass draw looks like at the device
+
+:::info[Verified in a running game]
+GOG v1.03, a logged draw call, top preset, a test world of grass fields and trees, by day and by
+night.
+:::
+
+Every grass draw was instanced, and all of them used shaders of the kinds above. The kinds that
+bound: E0 and E1 in the depth pass, upright and bent; L4 in both of its programs by day (`736F4429`
+for a single cascade, `50B69F13` for several, `FA7EE866` and `0701D375` bent); L1 by night as the
+additive light (`05D4DC7E`). D0, D1, the shadow-map draws and the shadowless first passes did not
+bind in that run.
+
+The same vertex declaration is bound in every pass, the depth ones included:
+
+```
+s0+0  SHORT4  POSITION0     s1+0   SHORT4N TEXCOORD2    s1+16 D3DCOLOR TEXCOORD6
+s0+8  SHORT2  TEXCOORD0     s1+8   D3DCOLOR COLOR1      s1+20 D3DCOLOR TEXCOORD5
+s0+12 D3DCOLOR COLOR0       s1+12  D3DCOLOR TEXCOORD3   s1+24 D3DCOLOR FOG0
+```
+
+Stream 0 is the tuft's mesh, drawn indexed and repeated by the instance count; stream 1 is the
+instance stream, one 28-byte record a tuft, stepped once per instance (stream frequencies
+`0x4000000N` on stream 0 and `0x80000001` on stream 1, with `N` the count in the draw).
+
+A record's elements, as the shaders decode them:
+
+| Element | Holds |
+| --- | --- |
+| `TEXCOORD2` | `xyz`: the tuft's position as a fraction of a 5120 × 5120 × 256 m box, stored `× 2 − 1`; `w`: the ground normal's `x` |
+| `COLOR1` | `rgb`: the ground's colour under the tuft; `w`: its height scale |
+| `TEXCOORD3`, `TEXCOORD6.xy` | six wind weights of the tuft's own, each `× 2 − 1`, dotted with `WindSimParamsX` and `WindSimParamsY` |
+| `TEXCOORD5` | `rgb`: how much sky the tuft sees |
+| `FOG0` | `w`: the ground normal's `y`, stored `× 0.5 + 0.5` |
+| `TEXCOORD6.zw` with `TEXCOORD5.w`, and `FOG0.xyz` | bent kinds only: two rows of the bend's rotation |
+
+No element is the tuft's stored turn, and no grass vertex shader has a burn input. The stock depth
+kinds declare no mesh `COLOR0`, and D0 and E0 no `TEXCOORD0` either. The declaration bound is the
+same in every pass, so a replacement depth shader can read any of them (seen in game, GOG v1.03).
+
+The render states:
+
+| Kind | Target | Depth | Blend | Alpha test | Cull |
+| --- | --- | --- | --- | --- | --- |
+| E0 | `A8R8G8B8` | test, `LESSEQUAL`, write | off | off | none |
+| E1 | `A8R8G8B8` | test, `LESSEQUAL`, write | off | on, reference 128 | none |
+| L4 | `A16B16G16R16F` | test, `LESSEQUAL` or `EQUAL` by the draw, no write | off | off | none |
+| L1 | `A16B16G16R16F` | test, `EQUAL`, no write | `ONE` / `ONE` | off | none |
+
+So lit grass is opaque and tested against what the depth-encode pass wrote; only the additive light
+is blended, and its `EQUAL` test draws it onto exactly the pixels the grass already owns.
+
+For an alpha-tested grass material with four-sample multisampling and alpha-to-coverage, the depth
+pass keeps texels of a lower alpha than a plain test at 128 keeps. A replacement lit pass that
+tests `LESSEQUAL` and cuts the texture itself at a reference of 128 leaves a dark dotted rim around
+each cut-out; at 24 it leaves none (seen in game, GOG v1.03).
+
+### The tree vertex shaders, by family
+
+:::info[Verified via reverse engineering]
+Read from the retail D3D9 vertex shader bytecode; checked against every object in the index.
+:::
+
+Trees draw through three families of vertex shader, each told apart by what it reads and declares:
+
+| Family | Count | Told by |
+| --- | --- | --- |
+| Trunk (`RealtreeTrunk`) | 145 | reads the stencil table at `c71` by a relative address, and `c130`; declares `FOG0`, `PSIZE0` and `NORMAL0` and neither `COLOR0` nor `BLENDWEIGHT0` |
+| Leaf cards (`AAALeaf`) | 132 | reads the stencil table at `c71` by a relative address, and `c77` |
+| Modelled leaves (`Mesh_BigLeaf`) | 179 | declares `BLENDWEIGHT0`; with `BLENDINDICES0` also `COLOR1` and `FOG0`, without it an `lrp` that writes three or more components |
+
+Of the 2,844 vertex shaders, 456 are grass, 456 are trees and 1,932 are neither; the rules match every
+one. A tree shader's pass is the same kind of reading: it writes four or more outputs (three, for the
+trunk) when it lights, reads `c62` (`ShadowProjDepthMinValue`) when it draws into a shadow map, and is
+a depth pass otherwise. How the draws of these shaders reach the device is in
+[RealTree drawing](../engine-internals/realtree-drawing.md).
+
 ### Leaves are lit only where the depth pass drew them
 
 :::info[Verified in a running game]

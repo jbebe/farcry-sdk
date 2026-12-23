@@ -100,6 +100,19 @@ copy in `patch.dat` is never read: the shader system looks its objects up in `sh
 alone and skips the search order every other asset goes through (see
 [Shaders skip the search order](../file-formats/archives-fat-dat.md#shaders-skip-the-search-order)).
 
+## Grass is many programs
+
+A grass look is drawn by [17 pass programs](../file-formats/shader-objects.md#the-grass-vertex-shaders-by-kind),
+upright and bent, at several grass tiers and multisample levels, so a plugin that swaps them at the
+draw recognises them by what the bytecode reads and declares, not by CRC. A replacement that moves a
+blade moves it the same way in the depth and the lit passes. Two separately compiled programs may
+differ in the last bit of depth, which an `EQUAL` test shows as holes: drawing the lit passes
+`LESSEQUAL` with a small negative depth bias (`-0.00002`) avoids it (a precaution; the holes were not
+observed).
+
+Direct3D 9 guarantees 512 instruction slots to a `vs_3_0` program. The game creates and draws
+replacement grass vertex shaders of 545 (GOG v1.03, one current GPU).
+
 ## Render states need no compiler
 
 A `.rs` is plain text, loaded from `shadersobj.dat` like the shaders and installed the same way. To stop a sky element being

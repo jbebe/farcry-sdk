@@ -306,6 +306,34 @@ with observed behavior).
   but changes there are local-only and don't ship with an exported custom map. Untested: whether
   leaving a sound region assignment empty produces true silence.
 
+## Trees
+
+Both are files in a JackAll layer under `mods/`, at the game's own path.
+
+- **More directions a stand of trees can face**: raise `NbRotationSmallTrees`,
+  `NbRotationMediumTrees` and `NbRotationLargeTrees` in the `CustomQuality` element, the one the PC
+  build uses, of `engine/settings/defaultrealtreeconfig.xml`. All three at 16 gave sixteen skeleton
+  turns, each tree within 11.25 degrees of its own (seen in game, GOG v1.03). Each step costs frame
+  time, and every skeleton counts against `BudgetSimulation`, which the engine always applies: past
+  it the farthest trees are not stepped
+  ([who steps a simulation](../engine-internals/realtree-wind.md#who-steps-a-simulation)).
+- **A reshaped or finer tree**: `jackall-cli rtx export` the species, edit the pack, `rtx build` it
+  and put the file at `graphics/vegetation/<biome>/realtrees/<name>.rtx`. Every placed tree of the
+  species uses it, and the game draws added twigs and cards (seen in game, GOG v1.03). A simulation
+  costs 10 a node and 2 a leaf card against `BudgetSimulation`, so raise that with the detail. What
+  the fields mean and the format's limits are in [`.rtx`](../file-formats/rtx.md).
+
+## Grass
+
+- **An entity that presses grass**: give its archetype a `CGrassDisplacementComponent` as the last
+  object of its `Components`, holding one `Primitive` with `selPrimitiveType` 1 (a sphere), an
+  `fRadius` in metres and `bBreaksGrass` `False`, so the tufts stand again behind it. As a JackAll
+  entity-library fragment that is the whole archetype with the component added; the merge keeps only
+  the addition. In stock data only vehicles carry the component. The engine calls it whenever its
+  entity moves ([pressing grass down](../engine-internals/terrain-and-vegetation.md#pressing-grass-down));
+  on a soldier that call was seen through a plugin's log, and the bend the stock shaders draw from
+  it was not looked at (GOG v1.03).
+
 ## Map editor mechanics
 
 Concrete map-editor tool mechanics, confirmed directly from the stock map editor's decompiled source

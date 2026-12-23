@@ -704,6 +704,74 @@ that consumes them.
 - Vertex-format flags seen in retail: `0x0BCA` (static, 32-byte stride), `0x0BDA` (skinned, 40-byte),
   `0x008A` (16-byte).
 
+## Grass tuft meshes
+
+:::info[Read from the files]
+Decoded with `jackall-cli fc2model export` from the grass and ground cover meshes of the worlds
+archives.
+:::
+
+A grass tuft is a model of narrow flat cards, 126 to 154 on the savannah meshes, mostly of four
+triangles each. The savannah and desert grasses and `1_grassjungle_a` have one root node and six
+parts, `_LOD0` to `_LOD5`, in the root's space, and one cluster a part, except where a part mixes two
+materials: LOD0 and LOD1 of `1_grasssavannah_f` and `2_sorghum` draw their seed-head cards as a
+second, alpha-tested cluster. `1_grasssavannah_b` draws all of LOD0 and LOD1 with its alpha-tested
+material. `1_grassjungle_b` and `_c` have four LODs and add broad leaves on a `Generic` material.
+
+**A vertex drawn by the `Grass` shader is 16 bytes, flags `0x008A`:** an int16 position, one short2
+UV set and a colour. There is no normal, no tangent and no wind weight: the wind weights are per tuft, in the
+[instance record](shader-objects.md#what-a-grass-draw-looks-like-at-the-device). The position scale
+is each file's own: 6.1037e-05 (±2 m) on the savannah and jungle grasses, 3.0519e-05 (±1 m) on the
+desert one. The colour's RGB is near grey on most (128 on `savannah_a`, 127 on `savannah_g`, 115 on
+`jungle_a`, mostly `(102, 122, 90)` on `savannah_c`), and its alpha varies from card to card.
+
+The LOD distances are in the table, in metres. In every grass and ground cover mesh a part's LOD
+metric equals its LOD record's distance; which of the two the engine reads is not traced.
+
+| Meshes | LOD distances |
+| --- | --- |
+| `savannah_a`, `_a_short`, `_b`, `_c`, `_f`, `2_sorghum`, `desert_a` | 18, 36, 60, 96, 144, 240 |
+| `savannah_g` | 18, 32, 54, 90, 130, 180 |
+| `jungle_a` | 16, 32, 54, 90, 130, 180 |
+| the `_mp` twins of `savannah_a`, `_a_short`, `_b`, `_g` and `jungle_a` | 15, 25, 50, 55, 60, 100 |
+| `savannah_bold` | 15, 30, 55, 90, 120, 220 |
+
+`savannah_a` draws 588, 160, 80, 32, 9 and 3 triangles from LOD0 to LOD5.
+
+### Grass materials and their atlases
+
+The grass materials use the `Grass` shader, whose descriptor declares `DiffuseTexture1` and
+`DiffuseTiling1` alone: there is no normal or specular map. `SGRASS`, `SGRASS_LOD2` and
+`SGRASS_LOD3` (`sgrass_d`) are one material under three names; `JGRASS` samples `jgrass_d`
+(`savannah_g`, the jungle grasses). `SGRASS_ALPHATEST` is the one with `AlphaTestEnabled` 1, at 128,
+and of these materials only its draws read the texture's alpha, in the depth and lit passes alike.
+On the others a transparent part of the atlas draws opaque (read from the retail shaders). Every
+grass draw has culling off, although the materials store `TwoSided` 0 (seen in game, GOG v1.03).
+
+`sgrass_d` is 1024 × 1024 DXT3. By rows from the top:
+
+| Rows | Contents |
+| --- | --- |
+| 0 to 127 | two sorghum heads on transparent, side by side: dry on the left, red on the right |
+| 128 to 511 | an opaque grey-green streaked strip; the blade cards of `savannah_a` sample it (V 0.127 to 0.245 and 0.379 to 0.492) |
+| 512 to 575 | an opaque stalk strip with node rings |
+| 576 to 767 | a feathery grey spike on transparent |
+| 768 to 1023 | a pink-brown feathery panicle of two plumes on transparent |
+
+Each head lies horizontally, its stub of bare stalk at the left and its tip at the right. The stub
+is not centred in its cell, as a share of the cell's height:
+
+| Head | Stub's width | Stub's centre from the cell's centre line |
+| --- | --- | --- |
+| dry sorghum | 13.1% | 1.9% up |
+| red sorghum | 8.1% | 6.9% down |
+| grey spike | 17.7% | 6.5% down |
+| plume | 11.8% | 4.4% down |
+
+The two sorghum heads come within a few texels of their cells' edges, so they bleed into a
+neighbouring cell from the second or third mip on (inferred from the margins). `jgrass_d` (512 × 512) has an opaque
+streaked band in rows 0 to 127 and jungle leaves on transparent below.
+
 ## Parts, damage states and wardrobes
 
 :::info[Verified against the retail corpus]
@@ -877,6 +945,10 @@ built against them:
 The triangle ceiling is the one a donated mesh hits first, and it is per *cluster*, not per part or
 per LOD — a part with three clusters can draw 65,535 triangles between them. The vertex ceiling is
 per buffer, and 10,456 of 10,462 LODs use exactly one buffer, so in practice it is per LOD.
+
+JackAll's `.xbg` writer does not check the first two ceilings. A cluster of 22,200 triangles
+builds with a wrapped count, and 100,000 vertices read back as 34,464. A position past what the
+`PMCP` scale can store is refused, while a UV past `PMCU`'s range wraps without a word.
 
 **No shipped cluster draws nothing.** 0 of 32,170 have a zero face count, so a submesh left empty is
 a shape the engine is never asked to handle. A writer that cannot fill a cluster should give it a

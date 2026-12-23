@@ -213,8 +213,10 @@ and `+0x58`) with the manager's wind force.
   `CDisplacement*::DisplaceGrass` (sphere `0x094D5930`, quad `0x094D4C70`, segment `0x094D6120`)
   writes 8 bytes per tuft (`CClusterBendData`: rotation rows and strength) that the `Mesh_Grass`
   `BENT` vertex shader applies. Characters and animals have no displacement primitive, so the player
-  does not part grass; the component is generic, and a sphere primitive on the player archetype is a
-  data edit that was not tried.
+  does not part grass. The component is generic: added to a soldier's archetype with a sphere
+  primitive, it is called as the soldier walks (seen in game, GOG v1.03, by a plugin's log; the
+  stock bend it draws was not looked at). The primitives and the trigger are under
+  [pressing grass down](../engine-internals/terrain-and-vegetation.md#pressing-grass-down).
 - **`bBreaksGrass`** (`CDisplacementPrimitive+4`). When set and the bend exceeds 0.75, bit 24 of the
   tuft's second word is set and every later displacement skips it, so the grass stays flattened
   instead of springing back. Every car and boat has it `True`; all `vehicle.Land.BigTruck*`

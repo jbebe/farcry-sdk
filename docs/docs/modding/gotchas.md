@@ -117,6 +117,10 @@ the full provenance note.
   subsystem.
   :::
 
+- **A grass mesh's texture alpha is cut only on an alpha-tested material.** On `SGRASS` and `JGRASS`
+  the transparent parts of the atlas draw opaque; a cut-out shape goes into a cluster on
+  [`SGRASS_ALPHATEST`](../file-formats/xbm-xbg.md#grass-materials-and-their-atlases). **(read from the retail shaders)**
+
 - **Weapon pickup/UI icons are partly hardcoded in `Dunia.dll` itself** — see [Data
   Recipes](./data-recipes.md#weapon-slot-and-sound).
 - **Vehicle max-HP modding is unreliable**: changing a ground vehicle's `fHealth` (Chassis section) and
