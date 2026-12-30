@@ -36,8 +36,8 @@ Stage: maintenance
 
 ## Checks
 
-- reach: 63114f26 2026-12-30 - since legacy-plugin-1.0.2 the two toggles, read by the main session and run under fc2drive: with either option off the new hooks only clear their latch and the game's own behaviour was measured; the monocular's latch ends wherever the game lowers it itself (the map put away, an action map without its release); mounted guns and passenger seats already went through the sights' latch, the mortar and the IED have signals of their own; Aiming Overhaul's hook on the sprint press stacks as before; left: the aim latch keeps a tap the same way when the sights come down on their own, not changed
-- simplify: 63114f26 2026-12-30 - since legacy-plugin-1.0.2, read by the main session: the latch a small struct used for the sights and the monocular, one condition added to the sprint press; nothing to simplify; before it, e6683940 2026-12-01 - since legacy-plugin-1.0.1; nothing changed since the tag
+- reach: 5599022b 2026-12-30 - since legacy-plugin-1.0.2 the two toggles, read by the main session and run under fc2drive: with either option off the new hooks only clear their latch and the game's own behaviour was measured; the monocular's latch ends wherever the game lowers it itself (the map put away, an action map without its release); mounted guns and passenger seats already went through the sights' latch, the mortar and the IED have signals of their own; Aiming Overhaul's hook on the sprint press stacks as before; left: the aim latch keeps a tap the same way when the sights come down on their own, not changed
+- simplify: 5599022b 2026-12-30 - since legacy-plugin-1.0.2, read by the main session: the latch a small struct used for the sights and the monocular, one condition added to the sprint press; nothing to simplify; before it, e6683940 2026-12-01 - since legacy-plugin-1.0.1; nothing changed since the tag
 
 ## Release order
 
