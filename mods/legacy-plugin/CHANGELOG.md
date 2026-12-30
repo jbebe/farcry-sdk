@@ -6,6 +6,7 @@ Notable changes to Legacy Plugin, loosely following [Keep a Changelog](https://k
 
 ### Changed
 - **Aim toggle works on the map's monocular.** A tap of aim keeps it up until the next tap.
+- **A quiet log.** Legacy Plugin writes to `fcse.log` only what failed.
 
 ### Fixed
 - **Sprint toggle no longer loses a tap.** After a run that ended on its own, as when you stopped,

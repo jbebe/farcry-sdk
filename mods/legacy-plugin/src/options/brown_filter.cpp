@@ -50,11 +50,7 @@ void InstallBrownFilter() {
         return;
     }
 
-    if (FCSE::ApiPointer()->MidHook(reinterpret_cast<void*>(g_bloomPass.address()),
-                                    &BloomPassHandler)) {
-        FCSE::Logf("brown filter: hooked the adaptive bloom pass at 0x%08zX",
-                   static_cast<size_t>(g_bloomPass.address()));
-    }
+    FCSE::ApiPointer()->MidHook(reinterpret_cast<void*>(g_bloomPass.address()), &BloomPassHandler);
 }
 
 void __cdecl OnBrownFilterChanged(const FCSE_SettingValue* value, void* /*userdata*/) {

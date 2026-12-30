@@ -35,7 +35,5 @@ void __cdecl OnNoDiamondMessageChanged(const FCSE_SettingValue* value, void* /*u
     }
 
     const bool on = value->asCheckbox;
-    if (FCSE::ApiPointer()->Patch(g_site, on ? &kPastQueue : &kToQueue, 1)) {
-        FCSE::Logf("hide diamond message: %s", on ? "on" : "off");
-    }
+    FCSE::ApiPointer()->Patch(g_site, on ? &kPastQueue : &kToQueue, 1);
 }

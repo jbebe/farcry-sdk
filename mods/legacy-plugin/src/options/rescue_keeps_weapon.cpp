@@ -43,7 +43,5 @@ void __cdecl OnRescueKeepsWeaponChanged(const FCSE_SettingValue* value, void* /*
     }
 
     const bool on = value->asCheckbox;
-    if (FCSE::ApiPointer()->Patch(g_entry, on ? &g_doNothing : &g_shipped, sizeof(uintptr_t))) {
-        FCSE::Logf("keep weapon on rescue: %s", on ? "on" : "off");
-    }
+    FCSE::ApiPointer()->Patch(g_entry, on ? &g_doNothing : &g_shipped, sizeof(uintptr_t));
 }

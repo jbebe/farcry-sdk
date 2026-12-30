@@ -121,6 +121,4 @@ void __cdecl OnLimitedSavingChanged(const FCSE_SettingValue* value, void* /*user
         FCSE::ApiPointer()->Patch(g_saveEntry.get(), on ? kSkipSaveEntry : g_saveEntryShipped,
                                   sizeof(kSkipSaveEntry));
     }
-    FCSE::Logf(on ? "limited saving: on - save points only"
-                  : "limited saving: off - the pause menu and F5/F9 save as shipped");
 }

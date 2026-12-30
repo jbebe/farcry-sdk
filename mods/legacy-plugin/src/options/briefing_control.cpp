@@ -38,7 +38,5 @@ void __cdecl OnBriefingControlChanged(const FCSE_SettingValue* value, void* /*us
     }
 
     const bool on = value->asCheckbox;
-    if (FCSE::ApiPointer()->Patch(g_site, on ? kJumpToSend : g_shipped, sizeof(g_shipped))) {
-        FCSE::Logf("briefings keep control: %s", on ? "on" : "off");
-    }
+    FCSE::ApiPointer()->Patch(g_site, on ? kJumpToSend : g_shipped, sizeof(g_shipped));
 }

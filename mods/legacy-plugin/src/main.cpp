@@ -66,8 +66,6 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
         return false;
     }
 
-    api->Log("Legacy Plugin loaded");
-
     // Before RegisterSettings, which delivers each saved value to its callback.
     InstallBriefingControl();
     InstallRescueKeepsWeapon();
