@@ -55,8 +55,8 @@ Stage: active
 
 ## Checks
 
-- reach: 780973f7 2026-12-17 - since map-overhaul-1.0.0 ; 8 situations: 4 unaffected (the log lines, the build rewrite, no collision on the objective archetypes, world 1's exit only ever enabled), 1 seen by script (no plain giver icon on the whole world-1 sheet), 3 needing eyes in 2 card lines (a job's target while it runs, the shared signal key with other mods); the icon-per-state situation added to the catalog
-- simplify: 5e62afca 2026-12-17 - since map-overhaul-1.0.0; four reviews: one table of marker kinds, the plain icon emptied in its own pass, the shared signal type; logs only on failure (34620e60); the layer byte-identical
+- reach: d22520da 2026-12-30 - since map-overhaul-1.0.1 the arm set kept out of the save: the folded take-out, R both ways, the monocular and the put-away pictured under fc2drive against 1.0.1; a save of 1.0.1 mended by a load and save, seen without the mod; the vehicle's set is chosen by the same line as on foot, not run in a seat; the tutorial's step read from its script; Inventory Overhaul calls the same function through the shared binding, its build unchanged in what it does; one situation added to the catalog (a gadget's arm set is saved); before it, 780973f7 2026-12-17 - since map-overhaul-1.0.0 ; 8 situations: 4 unaffected (the log lines, the build rewrite, no collision on the objective archetypes, world 1's exit only ever enabled), 1 seen by script (no plain giver icon on the whole world-1 sheet), 3 needing eyes in 2 card lines (a job's target while it runs, the shared signal key with other mods); the icon-per-state situation added to the catalog
+- simplify: d22520da 2026-12-30 - since map-overhaul-1.0.1, read by the main session: one hook that holds the folded set in the field only while the game reads it, the binding shared with Inventory Overhaul instead of copied; nothing to simplify; before it, 5e62afca 2026-12-17 - since map-overhaul-1.0.0; four reviews: one table of marker kinds, the plain icon emptied in its own pass, the shared signal type; logs only on failure (34620e60); the layer byte-identical
 
 ## Release order
 
