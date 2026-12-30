@@ -577,7 +577,8 @@ foreach ($source in Get-ChildItem -Recurse -Path $Retail -Filter hud.mgb) {
     $y = $screenY - $SheetTop * $scaleY
 
     $areaXml = @(
-        (Area a_io_notebook $Spread.W $Spread.H @(Instance a_io_page 0 0 1 1 0))
+        # Hidden until the plugin shows it, so the page never lies over the screen where the plugin is not running.
+        (Area a_io_notebook $Spread.W $Spread.H @(Instance a_io_page 0 0 1 1 0 -hidden $true))
         (Area a_io_page $Spread.W $Spread.H $page)
         foreach ($tabName in $areas.Keys) { Area "a_io_$tabName" $Spread.W $Spread.H $areas[$tabName] }
         (Area a_io_portraits 44 44 $palette)

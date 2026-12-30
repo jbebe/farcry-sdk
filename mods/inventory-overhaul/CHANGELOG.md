@@ -3,11 +3,17 @@
 Notable changes to Inventory Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.1.3] - 2026-12-30
 
 ### Changed
 - **The notebook's keys keep working alongside other mods.** Inventory Overhaul finds the game's key
-  handling the way our other mods do, so another mod's hook there cannot stop them.
+  handling the way our other mods do, so another mod's hook there cannot stop them. Where one did,
+  the notebook would not open and its pages covered the screen.
+
+### Fixed
+- **The notebook's pages no longer cover the screen.** Where the mod's plugin was not running, as
+  with the game started without FCSE or an FCSE too old for the mod, every page of the notebook lay
+  over the whole screen for good. Nothing of the notebook is drawn there now.
 
 ## [1.1.2] - 2026-11-30
 

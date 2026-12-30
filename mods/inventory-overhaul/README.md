@@ -122,7 +122,7 @@ textures under `layer/mods/ui/textures/io`:
 | Area | What it holds |
 |---|---|
 | `a_io_notebook` | the sheet the notebook's pages show, laid untilted over the HUD's whole canvas, last on the HUD page |
-| `a_io_page` | the spread and the index tabs, in the spread's own pixels, with the areas below, between two marker images |
+| `a_io_page` | the spread and the index tabs, in the spread's own pixels, with the areas below, between two marker images; hidden in the package and shown by the plugin while the notebook is open, so it never lies over the screen where the plugin is not running |
 | `a_io_inventory`, `a_io_papers`, `a_io_journal`, `a_io_contacts` | one page each |
 | `a_io_portraits` | the buddies' portraits, hidden, for rows to copy |
 | `a_io_paper_pictures` | the papers' pictures, hidden, for the post-it and the reader to copy; other mods add theirs |

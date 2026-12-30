@@ -14,7 +14,7 @@
       </KEYFRAMES>
       <Placeholder />
     </Element>
-    <Element slot="33" type="AreaInstance" HIDDEN="false" ISDUPLICATABLE="true" MASKMODE="NOMASK">
+    <Element slot="33" type="AreaInstance" HIDDEN="true" ISDUPLICATABLE="true" MASKMODE="NOMASK">
       <USERDATA name="a_io_page">
         <PROPERTIES />
       </USERDATA>

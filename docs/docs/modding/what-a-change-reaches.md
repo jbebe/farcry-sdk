@@ -62,6 +62,12 @@ reason is known, the linked page has it.
   new form, needs that JackAll or the matching Vortex extension, and nothing in the archive says which:
   an older one may install it without an error and play the wrong animation. The release readme and
   the page text name the minimum.
+- **The layer without its plugin.** A layer's data is in the game whether its plugin runs or not: the
+  game started through its own exe instead of FCSE, an FCSE too old or too new for the plugin, or a
+  part of the plugin switched off because a hook could not be placed. What the plugin was to hide,
+  fill or redirect is then shown as the data has it: a HUD element left visible in its package lay
+  over the whole screen for good (seen in game). Data is authored hidden or stock, and the plugin
+  turns it on.
 - **Community mods alongside.** A mod that ships a whole `patch.dat` (Realism Plus Redux) replaces our
   layer unless it goes in through the installer. Redux, Realism Plus and Scubrah's patch each ship
   their own `weapons.gosm.xml`.
