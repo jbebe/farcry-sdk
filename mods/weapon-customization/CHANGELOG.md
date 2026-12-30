@@ -3,7 +3,7 @@
 Notable changes to Weapon Customization, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.2.1] - 2026-12-30
 
 ### Fixed
 - **No sights that cannot be drawn.** On DirectX 10 a holo sight had no dot and the AR-16's scope on
