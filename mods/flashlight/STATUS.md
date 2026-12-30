@@ -34,8 +34,8 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: d21b9d3c 2026-12-30 - since flashlight-1.3.1, read by the main session: the signal dispatcher and the scene light through the shared bindings, each taking code out; nothing to simplify; before it, 7de94f6b 2026-11-30 - since flashlight-1.3.0; the HUD removal complete, the quickload test clean; the mounted-gun fragment counted as done by the user
-- reach: d21b9d3c 2026-12-30 - since flashlight-1.3.1 the shared dispatcher lookup and light binding, read by the main session: the same hook and the same light calls from one place, the dispatcher's search now past another mod's hook; the quickload test and a night run pass; played by the user with Wristwatch and Inventory Overhaul 2026-12-13; before it, 7de94f6b 2026-11-30 - since 82aa8fbb
+- simplify: cbd2cd50 2026-12-30 - since flashlight-1.3.1, read by the main session: the signal dispatcher and the scene light through the shared bindings, each taking code out; nothing to simplify; before it, 7de94f6b 2026-11-30 - since flashlight-1.3.0; the HUD removal complete, the quickload test clean; the mounted-gun fragment counted as done by the user
+- reach: cbd2cd50 2026-12-30 - since flashlight-1.3.1 the shared dispatcher lookup and light binding, read by the main session: the same hook and the same light calls from one place, the dispatcher's search now past another mod's hook; the quickload test and a night run pass; played by the user with Wristwatch and Inventory Overhaul 2026-12-13; before it, 7de94f6b 2026-11-30 - since 82aa8fbb
 
 ## Release order
 
