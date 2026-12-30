@@ -2,6 +2,7 @@
 
 #include "arm.h"
 #include "compass.h"
+#include "dunia/inventory.h"
 #include "engine.h"
 #include "fcse_api.h"
 #include "frames.h"
@@ -46,6 +47,7 @@ namespace {
     FCSE::Relocation<SetMapTypeFn> g_setMapType{FCSE::Uplay(0x006F0610)};
     constexpr int32_t kWorldMap = 0;
     constexpr int32_t kAreaMap = 1;
+    Dunia::CInventoryViewPawn::UpdateEquipAnimFn g_updateEquipAnim = nullptr;
     constexpr size_t kStateDriverSlot = 0x78 / sizeof(void*);
     // The signal the map key's toggle puts the map away by in a vehicle, which on foot puts it away too, where
     // the toggle would take the gun out; and how long R waits on each step before it gives up.
@@ -163,6 +165,10 @@ namespace {
     std::atomic<bool> g_handSwap{false};
     std::array<std::atomic<float>, 3> g_sheetDown{};
     bool g_swapping = false;
+    // The map's arm set and the one it comes out with. The field holds the latter only while the game reads it, so a
+    // save keeps the game's own, which plays without the mod; and the tutorial waits on that one too.
+    int32_t* g_armSet = nullptr;
+    int32_t g_takeOutSet = kFoldedSet;
 
     // The map away: not out, no R waiting, and the map's skeleton and the body's let go, which the update finds
     // again as the map comes out.
@@ -324,6 +330,18 @@ namespace {
             g_turned.fill(0.0f);
         }
     }
+
+    // The game picks the arms' set here, the one place the field holds the folded sheet's.
+    void __fastcall OnUpdateEquipAnim(uint8_t* inventory, void* unused) {
+        if (g_armSet != nullptr) {
+            *g_armSet = g_takeOutSet;
+        }
+        g_updateEquipAnim(inventory, unused);
+        if (g_armSet != nullptr) {
+            *g_armSet = kOpenSet;
+        }
+    }
+
     void Signal(uint8_t* pawn, uint32_t signal) {
         uint8_t* driver = Field<StateDriverFn*>(pawn, 0)[kStateDriverSlot](pawn);
         if (driver != nullptr) {
@@ -333,7 +351,8 @@ namespace {
 }
 
 bool Install() {
-    const bool found = g_setEnum && g_currentVehicle && g_signal && g_toggleGadget && g_setMapType && Engine::Found();
+    const bool found = g_setEnum && g_currentVehicle && g_signal && g_toggleGadget && g_setMapType && Engine::Found() &&
+                       Engine::Hook(Dunia::CInventoryViewPawn::UpdateEquipAnim.address(), &OnUpdateEquipAnim, &g_updateEquipAnim);
     if (!found) {
         FCSE::Logf("fold: off, the arm sets' switch was not found");
     }
@@ -343,7 +362,8 @@ bool Install() {
 void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
     g_waited += seconds;
     uint8_t* equipment = Field<uint8_t*>(strategy, kStrategyEquipment);
-    int32_t& armSet = Field<int32_t>(equipment, kEquipmentArmSet);
+    g_armSet = &Field<int32_t>(equipment, kEquipmentArmSet);
+    *g_armSet = kOpenSet;
     uint8_t* map = Engine::EntityOf(Field<uint8_t*>(equipment, kEquipmentEntity));
     if (pawn == nullptr) {
         // Away, the sheet hangs at the side as the game's map does, where its size reaches into the view.
@@ -358,7 +378,7 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
         uint8_t* owner = entity != nullptr ? Engine::ComponentOf(entity, kPawn) : nullptr;
         const bool seated = owner != nullptr && g_currentVehicle(owner) != nullptr;
         if (owner != nullptr) {
-            armSet = ArmSet(!g_switching || g_next, seated);
+            g_takeOutSet = ArmSet(!g_switching || g_next, seated);
         }
         // The compass the plugin put in the hand is hidden with the map, and given back to the game out of the
         // vehicle, to the pawn holding it now, none when the game is unloading it.
@@ -473,9 +493,9 @@ void Update(uint8_t* strategy, uint8_t* pawn, bool monocular, float seconds) {
         g_shown = PanelUnder(pawn);
     }
     // The game gives the set back too as the monocular goes down.
-    armSet = ArmSet(g_folded, vehicle);
+    g_takeOutSet = ArmSet(g_folded, vehicle);
     if (!monocular) {
-        GiveArmSet(pawn, armSet);
+        GiveArmSet(pawn, g_takeOutSet);
     }
     // The compass shows on foot wherever the map is stacked, folded or carried lowered, and in a vehicle while the
     // right hand holds it; its needle turns with the player's heading, the seat's ahead axis from north.
@@ -487,6 +507,7 @@ void Forget() {
     Away();
     g_switching = false;
     g_pawn = nullptr;
+    g_armSet = nullptr;
 }
 
 bool Toggle() {

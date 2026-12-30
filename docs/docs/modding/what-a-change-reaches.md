@@ -20,7 +20,9 @@ reason is known, the linked page has it.
 
 - **Saving and loading.** A save keeps engine state a mod may change: the pawn's first-person bit, and
   with it the input listener the engine adds only while that bit is set; a car's sound-slot ids and the
-  state of its parts; the map's compass entity and the vehicle GPS handle. The game restores a save's
+  state of its parts; the map's compass entity and the vehicle GPS handle; a gadget's arm animation set
+  (`CEquipmentBase::iAnimationValue`), so a set only a mod's data has clips for leaves the gadget
+  unseen in that save once the mod is gone (seen in game). The game restores a save's
   state after a plugin's own load work, so a value written during the load is overwritten. Try a save
   made in the mod's own state (third person, notebook out, leaning), loaded twice, and a save made
   before the mod and with its previous version. A value a save keeps cannot change once a mod is

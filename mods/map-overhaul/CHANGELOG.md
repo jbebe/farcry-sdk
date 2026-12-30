@@ -3,6 +3,13 @@
 Notable changes to Map Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.0.2] - 2026-12-30
+
+### Fixed
+- **Removing the mod no longer takes the map with it.** A save kept the folded sheet's arms, so without
+  the mod only your hand came up. To mend such a save, load it with this version and save again.
+- **The opening tutorial goes on when you open the map,** without pressing R first.
+
 ## [1.0.1] - 2026-12-17
 
 ### Fixed

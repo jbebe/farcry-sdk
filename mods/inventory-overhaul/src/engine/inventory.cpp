@@ -2,6 +2,7 @@
 #include "engine/inventory.h"
 
 #include "dunia/economy.h"
+#include "dunia/inventory.h"
 #include "engine/memory.h"
 #include "fcse_api.h"
 
@@ -18,7 +19,7 @@ namespace {
     using DropWeaponFn = void*(__fastcall*)(void* inventory, void* unused, void* weapon, int keep);
     using CanSpawnPickupFn = bool(__fastcall*)(void* inventory, void* unused);
     using AddByNameFn = bool(__fastcall*)(void* inventory, void* unused, const char* archetype);
-    using UpdateEquipAnimFn = void(__fastcall*)(void* inventory, void* unused);
+    using PutAwayFn = void(__fastcall*)(void* inventory, void* unused);
     using BuildTypeFn = void*(__cdecl*)();
     using HierarchyFn = const void*(__fastcall*)(void* object, void* unused);
     using ItemWeaponFn = void*(__fastcall*)(void* item, void* unused);
@@ -32,15 +33,14 @@ namespace {
 
     // The local player's CTerminal; the inventory's DropWeapon(CWeapon*, bool), the CanSpawnPickup
     // question a drop asks first, AddWeaponByName(archetype), the immediate select a pickup draws
-    // with, and UpdateEquipAnim; CWeapon's GetReliability, its AmmoInClip and RememberedAmmoInClip,
+    // with, and the put-away at once; CWeapon's GetReliability, its AmmoInClip and RememberedAmmoInClip,
     // and the setter of RememberedAmmoInClip and RememberedAmmoOverflow.
     FCSE::Relocation<GetTerminalFn> g_getTerminal{FCSE::Uplay(0x00831870)};
     FCSE::Relocation<DropWeaponFn> g_dropWeapon{FCSE::Uplay(0x0012DB20)};
     FCSE::Relocation<CanSpawnPickupFn> g_canSpawnPickupSite{FCSE::Uplay(0x0012D950)};
     FCSE::Relocation<AddByNameFn> g_addByName{FCSE::Uplay(0x0012B540)};
     FCSE::Relocation<SelectAtOnceFn> g_selectAtOnce{FCSE::Uplay(0x0012B9B0)};
-    FCSE::Relocation<UpdateEquipAnimFn> g_updateEquipAnim{FCSE::Uplay(0x0012A6F0)};
-    FCSE::Relocation<UpdateEquipAnimFn> g_putAwayAtOnce{FCSE::Uplay(0x0012AF80)};
+    FCSE::Relocation<PutAwayFn> g_putAwayAtOnce{FCSE::Uplay(0x0012AF80)};
     FCSE::Relocation<ReliabilityFn> g_reliability{FCSE::Uplay(0x0012E9F0)};
     FCSE::Relocation<RoundsFn> g_ammoInClip{FCSE::Uplay(0x0012E950)};
     FCSE::Relocation<RoundsFn> g_rememberedInClip{FCSE::Uplay(0x0012EB50)};
@@ -170,7 +170,8 @@ namespace {
 }
 
 bool Install() {
-    return g_getTerminal && g_dropWeapon && g_addByName && g_selectAtOnce && g_updateEquipAnim && g_putAwayAtOnce &&
+    return g_getTerminal && g_dropWeapon && g_addByName && g_selectAtOnce &&
+           Dunia::CInventoryViewPawn::UpdateEquipAnim && g_putAwayAtOnce &&
            g_reliability && g_ammoInClip && g_rememberedInClip && g_setLoaded && g_spareRounds &&
            g_gadgetFromCategory && g_uses && g_addGadget && g_pawnClass && g_getComponent &&
            g_buildCountersType && g_countersTypeName && g_countersType &&
@@ -372,7 +373,7 @@ void SelectAtOnce(void* inventory, const Weapon& gun) {
 void Equip(void* inventory, uint32_t id) {
     if (Read<uint32_t>(inventory, kInventoryDesired) != id) {
         Write(inventory, kInventoryDesired, id);
-        g_updateEquipAnim(inventory, nullptr);
+        Dunia::CInventoryViewPawn::UpdateEquipAnim(static_cast<uint8_t*>(inventory), nullptr);
     }
 }
 

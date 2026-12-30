@@ -52,6 +52,11 @@ using DropWeaponFn = uint8_t*(__fastcall*)(uint8_t* inventory, void* unused, uin
                                            int32_t flag);
 inline FCSE::Relocation<DropWeaponFn> DropWeapon{FCSE::Uplay(0x0012DB20)};
 
+// Gives the arms the animation set of what is coming to hand, read from its equipment. Takes the
+// inventory.
+using UpdateEquipAnimFn = void(__fastcall*)(uint8_t* inventory, void* unused);
+inline FCSE::Relocation<UpdateEquipAnimFn> UpdateEquipAnim{FCSE::Uplay(0x0012A6F0)};
+
 }
 
 namespace Dunia::CInventory {

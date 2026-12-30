@@ -58,8 +58,9 @@ jackall-cli mod restore --game "C:\Games\Far Cry 2"
 
 `mod restore` is the uninstall, and removes the plugin too.
 
-A save from before the mod works: the GPS you carry becomes the compass. Loading a save made with the
-mod after removing it has not been tested, so keep a save from before you installed it.
+A save from before the mod works: the GPS you carry becomes the compass. Before removing the mod, load
+your save and save it again with 1.0.2 or later. A save last written by an older version shows only your
+hand in place of the map without the mod: install it again, load, save, then remove it.
 
 ## Language
 
