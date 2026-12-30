@@ -77,8 +77,8 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: f8c689e7 2026-12-30 - since sky-overhaul-1.7.0, read by the main session: the night grain taken out with its clock, shader lines and setting, forty lines gone and none added; nothing to simplify; before it, 0ba8536a 2026-11-30 - since sky-overhaul-1.6.0, d7acf57e's pass and the sandstorm fix after it; a comment reflowed, the ScriptedFog name and the grade's copy-then-blend left as they are
-- reach: f8c689e7 2026-12-30 - since sky-overhaul-1.7.0 the night grain's removal: the night grade's drain is the same pass with the grain's term gone, so every night it ran in loses only the grain; the film grain is another pass and stays; a Night noise value left in an ini is no row any more; a night under fc2drive starts and draws without a fault; before it, 0ba8536a 2026-11-30 - since 82aa8fbb ; d7acf57e's pass, then the sandstorm fix from a2295baf; every mission fog preset but the sandstorm's blend has an amount of one, so only the sandstorm's look moves; the grade's reading is refreshed in the first world frame
+- simplify: 4919c623 2026-12-30 - since sky-overhaul-1.7.0, read by the main session: the night grain taken out with its clock, shader lines and setting, forty lines gone and none added; nothing to simplify; before it, 0ba8536a 2026-11-30 - since sky-overhaul-1.6.0, d7acf57e's pass and the sandstorm fix after it; a comment reflowed, the ScriptedFog name and the grade's copy-then-blend left as they are
+- reach: 4919c623 2026-12-30 - since sky-overhaul-1.7.0 the night grain's removal: the night grade's drain is the same pass with the grain's term gone, so every night it ran in loses only the grain; the film grain is another pass and stays; a Night noise value left in an ini is no row any more; a night under fc2drive starts and draws without a fault; before it, 0ba8536a 2026-11-30 - since 82aa8fbb ; d7acf57e's pass, then the sandstorm fix from a2295baf; every mission fog preset but the sandstorm's blend has an amount of one, so only the sandstorm's look moves; the grade's reading is refreshed in the first world frame
 
 ## Release order
 
