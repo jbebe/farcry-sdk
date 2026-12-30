@@ -2,6 +2,13 @@
 
 Notable changes to FCSE, loosely following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.5.2] - 2026-12-30
+
+### Fixed
+- **The fast graphics card on a laptop with two.** Graphics drivers know the game by the name
+  `FarCry2.exe`, so Windows could start `FCSE.exe` on the slow built-in card, at a fraction of the
+  frame rate. FCSE now asks NVIDIA's and AMD's drivers for the fast one itself.
+
 ## [1.5.1] - 2026-11-30
 
 ### Fixed

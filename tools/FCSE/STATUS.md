@@ -23,6 +23,7 @@ Stage: maintenance
 - [done] FATAL line for the fault that ends the game, from an unhandled-exception filter kept above the engine's through Dunia.dll's SetUnhandledExceptionFilter import and chained to it - a test plugin's crash logged FATAL and the game closed with exit code 0, GOG 2026-11-15
 - [done] SetSetting, API v9: any plugin's setting set from text for this session, the file untouched - DevTools' setting set UFCP's field of view in game 2026-11-09
 - [done] Messaging between plugins, API v10: a message on a named channel reaches every plugin listening, and the send says whether anyone heard - DO to DevTools in game, GOG 2026-11-11
+- [done] FCSE.exe asks laptop drivers for the fast graphics card: the NvOptimusEnablement and AmdPowerXpressRequestHighPerformance exports - a player 2026-12-28: "Huge fps drop compared to the og exe", solved by picking the fast card by hand; both exports seen in the built exe with dumpbin, the game started with it under fc2drive; not run on a laptop with two cards
 - [scrapped] Hand-rolled Mods page on CGameMenu - crashed; the page intercepts .mgb loads instead
 
 ## Approvals

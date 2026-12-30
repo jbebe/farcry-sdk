@@ -27,6 +27,13 @@
 
 #include <windows.h>
 
+// Read by NVIDIA's and AMD's laptop drivers, which give the game the fast GPU by FarCry2.exe's name
+// and know nothing of FCSE.exe.
+extern "C" {
+__declspec(dllexport) DWORD NvOptimusEnablement = 1;
+__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+}
+
 namespace FCSE {
 namespace {
 
