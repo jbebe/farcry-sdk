@@ -29,7 +29,7 @@ Stage: unfinished
 ## Approvals
 
 - played: 7ff707f2 2026-12-11 - "Alright I think I'm done with testing. It all works." (on copy #3 with UFCP and DevTools' range, the crush fixes in)
-- page text: 7ff707f2 2026-12-11 - "the texts are all approved" (the summary in the user's own words)
+- page text: b0d863f9 2026-12-30 - the compatibility lines for Redux, Realism+ and Scubrah's Patch: "1 a"; before it, 7ff707f2 2026-12-11 - "the texts are all approved" (the summary in the user's own words)
 
 
 ## Checks
