@@ -35,7 +35,7 @@ Stage: active
 ## Approvals
 
 - played: 7b9ed665 2026-12-30 - "alright its all validated": the players' reports of 2026-12-23 to 28: the gold AK-47's holo dot and laser, the AR-16's scope on the FN FAL with Scope in the glass off, no holo or borrowed scope offered on DirectX 10; before it, 0e5010bb 2026-12-21 - "the feature works": a suppressed gun heard by soldiers as the stock silenced guns, at the test range's guard post; before it, e1e7e08d - "2. a": the dealer's kits, named and priced, the suppressor kits from act 2; before it, e0c87bb0 - "now it works. and the scope acquiration too", "buying it and putting it on it also works": the per-gun setup, the armory's bare guns, a dropped gun kept bare, found guns scoped, the scopes bought and fitted; the reach's two other card lines (the passenger seat, Third Person's outside view) left unplayed by the user's 3b and kept under To validate; before it, "everything is validated and works now both in WC and AO" at 695451f0, given at 1ccce20f
-- page text: 1327c13b 2026-12-21 - "yup": the suppressor's hearing on the page and in README-release; before it, e1e7e08d - "1. a": the page with the dealer's kits and their prices
+- page text: 223bf998 2026-12-30 - "1 a": Aiming Overhaul 1.6.1 as the minimum, and the "Which gun takes what" title above its spoiler; before it, 1327c13b 2026-12-21 - "yup": the suppressor's hearing on the page and in README-release; before it, e1e7e08d - "1. a": the page with the dealer's kits and their prices
 
 ## Checks
 
