@@ -69,8 +69,8 @@ Stage: active
 
 ## Checks
 
-- simplify: 656a9ff5 2026-12-04 - since inventory-overhaul-1.1.1, the notebook's hide run at 53b0c279 and the logs cut to failures at 3f3c2bbd; the hide: Show takes the equipment read once, CEntity::Lock typed as jobs' and story's, its third binding left; the logs: nothing to change, the pause menu's panel count tested twice and the page's first-write guard left as they are
-- reach: 656a9ff5 2026-12-04 - since 82aa8fbb ; 967675ff on run at 53b0c279 and at 3f3c2bbd, the rest by the reach at 567e6885; a gadget put away stays shown added to the catalog; the pill, a car and a save were on the card, which the user closed 2026-12-04; the logs reach nothing, FCSE still logs the plugin's load
+- simplify: 7618ce9c 2026-12-30 - since inventory-overhaul-1.1.2, read by the main session: the signal dispatcher and the wallet through the shared bindings, each taking code out, and one attribute in the HUD's build; nothing to simplify; before it, 656a9ff5 2026-12-04 - since inventory-overhaul-1.1.1, the notebook's hide run at 53b0c279 and the logs cut to failures at 3f3c2bbd; the hide: Show takes the equipment read once, CEntity::Lock typed as jobs' and story's, its third binding left; the logs: nothing to change, the pause menu's panel count tested twice and the page's first-write guard left as they are
+- reach: 7618ce9c 2026-12-30 - since inventory-overhaul-1.1.2 the page hidden in the package, read by the main session: a HUD loaded anew (a load, the bus) is set by the frame that finds it, open or away; on DirectX 10 the page is still drawn over the screen while the notebook is open, as before; the pause menu's pages are another package; one situation added to the catalog (the layer without its plugin); the shared dispatcher lookup played by the user 2026-12-13; before it, 656a9ff5 2026-12-04 - since 82aa8fbb ; 967675ff on run at 53b0c279 and at 3f3c2bbd, the rest by the reach at 567e6885; a gadget put away stays shown added to the catalog; the pill, a car and a save were on the card, which the user closed 2026-12-04; the logs reach nothing, FCSE still logs the plugin's load
 
 ## Release order
 
