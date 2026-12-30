@@ -279,6 +279,17 @@ reason is known, the linked page has it.
 - **Two guns of one class.** The stock game selects guns by class.
 - **Hit locations and cartridges** are data for every shooter: a change to damage reaches soldiers,
   buddies and the player alike.
+- **A gun's hit severity decides before its damage does.** The AS50's torso hit kills outright, and
+  each hit from the Dragunov, Desert Eagle and M1903 runs the going-down decision whatever health it
+  leaves, so a change to damage or to the hits a kill takes does not set the count for those guns, the
+  dart rifle or the LPO-50. The severity is the gun's the shooter has equipped when the stim lands, not
+  the one that fired, so a mounted gun takes the carried gun's (read from code). See
+  [Stims and damage](../engine-internals/stims-and-damage.md#soldiers).
+- **A bullet through cover hits a level lower.** A count of hits tuned in the open gains one behind a
+  bush or glass (read from code). See [Stims and damage](../engine-internals/stims-and-damage.md#range-and-penetration).
+- **Gun copies another mod adds.** Realism Plus adds its own copies of some guns to
+  `generated\entitylibrarypatchoverride.fcb`, which loads last, so a layer that edits the world
+  libraries' guns does not reach those copies (read from its files).
 - **Wear over a long run.** A gun starts at reliability 1000 and each shot takes its maximum ÷
   `iClipsForSelfDestruct` ÷ the magazine off; a reload rolls for a jam, and at 0 a breakable gun
   breaks and leaves no pickup when dropped. A gun late in a run is not a fresh one. See

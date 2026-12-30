@@ -105,6 +105,25 @@ Each set is an array in the properties of 8-byte entries, the stim's pointer at 
 archetype's own objects, shared by every gun of it and stamped afresh each shot. `ImpactStims` go out
 where the bullet lands, from `SendImpactStims`. **(RE-verified, Steam.)**
 
+**Which gun a bullet's stim came from.** The stim does not name it: its sender and its instigator are
+both set from the wielder (decompiled, Steam), and a bullet's `sDetail` is `BulletImpact` for every
+gun. The fire strategy holds its `CWeapon` at `+0x40`, a mounted gun its own (RE-verified, Steam), and
+the stim is sent and received inside that strategy's `ApplyDelayBullet`, on one stack:
+
+`ApplyDelayBullet` (Steam `0x10115680`) → `SendImpactStims` (`0x10114B40`), which builds the stim on
+the stack → the target's `CEntity::OnEvent` (`0x104DDBE0`) → each component's `OnEvent`, a soldier's
+counters' being `0x1069D840` → `0x1069C3B0` → [`DamageHealth`](#soldiers).
+
+The bullet is queued before `ApplyDelayBullet`; nothing queues the stim. (RE-verified, Steam; that the
+target's virtual `+0x20` is `CEntity::OnEvent` is *(inferred)* from the vtable and the server build.)
+
+**A shotgun is one bullet per pellet.** A gun queues `iBulletsShot` bullets a round (traced in the
+server build), and `ApplyDelayBullet` runs for each. The shotguns' `iBulletsShot` is 7: one primary
+pellet with `fAngleYawBulletSpread` and `fAnglePitchBulletSpread` 2, and six with the
+`fSecondaryAngle…BulletSpread` values, 3 on the Homeland 37, 5 on the USAS-12 and 7 on the SPAS-12
+(world 1's entity library). The angles' unit, and whether they are half or full angles, is not
+established.
+
 ## The player
 
 `CFCXCountersComponentPlayer::HandleDamageStim` (`0x087FDF20`, Steam `0x106A2880`) takes any
@@ -143,7 +162,8 @@ Hardcore. In game the player had 495 or 825 on Hardcore and 780 or 1,300 on Casu
 
 **Hit locations are off for the player.** `ApplyLocationMultiplier` (Steam `0x107645E0`) scales a hit by
 the body part only when a flag on the receiver's counters component (`+0x48`) is set, and the player's is
-not. In game a head hit on the player did what a torso hit does.
+not. In game a head hit on the player did what a torso hit does. The function runs for every receiver,
+the player too, and tests the flag itself ([the soldier's damage path](#soldiers)).
 
 **What a stim carries.** A `CEntityEventStims` holds its `sDetail` at `+0x44`, a `CStringID` naming
 what dealt it: `BulletImpact` (`0xAB3FB98A`) for every gun's bullet, `0x5BEA92E0` for the machete,
@@ -247,9 +267,39 @@ This section is **traced in the server build** only.
 
 ## Soldiers
 
-A soldier's hits go through `CFCXCountersComponentAI::DamageHealth` (Steam `0x1069C9C0`). It scales a hit by
-the body part with `DefaultCountersService/HitLocations`: head 6, torso 1, arms 1, legs, hands and
-feet 0.5.
+A hit on a soldier goes through `CFCXCountersComponentAI::DamageHealth` (Steam `0x1069C9C0`,
+`__thiscall(counters, const CEntityEventStims*)`). It is scaled by the body part with
+`DefaultCountersService/HitLocations`: head 6, torso 1, arms 1, legs, hands and feet 0.5.
+
+**Which characters share it.** It is the function of `CFCXCountersComponentAI`, the counters of the
+AI's people; which archetypes besides the soldiers' carry that component was not listed.
+`CFCXCountersComponentAIBuddy` overrides the function and, unless it goes
+to the buddy's own down-by-death, calls the soldiers'. Animals have
+`CFCXCountersComponentAnimal::DamageHealth` (server `0x08B1F7F0`), and the player his own components.
+(RE-verified, Steam: the vtable and call references.)
+
+**The path of a hit**, in order (RE-verified, Steam, except where marked):
+
+1. While a health failure is in progress (`+0x84` set), the call returns with no damage.
+2. The counters service's `GetStimEffect` (vtable `+0x4C`, Steam `0x107670F0`) gives the damage from
+   the stim's type and level; no damage ends the call. It sends a negative curve value through
+   `ApplyLocationMultiplier`. A stim whose severity (`+0x4C`) is not −1 takes a table value instead
+   and skips the location; bullets take the curve *(inferred: the constructor sets −1, and world 1's
+   library names no severity)*.
+3. The instigator's equipped weapon adds its `Damage` bonus. The bonus function returns
+   `x × multiplier + add + x` (decompiled), so it can carry a flat term; whether any weapon has one is
+   not known.
+4. The result comes off the current health. The hit then goes to `HandleRegularWeaponDamage`
+   (`0x1069C7D0`) or, with a [weapon severity](#soldiers) above 0 on the player's hit,
+   `HandleHealthFailureWeaponDamage` (`0x1069BDA0`) (the severity test is decompiled, the names are
+   the server build's).
+5. The new health is written to the health counter.
+
+`ApplyLocationMultiplier` (Steam `0x107645E0`) is
+`__thiscall(service, receiver's entity proxy by value, const CEntityEventStims*, float damage)`,
+returns the damage in `ST0` and ends in `RET 0xC`; it releases the proxy. `GetStimEffect` is its only
+caller, and calls it for every receiver with a negative curve value. It returns the damage unchanged
+when the receiver's counters flag (`+0x48`) is unset or the stim names no body part.
 
 **His health is his army's, not his own.** `CFCXCountersComponentAI::ApplyArmyPillar` (server
 `0x087EDED0`) sets his health and his weapon's reliability from a value kept per army, blue or red,

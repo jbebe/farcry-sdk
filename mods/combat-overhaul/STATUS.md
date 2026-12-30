@@ -8,12 +8,10 @@ Stage: active
 - [done] Real rounds: each gun's damage from its real cartridge, no AI damage curves, no close-range bonus - range-checked
 - [done] Cartridge entity data (bullet mass, muzzle velocity, energy) for other mods - read by Aiming Overhaul's shot shake
 - [done] Hit locations on soldiers: a head hit kills, torso 0.165, arms and hands 0.105, legs and feet 0.3, four AK-47 hits to the body as if under a soft vest; the player takes hits whole - range-checked; card passed, user 2026-12-02: "let's assume the cards are tested and the mod works"
-- [done] Blood by muzzle energy, only where the round goes in, a dark red mist with droplets - played: "it works flawlessly"
-- [done] Blood spatter behind a body hit and a puddle under the dead - ground spatter "consistent"; Nexus report 2026-12-04 "too orange, fluorescent on vehicles": fc2drive 2026-12-09 at noon, the puddle a washed rust red on sand (its texture mostly translucent) and the specks on a shaded car door lit brighter than the paint; user 2026-12-09: leave both
+- [scrapped] Blood by muzzle energy, only where the round goes in, a dark red mist with droplets - taken out, user 2026-12-30: "blood goes completely"
+- [scrapped] Blood spatter behind a body hit and a puddle under the dead - taken out, user 2026-12-30: "blood goes completely"
 - [done] Health by difficulty in AK-47 hits from full: Easy 37, Normal 14, Hardcore 3, Infamous 1, from the game's own health and a gun hit on the player scaled, 0.2 on Easy, 0.44 on Normal, whole on Hardcore, 2.5 times on Infamous; falls, fire, explosions and a mission's scripted blows as in the game - Normal retuned from Nexus feedback, user 2026-12-17: "37 14 3 1"; Hardcore range-checked; Easy fc2drive-checked 2026-12-02, an AK-47 hit took 70 and a script's level-15 pierce the game's 82; user 2026-12-02: "keep the health pools the original and the damage difficulty curve different, so that less part of the mod conflicts with the base game logic"
 - [scrapped] Damage options in the Mod Configuration menu (sliders, switches, profiles), asked for on Nexus - user 2026-12-17: "we dont have a difficult setting for damage. easy-normal-hc-inf thats all we have"
-- [scrapped] Sniper rifles dropping a soldier in fewer torso hits, asked for on Nexus - user 2026-12-17: "only a leg shot or a headshot really makes them stop"
-- [scrapped] A rifle body hit throwing a little blood, so a hit shows (Nexus: the player's shots "disappear"; no code turns a still, scoped shot aside, a body hit only shows no blood) - user 2026-12-17: the blood stays, the players are told the hits land
 - [scrapped] Soldiers' aim lowered, asked for on Nexus - user 2026-12-17: "leave it as is"
 - [scrapped] Fewer syringes on Normal, a player's request after 0.2.0 - user 2026-12-17: the game's caps stay, the mod changes only damage
 - [scrapped] Hardcore at Normal's damage, a player's request after 0.2.0 - user 2026-12-17: Hardcore keeps the 3rd hit
@@ -62,8 +60,9 @@ Stage: active
 - [postponed] No refill on Infamous as data: the Infamous DifficultyLevel in PlayerSickness/Health points RegenRate at a new one-knot curve of 0, in place of the UpdateHealth hook - cheaper-route sweep 2026-12-09, likely; after 0.2.0, user 2026-12-17
 - [on hold] How enemies differ (item C): skill by role, guard posts below patrols below bodyguards - "don't implement, just discuss"
 - [on hold] Blood drips from a wounded player - paused by the user
-- [new] All of the mod's blood taken out, the game's own back: the mist by muzzle energy, the spatter behind a hit and the puddle under the dead - user 2026-12-30: "blood goes completely"; to be built with the damage change
-- [new] Body damage by gun refined: today the full-power rifles need the AK-47's four body hits, three leaving a soldier 4 health short of going down, the .50 BMG needs two, and a shotgun two shells with every pellet on the body - players 2026-12-09 to 12-25; in talk with the user since 2026-12-30, whose rule for it is two parameters, how special a gun is (rarity, price, ammo count) and realism, with balance winning where they disagree; the game fires 7 pellets a shell where the mod counted on 9. Agreed 2026-12-30: the balance reaches only the player's hits on soldiers, an enemy's gun on the player stays the real round's; body hits to drop a soldier become Eagle .50 3, FAL 3, PKM 3, AR-16 4, M249 carried and mounted 4, M1903 2, Dragunov 2, AS50 1, with the G3-KA4, AK-47, mounted M2, pistols and SMGs as they are. The Homeland 37, SPAS-12 and USAS-12 need 10 pellets on the body, where the user's rule is that one shell to the chest never kills; plan written, waiting for the user's word to build
+- [done] All of the mod's blood taken out, the game's own back: the mist by muzzle energy, the spatter behind a hit and the puddle under the dead, with the impact records, decals and particle effects the layer shipped for them - user 2026-12-30: "blood goes completely"; a body hit shows blood again, which the players whose rifle hits showed none asked for
+- [done] The player's hits by gun: how special a gun is (rarity, price, ammo count) weighed against its real round, balance winning (the user's rule, 2026-12-30). Body hits that drop a soldier: Eagle .50 3, FAL 3, PKM 3, AR-16 4, M249 carried and mounted 4, M1903 2, Dragunov 2; the G3-KA4 and AK-47 stay at 4, the mounted M2 at 2, pistols and SMGs at 7 to 11, and the AS50 at 1, which the game's own torso severity for it already gave; the Homeland 37, SPAS-12 and USAS-12 need 10 pellets of the 7 a shell fires, the DLC shotguns 11, so one shell to the chest never kills. Only the player's hits on soldiers, civilians and buddies; an enemy's gun on the player and soldiers on each other keep the real round's (user 2026-12-30, "1. a"). Players' reports 2026-12-09 to 12-25; reverses the 2026-12-17 scrap of fewer torso hits for sniper rifles - fc2drive on the range, GOG, 2026-12-30: all 19 hand guns at their counts, a shotgun's first shell never dropping him at 2, 5 and 10 m, a rifleman's hit on the player still 349
+- [new] With Realism Plus or its Redux: the gun copies its patch override library adds (the bought FAL, Dragunov, MP5, SPAS-12 and Desert Eagle among them) carry none of this mod's entity data, so they hit by the round alone and give Aiming Overhaul no cartridge - read from its files 2026-12-30, not tried
 - [postponed] Talking guards' sight (perception phase 2) - user: don't touch social posts
 - [scrapped] Shots through thin cover: huts, doors, fences and awnings re-tagged thin - user 2026-12-02: "the drop and the wallbang is scrapped"
 - [scrapped] Bullet drop on the player's shots - user 2026-12-02: "the drop and the wallbang is scrapped"
@@ -86,6 +85,12 @@ Stage: active
 
 ## To validate
 
+- range a rifleman at 10 m, any rifle: the game's own blood on a hit, and no dark mist, spatter behind him or puddle under the dead - fc2drive pictures only
+- range a rifleman, the FAL, Dragunov and a shotgun: 3 body hits, 2 body hits, and never one shell to the chest - fc2drive only, from the hit log
+- steps man a mounted M249 on a truck or post and shoot a soldier in the body: 4 hits drop him - by code only
+- steps the DLC's sawed-off or silenced shotgun on a soldier: two shells up close, never one - by code only
+- steps a play session with Aiming Overhaul, Sound Overhaul and Outpost Overhaul beside it: the counts hold and bin\fcse.log has no "damage dealt" line - nothing
+- steps one run on Steam: 3 FAL body hits drop a soldier - nothing; only GOG was run
 
 ## Approvals
 
@@ -100,8 +105,8 @@ Stage: active
 
 ## Checks
 
-- simplify: ed2e5fbe 2026-12-17 - since b2f315c7, the health retune
-- reach: 43eec16e 2026-12-17 - since combat-overhaul-0.1.0 (by hand: the Normal retune ed2e5fbe waived by the user)
+- simplify: 018a5a45 2026-12-31 - since combat-overhaul-0.2.0
+- reach: 018a5a45 2026-12-31 - since combat-overhaul-0.2.0
 
 ## Release order
 
@@ -115,7 +120,7 @@ Stage: active
 ## Collisions
 
 - flashlight: fixed by moving the guards' sight of the light into this mod - Flashlight no longer hooks CSensorySystem::AdjustFOV, this mod reads its beam on flashlight.beam
-- aiming-overhaul: merged by JackAll, no shared field - both edit the guns' entity-library archetypes and particle libraries
+- aiming-overhaul: merged by JackAll, no shared field - both edit the guns' entity-library archetypes
 - sound-overhaul: merged by JackAll, no shared field - both edit the guns' entity-library archetypes
 - UFCP: merged by JackAll, no shared field - both ship gamemodesconfig.xml's DefaultCountersService; this mod changes the hit locations, UFCP the Infamous bleed-out curve
 - weapon-customization: merged by JackAll, no shared field - both edit the guns' entity-library archetypes; Weapon Customization only adds model parts to their graphic component and baked descriptor

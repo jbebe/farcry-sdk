@@ -69,11 +69,10 @@ An emitter sets its texture, its particle count (`NbInitPart` at once, then `Emi
 `EmitDuration`) and its aim (`RotOffset` and the `EmitDir…` cone) as attributes. Each `Init…KF` child
 is a starting value with a random `VariantKF` spread, and each `Part…KF` child a curve of knots over a
 particle's life, 0 to 1. The colour a particle shows is `InitColorKF` times `PartColorKF`
-**(inferred)**: the bullet blood's smoke puff, `(0.33, 0.18, 0.18)` times `(0.58, 0, 0)`, draws as a
+**(inferred)**: a smoke puff coloured `(0.33, 0.18, 0.18)` times `(0.58, 0, 0)` draws as a
 near-black red. `jackall-cli rml decode` and `rml encode` round-trip the shipped libraries byte for
 byte, and JackAll merges a library system by system, so a mod ships only the systems it changes or
-adds, as fragments numbered by their resource id; Combat Overhaul's `data\particles.py` writes
-its bullet blood that way.
+adds, as fragments numbered by their resource id.
 
 Both paths bottom out in `CResourceManager::LoadDep(IFile*, bool isPrimary)` (`0x09c07f50`) →
 **`CResourceDataBase::LoadBinaryFile(IFile*, bool isPrimary)`** (`0x09c594c0`), the actual binary

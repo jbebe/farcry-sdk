@@ -201,6 +201,9 @@
             <object type="Cartridge.MuzzleEnergy">
               <value name="Float" type="Float">3528.9</value>
             </object>
+            <object type="CombatOverhaul.PlayerDamage">
+              <value name="Float" type="Float">1.5819</value>
+            </object>
           </object>
         </object>
       </object>

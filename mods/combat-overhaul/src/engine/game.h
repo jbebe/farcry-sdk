@@ -20,11 +20,7 @@ void* ProxyEntity(const void* proxy);
 // The entity a component such as a CPawn or a counters component belongs to, or null.
 void* EntityOf(void* component);
 
-// The entity that owns a physics body, or null.
-void* OwnerOf(uint8_t* body);
-
-// An entity's 64-bit id, and its low half, which names a soldier in the logs; 0 for none.
-uint64_t FullId(const void* entity);
+// The low half of an entity's 64-bit id, which names a soldier in the logs; 0 for none.
 uint32_t Id(const void* entity);
 
 // An entity's world position and the way it faces, and the distance between two positions.

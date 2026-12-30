@@ -3,6 +3,22 @@
 Notable changes to Combat Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Changed
+- **Your guns hit by what they are worth.** A gun that is rare, dear or short of ammunition drops a
+  soldier in fewer body hits than its round alone would: three from a Desert Eagle, FAL or PKM where
+  it took four, four from an M16 or M249 where it took five, and two from an M1903 or Dragunov where
+  it took four. The AK-47 and G3-KA4 keep four, the AS50 one, the mounted .50 two, the pistols and
+  SMGs seven to ten. What a soldier's gun does to you has not changed.
+- **Shotguns drop a soldier in two shells up close.** He needs ten pellets on the body where he
+  needed eleven, and a shell fires seven, so one shell to the chest still never drops him.
+
+### Removed
+- **The mod's blood.** The mist by the round, the spatter behind a hit and the puddle under the dead
+  are gone, and the game's own blood is back. The mod no longer ships bullet impacts, decals or
+  particle effects, so a mod that changes those works beside it.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added

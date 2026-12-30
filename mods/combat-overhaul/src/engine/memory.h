@@ -66,9 +66,6 @@ bool ForgetOnUnload() {
     return Hook(UnloadWorld, &Detour::Run, &original);
 }
 
-// The engine's free, for memory it handed out.
-inline FCSE::Relocation<void(__cdecl*)(const void* memory)> EngineFree{FCSE::Uplay(0x00228AD0)};
-
 // Points the absolute memory operand `operand` bytes into the code at `site` at `value`, so the
 // instruction reads the plugin's float instead of a constant the game shares. False as Hook is.
 inline bool RedirectOperand(const FCSE::Relocation<uint8_t*>& site, ptrdiff_t operand,

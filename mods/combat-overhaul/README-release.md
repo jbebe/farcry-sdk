@@ -4,16 +4,14 @@ Realistic damage and enemy shooting for Far Cry 2. A bullet that connects is ser
 a mercenary, and whether it connects depends on range, movement, how well the shooter sees you,
 recoil and the time he needs to settle his aim. Hard, but every death has a reason you can read.
 
-- **Real rounds.** Every gun hits as hard as its real cartridge, whoever fires it: four AK-47 hits to
-  the body kill a soldier, or six to an arm, two to a leg put him down, and a head hit from anything kills. A soldier's gun hurts
-  you as much as yours hurts him, and no gun gains damage up close.
-- **Blood as the round would show it.** On you as on a soldier, a pistol or SMG round throws no
-  blood, a rifle round, a shotgun pellet or a Desert Eagle round only on a head hit, and only the
-  .50 BMG on any hit. What it throws is a small dark red mist with a few droplets where the round
-  goes in, in place of the game's blob.
-- **Blood behind and below.** A rifle, shotgun or Desert Eagle round that hits a body spatters the
-  ground, wall or car up to 3 m behind it, and a soldier killed by a head shot or three bullets leaves
-  a puddle of blood where he dies.
+- **Real rounds.** Every gun hits as hard as its real cartridge: four AK-47 hits to the body kill a
+  soldier, or six to an arm, two to a leg put him down, and a head hit from anything kills. A
+  soldier's gun hurts you by its real round too, and no gun gains damage up close.
+- **Your guns by what they are worth.** A gun that is rare, dear or short of ammunition drops a
+  soldier in fewer body hits than its round alone would: three from a Desert Eagle, FAL or PKM, four
+  from an AK-47, G3-KA4, M16 or M249, two from an M1903 or Dragunov, one from an AS50. A shotgun
+  needs ten pellets and a shell fires seven, so one shell to the chest never drops him and two up
+  close do.
 - **Difficulty is how much you can take.** From full health the 37th AK-47 hit kills you on Easy, as
   in the game, the 14th on Normal, the 3rd on Hardcore and the 1st on Infamous, wherever it lands.
   Your health is the game's on every setting and only a gun hit is scaled, so falls, fire,
@@ -80,7 +78,7 @@ buddies, play as the game ships them.
 
 - **FCSE 1.5.0 or later**, on Far Cry 2 1.03 (Steam or GOG).
 - **JackAll 1.8.0 or the Vortex extension 0.7.0, or later**, to install it. Older versions install
-  the plugin but leave the soldiers' brain, the hit locations and the blood as they were, without saying so.
+  the plugin but leave the soldiers' brain and the hit locations as they were, without saying so.
 
 ## Installing
 
@@ -102,8 +100,5 @@ jackall-cli mod restore --game "C:\Games\Far Cry 2"
 - **Mods that change the soldiers' brain** merge with it plan by plan, and a mod that replaces the
   brain whole still works: these changes go on top of it.
 - **Mods that change weapon damage or health** change the numbers this mod multiplies.
-- **Mods that change bullet impacts, blood, decals or particle effects** replace this mod's whole
-  `materialimpacts.xml`, `decal.xml` or world particle libraries, or it replaces theirs: whichever is
-  installed last wins. Legacy mods that make decals last longer change `decal.xml`.
 - **Flashlight 1.3.1 or later:** soldiers see your light as Flashlight's own rules have them, from up
   to 60 m in the dark and all around inside the beam. An older Flashlight's light goes unseen.

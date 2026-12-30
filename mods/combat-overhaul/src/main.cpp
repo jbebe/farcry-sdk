@@ -2,6 +2,7 @@
 #include "fcse_api.h"
 
 void InstallDamageTaken();
+void InstallDamageDealt();
 void InstallHitModel();
 void InstallFireDiscipline();
 void InstallRangeFalloff();
@@ -17,8 +18,6 @@ void InstallFlashlight();
 void InstallGoingDown();
 void InstallHealing();
 void InstallBrainTrace();
-void InstallBloodSpatter();
-void InstallBloodPuddle();
 
 extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     if (api->apiVersion != FCSE_API_VERSION || !FCSE::Bind(api)) {
@@ -26,6 +25,7 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     }
 
     InstallDamageTaken();
+    InstallDamageDealt();
     InstallHitModel();
     InstallFireDiscipline();
     InstallRangeFalloff();
@@ -41,7 +41,5 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     InstallGoingDown();
     InstallHealing();
     InstallBrainTrace();
-    InstallBloodSpatter();
-    InstallBloodPuddle();
     return true;
 }

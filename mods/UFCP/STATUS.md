@@ -25,6 +25,7 @@ Stage: active
 - [done] Machete swing: the hand holds the handle through a swing as at rest - the swing's start keeps the machete in the arms' near depth range, which the game took it out of; the weapon field of view's own swing hold removed, made redundant - unreleased; user 2026-11-27: "it works!"
 - [done] Critical healing on Infamous: the single-player HealthDegenerationLevels name InfamousDegenerationRate in place of the missing InfamousHealTime, so the last bar bleeds out and the healing animations play - a gamemodesconfig.xml fragment in the layer; asked for on Nexus - unreleased; user 2026-11-28: "let's call it validated now", not run in game
 - [new] Mouse speed cap as data: maxOutput raised or dropped on the six MouseFilter lines of inputactionmapcommon.xml, in place of the mouse-filter hook - cheaper-route sweep 2026-12-09, load path verified in code
+- [new] A mounted gun's hits take the hit severity of the gun the player carries, so with an AS50 in hand every body hit from a mounted gun would kill - read from CFCXCountersComponentAI::DamageHealth 2026-12-30, not seen in game
 - [scrapped] The fishing boat's wheel drawn in front of the hands holding it - not a game bug: gone with Map Overhaul's boat changes, user 2026-11-29: "the wheel occlusion is fixed with the map overhaul changes"
 - [scrapped] Ships as a JackAll layer with the monocular's gamepad look speed 0.061 - dropped by the user 2026-11-17; a plain DLL
 - [scrapped] Processor affinity option - removed in 1.3.0; the game's processors are chosen for it
