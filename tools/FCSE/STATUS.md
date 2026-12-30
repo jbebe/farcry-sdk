@@ -34,7 +34,7 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: 0dc78ee7 2026-11-26 - since fcse-1.5.0
+- simplify: 37817ae1 2026-12-30 - since fcse-1.5.1, read by the main session: two exported values, nothing to simplify; before it, 0dc78ee7 2026-11-26 - since fcse-1.5.0
 
 ## Release order
 
