@@ -220,7 +220,6 @@ namespace {
         const uint8_t value = static_cast<uint8_t>(cast);
         if (FCSE::ApiPointer()->Patch(g_castShadows.get() + kCastImmediate, &value, 1)) {
             g_casting = cast;
-            FCSE::Logf("shadows: %s", dark ? "off, no light bright enough to cast any" : "on");
         }
     }
 
