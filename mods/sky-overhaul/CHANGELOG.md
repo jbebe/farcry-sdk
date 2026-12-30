@@ -3,7 +3,7 @@
 Notable changes to Sky Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.7.1] - 2026-12-30
 
 ### Removed
 - **The night grade's moving grain.** The grain it laid over the dark parts of the view, which
