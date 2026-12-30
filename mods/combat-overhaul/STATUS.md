@@ -63,7 +63,7 @@ Stage: active
 - [on hold] How enemies differ (item C): skill by role, guard posts below patrols below bodyguards - "don't implement, just discuss"
 - [on hold] Blood drips from a wounded player - paused by the user
 - [new] All of the mod's blood taken out, the game's own back: the mist by muzzle energy, the spatter behind a hit and the puddle under the dead - user 2026-12-30: "blood goes completely"; to be built with the damage change
-- [new] Body damage by gun refined: today the full-power rifles need the AK-47's four body hits, three leaving a soldier 4 health short of going down, the .50 BMG needs two, and a shotgun two shells with every pellet on the body - players 2026-12-09 to 12-25; in talk with the user since 2026-12-30
+- [new] Body damage by gun refined: today the full-power rifles need the AK-47's four body hits, three leaving a soldier 4 health short of going down, the .50 BMG needs two, and a shotgun two shells with every pellet on the body - players 2026-12-09 to 12-25; in talk with the user since 2026-12-30, whose rule for it is two parameters, how special a gun is (rarity, price, ammo count) and realism, with balance winning where they disagree; the game fires 7 pellets a shell where the mod counted on 9
 - [postponed] Talking guards' sight (perception phase 2) - user: don't touch social posts
 - [scrapped] Shots through thin cover: huts, doors, fences and awnings re-tagged thin - user 2026-12-02: "the drop and the wallbang is scrapped"
 - [scrapped] Bullet drop on the player's shots - user 2026-12-02: "the drop and the wallbang is scrapped"
