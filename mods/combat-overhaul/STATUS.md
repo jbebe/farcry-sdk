@@ -105,8 +105,8 @@ Stage: active
 
 ## Checks
 
-- simplify: 018a5a45 2026-12-31 - since combat-overhaul-0.2.0
-- reach: 018a5a45 2026-12-31 - since combat-overhaul-0.2.0
+- simplify: faee74ac 2026-12-31 - since combat-overhaul-0.2.0
+- reach: faee74ac 2026-12-31 - since combat-overhaul-0.2.0
 
 ## Release order
 
