@@ -54,7 +54,6 @@ Stage: active
 ## To validate
 
 - Tab opens and closes the notebook, and nothing of it is on the screen while it is away - fc2drive only
-- Beside FC2JackalFix V2: Tab opens the notebook and its page sits on the paper - read from its source only: it rewrites the bytes 1.1.2 looked for, which the new search skips; no run was made with it
 
 ## Approvals
 

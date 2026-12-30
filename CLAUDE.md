@@ -40,6 +40,9 @@ simplification rules for every language in this repo live there.
 - **A mod claiming a MOVE value** (a new weapon index or animal species, copied with `move clone` or
   `clone-channel`) takes a free one from `docs/docs/modding/claimed-move-values.md` and adds its row
   in the same commit.
+- **Other authors' mods: only Realism Plus Redux and Scubrah's Patch count.** A clash with them, or
+  with the Redux and Realism+ they are made of, is ours to fix. A clash with any other community mod
+  is skipped: not reproduced, not fixed, not recorded.
 - **Single-player only.** Skip networking and multiplayer code in reverse engineering and tooling
   unless asked. Files JackAll marks unused (`assets/fc2.unused.tsv`, the `tmpla` world) stay unused.
 - **Real work binds a detached worktree, `/worktree`** (`.claude/worktrees/<name>`): when the user
