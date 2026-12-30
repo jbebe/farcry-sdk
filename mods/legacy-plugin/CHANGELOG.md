@@ -2,6 +2,15 @@
 
 Notable changes to Legacy Plugin, loosely following [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.0.3] - 2026-12-30
+
+### Changed
+- **Aim toggle works on the map's monocular.** A tap of aim keeps it up until the next tap.
+
+### Fixed
+- **Sprint toggle no longer loses a tap.** After a run that ended on its own, as when you stopped,
+  aimed, reloaded or slid, the next tap of sprint only ran while the key was down.
+
 ## [1.0.2] - 2026-12-04
 
 ### Changed

@@ -17,12 +17,17 @@ Stage: maintenance
 - [done] No hit indicator - FC2JackalFix
 - [done] HUD fade-out: always hidden, 1-60 s or always shown - FC2JackalFix
 - [done] Skip tutorial pop-ups, or pop-ups and hints - FC2JackalFix
-- [done] Aim toggle - FC2JackalFix
-- [done] Sprint toggle - FC2JackalFix
+- [done] Aim toggle - FC2JackalFix; the map's monocular too, which the source mod leaves out - a player 2026-10-30: "Monocular doesn't seem to be affected by toggle aim"; under fc2drive a tap keeps the zoom until the next tap, a hold lowers on release, and with the option off a tap lowers as in the game; not played by the user
+- [done] Sprint toggle - FC2JackalFix; a tap after a run that ended on its own sprints again - a player 2026-10-30: "it stops sprinting after you press shift"; under fc2drive that tap gave 3.8 m/s before and 6.9 m/s with the fix, and a tap during a run still stops it; not played by the user
 - [done] Sprint turn - FC2JackalFix
 - [done] No rim lighting - FC2JackalFix
 - [done] No sprint and aim blur - FC2JackalFix
 - [new] Skip tutorial hints takes down only the game's own tutorial hints: at that level it hides every floating hint as it appears, Weapon Customization's selector hint too (user 2026-12-15: kept as an item, not now)
+
+## To validate
+
+- Aim toggle on, the map out: a tap of aim keeps the monocular up and a second tap lowers it; the map key does nothing while it is up, as while aim is held - fc2drive only
+- Sprint toggle on: run, stop, walk on and tap sprint: the run starts at that tap - fc2drive only
 
 ## Approvals
 

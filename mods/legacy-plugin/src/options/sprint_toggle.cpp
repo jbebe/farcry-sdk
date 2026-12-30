@@ -3,8 +3,8 @@
 //
 // From FC2JackalFix (MIT, (c) 2026 Joshhhuaaa, TGP482) source/input/inputtoggles.ixx, its sprint
 // half. Three sites, in the player controller: the sprint press and release handlers, the release
-// skipping the bit clear and end of run while latched, and the per-frame drop of actions no longer
-// in the action map, which ends the latch once the run has ended on its own.
+// skipping the bit clear and end of run while latched, and the drop, as the action map changes, of
+// actions no longer in it. A run that ends on its own leaves a latch the next press ignores.
 #include "fcse_api.h"
 
 #include <windows.h>
@@ -38,7 +38,7 @@ namespace {
         FCSE::Pattern("75 18 E8 ?? ?? ?? ?? 80 60 04 BF 8B CE E8 ?? ?? ?? ?? "
                       "5F 5E 83 C4 10 C2 08 00")};
 
-    // AL is whether sprint is bound in this frame's action map.
+    // AL is whether sprint is bound in the new action map.
     FCSE::Relocation<uint8_t*> g_mapDrop{
         FCSE::Pattern("84 C0 75 13 8B 4E 20 E8 ?? ?? ?? ?? 80 60 04 BF 8B CE")};
 
@@ -49,7 +49,7 @@ namespace {
     bool g_pressedWhileLatched = false;
     ULONGLONG g_pressTime = 0;
 
-    // From the controller, ESI at the release and the map drop.
+    // From the controller, ESI at all three sites.
     bool Sprinting(uintptr_t controller) {
         const uintptr_t pawn =
             controller == 0 ? 0 : *reinterpret_cast<uintptr_t*>(controller + kControllerPawn);
@@ -74,10 +74,10 @@ namespace {
             return;
         }
 
-        // A press while latched drops the latch, tap or hold.
+        // A press during a latched run drops the latch, tap or hold.
         g_pressActive = true;
         g_pressTime = GetTickCount64();
-        g_pressedWhileLatched = g_latched;
+        g_pressedWhileLatched = g_latched && Sprinting(ctx->esi);
     }
 
     void ReleaseHandler(FCSE_MidHookContext* ctx) {
@@ -100,7 +100,7 @@ namespace {
         }
     }
 
-    // The run ended on its own; sprinting again takes another tap.
+    // Sprint left the action map, or the run was already over as the map changed.
     void MapDropHandler(FCSE_MidHookContext* ctx) {
         if (g_latched && ((ctx->eax & 0xFF) == 0 || !Sprinting(ctx->esi))) {
             g_latched = false;
