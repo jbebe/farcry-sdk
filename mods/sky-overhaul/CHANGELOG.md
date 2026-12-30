@@ -10,6 +10,10 @@ Notable changes to Sky Overhaul, loosely following
   showed as a shimmer over the whole screen, is gone, with its "Night noise" setting. The drain
   to blue-grey is as it was.
 
+### Changed
+- **A quieter log.** Sky Overhaul no longer writes to `fcse.log` each time the night switches the
+  shadows off or on.
+
 ## [1.7.0] - 2026-11-30
 
 ### Added
