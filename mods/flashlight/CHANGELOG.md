@@ -3,11 +3,11 @@
 Notable changes to Flashlight, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.3.2] - 2026-12-30
 
 ### Changed
 - **L keeps working alongside other mods.** Flashlight finds the game's key handling the way our
-  other mods do, so another mod's hook there cannot stop it.
+  other mods do, so another mod's hook there cannot stop it. Where one did, the light never came on.
 
 ## [1.3.1] - 2026-11-30
 

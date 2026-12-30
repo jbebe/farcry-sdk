@@ -13,6 +13,7 @@ Stage: maintenance
 - [done] Off in vehicles: getting in switches it off with its click - user 2026-11-30: "cars, boats, glider works good"
 - [done] Works in safe houses and briefing rooms
 - [done] No crash when part of the game can't be hooked; what is left out is logged in fcse.log
+- [done] The light's key works behind another mod's hook on the game's key handling - a player 2026-12-23: "it doesn't work for me", with the log line of the search that failed; under fc2drive 1.3.1 loaded behind such a hook logs that line and stays dark, and this build lights the gun; not played by the user since the user's check of 2026-12-13
 - [done] Combines with other mods' controls
 - [done] Own sound ids moved out of Sound Overhaul's 0x00FC block into 0x00FA, packed from 0x00FA0000: one prefix per mod - user: "changes in instance 3 are verified"
 - [scrapped] In Third Person's view, the light at the player's forehead instead of at the camera behind them, which lights the player's back - user 2026-11-30: "Scrap it. We don't care about third person view that much."
@@ -33,8 +34,8 @@ Stage: maintenance
 
 ## Checks
 
-- simplify: 7de94f6b 2026-11-30 - since flashlight-1.3.0; the HUD removal complete, the quickload test clean; the mounted-gun fragment counted as done by the user
-- reach: 7de94f6b 2026-11-30 - since 82aa8fbb
+- simplify: d21b9d3c 2026-12-30 - since flashlight-1.3.1, read by the main session: the signal dispatcher and the scene light through the shared bindings, each taking code out; nothing to simplify; before it, 7de94f6b 2026-11-30 - since flashlight-1.3.0; the HUD removal complete, the quickload test clean; the mounted-gun fragment counted as done by the user
+- reach: d21b9d3c 2026-12-30 - since flashlight-1.3.1 the shared dispatcher lookup and light binding, read by the main session: the same hook and the same light calls from one place, the dispatcher's search now past another mod's hook; the quickload test and a night run pass; played by the user with Wristwatch and Inventory Overhaul 2026-12-13; before it, 7de94f6b 2026-11-30 - since 82aa8fbb
 
 ## Release order
 
