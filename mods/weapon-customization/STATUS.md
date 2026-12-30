@@ -29,15 +29,12 @@ Stage: active
 - [done] The M1903's can slimmer, 32 mm across as the Maxim silencer made for the Springfield, seated over the bare muzzle ahead of the front sight, the blade's tip 11 mm clear above it (user 2026-12-18: the can hid the front sight) - seen in the selector and down the irons (fc2drive) - works 2026-12-20
 
 ## To validate
-- Scope in the glass off in Aiming Overhaul: the AR-16's scope on the FN FAL still shows in its glass, the gun in view (Nexus report 2026-12-28: invisible); seen on the test range 2026-12-30 - not played
-- DirectX 10: key 3 offers no holo and no AR-16 scope on another gun, and a gun that wore one is on the sight it came with (Nexus reports 2026-12-24 to 28: black scopes, no dots); reproduced with 1.2.0 and seen fixed on the test range 2026-12-30, on the FN FAL and the gold AK-47 - not played
-- The gold AK-47's holo dot (Nexus reports 2026-12-23 and 26: missing): shown, as on the plain AK-47; seen on the test range 2026-12-30 - not played
 - Selector in a passenger seat: wherever you ride with your own gun in hand (a buddy driving) and a part bought: hold reload to open the selector, then leave the seat, and again change seats: each closes it - not played
 - Third Person's outside view: AK-47 with the suppressor, laser and holo fitted (DevTools `buy soviet suppressor` and the like): the parts show on the gun in your hands, seen from outside - not played
 
 ## Approvals
 
-- played: 0e5010bb 2026-12-21 - "the feature works": a suppressed gun heard by soldiers as the stock silenced guns, at the test range's guard post; before it, e1e7e08d - "2. a": the dealer's kits, named and priced, the suppressor kits from act 2; before it, e0c87bb0 - "now it works. and the scope acquiration too", "buying it and putting it on it also works": the per-gun setup, the armory's bare guns, a dropped gun kept bare, found guns scoped, the scopes bought and fitted; the reach's two other card lines (the passenger seat, Third Person's outside view) left unplayed by the user's 3b and kept under To validate; before it, "everything is validated and works now both in WC and AO" at 695451f0, given at 1ccce20f
+- played: 7b9ed665 2026-12-30 - "alright its all validated": the players' reports of 2026-12-23 to 28: the gold AK-47's holo dot and laser, the AR-16's scope on the FN FAL with Scope in the glass off, no holo or borrowed scope offered on DirectX 10; before it, 0e5010bb 2026-12-21 - "the feature works": a suppressed gun heard by soldiers as the stock silenced guns, at the test range's guard post; before it, e1e7e08d - "2. a": the dealer's kits, named and priced, the suppressor kits from act 2; before it, e0c87bb0 - "now it works. and the scope acquiration too", "buying it and putting it on it also works": the per-gun setup, the armory's bare guns, a dropped gun kept bare, found guns scoped, the scopes bought and fitted; the reach's two other card lines (the passenger seat, Third Person's outside view) left unplayed by the user's 3b and kept under To validate; before it, "everything is validated and works now both in WC and AO" at 695451f0, given at 1ccce20f
 - page text: 1327c13b 2026-12-21 - "yup": the suppressor's hearing on the page and in README-release; before it, e1e7e08d - "1. a": the page with the dealer's kits and their prices
 
 ## Checks
