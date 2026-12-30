@@ -7,12 +7,6 @@
 
 namespace Flashlight {
 
-// Where the rel32 `call` instruction at `call` goes.
-template <typename T>
-T CallTarget(const uint8_t* call) {
-    return reinterpret_cast<T>(call + 5 + *reinterpret_cast<const int32_t*>(call + 1));
-}
-
 template <typename T>
 T& Field(uint8_t* object, ptrdiff_t offset) {
     return *reinterpret_cast<T*>(object + offset);
