@@ -39,8 +39,8 @@ Stage: active
 
 ## Checks
 
-- simplify: 8a4fdabb 2026-11-30 - since third-person-1.0.1; one long line wrapped, the rest already minimal
-- reach: 7c0425a8 2026-11-30 - since 82aa8fbb
+- simplify: d178d8e4 2026-12-30 - since third-person-1.0.3, read by the main session: the signal dispatcher through the shared binding, and four lines that take the near depth range off again after a view change in a seat, on the state-group lookup the mod already has; nothing to simplify; before it, 8a4fdabb 2026-11-30 - since third-person-1.0.1; one long line wrapped, the rest already minimal
+- reach: d178d8e4 2026-12-30 - since third-person-1.0.3 the near depth range in a seat: the driver's seat seen fixed under fc2drive, entered in first person and from the outside view, the body and gun in front again once out; the gunner's seat is in the same state group and the passenger's is not, by the game's state machine; left: a ladder and a holstered swim take the range off by other calls, where a view change would bring it back the same way, not looked at in game; one situation added to the catalog; before it, 7c0425a8 2026-11-30 - since 82aa8fbb
 
 ## Release order
 
