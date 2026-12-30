@@ -38,6 +38,17 @@ namespace {
     FCSE::Relocation<BelongsFn> g_belongs{FCSE::Uplay(0x0029DBA0)};
     // The syringe and the critical heals.
     constexpr uint32_t kHealingGroup = FCSE::Crc32("::Healing/Healing/HealingGroup");
+    // Idle and reloading; whatever may come up to the sights, firing among it; and a switch of guns.
+    constexpr uint32_t kGunGroups[] = {
+        FCSE::Crc32("::Interactions/InteractionsIdleGroup"),
+        FCSE::Crc32("::Pawn Weapons/Weapon Mechanics/States/AllowIronSight"),
+        FCSE::Crc32("::Pawn Weapons/Weapon Mechanics/States/SwitchingWeapon"),
+    };
+
+    // The pawn's state driver, where its groups can be asked, or null.
+    uint8_t* Driver(uint8_t* pawn) {
+        return g_belongs ? Field<StateDriverFn*>(pawn, 0)[kStateDriverSlot](pawn) : nullptr;
+    }
 
     // The pawn's entity, or null.
     uint8_t* Entity(uint8_t* pawn) {
@@ -79,8 +90,15 @@ bool AimingOverhaul::Pawn::GadgetOut(uint8_t* pawn) {
 }
 
 bool AimingOverhaul::Pawn::Healing(uint8_t* pawn) {
-    uint8_t* driver = Field<StateDriverFn*>(pawn, 0)[kStateDriverSlot](pawn);
-    return g_belongs && driver != nullptr && g_belongs(driver, nullptr, &kHealingGroup);
+    uint8_t* driver = Driver(pawn);
+    return driver != nullptr && g_belongs(driver, nullptr, &kHealingGroup);
+}
+
+bool AimingOverhaul::Pawn::HandlingGun(uint8_t* pawn) {
+    uint8_t* driver = Driver(pawn);
+    return driver == nullptr || std::ranges::any_of(kGunGroups, [driver](const uint32_t& group) {
+        return g_belongs(driver, nullptr, &group);
+    });
 }
 
 bool AimingOverhaul::Pawn::Position(uint8_t* pawn, float out[3]) {

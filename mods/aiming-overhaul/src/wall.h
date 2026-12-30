@@ -6,8 +6,9 @@
 
 namespace AimingOverhaul::Wall {
 
-// Once a frame, from the eye, null while it is not known yet, and the view's direction.
-void Update(float seconds, const float eye[3], const float forward[3]);
+// Once a frame, from the eye, null while it is not known yet, and the view's direction. With the hands
+// not at the gun, as through a door, the gun comes up from a wall without the wait and stays up.
+void Update(float seconds, const float eye[3], const float forward[3], bool atGun);
 
 // The gun free at once, as with no gun of the player's own in the hands.
 void Drop();

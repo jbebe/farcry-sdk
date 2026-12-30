@@ -46,6 +46,10 @@ bool GadgetOut(uint8_t* pawn);
 // Whether the pawn is healing, with a syringe or a critical heal.
 bool Healing(uint8_t* pawn);
 
+// Whether the pawn's hands are at the gun: idle with it, reloading, firing or switching it, and not at
+// a door, a computer or another of the game's own animations.
+bool HandlingGun(uint8_t* pawn);
+
 // Where the pawn stands in the world, or false where it has no entity.
 bool Position(uint8_t* pawn, float out[3]);
 

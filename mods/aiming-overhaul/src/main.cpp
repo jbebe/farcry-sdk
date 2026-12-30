@@ -314,7 +314,7 @@ namespace {
         if (gunCarried) {
             float forward[3];
             Aim::Forward(forward);
-            Wall::Update(seconds, Aim::Eye(), forward);
+            Wall::Update(seconds, Aim::Eye(), forward, Pawn::HandlingGun(pawn));
             Ready::Update(seconds, sprinting, Weight::Kilograms());
             Inspect::Update(seconds, true);
             Inertia::Update(seconds, (std::max)(Aim::Settled(), Aim::Scoped()));

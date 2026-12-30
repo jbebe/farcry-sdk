@@ -38,15 +38,18 @@ namespace {
     }
 }
 
-void AimingOverhaul::Wall::Update(float seconds, const float eye[3], const float forward[3]) {
+void AimingOverhaul::Wall::Update(float seconds, const float eye[3], const float forward[3], bool atGun) {
     if (eye == nullptr) {
         Drop();
         return;
     }
     float target = 0.0f;
-    if (g_enabled) {
+    if (g_enabled && atGun) {
         const float room = Ray::Cast(eye, forward, kReach);
         target = std::clamp((kReach - room) / kSwingRoom, 0.0f, 1.0f);
+    }
+    if (!atGun) {
+        g_clear = kClearHold;
     }
     if (target >= g_swing) {
         g_swing = Approach(g_swing, target, seconds / kSwingTime);

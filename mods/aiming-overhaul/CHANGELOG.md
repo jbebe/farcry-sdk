@@ -3,6 +3,13 @@
 Notable changes to Aiming Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.6.2] - 2026-12-30
+
+### Fixed
+- **Your hands stay in view at doors and computers.** With Gun near walls on, opening a door or
+  sitting down at an arms dealer's computer swung your hands out of sight, as the door or the desk
+  counted as a wall in front of the gun.
+
 ## [1.6.1] - 2026-12-30
 
 ### Fixed
