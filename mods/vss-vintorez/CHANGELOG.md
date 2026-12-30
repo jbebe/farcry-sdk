@@ -3,7 +3,7 @@
 Notable changes to the VSS Vintorez, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.1.3] - 2026-12-30
 
 ### Changed
 - **The PSO shows its zoomed view in its own glass with Aiming Overhaul.** The scope data gives
