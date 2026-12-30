@@ -20,6 +20,7 @@ Stage: active
 - [done] Map, phone and notebook hidden from the belt in third person - per-frame poll "all works!"; its one-shot rewrite not seen
 - [done] Chase camera behind the car at the wheel, orbited by the mouse - moved from Vehicle Overhaul (db5067a), there "works perfectly"
 - [done] The driver's whole body at the wheel, the quad's steering centred - moved from Vehicle Overhaul, there "it works!"
+- [done] Back in first person at the wheel or on a mounted gun, the car hides the legs as it did before the switch - a player 2026-11-16: "the character's legs will be above the steering wheel"; seen under fc2drive in a Datsun after V twice, and gone with the fix, also when getting in from the outside view, with the hands and gun drawn as before once out of the car; the mounted gun's seat by code only; not played by the user
 - [done] The camera on foot pulled in where the ground, a wall or a rock comes between, eased back out (boom)
 - [done] No camera collision behind the car, so small leaves stop pulling the view into it, only the terrain floor - #39, user 2026-11-12: "it works!"
 - [scrapped] A recognisable full-body or sun-cast shadow - user: "something blurry, something unrecognizable and easy to render"
@@ -28,7 +29,8 @@ Stage: active
 
 ## To validate
 
-- V switches the third-person view on foot and at the wheel
+- V switches the third-person view on foot and at the wheel - under fc2drive both switch
+- At the wheel: V out and back, then look down: the wheel covers your knees and feet; the same on a mounted gun - the car under fc2drive, the gun not run
 
 ## Approvals
 

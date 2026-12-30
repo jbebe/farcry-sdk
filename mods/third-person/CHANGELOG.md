@@ -3,7 +3,11 @@
 Notable changes to Third Person, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.0.4] - 2026-12-30
+
+### Fixed
+- **No legs over the steering wheel.** Going back to first person at the wheel or on a mounted gun
+  drew your legs in front of the car until you got out.
 
 ### Changed
 - **V keeps working alongside other mods.** Third Person finds the game's key handling the way our

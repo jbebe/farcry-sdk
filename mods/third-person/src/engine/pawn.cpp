@@ -27,6 +27,12 @@ namespace {
         "53 8B 5C 24 08 55 56 57 53 8B F9 E8 ?? ?? ?? ?? 8B 77 08 8B 6E 0C 83 46 08 01 8B CD E8 ?? ?? ?? ?? "
         "83 3D ?? ?? ?? ?? 00 75 07 33 C9 E8 ?? ?? ?? ?? 68 ?? ?? ?? ?? 8B CD E8")};
 
+    // Puts the body and the weapon in or out of the near depth range, __thiscall on the pawn, RET 4.
+    using SetNearDepthFn = void(__fastcall*)(uint8_t* pawn, void* unused, bool nearDepth);
+    FCSE::Relocation<SetNearDepthFn> g_setNearDepth{FCSE::Uplay(0x000810B0)};
+    // The seats whose states keep the player in the world's depth, so the car hides his legs.
+    constexpr uint32_t kSeatedGroup = FCSE::Crc32("::Vehicles/Vehicles/VehicleNoNearZ");
+
     // CInventoryViewPawn::GetGadgetFromCategory(&category) and GetEquippedGadget, __thiscall on the
     // view, which is in the pawn's data.
     using GadgetFn = uint8_t*(__fastcall*)(uint8_t* view, void* unused, const uint32_t* category);
@@ -125,4 +131,8 @@ void ThirdPerson::Pawn::SetFirstPerson(uint8_t* pawn, bool firstPerson) {
     SetFirstPersonBit(Field<uint8_t>(Data(pawn), kDesiredFlags), firstPerson);
     SetFirstPersonBit(Field<uint8_t>(Data(pawn), kEffectiveFlags), firstPerson);
     g_viewModeChanged(pawn, nullptr, firstPerson);
+    // The change to first person brings the near range back, which a seat had taken away.
+    if (firstPerson && g_setNearDepth && InGroup(StateDriver(pawn), kSeatedGroup)) {
+        g_setNearDepth(pawn, nullptr, false);
+    }
 }

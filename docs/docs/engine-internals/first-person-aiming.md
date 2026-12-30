@@ -301,6 +301,13 @@ model. Its `vt+0x98` (`SetRenderInNearZ`) does both. The view mode's last step (
 it, and so does `0x100810D0`, which `LaunchProjectile` and other weapon code call. So in first
 person the avatar is drawn in front of the world, walls and ground included.
 
+A seat takes the player out of that range: `vehicles.gosm`'s group `VehicleNoNearZ` (the driver and
+gunner states, not the passenger) calls `CPawn`'s near depth setter (`0x100810B0`, `__thiscall` on the
+pawn with a bool, `RET 4`) with false as it is entered and true as it is left. `ViewModeChanged(true)`
+puts the range back on a seated player, and the group, already entered, does not take it off again
+(RE-verified, Steam 1.03), so the legs are drawn over the wheel until the player gets out (seen in
+game, GOG v1.03).
+
 A melee swing takes the weapon out of the near range for its length, so the blade sinks into what it
 hits. `CWeaponFireMeleeStrategy::StartUse` (`0x10154DD0`, server `0x08F70000`) calls
 `CEquipmentBase::SetRenderInNearZ` (`0x10156C20`, server `0x09020B10`) with false, and `StopUse`

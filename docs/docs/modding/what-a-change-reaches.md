@@ -325,6 +325,11 @@ reason is known, the linked page has it.
 - **NPC-driven cars** play their engine from road speed over pretend gears, not from a real engine.
 - **In the car is not at the wheel**: a passenger or turret seat runs the car with someone else, or
   nobody, driving.
+- **A seat holds the body out of the near depth range.** The driver's and the gunner's states take
+  the player's body and gun out of the range that draws them in front of the world, once, as the
+  state group is entered. A mod that changes the view mode while seated brings the range back, and the
+  legs are drawn over the wheel until the player gets out (seen in game). See
+  [first-person aiming](../engine-internals/first-person-aiming.md).
 - **A seated pawn has no velocity of its own**: carried by a car, the player's pawn reports none, so a
   speed read off the pawn sees a moving car standing still.
 - **Every model differs**: wheel radius, mass, redline and the order of the wheels in the model. A
