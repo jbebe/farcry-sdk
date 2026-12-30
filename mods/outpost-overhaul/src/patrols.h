@@ -12,8 +12,12 @@ namespace OutpostOverhaul::Patrols {
 // How far apart the walkers stand, in metres.
 inline constexpr float kSpacing = 1.5f;
 
+// A patrol's soldiers, in turn: of the faction the game puts the guard posts and the convoys in.
+inline constexpr std::array kSoldiers = {"enemy_archetypes.Blue_Faction.Assault_Caucasian",
+                                         "enemy_archetypes.Blue_Faction.Assault_Nubian"};
+
 struct Walk {
-    // How many soldiers, each of the ghost's passenger archetypes in turn, wrapping.
+    // How many soldiers, each of kSoldiers in turn, wrapping.
     int soldiers;
     // The patrol's path.
     uint64_t path;
@@ -33,6 +37,13 @@ std::string PointOf(uint64_t path);
 
 void SetFootShare(int percent);
 void SetCivilianShare(int percent);
+
+// Whether a ghost is a patrol's, not a convoy's or a mission's.
+bool IsPatrol(uint64_t ghost);
+
+// The seats of a vehicle's archetype, at most kMostSeats, or 0 for one that is not known.
+inline constexpr int kMostSeats = 4;
+int SeatsIn(const char* vehicle);
 
 // The walk a ghost's patrol takes instead of its car, or nothing when it drives: rolled anew each call.
 std::optional<Walk> OnFoot(uint64_t ghost);

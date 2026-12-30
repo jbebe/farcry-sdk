@@ -18,7 +18,7 @@
 #include <utility>
 
 namespace {
-    // A land patrol ghost's entity id and its path's.
+    // A patrol ghost's entity id and its path's, 0 for a boat's.
     struct FootPath {
         uint64_t ghost;
         uint64_t path;
@@ -96,6 +96,26 @@ namespace {
     // Whether the riders changed since the player's list was written, and are to be read from it: after a load.
     bool g_ridersChanged = false;
     bool g_readRiders = true;
+
+    // The seats of a vehicle by the start of its archetype's name, a longer start before a shorter one.
+    struct Seats {
+        const char* vehicle;
+        int count;
+    };
+    constexpr Seats kSeats[] = {
+        {"vehicle.Land.BigTruck", 2},
+        {"vehicle.Land.Buggy", 1},
+        {"vehicle.Land.Datsun", 2},
+        {"vehicle.Land.DLC_Vehicle1_DLC1.Multi", 1},
+        {"vehicle.Land.DLC_Vehicle1_DLC1", 2},
+        {"vehicle.Land.DLC_Vehicle2_DLC1", 3},
+        {"vehicle.Land.JeepLiberty", 4},
+        {"vehicle.Land.JeepWrangler", 4},
+        {"vehicle.Land.Rover", 3},
+        {"vehicle.Sea.FishingBoat", 2},
+        {"vehicle.Sea.GunBoat", 4},
+        {"vehicle.Sea.SwampBoat", 2},
+    };
 
     int Roll(int low, int high) { return std::uniform_int_distribution<int>(low, high)(g_random); }
 
@@ -222,8 +242,8 @@ namespace {
         return false;
     }
 
-    // The path of the ghost's patrol in the loaded world, or 0.
-    uint64_t PathOf(uint64_t ghost) {
+    // The ghost's row in the loaded world's table, or null when it is no patrol's.
+    const FootPath* RowOf(uint64_t ghost) {
         const char* name = OutpostOverhaul::Game::WorldName();
         for (const World& world : kWorlds) {
             if (name == nullptr || std::strcmp(name, world.name) != 0) {
@@ -231,9 +251,15 @@ namespace {
             }
             const auto it = std::lower_bound(world.paths.begin(), world.paths.end(), ghost,
                                              [](const FootPath& row, uint64_t id) { return row.ghost < id; });
-            return it != world.paths.end() && it->ghost == ghost ? it->path : 0;
+            return it != world.paths.end() && it->ghost == ghost ? &*it : nullptr;
         }
-        return 0;
+        return nullptr;
+    }
+
+    // The path of the ghost's land patrol in the loaded world, or 0.
+    uint64_t PathOf(uint64_t ghost) {
+        const FootPath* row = RowOf(ghost);
+        return row != nullptr ? row->path : 0;
     }
 }
 
@@ -242,6 +268,17 @@ namespace OutpostOverhaul::Patrols {
 void SetFootShare(int percent) { g_footShare = percent; }
 
 void SetCivilianShare(int percent) { g_civilianShare = percent; }
+
+bool IsPatrol(uint64_t ghost) { return RowOf(ghost) != nullptr; }
+
+int SeatsIn(const char* vehicle) {
+    for (const Seats& seats : kSeats) {
+        if (std::strncmp(vehicle, seats.vehicle, std::strlen(seats.vehicle)) == 0) {
+            return seats.count;
+        }
+    }
+    return 0;
+}
 
 std::optional<Walk> OnFoot(uint64_t ghost) {
     const uint64_t path = PathOf(ghost);

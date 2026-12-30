@@ -357,6 +357,11 @@ reason is known, the linked page has it.
 - **Patrols come back as new ones.** A ghost patrol that respawns spawns a new vehicle rather than
   restoring the old one, so state a mod kept on the old one is gone (read from code). See
   [Garrisons and patrols](../engine-internals/ai.md#garrisons-and-patrols).
+- **A patrol's car and crew come from two lists.** Another mod may change the car, the crew or both,
+  and JackAll merges two mods' `Passengers` lists into one, so a crew can outgrow the seats of the car
+  it gets, which crashes the game (seen in game). A mod may also add patrols of its own, which a table
+  of the game's ghost ids misses (seen in data). See
+  [From ghost to crew and back](../engine-internals/ai.md#from-ghost-to-crew-and-back).
 - **A refused patrol asks again every frame.** A ghost patrol the engine, or a mod, does not let out
   asks again on each frame until it is, so whatever answers it runs that often (read from code).
 - **A crew of the other army fights everyone it passes.** A `Red_Faction` soldier is in the army

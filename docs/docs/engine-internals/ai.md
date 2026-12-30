@@ -498,7 +498,11 @@ In `vehiclebrain`, `PatrolPlan/NeedDriver` sets the role priorities with
 `SmartTerrainPatrolPathId` update. A passenger priority of 0 means a pure passenger is not seated; he
 is released and left standing at the spawn point **(inferred)**. With that priority at 1 and every
 `Passengers` slot of the ghost filled, a Wrangler patrol drives with four aboard and a Rover with
-three, one of them on the gun **(seen in game, GOG v1.03)**. Other settings in the brain are
+three, one of them on the gun **(seen in game, GOG v1.03)**. A crew larger than the vehicle's seats crashes
+the game: a Buggy patrol, one seat, given five passengers read a null pointer at `Dunia.dll+0x575BD0`
+within a second of coming out, and with one passenger the same patrols came out 19 times without
+fault **(seen in game, GOG v1.03)**. Two mods' `Passengers` lists merged by JackAll can add up to such
+a crew. Other settings in the brain are
 0/3/0 (`GunnerOnly`), 3/2/1 and 0/0/0, so priority 1 for a passenger is already used elsewhere
 **(seen in data)**. Scubrah's Patch fills the passenger seats another way: it patches the string
 `passengerPriority` to `gunnerPriority` in `Dunia.dll` (GOG `0x10E4DE74`) **(community mod, read
@@ -513,7 +517,9 @@ crew is in another army than a post's guards fights the post as it passes: the c
 rules, a gunner staying on his gun **(seen in game, GOG v1.03)**. A stock crew is in the guards' army
 and drives past. Chasing the player, a car drives through whatever stands between: a jeep of the
 guards' own army ran two of them over (Crush 34 and 38) on its way from the road to the player, who
-stood on the post's far side **(seen in game, GOG v1.03)**.
+stood on the post's far side **(seen in game, GOG v1.03)**. Its own crew is no exception: with the
+driver shot and the others out on the road, one of them took the wheel and drove over another
+(Crush 34) **(seen in game, GOG v1.03)**.
 
 **A crew that is no soldier.** `CreateGhostScenario` copies the vehicle's name and every passenger
 string into the record it queues, and `ExecutePendingGhostRequest` (server `0x08629BC0`) puts what it

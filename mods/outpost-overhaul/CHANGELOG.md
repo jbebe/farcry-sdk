@@ -3,6 +3,14 @@
 Notable changes to Outpost Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.0.1] - 2026-12-30
+
+### Fixed
+- **Crash with Redux and Realism+**: with a mod that changes the patrols' cars or crews, a patrol
+  could come out with more men than its car has seats, which crashed the game, or with both factions
+  in one car. A patrol now carries one soldier per seat of the car it really has, all of the guard
+  posts' faction.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

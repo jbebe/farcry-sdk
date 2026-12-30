@@ -6,6 +6,8 @@
 #include "patrols.h"
 #include "report.h"
 
+#include <algorithm>
+#include <array>
 #include <string>
 #include <vector>
 
@@ -18,7 +20,12 @@ namespace {
         int32_t count;
         uint32_t capacityAndFlags;
     };
-    constexpr uint32_t kTwoSeats = 2u << 6;
+    constexpr int kCapacityShift = 6;
+
+    // A crew of `count` out of `people`, its flags taken from the ghost's own list.
+    Passengers CrewOf(const EngineString* people, int count, const Passengers& own) {
+        return {people, count, static_cast<uint32_t>(count) << kCapacityShift | (own.capacityAndFlags & 1)};
+    }
 
     // CreateGhostScenario: __thiscall with seven stack arguments, RET 0x1C, AL 1 when queued.
     // IsPositionFarEnoughFromPlayer: __thiscall with the position, RET 4. AddAllToGroup: __thiscall
@@ -50,13 +57,13 @@ namespace {
     // ghost, a soldier first, and hands the soldiers to the patrol; on a failed spawn removes what it spawned. False
     // when it failed.
     bool SpawnWalkers(const Patrols::Walk& walk, const uint32_t* layer, const float* position, const void* rotation,
-                      uint64_t ghost, const Passengers* passengers) {
+                      uint64_t ghost) {
         const std::string point = Patrols::PointOf(walk.path);
         std::vector<void*> spawned;
         bool ok = true;
         for (int i = 0; i < walk.soldiers && ok; ++i) {
             const float x = position[0] + (i - (walk.soldiers - 1) / 2.0f) * Patrols::kSpacing;
-            for (const char* name : {passengers->data[i % passengers->count].Text(), point.c_str()}) {
+            for (const char* name : {Patrols::kSoldiers[i % Patrols::kSoldiers.size()], point.c_str()}) {
                 void* holder = Entity::Spawn(name, layer);
                 ok = holder != nullptr;
                 if (!ok) {
@@ -90,6 +97,7 @@ namespace {
         return true;
     }
 
+    // The engine copies the vehicle and the crew out of the call.
     bool __fastcall CreateGhostScenarioDetour(void* system, void* unused, uint32_t path, const float* position,
                                               const void* rotation, const uint64_t* ghost, const EngineString* vehicle,
                                               const Passengers* passengers, bool flag) {
@@ -97,22 +105,32 @@ namespace {
             return false;
         }
         Patrols::ComingOut(*ghost);
-        const std::optional<Patrols::Walk> walk =
-            passengers->count > 0 ? Patrols::OnFoot(*ghost) : std::nullopt;
+        // More men than seats crash the game, and mods that change a patrol's car or crew add up to that.
+        const int seats = Patrols::SeatsIn(vehicle->Text());
+        std::array<EngineString, Patrols::kMostSeats> soldiers;
+        Passengers crew = *passengers;
+        if (seats > 0 && Patrols::IsPatrol(*ghost)) {
+            for (int i = 0; i < seats; ++i) {
+                soldiers[i] = EngineString::Of(Patrols::kSoldiers[i % Patrols::kSoldiers.size()]);
+            }
+            crew = CrewOf(soldiers.data(), seats, *passengers);
+        } else if (seats > 0) {
+            crew.count = std::min(crew.count, seats);
+        }
+        const std::optional<Patrols::Walk> walk = crew.count > 0 ? Patrols::OnFoot(*ghost) : std::nullopt;
         if (!walk) {
             const std::optional<Patrols::CivilianCar> car =
-                passengers->count > 0 ? Patrols::AsCivilians(*ghost) : std::nullopt;
+                crew.count > 0 ? Patrols::AsCivilians(*ghost) : std::nullopt;
             bool queued = false;
             if (!car) {
-                queued = g_originalCreateGhostScenario(system, unused, path, position, rotation, ghost, vehicle,
-                                                       passengers, flag);
+                queued = g_originalCreateGhostScenario(system, unused, path, position, rotation, ghost, vehicle, &crew,
+                                                       flag);
             } else {
-                // The engine copies both out of the call.
                 const EngineString name = EngineString::Of(car->vehicle);
                 const EngineString people[] = {EngineString::Of(car->people[0]), EngineString::Of(car->people[1])};
-                const Passengers crew{people, car->count, kTwoSeats | (passengers->capacityAndFlags & 1)};
-                queued =
-                    g_originalCreateGhostScenario(system, unused, path, position, rotation, ghost, &name, &crew, flag);
+                const Passengers civilians = CrewOf(people, car->count, *passengers);
+                queued = g_originalCreateGhostScenario(system, unused, path, position, rotation, ghost, &name,
+                                                       &civilians, flag);
                 if (queued) {
                     Patrols::OutAsCivilians(*ghost, *car);
                     Report("patrol %llu civilians, %d in %s", *ghost, car->count, car->vehicle);
@@ -120,12 +138,13 @@ namespace {
             }
             if (queued) {
                 Patrols::Queued(*ghost, position);
-                Report("patrol %llu queued at %.0f %.0f", *ghost, position[0], position[1]);
+                Report("patrol %llu queued at %.0f %.0f, %d men for %s", *ghost, position[0], position[1], crew.count,
+                       vehicle->Text());
             }
             return queued;
         }
         if (!g_farEnough(system, nullptr, position) ||
-            !SpawnWalkers(*walk, &path, position, rotation, *ghost, passengers)) {
+            !SpawnWalkers(*walk, &path, position, rotation, *ghost)) {
             return false;
         }
         Report("patrol %llu on foot, %d men at %.0f %.0f", *ghost, walk->soldiers, position[0], position[1]);

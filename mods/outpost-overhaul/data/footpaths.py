@@ -1,9 +1,10 @@
 """Write the layer's foot-patrol point archetypes: one STP_archetypes.Duty.Patrol copy per route a land
-road patrol drives, with that route's path entity baked into its Patrol action, and the plugin's table of them.
+road patrol drives, with that route's path entity baked into its Patrol action, and the plugin's table of every
+patrol and its route.
 
 Each fragment is a Duty.Patrol archetype copied whole out of a decoded entity library under a new name and
 id, its entPathName set to the path's entity id. A route is a land ghost's `entPathToFollow` in the world's
-mapsdata (boats, convoys and mission patrols are left out); the test range's routes are the paths its
+mapsdata; a boat's is written as path 0, and convoys and mission patrols are left out. The test range's routes are the paths its
 patrol points name, as ghost 0, and those of the ghosts its mapsdata fragments place. The plugin spawns a
 point from the archetype by name, so each path needs its own.
 
@@ -49,8 +50,8 @@ def read_lines(path):
         return handle.read().splitlines()
 
 
-def land_ghosts(library, mapsdata):
-    """Every land patrol ghost of the world as (ghost id, path id), sorted by ghost id."""
+def patrol_ghosts(library, mapsdata):
+    """Every patrol ghost of the world as (ghost id, path id), a boat's path 0, sorted by ghost id."""
     blocks = {name: "\n".join(library[start:end]) for name, start, end in prototypes(library)}
     land = {name for name, text in blocks.items() if name.startswith(PATROLS)
             and find_value(text, "archVehicle", "String").startswith(LAND)}
@@ -61,19 +62,17 @@ def land_ghosts(library, mapsdata):
                               text, re.S):
         # The lazy span must not have crossed into another entity.
         assert "disEntityId" in entity.group(2) and entity.group(2).count('name="tplCreatureType"') == 0, entity.group(1)
-        if entity.group(1) not in land:
-            continue
         ghosts.append((int(re.search(r'name="disEntityId" type="Int64">(\d+)<', entity.group(2)).group(1)),
-                       int(entity.group(3))))
+                       int(entity.group(3)) if entity.group(1) in land else 0))
     return sorted(ghosts)
 
 
 def range_ghosts(library):
-    """The land patrol ghosts the test range's mapsdata fragments place, as land_ghosts gives them."""
+    """The patrol ghosts the test range's mapsdata fragments place, as patrol_ghosts gives them."""
     lines = []
     for fragment in sorted(glob.glob(os.path.join(RANGE_MAPSDATA, "*.xml"))):
         lines += read_lines(fragment)
-    return land_ghosts(library, lines)
+    return patrol_ghosts(library, lines)
 
 
 def range_paths():
@@ -115,8 +114,8 @@ def main(libraries, mapsdata):
         if world == "testrange":
             rows[world] = sorted([(0, p) for p in range_paths()] + range_ghosts(lines))
         else:
-            rows[world] = land_ghosts(lines, read_lines(mapsdata[len(rows)]))
-        paths = sorted({p for _, p in rows[world]})
+            rows[world] = patrol_ghosts(lines, read_lines(mapsdata[len(rows)]))
+        paths = sorted({p for _, p in rows[world] if p != 0})
         assert all(p > 0 for p in paths), world
         for p in paths:
             write(fragment_path(LAYER, library, PREFIX + str(p)), point_block(stock[STOCK], p, entity_id))

@@ -43,6 +43,6 @@ In the **Mod Configuration** menu, and under `[OutpostOverhaul]` in `bin\fcse.in
 
 ## With other mods
 
-A mod that also sets the patrols' crews or their seats (Redux, Realism+, Scubrah's Patch) changes the
-same values, and the one installed later wins on each. One that crews the patrols with the other
-faction's soldiers brings the fights between patrols and guard posts back.
+A mod that changes what the patrols drive (Redux, Realism+) keeps its vehicles, and this mod crews
+them. Scubrah's Patch also sets which seats a patrol fills, and the one installed later wins. The patrols it
+adds keep their own crews, some of them of the other faction, and those fight the guard posts.
