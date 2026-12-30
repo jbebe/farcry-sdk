@@ -52,6 +52,7 @@ Stage: active
 - [scrapped] ZIL-130 bank from the bigtruck2 sweeps - user: "keep the original"
 - [scrapped] Kickdown, throttle-dependent shift points and creep for the automatic - offered, not wanted
 - [scrapped] Formant-preserved in-between engine takes - the user heard no difference
+- [scrapped] Climb assist on by default, for jeeps that stall on gentle slopes from a standstill #111 - asked by two players; user 2026-12-30: "dont do it, we dont care"
 
 ## To validate
 
