@@ -647,6 +647,12 @@ binding moved by the camera offset (3 mm on the AR-16's scope, 14 cm on the Drag
 root's place off the camera is the root off the camera's binding less that offset, which is the
 scene camera's place less the binding's, read in the world.
 
+The gold AK-47's node 0 is not posed: it is named `AK47_Gold`, a clip poses its bones by name, and the
+gun plays the AK-47's clips, whose root is `AK47`. The node stays at the origin with every other bone
+posed, so `GetNodeWorldMatrix` of node 0 answers the binding's own matrix there. `Weapon_Break`, which
+rests on the root of most guns with no offset, is posed on both and gives the root's place (measured in
+game, GOG v1.03).
+
 ### Leaning by the bones
 
 Aiming Overhaul leans the player by bending the body's posed bones after the skeleton's job: `Spine`

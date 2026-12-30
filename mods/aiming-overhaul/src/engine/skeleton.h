@@ -25,6 +25,10 @@ Bone At(uint8_t* skeleton, uint32_t index);
 // The index of the bone whose name has this CRC-32, or -1.
 int Find(uint8_t* skeleton, uint32_t name);
 
+// The index of the bone at the origin of a gun's model as its clips pose it: the root, or the bone
+// resting on it where the clips miss the root.
+int GunRoot(uint8_t* skeleton);
+
 // Runs after the engine poses a skeleton's bones anew from their animated ones, on whichever thread
 // posed them.
 using PosedFn = void (*)(uint8_t* skeleton);

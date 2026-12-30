@@ -434,7 +434,7 @@ the ground. Nothing is placed there.
 ### Armory
 
 The Armory tab has a button for each of the 28 guns of the game's own
-`CHEAT_GiveWeapons` box and the DLC's three, under the class the gun is really carried in: the M1903
+`CHEAT_GiveWeapons` box, the gold AK-47 and the DLC's three, under the class the gun is really carried in: the M1903
 is a primary and the flare gun a secondary, whatever their archetype names say, and of the DLC's the
 silenced shotgun is a primary, the sawed-off shotgun a secondary and the crossbow a special. Hovering
 a button shows the archetype.

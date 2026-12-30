@@ -3,6 +3,16 @@
 Notable changes to Weapon Customization, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **No sights that cannot be drawn.** On DirectX 10 a holo sight had no dot and the AR-16's scope on
+  another gun was black. The selector now leaves both out there, and a gun that wore one is back on the
+  sight it came with until the game runs on DirectX 9. Needs Aiming Overhaul 1.6.1.
+- **The AR-16's scope on another gun with Aiming Overhaul's Scope in the glass off.** The gun vanished
+  as you aimed. Needs Aiming Overhaul 1.6.1.
+- **The gold AK-47's holo sight had no dot.** Needs Aiming Overhaul 1.6.1.
+
 ## [1.2.0] - 2026-12-21
 
 ### Changed

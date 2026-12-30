@@ -6,6 +6,7 @@ namespace {
 
     constexpr Gun kPrimary[] = {
         {"AK-47", "weapons.Primary.AK47"},
+        {"Gold AK-47", "weapons.Primary.AK47.AK47_gold"},
         {"FN FAL", "weapons.Primary.FNFAL"},
         {"G3-KA4", "weapons.Primary.G3KA4"},
         {"M16", "weapons.Primary.M16"},

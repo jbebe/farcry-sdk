@@ -366,7 +366,7 @@ usage errors surface as a real window titled `Error`; `-borderless` shows up as 
 | `-host` *(no `-login`)* | **Usage error** — `Error` window, 275x130 |
 | `-join 127.0.0.1` | Boots to the normal main menu. Same with `-login` added — no gate |
 | `-editorpc` | Boots to the normal main menu; no observable effect |
-| `-3dplatform d3d10` | Boots normally; which backend actually loaded was **not** confirmed |
+| `-3dplatform d3d10` | Boots normally on the D3D10 backend (Windows 11, GOG v1.03): no `IDirect3DDevice9` frame is ever presented |
 | `-world world1` *(alone)* | **Ignored.** Normal main menu, 246 MB |
 | `-ubidays` | **No visible effect** |
 | `-load <name>.sav` | **Works with DevTools.** Boots into the save at ~840 MB. Unpatched it faults at `0x104DBB80` |

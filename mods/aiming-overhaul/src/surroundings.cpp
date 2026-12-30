@@ -183,6 +183,10 @@ void AimingOverhaul::Surroundings::OnGunDepth(IDirect3DDevice9* device) {
 }
 
 float AimingOverhaul::Surroundings::Want(float cameraFov) {
+    // Before the screen's size is known there is no size to draw it at.
+    if (Frame::Width() == 0) {
+        return 0.0f;
+    }
     // The renderer's field of view is the angle across the screen. The frame asked for decides, not
     // the game's state, which can be a frame or two ahead of it.
     // The first frame after a load draws it once as the view is, so no scope coming up makes it.

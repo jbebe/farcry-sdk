@@ -122,6 +122,11 @@ namespace {
         WeaponCustomization::Hud::Forget();
     }
 
+    // Aiming Overhaul says whether it can draw sights, from any thread: one byte, 1 when it can.
+    void __cdecl OnSightsDrawn(const char*, const void* data, size_t size, void*) {
+        WeaponCustomization::Setup::SetSightsDrawn(size >= 1 && *static_cast<const uint8_t*>(data) != 0);
+    }
+
     void Tick() {
         using namespace WeaponCustomization;
         const bool resumed = g_unloaded.exchange(false);
@@ -185,6 +190,7 @@ bool Install() {
     Muzzle::Install(&Setup::MuzzleSuppressed);
     Pickup::Install(&Setup::MarkBare, &Setup::Forget);
     Parts::Install();
+    FCSE::ApiPointer()->Listen("AimingOverhaul.SightsDrawn", &OnSightsDrawn, nullptr);
     return true;
 }
 

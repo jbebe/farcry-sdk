@@ -19,6 +19,9 @@ struct Scope {
     // Whether the gun moves on its own down the scope, as a short carbine scope is held, rather than
     // being held still to the eye, as a sniper's is.
     bool free = false;
+    // Whether the gun has no sight picture of the game's for the scope, which is another gun's, so
+    // that it is seen in its lens or not at all.
+    bool borrowed = false;
     // The scope's exit pupil's diameter in millimetres: its objective's over its magnification.
     float exitPupil = 6.0f;
     // What the lens's coating lets through of each colour, a little less light with a faint green.

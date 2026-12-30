@@ -62,21 +62,25 @@ namespace {
         "nato suppressor", "soviet suppressor", "nato holo sight",    "soviet holo sight",
         "nato laser",      "soviet laser",      "nato scope mount",   "soviet scope mount",
     };
-    // The items the player has bought, as bits.
+    // The items the player has bought, as bits, and above them whether Aiming Overhaul can draw sights.
+    constexpr uint32_t kDrawn = 1u << std::size(kItems);
     std::atomic<uint32_t> g_owned{0};
+    std::atomic<bool> g_sightsDrawn{true};
 
     size_t Bit(Kind kind, GunTypes::Bloc bloc) { return kind * 2 + static_cast<size_t>(bloc); }
 
     bool Owned(Kind kind, GunTypes::Bloc bloc) { return (g_owned >> Bit(kind, bloc) & 1) != 0; }
+
+    bool Drawn() { return (g_owned & kDrawn) != 0; }
 
     // Whether the player can use `sight` on a gun of `type`, `bare` or not: a bare gun's own scope needs the
     // bloc's scope, the AR-16's scope on another gun the Nato one.
     bool Available(GunTypes::Sight sight, const GunType& type, bool bare) {
         switch (sight) {
         case GunTypes::Sight::Holo:
-            return Owned(kHolo, type.bloc);
+            return Drawn() && Owned(kHolo, type.bloc);
         case GunTypes::Sight::Ar16Scope:
-            return Owned(kMount, GunTypes::Bloc::Nato);
+            return Drawn() && Owned(kMount, GunTypes::Bloc::Nato);
         case GunTypes::Sight::OwnScope:
             return !bare || Owned(kMount, type.bloc);
         default:
@@ -138,7 +142,7 @@ bool ReadOwned() {
     if (wallet == nullptr) {
         return false;
     }
-    uint32_t owned = 0;
+    uint32_t owned = g_sightsDrawn ? kDrawn : 0;
     for (size_t bit = 0; bit < std::size(kItems); ++bit) {
         if (Dunia::CEconomyComponent::IsBought(wallet, kItems[bit])) {
             owned |= 1u << bit;
@@ -146,6 +150,8 @@ bool ReadOwned() {
     }
     return g_owned.exchange(owned) != owned;
 }
+
+void SetSightsDrawn(bool drawn) { g_sightsDrawn = drawn; }
 
 int Keys() {
     if (g_type == nullptr) {

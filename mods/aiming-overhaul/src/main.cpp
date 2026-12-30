@@ -63,6 +63,7 @@
 #include <algorithm>
 #include <atomic>
 #include <iterator>
+#include <optional>
 #include <string_view>
 
 namespace {
@@ -151,20 +152,28 @@ namespace {
         AimingOverhaul::Streak::SetEnabled(value->asCheckbox);
     }
 
-    // A scope's view goes into its glass, zoomed at once, while switched on and only where the gun's
-    // draws, the second view and the engine's scope swap are all hooked.
-    bool g_glass = true;
+    // A scope's view goes into its glass, zoomed at once, while switched on or where the game has no
+    // sight picture for it, and only where the gun can be drawn on and its draws, the second view and
+    // the engine's scope swap are all hooked.
+    std::atomic<bool> g_glass{true};
     bool g_hooked = false;
+    // Whether sights can be drawn, as last told to Weapon Customization; nothing before the first time.
+    std::optional<bool> g_sightsTold;
 
-    void FollowGlass() {
-        const bool on = g_hooked && g_glass;
+    void FollowGlass(const AimingOverhaul::Scopes::Scope* scope) {
+        const bool can = g_hooked && AimingOverhaul::WeaponDraws::CanDraw();
+        const bool on = can && (g_glass || (scope != nullptr && scope->borrowed));
         AimingOverhaul::Eyepiece::SetEnabled(on);
         AimingOverhaul::Aim::SetZoomAtOnce(on);
+        if (g_sightsTold != can) {
+            g_sightsTold = can;
+            const uint8_t drawn = can ? 1 : 0;
+            FCSE::ApiPointer()->Send("AimingOverhaul.SightsDrawn", &drawn, sizeof(drawn));
+        }
     }
 
     void __cdecl OnGlassChanged(const FCSE_SettingValue* value, void*) {
         g_glass = value->asCheckbox;
-        FollowGlass();
     }
 
     // Aim's count of weapon changes as last followed, and how many times the gun in hand's data has
@@ -203,7 +212,7 @@ namespace {
         if (weaponChanged) {
             AimingOverhaul::Ready::Drop();
         }
-        AimingOverhaul::Scopes::Follow(weapon, dataChanged);
+        FollowGlass(AimingOverhaul::Scopes::Follow(weapon, dataChanged));
         // A scope with its picture in its lens loses the engine's sight effects, and is up once the
         // sights are wholly raised.
         const bool lens = AimingOverhaul::Eyepiece::KeepsSwap(weapon);
@@ -440,7 +449,6 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     if (!AimingOverhaul::HiResScope::Install(&AimingOverhaul::Eyepiece::KeepsSwap)) {
         g_hooked = false;
     }
-    FollowGlass();
     api->Listen("AimingOverhaul.GunChanged", &OnGunChanged, nullptr);
     api->Listen("AimingOverhaul.Inspect", &OnInspect, nullptr);
     AimingOverhaul::SightEffects::Install();

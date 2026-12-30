@@ -1,5 +1,5 @@
 // The gun's world matrix is the entity's, which sits at the camera in first person, so the emitter and
-// the barrel are read from the matrix of the gun's root, the skeleton's node 0, in whose space, the
+// the barrel are read from the matrix of the gun's root (Skeleton::GunRoot), in whose space, the
 // model's, the emitter's data is. The FRAME node is not there: it sits behind the model's origin.
 #include "laser.h"
 
@@ -16,6 +16,7 @@
 #include "engine/render_target.h"
 #include "engine/screen_draw.h"
 #include "engine/shader.h"
+#include "engine/skeleton.h"
 #include "engine/weapon_draws.h"
 #include "eyepiece.h"
 #include "fcse_api.h"
@@ -32,9 +33,6 @@ namespace {
     using AimingOverhaul::Dot;
     using AimingOverhaul::Frame::Camera;
     using AimingOverhaul::Normalise;
-
-    // The skeleton's root, the gun's root bone, whose placement is the model's origin.
-    constexpr int32_t kRootNode = 0;
 
     // How far the beam is followed, in metres.
     constexpr float kRange = 300.0f;
@@ -168,15 +166,21 @@ namespace {
         return 1.0f - (1.0f - kDayShare) * AimingOverhaul::Ease(day);
     }
 
-    bool NodeMatrix(int32_t node, float m[16]) {
-        if (node < 0 || g_entity == nullptr || !Dunia::CGraphicComponent::GetNodeWorldMatrix) {
-            return false;
-        }
-        if (g_graphic == nullptr) {
+    uint8_t* Graphic() {
+        if (g_graphic == nullptr && g_entity != nullptr) {
             g_graphic = AimingOverhaul::Component(g_entity, Dunia::CGraphicComponent::kClassId);
         }
-        return g_graphic != nullptr &&
-               Dunia::CGraphicComponent::GetNodeWorldMatrix(g_graphic, nullptr, node, m);
+        return g_graphic;
+    }
+
+    bool NodeMatrix(int32_t node, float m[16]) {
+        return node >= 0 && Dunia::CGraphicComponent::GetNodeWorldMatrix && Graphic() != nullptr &&
+               Dunia::CGraphicComponent::GetNodeWorldMatrix(Graphic(), nullptr, node, m);
+    }
+
+    bool RootMatrix(float m[16]) {
+        uint8_t* skeleton = AimingOverhaul::Skeleton::OfGraphic(Graphic());
+        return skeleton != nullptr && NodeMatrix(AimingOverhaul::Skeleton::GunRoot(skeleton), m);
     }
 
     // The gun's root's place and barrel in the world, from its root matrix `m`: the emitter and the
@@ -386,7 +390,7 @@ void AimingOverhaul::Laser::Follow(uint8_t* weapon) {
 bool AimingOverhaul::Laser::PlacedFrame(float m[16]) {
     if (!g_placedRead) {
         g_placedRead = true;
-        g_placedFound = NodeMatrix(kRootNode, g_placedFrame);
+        g_placedFound = RootMatrix(g_placedFrame);
     }
     if (g_placedFound) {
         std::copy(g_placedFrame, g_placedFrame + 16, m);
@@ -457,7 +461,7 @@ bool AimingOverhaul::Laser::MoveShot(uint8_t* strategy, const float look[3], flo
     float emitter[3];
     alignas(16) float root[16];
     if (!NodeMatrix(Field<int32_t>(strategy, Strategy::kMuzzleNode), muzzle) ||
-        !NodeMatrix(kRootNode, root) || !Gun(root, emitter, barrel)) {
+        !RootMatrix(root) || !Gun(root, emitter, barrel)) {
         return false;
     }
     // The game's spread is how far its shot went from the view; it is put on the barrel, unless it is

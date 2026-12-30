@@ -64,6 +64,10 @@ struct Listener {
 // still be drawing. False when they cannot be hooked.
 bool Install(const Listener& listener);
 
+// Whether anything can be drawn on the gun: the game draws with Direct3D 9, as seen from its first
+// frame on, and the device has not refused the gun's depth. From any thread.
+bool CanDraw();
+
 // Render thread: whether this frame draws the gun, and so the world, zoomed past the aim's field of
 // view while SetWideGun is on, as known from the frame's first gun draw on. A frame drawn behind
 // the game's own state, as when the scope has just gone down, answers for itself.

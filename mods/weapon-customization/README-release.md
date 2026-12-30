@@ -29,10 +29,10 @@ ground carry none. It adds no gun and renames none.
 ## Requirements
 
 - **FCSE 1.5.0 or later**, on Far Cry 2 1.03 (Steam or GOG).
-- **Aiming Overhaul 1.6.0 or later**, which draws the sights and the laser.
+- **Aiming Overhaul 1.6.1 or later**, which draws the sights and the laser.
 - **JackAll 1.10.0 or later, or Vortex**, to install it.
 - **DirectX 9**, set in Options > Display > DirectX Version. The scopes, holo dots and laser dots only
-  show on DirectX 9.
+  show on DirectX 9, so on DirectX 10 the selector offers no holo sight and no AR-16 scope for another gun.
 
 ## Installing
 

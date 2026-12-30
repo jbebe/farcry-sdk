@@ -198,13 +198,18 @@ engine can overwrite).
   `weapon-customization\reticles\green-dot.png` on a Soviet one) and `ScopeReticleLit` 1; a borrowed scope the reticle Aiming Overhaul's data gives its own
   gun (the M16's, lit) and `ScopeOcularX/Y/Z/Radius` copied from the gun's
   `WeaponCustomization.ScopeOcular*` (the lens on that host, model space, metres) and, for the AR-16's
-  scope, `ScopeFree` 1 (the scope keeps the host gun's own movement); own scope none. Irons
+  scope, `ScopeFree` 1 (the scope keeps the host gun's own movement) and `ScopeBorrowed` 1 (the host has no
+  sight picture for it, so it shows in its lens whatever Aiming Overhaul's setting); own scope none. Irons
   also set `SightPitch` from the gun's `WeaponCustomization.IronsPitch` (degrees; the Dragunov's and
   AR-16's irons tilt), absent meaning 0, and `SightYaw` from `WeaponCustomization.IronsYaw` (degrees the iron
   line points right of the view axis, which the shots follow), absent meaning 0. Then the message `AimingOverhaul.GunChanged` goes out, which Aiming Overhaul answers by
   reading the gun again.
 - **A scope picture hides a sight's part**: while the engine itself shows and hides parts, a part to be
   drawn is left to it, so `SCOPE_BODY` is not in front of the Dragunov's picture.
+
+- **Sights that cannot be drawn** are not offered: while Aiming Overhaul's message
+  `AimingOverhaul.SightsDrawn` says 0, as on Direct3D 10, the holo and the AR-16's scope on another gun count
+  as not bought, and the saved choice comes back once it says 1.
 
 ## Laser
 

@@ -458,7 +458,12 @@ reason is known, the linked page has it.
 - **A shared engine buffer**, such as the depth buffer, read by another mod: a change of its format
   breaks the other reader, and what one mod writes into it, every later pass reads: another mod's, the
   engine's own and an injector's shaders.
-- **A device reset** frees `D3DPOOL_DEFAULT` resources.
+- **A device reset** frees `D3DPOOL_DEFAULT` resources. What the device refused is asked for again after
+  it, so a feature that tells another mod what it cannot draw changes its answer at each reset.
+- **Direct3D 10**, picked in the display options: no plugin's Direct3D 9 hook ever runs, so what a plugin
+  switches off in the engine to draw itself is then drawn by nobody.
+- **A gun whose clips miss its root bone**, such as the gold AK-47: node 0 stays at the origin, and what is
+  placed from it lands off the gun.
 - **Foliage in rays and camera booms**: leaves and swaying trunks come in and out of a ray's reach.
 - **What crosses a ray's reach for a moment** and is gone: whatever the ray moved has to come back
   once the ray finds nothing, however little it moved.

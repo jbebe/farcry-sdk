@@ -58,6 +58,9 @@ namespace {
     constexpr ptrdiff_t kBoneModel = 0x50;
     constexpr ptrdiff_t kBoneParent = 0x90;
 
+    // A bone most guns have lying on the root, with no offset from it.
+    constexpr uint32_t kOnGunRoot = FCSE::Crc32("Weapon_Break");
+
     AimingOverhaul::Skeleton::PosedFn g_posed = nullptr;
     AimingOverhaul::Skeleton::AttachedFn g_attached = nullptr;
     AimingOverhaul::Skeleton::PlacedFn g_placed = nullptr;
@@ -156,6 +159,18 @@ int AimingOverhaul::Skeleton::Find(uint8_t* skeleton, uint32_t name) {
         }
     }
     return -1;
+}
+
+int AimingOverhaul::Skeleton::GunRoot(uint8_t* skeleton) {
+    // A clip poses its bones by name, and the gold AK-47's root is named AK47_Gold where its clips, the
+    // AK-47's, pose AK47: its root stays at the origin, unposed, with every other bone posed.
+    if (Count(skeleton) > 0) {
+        const float* place = At(skeleton, 0).model + 12;
+        if (place[0] == 0.0f && place[1] == 0.0f && place[2] == 0.0f) {
+            return (std::max)(Find(skeleton, kOnGunRoot), 0);
+        }
+    }
+    return 0;
 }
 
 bool AimingOverhaul::Skeleton::Install(PosedFn posed, AttachedFn attached, PlacedFn placed) {

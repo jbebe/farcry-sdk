@@ -33,8 +33,9 @@ loads its libraries itself. Traced in the GOG build **(RE-verified)**:
 - **V-sync** applies only in fullscreen, on both backends: a window always presents immediately.
 
 So every plugin that works through `IDirect3DDevice9` — the Sky Overhaul, the aiming overhaul,
-DevTools' overlay — does nothing for a player on whose machine the game picked D3D10. Which backend a
-given install actually runs has not been observed in game.
+DevTools' overlay — does nothing for a player on whose machine the game picked D3D10. With `-3dplatform d3d10` the
+probe passes on Windows 11 and the game runs on D3D10 (seen in game, GOG v1.03): `Present` is never
+called on an `IDirect3DDevice9`, and a plugin's D3D9 hooks never fire.
 
 Two windows exist before the game's own, and neither is the one to draw into:
 
@@ -962,7 +963,6 @@ state, and letting go before a reset — in modules that know nothing about the 
 
 ## Unknowns
 
-- Which backend a given install runs: whether the D3D10 probe passes on a modern machine.
 - Whether substituting a single-sampled `INTZ` depth surface at creation actually yields readable
   scene depth here. The multisampling that rules out the direct route is measured; the substitution
   is untried, and it would also have to force the colour targets to match.

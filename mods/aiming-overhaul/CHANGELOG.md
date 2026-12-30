@@ -3,6 +3,20 @@
 Notable changes to Aiming Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Fixed
+- **No crash on the way to the menu.** On some PCs the game went down after a long load, as the view
+  around a scope was drawn before the screen's size was known.
+- **Scopes on DirectX 10 are the game's own again**, as the requirements say, where they were black. The
+  same holds on a graphics card that refuses what the scope in the glass needs.
+- **Guns held alike no longer spoils the game's own scopes.** With Scope in the glass off, a scoped rifle
+  was moved as if down its irons, so its zoom was off and its reticle gone.
+- **The AR-16's scope on another gun works with Scope in the glass off.** The gun vanished as you aimed.
+  The game has no picture for that scope, so it always shows in its glass.
+- **The gold AK-47's holo sight has its dot, and its laser leaves the emitter.** Both were placed 0.15 m
+  off the gun.
+
 ## [1.6.0] - 2026-12-20
 
 ### Added

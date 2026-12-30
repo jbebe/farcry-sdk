@@ -383,7 +383,7 @@ draws it through the glass, `src/shaders/glass.fx`, at the end of the last pass 
 draw, so it covers the model's own glass and reticle; the reticle goes over the finished frame. The
 gun as placed is `src/gun_pose.cpp`: the skeleton hook (`src/engine/skeleton.cpp`) reports the
 matrices the camera's and the gun's bindings are placed with, and the gun's root is its skeleton's
-first node on the gun's binding, off the camera by the binding's difference and the camera's offset,
+first node (`Skeleton::GunRoot`: on the gold AK-47, whose clips miss that node, `Weapon_Break`) on the gun's binding, off the camera by the binding's difference and the camera's offset,
 kept for the camera it was found with. The holographic sight's window is placed from it too.
 The engine's
 `CFCXWeapon::ShowHiResScope` is hooked in `src/engine/hires_scope.cpp`, so a gun with a lens keeps
@@ -413,7 +413,11 @@ image path under `bin\plugins` in `ScopeReticle` with `ScopeReticleLit` for one 
 `ScopeOcularX`, `ScopeOcularY` and `ScopeOcularZ` the ocular's centre in the gun's model space in
 metres, +y toward the muzzle, and `ScopeOcularRadius` its radius in metres (a scope without it has
 no lens). A holographic sight has
-`AimingOverhaul.Holo` and `HoloWindow.*`. A gun
+`AimingOverhaul.Holo` and `HoloWindow.*`. A scope the gun has no sight picture of its own for has
+`ScopeBorrowed` 1, and shows in its lens even with Scope in the glass off. Where nothing can be drawn on
+the gun, on Direct3D 10 or once the device refuses the gun's depth, scopes are the engine's own, and the
+message `AimingOverhaul.SightsDrawn`, one byte, tells Weapon Customization so, 1 while sights can be drawn
+and 0 while not, sent the first time and on each change. A gun
 whose breath can be held, and whose scope sways harder, has `AimingOverhaul.HoldBreath` set to 1
 there, and every weapon has its weight in kilograms, `AimingOverhaul.Weight`; a weapon without one
 weighs 3.5. A gun that fires Soviet rounds has `AimingOverhaul.SovietTracer` set to 1, and its

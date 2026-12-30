@@ -83,7 +83,7 @@ void AimingOverhaul::GunPose::OnCameraPlaced(const float eye[3], const float for
     std::copy(eye, eye + 3, found.eye);
     std::copy(forward, forward + 3, found.forward);
     float root[16];
-    Compose(Skeleton::At(skeleton, 0).model, g_gunPlaced, root);
+    Compose(Skeleton::At(skeleton, Skeleton::GunRoot(skeleton)).model, g_gunPlaced, root);
     // The camera's binding in the world, whose difference with the eye is how far the view is moved off it.
     const float* cameraAt = &Field<float>(g_cameraBinding, kBindingMatrix + 48);
     for (int i = 0; i < 3; i++) {

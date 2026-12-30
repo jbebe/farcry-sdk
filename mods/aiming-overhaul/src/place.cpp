@@ -3,7 +3,6 @@
 
 #include "ease.h"
 #include "engine/aim.h"
-#include "eyepiece.h"
 #include "scopes.h"
 #include "tuning.h"
 
@@ -25,12 +24,12 @@ namespace {
 
 void AimingOverhaul::Place::Update(float seconds, bool carried) {
     const Tuning::Values& held = Tuning::InHand();
-    // Down a scope's lens the arms are held to the scope and the eye settles behind the lens instead;
-    // a holo is on top of the irons' place.
+    // Down a scope the eye settles behind its lens instead, or the game's own sight picture is up at the
+    // eye; a holo is on top of the irons' place.
     float closer = held.ironsCloser;
     float up = held.ironsUp;
     const Scopes::Scope* scope = Scopes::InHand();
-    if (Eyepiece::LensCarried()) {
+    if (Aim::HasScope(Scopes::Weapon())) {
         closer = up = 0.0f;
     } else if (scope != nullptr && scope->holo) {
         closer += held.holoCloser;

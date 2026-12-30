@@ -50,7 +50,7 @@ namespace {
     UINT g_width = 0;
     UINT g_height = 0;
     // Set once the device refuses something; cleared on reset.
-    bool g_refused = false;
+    std::atomic<bool> g_refused{false};
 
     // The frame the depth was last cleared for, and its projection.
     uint32_t g_depthFrame = kNever;
@@ -363,6 +363,10 @@ bool AimingOverhaul::WeaponDraws::Install(const Listener& listener) {
     g_listener = listener;
     return Frame::Install(&OnScenePass, &OnComposite) && EngineDevice::CanSendConstants() &&
            Hook(g_engineDraw.address(), &DrawIndexedPrimitiveDetour, &g_original);
+}
+
+bool AimingOverhaul::WeaponDraws::CanDraw() {
+    return Frame::Width() != 0 && !g_refused;
 }
 
 bool AimingOverhaul::WeaponDraws::ZoomedFrame() {

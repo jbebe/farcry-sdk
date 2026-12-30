@@ -21,9 +21,13 @@ struct Look {
     GunTypes::Sight sight = GunTypes::Sight::Irons;
 };
 
-// Once a frame, on the game thread: reads what the player has bought, kept while there is no wallet;
-// true when that changed.
+// Once a frame, on the game thread: reads what the player has bought, kept while there is no wallet, and
+// whether sights can be drawn; true when either changed.
 bool ReadOwned();
+
+// Whether Aiming Overhaul can draw a holo's dot and a borrowed scope's picture, true until it says
+// otherwise; without them neither sight is offered. From any thread.
+void SetSightsDrawn(bool drawn);
 
 // The selector's keys the gun in hand offers now, as the kKey bits; 0 when it is not a gun the mod knows.
 int Keys();
