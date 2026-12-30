@@ -3,7 +3,7 @@
 Notable changes to Aiming Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.6.1] - 2026-12-30
 
 ### Fixed
 - **No crash on the way to the menu.** On some PCs the game went down after a long load, as the view
