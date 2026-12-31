@@ -102,6 +102,7 @@ Stage: active
 - played: b2f315c7 2026-12-03 - the combat log off by default, approved without a game run: "Force an approval for this change"
 - played: ed2e5fbe 2026-12-17 - Normal at 14 AK-47 hits from full: "yes it does"
 - page text: 43eec16e 2026-12-17 - BBCode and short message: "they are good"
+- page text: 9f40bb47 2026-12-31 - BBCode and short message for 0.3.0, the blood out and the rare guns in: "yes" (answer 1 a)
 
 ## Checks
 
