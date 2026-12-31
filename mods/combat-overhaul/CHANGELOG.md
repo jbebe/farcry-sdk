@@ -3,7 +3,7 @@
 Notable changes to Combat Overhaul, loosely following
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-31
 
 ### Changed
 - **Your guns hit by what they are worth.** A gun that is rare, dear or short of ammunition drops a

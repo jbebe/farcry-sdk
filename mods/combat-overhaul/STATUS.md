@@ -85,8 +85,6 @@ Stage: active
 
 ## To validate
 
-- range a rifleman at 10 m, any rifle: the game's own blood on a hit, and no dark mist, spatter behind him or puddle under the dead - fc2drive pictures only
-- range a rifleman, the FAL, Dragunov and a shotgun: 3 body hits, 2 body hits, and never one shell to the chest - fc2drive only, from the hit log
 - steps man a mounted M249 on a truck or post and shoot a soldier in the body: 4 hits drop him - by code only
 - steps the DLC's sawed-off or silenced shotgun on a soldier: two shells up close, never one - by code only
 - steps a play session with Aiming Overhaul, Sound Overhaul and Outpost Overhaul beside it: the counts hold and bin\fcse.log has no "damage dealt" line - nothing
@@ -103,6 +101,7 @@ Stage: active
 - played: ed2e5fbe 2026-12-17 - Normal at 14 AK-47 hits from full: "yes it does"
 - page text: 43eec16e 2026-12-17 - BBCode and short message: "they are good"
 - page text: 9f40bb47 2026-12-31 - BBCode and short message for 0.3.0, the blood out and the rare guns in: "yes" (answer 1 a)
+- played: f551473c 2026-12-31 - copy 3 on GOG with UFCP and DevTools, the mod's blood out and the player's hits by gun: "I tested it", it played well (answer 1 a)
 
 ## Checks
 
